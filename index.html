@@ -70,7 +70,7 @@ label{font-size:13px;font-weight:500;color:var(--dim);display:block}
 input[type=text]{width:100%;height:44px;font:500 16px Montserrat,system-ui,sans-serif;color:var(--ink);background:#120a08;border:1px solid var(--edge);border-radius:8px;padding:0 12px;margin-top:4px}
 .ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;color:var(--ink)}.ck input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin:0 2px 0 0;border:1px solid rgba(210,162,90,.55);border-radius:5px;background:#120a08 center/14px no-repeat;cursor:pointer}
 .ck input:checked{border-color:#ead296;background-color:var(--gold);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.6 7.4l3 3 5.8-6.6' fill='none' stroke='%232a120c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-#menu{width:min(720px,calc(100% - 32px))}.opts{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;margin-top:8px}
+#menu{width:min(720px,calc(100% - 32px))}.opts{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;margin-top:8px}
 #menu details{border-top:1px solid rgba(247,234,210,.18)}#menu .opts+details{margin-top:8px}#menu summary{min-height:44px;padding:11px 0;font-size:15px;font-weight:600;cursor:pointer}#menu details ul{padding-bottom:12px}
 #menu summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding-right:4px}#menu summary::-webkit-details-marker{display:none}
 #menu summary::after{content:"";width:7px;height:7px;border:solid var(--gold);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .25s}#menu [open]>summary::after{transform:translateY(2px) rotate(225deg)}
@@ -79,7 +79,9 @@ fieldset{border:0;margin:0 0 14px;padding:0;display:grid;grid-template-columns:r
 fieldset label{position:relative}fieldset input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 fieldset span{display:grid;place-items:center;text-align:center;min-height:44px;padding:4px 8px;border:1px solid var(--edge);border-radius:8px;font-size:14px;font-weight:600;line-height:1.2;color:var(--ink)}
 fieldset :checked+span{background:var(--red);border-color:var(--gold);color:#fdf3dd}fieldset :focus-visible+span{outline:3px solid #ffd58a;outline-offset:2px}
-input:disabled{opacity:.45}
+input:disabled{opacity:.45}.ck:has(:disabled){opacity:.45}.ck:has(:disabled) input{opacity:1}
+#menu fieldset.who{grid-template-columns:1fr 1fr}#menu #lvl{grid-template-columns:repeat(3,1fr);margin:0}#lvl legend{padding-bottom:4px;line-height:1.5}#lvl[hidden],#far[hidden]{display:none}#lvl :checked+span{background:rgba(210,162,90,.13);border-color:var(--gold);color:#f0cf8e}
+@media(max-width:620px){.f:has(#lvl:not([hidden])){grid-template-columns:1fr}}
 #menu .acts{position:sticky;bottom:-22px;margin:16px -22px -22px;padding:12px 22px;background:#21130f;border-top:1px solid rgba(247,234,210,.18)}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 @media(min-width:901px){#msg{position:fixed;top:14px;left:220px;right:220px}#place{width:270px}nav{position:fixed;right:14px;top:43%;flex-direction:column;padding:6px 0}body.fs nav{padding:0 8px}body.fs.ctl #msg{top:calc(68px + env(safe-area-inset-top))}#p1{grid-column:3}}
@@ -136,13 +138,16 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl
 </footer>
 <dialog id="menu">
   <h1 tabindex="-1" autofocus style="outline:0">Carrom</h1>
-  <fieldset><legend>Who is playing?</legend>
-    <label><input type="radio" name="cpu" id="cpu0" value="0" checked><span>Two players</span></label>
-    <label><input type="radio" name="cpu" id="cpu1" value="1"><span>Computer, easy</span></label>
-    <label><input type="radio" name="cpu" id="cpu2" value="2"><span>Computer, medium</span></label>
-    <label><input type="radio" name="cpu" id="cpu3" value="3"><span>Computer, hard</span></label>
+  <fieldset class="who"><legend>Who is playing?</legend>
+    <label><input type="radio" name="who" id="who0" value="0" checked><span>Two players</span></label>
+    <label><input type="radio" name="who" id="who1" value="1"><span>Against the computer</span></label>
   </fieldset>
-  <div class="f"><label>Near side<input type="text" id="n0" maxlength="16" autocomplete="off"></label><label>Far side<input type="text" id="n1" maxlength="16" autocomplete="off"></label></div>
+  <div class="f"><label><span id="nl0">Near side</span><input type="text" id="n0" maxlength="16" autocomplete="off"></label><label id="far">Far side<input type="text" id="n1" maxlength="16" autocomplete="off"></label>
+  <fieldset id="lvl" hidden><legend>Level</legend>
+    <label><input type="radio" name="cpu" id="cpu1" value="1"><span>Easy</span></label>
+    <label><input type="radio" name="cpu" id="cpu2" value="2" checked><span>Medium</span></label>
+    <label><input type="radio" name="cpu" id="cpu3" value="3"><span>Hard</span></label>
+  </fieldset></div>
   <div class="opts"><label class="ck"><input type="checkbox" id="turnCam" checked>Turn the board between players</label>
   <label class="ck"><input type="checkbox" id="guide" checked>Show the aiming guide</label>
   <label class="ck"><input type="checkbox" id="powder"> Board dusted with powder</label>
@@ -1096,13 +1101,13 @@ const lift=e=>{touch.delete(e.pointerId);if(spin&&!touch.size){spin=false;const 
 gl.addEventListener('pointerup',lift,true);gl.addEventListener('pointercancel',lift,true);
 gl.addEventListener('contextmenu',e=>e.preventDefault());for(const g of['gesturestart','gesturechange'])addEventListener(g,e=>e.preventDefault(),{passive:false});
 gl.addEventListener('wheel',e=>{e.preventDefault();orbit(0,0,Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.0022));orbitEnd()},{passive:false});
-gl.addEventListener('pointerdown',e=>{audio();if(spin)return;if(phase!=='aim'||drag||Math.abs(az-azTo)>.02||e.button)return;const p=pt(e);if(!p)return;aim=null;drag={id:e.pointerId,...p,off:striker.x+slip.x-p.x};gl.setPointerCapture(e.pointerId)});
+gl.addEventListener('pointerdown',e=>{audio();if(spin)return;if(phase!=='aim'||drag||Math.abs(az-azTo)>.02||e.button)return;const p=pt(e);if(!p)return;aim=null;drag={id:e.pointerId,touch:e.pointerType!=='mouse',l:0,...p,off:striker.x+slip.x-p.x};gl.setPointerCapture(e.pointerId)});
 gl.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const p=pt(e);if(!p)return;const x=drag.x-p.x,z=drag.z-p.z;
   /* the first movement decides: along the baseline slides, toward the target pushes, away from it pulls back */
   if(!drag.mode&&Math.hypot(x,z)>1)drag.mode=Math.abs(x)>1.9*Math.abs(z)?'slide':-z*side()>0?'pull':'push';
   if(drag.mode==='slide'){slideTo(p.x+drag.off,true);$('pos').value=(striker.x+slip.x)*flip()}
   else if(drag.mode==='pull')setAim(x,z,Math.hypot(x,z)/24);
-  else if(drag.mode==='push'){const u=p.x-striker.x,v=p.z-striker.z,l=Math.hypot(u,v);if(l<RS+.8){aim=null;aimD=true}else setAim(u,v,(l-RS)/34)}});
+  else if(drag.mode==='push'){const u=p.x-striker.x,v=p.z-striker.z,l=Math.hypot(u,v);drag.l=l;if(l<RS+.8){aim=null;aimD=true}else setAim(u,v,(l-RS)/34)}});
 function setAim(x,z,pw){const l=Math.hypot(x,z);if(l<1.2){aim=null;aimD=true;return}x/=l;z/=l;const s=side();if(-z*s<.05){if(-z*s<-.3){aim=null;aimD=true;return}z=-s*.05;const k=Math.hypot(x,z);x/=k;z/=k}aim={x,z,p:Math.min(1,pw)};aimD=true}
 addEventListener('pointerup',()=>{if(AC)audio()},true);
 const up=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(d.mode==='slide'){save();return}if(e.type==='pointercancel'){aim=null;aimD=true;return}
@@ -1147,11 +1152,12 @@ for(const n of['touchstart','touchmove'])gl.addEventListener(n,e=>e.cancelable&&
 gl.addEventListener('touchend',()=>audio());
 fsMode();
 $('bSnd').onclick=()=>{opt.mute=!opt.mute;audio();hud();keep()};
-$('bMenu').onclick=()=>{$('n0').value=names[0];$('n1').value=names[1];$('turnCam').checked=opt.turn;$('guide').checked=opt.guide;$('slide').checked=!!opt.slide;$('powder').checked=!!opt.powder;$('objs').checked=wantObjs();$('cpu'+opt.cpu).checked=true;rivals();$('menu').showModal()};
-const rivals=()=>{const v=+document.querySelector('[name=cpu]:checked').value;$('n1').disabled=$('turnCam').disabled=v>0;$('n1').value=v?'Computer':names[1]};
-for(let i=0;i<4;i++)$('cpu'+i).onchange=rivals;
+$('bMenu').onclick=()=>{$('n0').value=names[0];$('n1').value=names[1];$('turnCam').checked=opt.turn;$('guide').checked=opt.guide;$('slide').checked=!!opt.slide;$('powder').checked=!!opt.powder;$('objs').checked=wantObjs();$('who'+(opt.cpu?1:0)).checked=true;$('cpu'+(opt.cpu||opt.level||2)).checked=true;rivals();$('menu').showModal()};
+const rival=()=>$('who1').checked?+document.querySelector('[name=cpu]:checked').value:0;
+const rivals=()=>{const v=rival()>0;$('lvl').hidden=!v;$('far').hidden=v;$('nl0').textContent=v?'Your name':'Near side';$('turnCam').disabled=v};
+for(const i of['who0','who1'])$(i).onchange=rivals;
 $('bClose').onclick=()=>$('menu').close();
-$('menu').onclose=()=>{const was=opt.cpu;opt.cpu=+document.querySelector('[name=cpu]:checked').value;for(const i of opt.cpu?[0]:[0,1])names[i]=$('n'+i).value.trim()||'Player '+(i+1);opt.turn=$('turnCam').checked;opt.guide=$('guide').checked;opt.slide=$('slide').checked;opt.powder=$('powder').checked;dusted();if($('objs').checked!==wantObjs()){opt.objs=$('objs').checked;showObjs()}azTo=turned()?Math.PI:0;
+$('menu').onclose=()=>{const was=opt.cpu;opt.cpu=rival();if(opt.cpu)opt.level=opt.cpu;for(const i of opt.cpu?[0]:[0,1])names[i]=$('n'+i).value.trim()||'Player '+(i+1);opt.turn=$('turnCam').checked;opt.guide=$('guide').checked;opt.slide=$('slide').checked;opt.powder=$('powder').checked;dusted();if($('objs').checked!==wantObjs()){opt.objs=$('objs').checked;showObjs()}azTo=turned()?Math.PI:0;
   if(was!==opt.cpu&&S.turn===1&&(phase==='aim'||phase==='cpu'))begin(nm(1)+' to shoot.');
   else if(fresh)say(HINT());else if(phase==='aim')say(nm(S.turn)+' to shoot.');
   fresh=false;hud();if(phase==='aim'||phase==='cpu')save();else keep();dirty=true};
@@ -1181,8 +1187,18 @@ function start(d){
 const scr=(x,z,y=.1)=>{tmp.set(x,y,z).project(cam);return[(tmp.x+1)/2*W,(1-tmp.y)/2*H]};
 function circ(x,z,r,y){ctx.beginPath();for(let i=0;i<=40;i++){const a=i/40*6.2832,q=scr(x+r*Math.cos(a),z+r*Math.sin(a),y);i?ctx.lineTo(...q):ctx.moveTo(...q)}}
 function seg(a,b,c,d){ctx.beginPath();ctx.moveTo(...scr(a,b));ctx.lineTo(...scr(c,d));ctx.stroke()}
+/* On a touch screen the finger hides whatever is under it, so the power is shown ahead of the striker on the line of the shot: beyond the finger when pushing, and never on top of the piece being aimed at */
+let tagD=0;
+function powerTag(sx,sz,x,z,p,t){
+  let d=drag.mode==='push'?drag.l+9:10;if(Math.abs(t-d)<5.5)d=t+7.5;
+  if(!tagD)tagD=d;tagD+=(d-tagD)*.3;if(Math.abs(d-tagD)>.05)aimD=true;else tagD=d;
+  const s=Math.round(p*100)+'%',q=scr(sx+x*tagD,sz+z*tagD),top=document.querySelector('header').getBoundingClientRect().bottom+24;
+  ctx.font='600 20px Montserrat,system-ui,sans-serif';const w=ctx.measureText('100%').width+24,h=36,a=Math.max(w/2+10,Math.min(W-w/2-10,q[0])),b=Math.max(Math.min(top,H*.2),q[1]);
+  ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=10;ctx.fillStyle='rgba(33,19,15,.88)';ctx.beginPath();ctx.roundRect(a-w/2,b-h/2,w,h,h/2);ctx.fill();ctx.shadowBlur=0;ctx.lineWidth=1;ctx.strokeStyle='rgba(210,162,90,.6)';ctx.stroke();
+  ctx.fillStyle='#fff8e8';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,a,b+1)}
 function drawAim(){
   ctx.clearRect(0,0,W,H);if(!rp&&!swap&&phase==='aim'&&block&&block.st==='on'){ctx.lineWidth=2.5;ctx.strokeStyle='#ffd58a';ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=4;circ(block.x,block.z,block.r+.45,.1);ctx.stroke();ctx.shadowBlur=0}
+  if(!aim||!drag)tagD=0;
   if(rp||swap||phase!=='aim'&&phase!=='cpu'||!aim)return;const{x,z,p}=aim,sx=striker.x,sz=striker.z;
   let t=1e9,hit=null;for(const q of pcs){if(q.st!=='on'||q===striker)continue;const dx=q.x-sx,dz=q.z-sz,b=dx*x+dz*z,c=dx*dx+dz*dz-(q.r+RS)**2,D=b*b-c;if(b>0&&D>0){const u=b-Math.sqrt(D);if(u<t){t=u;hit=q}}}
   const L=HALF-RS,tx=x?((x>0?L:-L)-sx)/x:1e9,tz=z?((z>0?L:-L)-sz)/z:1e9,tw=Math.min(tx,tz);if(tw<t){t=tw;hit=null}
@@ -1193,6 +1209,7 @@ function drawAim(){
   if(opt.guide){ctx.setLineDash([7,7]);seg(sx+x*RS,sz+z*RS,sx+x*t,sz+z*t);ctx.setLineDash([]);const gx=sx+x*t,gz=sz+z*t;circ(gx,gz,RS,.1);ctx.stroke();
     if(hit){const dx=hit.x-gx,dz=hit.z-gz,l=Math.hypot(dx,dz);seg(hit.x+dx/l*RC,hit.z+dz/l*RC,hit.x+dx/l*7,hit.z+dz/l*7)}}
   else seg(sx+x*RS,sz+z*RS,sx+x*8,sz+z*8);
+  if(drag?.touch&&drag.mode!=='slide'){powerTag(sx,sz,x,z,p,t);return}
   const[a,b]=scr(sx-x*(n+3),sz-z*(n+3));ctx.fillStyle='#fff8e8';ctx.font='600 15px Montserrat,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(Math.round(p*100)+'%',a,Math.min(H-14,b));ctx.shadowBlur=0;
 }
 
