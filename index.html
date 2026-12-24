@@ -115,7 +115,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.12</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.13</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready */
 {const el=document.getElementById('splash'),im=el.querySelector('img'),HOLD=3500,t0=performance.now();let shown=0,skip=false,done,tick=0;
@@ -1077,8 +1077,8 @@ function take(k,vol,when=0){
 /* before each board the wood is powdered: a few shakes of the bottle, then palms smoothing it out */
 let prep=[];
 function powderUp(){
-  if(!hallBuf||opt.mute)return;prepStop();const one=(k,i,at,v,pan)=>{const s=AC.createBufferSource(),g=AC.createGain(),[a,n]=HALLS[k][i%HALLS[k].length];s.buffer=hallBuf;s.playbackRate.value=.94+Math.random()*.12;g.gain.value=v*(.85+Math.random()*.3);let o=g;s.connect(g);if(AC.createStereoPanner){o=AC.createStereoPanner();o.pan.value=pan;g.connect(o)}o.connect(master);o.connect(wet);s.start(AC.currentTime+at,a,n);prep.push(g)};
-  const i=Math.random()*6|0;one('shake',i,.35,.2,-.25);let t=2.35;for(let k=0;k<4;k++){one('sweep',i+k,t,.24-.03*k,k%2?.3:-.3);t+=.95+Math.random()*.2}}
+  if(!hallBuf||opt.mute)return;prepStop();const one=(k,i,at,v,pan)=>{const s=AC.createBufferSource(),g=AC.createGain(),[a,n]=HALLS[k][i%HALLS[k].length];s.buffer=hallBuf;s.playbackRate.value=.94+Math.random()*.12;g.gain.value=v*(.85+Math.random()*.3);const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=4200;f.Q.value=.3;let o=g;s.connect(f).connect(g);if(AC.createStereoPanner){o=AC.createStereoPanner();o.pan.value=pan;g.connect(o)}o.connect(master);o.connect(wet);s.start(AC.currentTime+at,a,n);prep.push(g)};
+  const i=Math.random()*6|0;one('shake',i,.35,.095,-.25);let t=2.35;for(let k=0;k<4;k++){one('sweep',i+k,t,.12-.015*k,k%2?.3:-.3);t+=.95+Math.random()*.2}}
 function prepStop(){for(const g of prep)g.gain.setTargetAtTime(0,AC.currentTime,.08);prep=[]}
 function ovate(l){
   if(l>0)excite=Math.max(excite,l*.16);if(!hallBuf||!crowded())return;const v=HV[l],w=.12+Math.random()*.14;
