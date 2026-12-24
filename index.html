@@ -1014,17 +1014,17 @@ const FULL='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);
 const bufs=n=>({hdr:new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType,samples:n,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,depthTexture:new T.DepthTexture(8,8)}),acc:new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType,depthBuffer:false}),w:8,h:8});
 const full=bufs(devicePixelRatio>1.7?2:4),fast=bufs(4);
 const SW=6;/* fast pieces drawn with motion blur */
-const lens=new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,uniforms:{c:{value:null},d:{value:null},taps:{value:28},dz:{value:.115},sw:{value:Array.from({length:SW},()=>new T.Vector4())},sr:{value:new Float32Array(SW)},sn:{value:0},sz:{value:new T.Vector2()},px:{value:new T.Vector2()},nf:{value:new T.Vector2(20,900)},fo:{value:200},ap:{value:0},k:{value:1},seed},vertexShader:FULL,fragmentShader:`
-varying vec2 u;uniform sampler2D c,d;uniform vec2 px,nf;uniform float fo,ap,k,seed,dz;uniform int taps,sn;uniform vec4 sw[${SW}];uniform float sr[${SW}];uniform vec2 sz;${NOISE}
+const lens=new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,uniforms:{c:{value:null},d:{value:null},taps:{value:28},dz:{value:.115},sw:{value:Array.from({length:SW},()=>new T.Vector4())},sr:{value:new Float32Array(SW)},sc:{value:new Float32Array(SW)},sn:{value:0},sz:{value:new T.Vector2()},px:{value:new T.Vector2()},nf:{value:new T.Vector2(20,900)},fo:{value:200},ap:{value:0},k:{value:1},seed},vertexShader:FULL,fragmentShader:`
+varying vec2 u;uniform sampler2D c,d;uniform vec2 px,nf;uniform float fo,ap,k,seed,dz;uniform int taps,sn;uniform vec4 sw[${SW}];uniform float sr[${SW}],sc[${SW}];uniform vec2 sz;${NOISE}
 float coc(vec2 q){float z=texture2D(d,q).r*2.-1.;z=2.*nf.x*nf.y/(nf.y+nf.x-z*(nf.y-nf.x));return max(0.,abs(z-fo)/z-dz)*ap;}
 void main(){float r0=coc(u);vec3 s=min(textureLod(c,u,0.).rgb,vec3(8.));float w=1.,R=ap*.36;
  if(ap>0.){float a0=h1(gl_FragCoord.xy)*(dz<.1?1.2:6.283)+seed*2.39996;
   for(int i=0;i<28;i++){if(i>=taps)break;float fi=float(i),r=sqrt((fi+.5)/float(taps))*R,a=fi*2.39996+a0;vec2 q=u+vec2(cos(a),sin(a))*r*px;float m=min(coc(q),max(r0,0.)+R*.15);float kk=smoothstep(r-.6,r+.6,m);
    s+=min(textureLod(c,q,dz<.1?clamp(log2(max(R,1.)/3.6),0.,3.)*smoothstep(0.,R*.6,m):0.).rgb,vec3(8.))*kk;w+=kk;}}
  s/=w;
- /* open shutter: smear each fast piece along the path it covered during this frame */
- vec2 P=vec2(u.x,1.-u.y)*sz;for(int i=0;i<${SW};i++){if(i>=sn)break;vec2 a=sw[i].xy,v=sw[i].zw-a;float t=clamp(dot(P-a,v)/dot(v,v),0.,1.),e=length(P-a-v*t);float m=1.-smoothstep(sr[i]*1.02,sr[i]*1.3,e);if(m<=0.)continue;
-  vec3 b=vec3(0.);float j=h1(gl_FragCoord.xy+seed);vec2 q=vec2(v.x,-v.y)/sz;for(int n=0;n<16;n++)b+=min(textureLod(c,u+q*((float(n)+j)/16.-.5),0.).rgb,vec3(8.));s=mix(s,b/16.,m);}
+ /* open shutter: smear each fast piece along the path it covered during this frame, seen through the same lens: sc is the blur its own distance gives it */
+ vec2 P=vec2(u.x,1.-u.y)*sz;for(int i=0;i<${SW};i++){if(i>=sn)break;vec2 a=sw[i].xy,v=sw[i].zw-a;float t=clamp(dot(P-a,v)/dot(v,v),0.,1.),e=length(P-a-v*t);float cr=sc[i],cs=cr*px.y*sz.y,m=1.-smoothstep(sr[i]*1.02+cs*.6,sr[i]*1.3+cs*1.5,e);if(m<=0.)continue;
+  vec3 b=vec3(0.);float j=h1(gl_FragCoord.xy+seed);vec2 q=vec2(v.x,-v.y)/sz;for(int n=0;n<32;n++){float f=float(n),a=f*2.39996+j*.5;b+=min(textureLod(c,u+q*(fract(f*.61803+j*.06)-.5)+vec2(cos(a),sin(a))*sqrt((f+.5)/32.)*cr*px,clamp(log2(max(cr,1.)/2.2),0.,3.)).rgb,vec3(8.));}s=mix(s,b/32.,m);}
  vec3 g=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*.785+seed;vec2 o=vec2(cos(a),sin(a))*px;g+=textureLod(c,u+o*20.,4.).rgb*.6+textureLod(c,u+o*70.,6.).rgb*.4;}
  s=mix(s,g/8.,.032);gl_FragColor=vec4(s,k);}`});
 const film=new T.ShaderMaterial({depthTest:false,uniforms:{c:{value:null}},vertexShader:FULL,fragmentShader:`varying vec2 u;uniform sampler2D c;${NOISE}
@@ -1224,9 +1224,9 @@ function draw(n,b){
   room.visible=true;for(const u of under)u.visible=false;R.clippingPlanes=clipP;const tm=R.toneMapping;R.toneMapping=T.NoToneMapping;
   R.setRenderTarget(refl);R.render(scene,mir);R.setRenderTarget(null);
   R.toneMapping=tm;R.clippingPlanes=[];room.visible=false;for(const u of under)u.visible=true;
-  const lu=lens.uniforms;lu.c.value=b.hdr.texture;lu.d.value=b.hdr.depthTexture;lu.px.value.set(1/b.w,1/b.h);lu.ap.value=rp?b.h*.055:view===2?0:b.h*.021;lu.taps.value=rp?28:b===fast?14:28;lu.dz.value=rp?.035:.115;film.uniforms.c.value=b.acc.texture;
+  const lu=lens.uniforms;lu.c.value=b.hdr.texture;lu.d.value=b.hdr.depthTexture;lu.px.value.set(1/b.w,1/b.h);lu.ap.value=rp?b.h*.034:view===2?0:b.h*.021;lu.taps.value=rp?28:b===fast?14:28;lu.dz.value=rp?.035:.115;film.uniforms.c.value=b.acc.texture;
   let ns=0;if(phase==='roll'||rp)for(const p of pcs){if(p.st!=='on'&&!(p.st==='fall'&&p.y>-.6)||ns>=SW)continue;const f=beat*.36,x=p.x+p.vx*go,z=p.z+p.vz*go,a=scr(x-p.vx*f,z-p.vz*f,.4),q=scr(x+p.vx*f,z+p.vz*f,.4);if(Math.hypot(a[0]-q[0],a[1]-q[1])<2.5)continue;
-    const o=scr(x,z,.4),e=scr(x+Math.cos(A)*p.r,z-Math.sin(A)*p.r,.4);lu.sw.value[ns].set(a[0],a[1],q[0],q[1]);lu.sr.value[ns++]=Math.hypot(o[0]-e[0],o[1]-e[1])}
+    const o=scr(x,z,.4),e=scr(x+Math.cos(A)*p.r,z-Math.sin(A)*p.r,.4);lu.sw.value[ns].set(a[0],a[1],q[0],q[1]);{const zz=z;{const m=cam.matrixWorld.elements,c=cam.position,z=-((x-c.x)*m[8]+(.4-c.y)*m[9]+(zz-c.z)*m[10]),ap=lu.ap.value;lu.sc.value[ns]=Math.min(ap*.36,Math.max(0,Math.abs(z-lu.fo.value)/z-lu.dz.value)*ap)}}lu.sr.value[ns++]=Math.hypot(o[0]-e[0],o[1]-e[1])}
   lu.sn.value=ns;
   R.setRenderTarget(b.hdr);R.render(scene,cam);R.setRenderTarget(null);pass(lens,b.acc);pass(film,null);if(!n)drawAim();
 }
