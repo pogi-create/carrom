@@ -87,11 +87,33 @@ body::before{top:0;transform:translateY(-101%)}body::after{bottom:0;transform:tr
 @media(prefers-reduced-motion:reduce){nav,#place{transition:none}}
 @media(max-width:440px){nav{padding:0 3px}nav button{padding:0 7px!important;font-size:13px!important;letter-spacing:0}}
 @media(max-width:760px){header{grid-template-columns:1fr 1fr}nav{grid-row:2;grid-column:1/-1;justify-self:center}nav button{padding:0 11px;font-size:14px}body.fs nav{top:calc(70px + env(safe-area-inset-top))}.pips{max-width:96px}.pl b{font-size:32px}}
+/* the opening picture: drifts closer while the board is set up behind it, then melts into it */
+#splash{position:fixed;inset:0;z-index:60;overflow:hidden;background:linear-gradient(#17110d,#17110d 45%,#0a1129 70%,#070b1a);user-select:none;-webkit-user-select:none;touch-action:none}
+#splash img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 45%;animation:drift 9s cubic-bezier(.2,.5,.3,1) both}
+#splash::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 45%,transparent 55%,rgba(5,3,2,.45))}
+#splash p{position:absolute;z-index:1;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));margin:0;text-align:center;font-size:12px;letter-spacing:.06em;color:rgba(247,234,210,.5);text-shadow:0 1px 3px rgba(0,0,0,.6);transition:opacity .5s}
+@media(max-aspect-ratio:1/1){#splash img{inset:50% auto auto 50%;width:160vw;height:120vw;max-width:none;margin:-60vw 0 0 -80vw;-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 88%,transparent)}}
+#splash.out{pointer-events:none;animation:melt 1.9s cubic-bezier(.45,.05,.35,1) both}#splash.out p{opacity:0}
+@keyframes drift{from{transform:scale(1)}to{transform:scale(1.045)}}
+@keyframes melt{0%{opacity:1;filter:blur(0) brightness(1)}35%{opacity:.86;filter:blur(3px) brightness(1.08)}100%{opacity:0;filter:blur(18px) brightness(1.12);transform:scale(1.05)}}
+@media(prefers-reduced-motion:reduce){#splash img{animation:none}#splash.out{animation:dim .9s both}}@keyframes dim{to{opacity:0}}
 /* keep clear of the clock, battery and home bar when run from the Home Screen */
 header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl) #msg{top:calc(14px + env(safe-area-inset-top))}}
 </style>
 </head>
 <body>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p>Version 1.0</p></div>
+<script>
+/* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready */
+{const el=document.getElementById('splash'),im=el.querySelector('img'),HOLD=3500,t0=performance.now();let shown=0,skip=false,done,tick=0;
+ window.splash={on:true,seen:0,gone:new Promise(f=>done=f)};
+ const show=()=>{shown=shown||performance.now()};splash.seen=(im.decode?im.decode():Promise.reject()).then(show,show);
+ const end=()=>{if(!splash.on)return;splash.on=false;clearInterval(tick);removeEventListener('keydown',key,true);el.classList.add('out');setTimeout(done,900);setTimeout(()=>el.remove(),2000)};
+ const key=e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();skip=true};addEventListener('keydown',key,true);
+ el.addEventListener('pointerup',()=>{skip=true});for(const n of['touchstart','touchmove'])el.addEventListener(n,e=>e.cancelable&&e.preventDefault(),{passive:false});
+ splash.end=end;
+ tick=setInterval(()=>{const n=performance.now(),s=shown?n-shown:0;if(window.ready&&(skip||s>HOLD&&(window.tableSet||s>HOLD+3000))||n-t0>30000)end()},60)}
+</script>
 <canvas id="gl" tabindex="0" aria-label="Carrom board. Left and right arrows move the striker, A and D aim, up and down set power, space shoots."></canvas>
 <canvas id="over"></canvas><div id="vig"></div>
 <button id="undo">Undo shot</button><button id="again">Replay</button><div id="veil"></div><p id="rtag">Slow motion. Tap to skip.</p>
@@ -138,10 +160,12 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl
 <dialog id="over2"><h1 id="wT"></h1><p id="wP"></p><div class="acts"><button class="go" id="bNext">Next board</button></div></dialog>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
-<script>addEventListener('error',()=>{const m=document.getElementById('msg');if(!window.ready)m.textContent='The 3D board could not load. Check your connection and that WebGL is on, then reload.'},true)</script>
+<script>addEventListener('error',e=>{if(e.target.closest?.('#splash'))return;const m=document.getElementById('msg');if(!window.ready){splash.end();m.textContent='The 3D board could not load. Check your connection and that WebGL is on, then reload.'}},true)</script>
 <script type="module">
 import * as T from 'three';
 const $=i=>document.getElementById(i);
+/* let the opening picture reach the screen before the heavy work begins */
+if(splash.on){await Promise.race([splash.seen,new Promise(f=>setTimeout(f,2500))]);await new Promise(f=>{setTimeout(f,120)})}
 
 /* ---------- Dimensions, in centimetres ---------- */
 const HALF=37, RP=2.225, PC=HALF-RP, RC=1.59, RS=2.065, HC=.8, HS=.95, FW=7.6, FH=1.9, FLOOR=-3.5;
@@ -653,6 +677,15 @@ function newMatch(){S={turn:0,brk:0,col:[0,1],left:[9,9],queen:'board',due:[0,0]
 
 const free=(x,z,r,me)=>pcs.every(p=>p===me||p.st!=='on'||p===striker&&me!==striker||Math.hypot(p.tw?p.tw.x-x:p.x-x,p.tw?p.tw.z-z:p.z-z)>=p.r+r+.01);
 function legal(x){const s=Math.sign(x)||1;x=Math.min(BX,Math.abs(x));const d=BX-x,g=CR+RS;if(d<g)x=d<g/2?BX:BX-g;return x*s}
+/* when a coin keeps the striker off the spot it was sent to, that coin gets a ring, and at a red circle the reason is given */
+let block=null,blockT=0,blockMsg='';
+function why(x){
+  const l=legal(x),c=free(l,BASE*side(),RS,striker)?null:pcs.filter(p=>p!==striker&&p.st==='on').sort((a,b)=>Math.hypot(a.x-l,a.z-BASE*side())-Math.hypot(b.x-l,b.z-BASE*side()))[0];
+  if(c!==block)aimD=true;block=c;clearTimeout(blockT);const off=()=>{block=null;aimD=true;if(blockMsg){if($('msg').textContent===WHY)say(blockMsg);blockMsg=''}};
+  if(!c){off();return}
+  if(Math.abs(l)===BX){if(!blockMsg){blockMsg=$('msg').textContent;say(WHY)}}
+  blockT=setTimeout(function q(){if(drag)blockT=setTimeout(q,900);else off()},2600)}
+const WHY='The ringed coin is too close. The striker must cover the whole red circle without touching a coin.';
 function place(x){ /* nearest legal, unoccupied spot; screen right is the player's right */
   const z=BASE*side();
   for(let d=0;d<44;d+=.1)for(const t of[x+d,x-d]){if(Math.abs(t)>BX+.001)continue;const l=legal(t);if(free(l,z,RS,striker)){striker.x=l;striker.z=z;dirty=true;return}}
@@ -1042,7 +1075,7 @@ gl.addEventListener('pointermove',e=>{const t=touch.get(e.pointerId);if(!t)retur
   if(tap){if(Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<7)return;tap=null;t.x=e.clientX;t.y=e.clientY;return}
   if(touch.size===2){const a=two();t.x=e.clientX;t.y=e.clientY;const b=two();let tw=b.t-a.t;tw=Math.atan2(Math.sin(tw),Math.cos(tw));orbit(-(b.x-a.x)*.006+tw,(b.y-a.y)*.005,a.d>20&&b.d>20?a.d/b.d:1)}
   else{const dx=e.clientX-t.x,dy=e.clientY-t.y;t.x=e.clientX;t.y=e.clientY;orbit(-dx*.006,dy*.005)}},true);
-const lift=e=>{touch.delete(e.pointerId);if(spin&&!touch.size){spin=false;const p=tap&&e.type==='pointerup'&&phase==='aim'&&pt(e);tap=null;if(p&&Math.abs(p.z-BASE*side())<4&&Math.abs(p.x)<26){aim=null;place(p.x);save()}orbitEnd()}};
+const lift=e=>{touch.delete(e.pointerId);if(spin&&!touch.size){spin=false;const p=tap&&e.type==='pointerup'&&phase==='aim'&&pt(e);tap=null;if(p&&Math.abs(p.z-BASE*side())<4&&Math.abs(p.x)<26){aim=null;place(p.x);why(p.x);save()}orbitEnd()}};
 gl.addEventListener('pointerup',lift,true);gl.addEventListener('pointercancel',lift,true);
 gl.addEventListener('contextmenu',e=>e.preventDefault());for(const g of['gesturestart','gesturechange'])addEventListener(g,e=>e.preventDefault(),{passive:false});
 gl.addEventListener('wheel',e=>{e.preventDefault();orbit(0,0,Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.0022));orbitEnd()},{passive:false});
@@ -1050,7 +1083,7 @@ gl.addEventListener('pointerdown',e=>{audio();if(spin)return;if(phase!=='aim'||d
 gl.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const p=pt(e);if(!p)return;const x=drag.x-p.x,z=drag.z-p.z;
   /* the first movement decides: along the baseline slides, toward the target pushes, away from it pulls back */
   if(!drag.mode&&Math.hypot(x,z)>1)drag.mode=Math.abs(x)>1.9*Math.abs(z)?'slide':-z*side()>0?'pull':'push';
-  if(drag.mode==='slide'){place(p.x+drag.off);$('pos').value=striker.x*flip()}
+  if(drag.mode==='slide'){place(p.x+drag.off);why(p.x+drag.off);$('pos').value=striker.x*flip()}
   else if(drag.mode==='pull')setAim(x,z,Math.hypot(x,z)/24);
   else if(drag.mode==='push'){const u=p.x-striker.x,v=p.z-striker.z,l=Math.hypot(u,v);if(l<RS+.8){aim=null;aimD=true}else setAim(u,v,(l-RS)/34)}});
 function setAim(x,z,pw){const l=Math.hypot(x,z);if(l<1.2){aim=null;aimD=true;return}x/=l;z/=l;const s=side();if(-z*s<.05){if(-z*s<-.3){aim=null;aimD=true;return}z=-s*.05;const k=Math.hypot(x,z);x/=k;z/=k}aim={x,z,p:Math.min(1,pw)};aimD=true}
@@ -1058,7 +1091,7 @@ addEventListener('pointerup',()=>{if(AC)audio()},true);
 const up=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(d.mode==='slide'){save();return}if(e.type==='pointercancel'){aim=null;aimD=true;return}
   if(aim)shoot()};
 gl.addEventListener('pointerup',up);gl.addEventListener('pointercancel',up);
-$('pos').oninput=e=>{if(phase!=='aim')return;aim=null;place(+e.target.value*flip())};
+$('pos').oninput=e=>{if(phase!=='aim')return;aim=null;place(+e.target.value*flip());why(+e.target.value*flip())};
 $('pos').onchange=()=>{$('pos').value=striker.x*flip();save()};
 addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]')||e.target.closest('button,input[type=text]'))return;
@@ -1122,8 +1155,8 @@ function start(d){
     if(S.over){S.over=false;Math.max(...S.score)>=25?newMatch():newBoard(1-S.brk)}
     else{begin(nm(S.turn)+' to shoot.');place(g.sx||0);hud()}
     az=azTo;resize();
-  }else{newMatch();fresh=true;say(HINT());$('bMenu').click()}
-  window.ready=true;requestAnimationFrame(frame);setTimeout(showObjs,900);
+  }else{newMatch();fresh=true;say(HINT());splash.gone.then(()=>$('bMenu').click())}
+  requestAnimationFrame(frame);setTimeout(()=>{window.ready=true},250);setTimeout(()=>showObjs().finally(()=>setTimeout(()=>{window.tableSet=true},350)),300);
 }
 
 /* ---------- Aiming guide ---------- */
@@ -1131,7 +1164,8 @@ const scr=(x,z,y=.1)=>{tmp.set(x,y,z).project(cam);return[(tmp.x+1)/2*W,(1-tmp.y
 function circ(x,z,r,y){ctx.beginPath();for(let i=0;i<=40;i++){const a=i/40*6.2832,q=scr(x+r*Math.cos(a),z+r*Math.sin(a),y);i?ctx.lineTo(...q):ctx.moveTo(...q)}}
 function seg(a,b,c,d){ctx.beginPath();ctx.moveTo(...scr(a,b));ctx.lineTo(...scr(c,d));ctx.stroke()}
 function drawAim(){
-  ctx.clearRect(0,0,W,H);if(rp||swap||phase!=='aim'&&phase!=='cpu'||!aim)return;const{x,z,p}=aim,sx=striker.x,sz=striker.z;
+  ctx.clearRect(0,0,W,H);if(!rp&&!swap&&phase==='aim'&&block&&block.st==='on'){ctx.lineWidth=2.5;ctx.strokeStyle='#ffd58a';ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=4;circ(block.x,block.z,block.r+.45,.1);ctx.stroke();ctx.shadowBlur=0}
+  if(rp||swap||phase!=='aim'&&phase!=='cpu'||!aim)return;const{x,z,p}=aim,sx=striker.x,sz=striker.z;
   let t=1e9,hit=null;for(const q of pcs){if(q.st!=='on'||q===striker)continue;const dx=q.x-sx,dz=q.z-sz,b=dx*x+dz*z,c=dx*dx+dz*dz-(q.r+RS)**2,D=b*b-c;if(b>0&&D>0){const u=b-Math.sqrt(D);if(u<t){t=u;hit=q}}}
   const L=HALF-RS,tx=x?((x>0?L:-L)-sx)/x:1e9,tz=z?((z>0?L:-L)-sz)/z:1e9,tw=Math.min(tx,tz);if(tw<t){t=tw;hit=null}
   ctx.lineCap='round';ctx.shadowColor='rgba(0,0,0,.75)';ctx.shadowBlur=4;
@@ -1153,7 +1187,7 @@ function frame(now){
   const raw=Math.min(.05,(now-prev)/1000||0);prev=now;beat+=(Math.min(raw,.034)-beat)*.08;clock+=raw;let dt=beat+(clock-beat)*.15;if(Math.abs(raw-beat)>beat*.6)dt=clock;dt=Math.max(0,Math.min(.05,dt));clock-=dt;
   if(wantRep&&phase!=='roll'&&!pcs.some(p=>p.tw)&&!document.querySelector('dialog[open]')){wantRep=false;startReplay()}
   if(rp){replayTick(dt);return}
-  if(phase==='cpu'&&!swap)cpuTick(dt);
+  if(phase==='cpu'&&!swap&&!splash.on)cpuTick(dt);
   if(phase==='roll'){dirty=true;acc+=dt;let mv=true;while(acc>=DT&&mv){mv=step();acc-=DT;rec.t+=DT;if(++rec.n%REC===0)sample()}if(!mv){acc=0;sample();shotDone();settle()}}
   if(slideG){let v=0,m=0;if(phase==='roll')for(const p of pcs)if(p.st==='on'){const q=Math.hypot(p.vx,p.vz);v+=q*q;m=Math.max(m,q)}v=Math.sqrt(v);slideG.gain.setTargetAtTime(opt.mute?0:Math.min(.17,v*.00042),AC.currentTime,.025);slideF.frequency.setTargetAtTime(700+m*9,AC.currentTime,.03);slideS.playbackRate.setTargetAtTime(.7+Math.min(.6,m*.0013),AC.currentTime,.03)}
   let tw=false;for(const p of pcs)if(p.tw){const w=p.tw;tw=dirty=true;w.t=Math.min(1,w.t+dt/.7);const e=ease(w.t);p.x=w.x0+(w.x-w.x0)*e;p.z=w.z0+(w.z-w.z0)*e;p.y=w.y0+(w.y-w.y0)*ease(Math.min(1,w.t*1.8))+Math.sin(Math.PI*w.t)*5;p.tilt=w.t0*(1-e);if(w.t>=1){p.x=w.x;p.z=w.z;p.y=w.y;p.tilt=0;p.tw=null;snd('set',.5,p.x)}}
