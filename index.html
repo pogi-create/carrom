@@ -53,6 +53,12 @@ footer{position:absolute;inset:auto 0 0;padding:0 16px 46px;display:grid;justify
 #msg{margin:0;text-align:center;font-size:16px;font-weight:600;text-shadow:0 1px 6px #000,0 0 2px #000;min-height:24px;text-wrap:balance}
 #place{display:grid;justify-items:center;width:min(300px,100%);pointer-events:auto;font-size:14px;color:var(--dim)}
 #place.off{opacity:.25;pointer-events:none}
+.vol{margin-top:8px}.vol output{float:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.vol input[type=range]{display:block;height:40px}
+.vol input::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,var(--gold) var(--v),rgba(210,162,90,.25) var(--v))!important}
+.vol input::-moz-range-track{height:3px;background:linear-gradient(90deg,var(--gold) var(--v),rgba(210,162,90,.25) var(--v))!important}
+.vol input::-webkit-slider-thumb{width:20px;height:20px;margin-top:-8.5px;background:linear-gradient(#ead296,var(--gold))!important}
+.vol input::-moz-range-thumb{width:20px;height:20px;background:linear-gradient(#ead296,var(--gold))!important}
 input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:grab}
 input[type=range]::-webkit-slider-runnable-track{height:2px;border-radius:1px;background:linear-gradient(90deg,transparent,rgba(247,234,210,.5) 12% 88%,transparent)}
 input[type=range]::-moz-range-track{height:2px;border-radius:1px;background:linear-gradient(90deg,transparent,rgba(247,234,210,.5) 12% 88%,transparent)}
@@ -115,7 +121,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.13</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.14</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready */
 {const el=document.getElementById('splash'),im=el.querySelector('img'),HOLD=3500,t0=performance.now();let shown=0,skip=false,done,tick=0;
@@ -156,8 +162,8 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl
   <label class="ck"><input type="checkbox" id="powder"> Board dusted with powder</label>
   <label class="ck"><input type="checkbox" id="objs"> More objects (faster devices)</label>
   <label class="ck"><input type="checkbox" id="slide"> Show a slider for the striker</label>
-  <label class="ck"><input type="checkbox" id="crowd"> Crowd in the hall</label>
   </div>
+  <div class="f vol"><label for="vFx">Game sounds<output id="oFx" for="vFx"></output><input type="range" id="vFx" min="0" max="150" step="5"></label><label for="vAud">Audience<output id="oAud" for="vAud"></output><input type="range" id="vAud" min="0" max="150" step="5"></label></div>
   <details name="help"><summary>How to shoot</summary>
   <ul><li>Slide the striker sideways with your finger, or tap the baseline. A slider can be switched on above.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. The first button switches the view; Table steps back to show everything around it. Pinch or scroll to zoom.</li><li>In full screen the buttons hide. Tap along the top edge to bring them back.</li><li>Let go by accident? Undo takes your last shot back, even while the pieces are moving. Against the computer, its reply is taken back too.</li><li>Replay shows the last shot that pocketed a coin, in slow motion. The strike that wins a board is replayed by itself.</li><li>Keyboard: arrows move and set power, A and D aim, space shoots, Q and E turn the board, R replays, U takes a shot back.</li></ul>
   </details><details name="help"><summary>Rules</summary>
@@ -994,7 +1000,7 @@ function audio(){
   try{AC=new(window.AudioContext||webkitAudioContext)()}catch{return}
   const ac=AC;AC.resume?.();
   const lim=AC.createDynamicsCompressor();lim.threshold.value=-9;lim.ratio.value=5;lim.attack.value=.002;lim.release.value=.09;
-  master=AC.createGain();master.gain.value=.72;{const hi=AC.createBiquadFilter(),lo=AC.createBiquadFilter();hi.type='highshelf';hi.frequency.value=2300;hi.gain.value=6;lo.type='lowshelf';lo.frequency.value=190;lo.gain.value=-5;master.connect(lo).connect(hi).connect(lim).connect(AC.destination)}
+  master=AC.createGain();master.gain.value=.72*FX();{const hi=AC.createBiquadFilter(),lo=AC.createBiquadFilter();hi.type='highshelf';hi.frequency.value=2300;hi.gain.value=6;lo.type='lowshelf';lo.frequency.value=190;lo.gain.value=-5;master.connect(lo).connect(hi).connect(lim).connect(AC.destination)}
   /* the room: a few early reflections, then a short soft tail */
   const sr=AC.sampleRate,ir=AC.createBuffer(2,sr*.5|0,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<d.length;i++){const t=i/sr;lp+=((Math.random()*2-1)-lp)*(.55*Math.exp(-t*5)+.06);d[i]=lp*Math.exp(-t*11)*(t<.012?0:.5)}for(const[t,g]of[[.0071,.5],[.0113,.38],[.0167,.33],[.0241,.24],[.0352,.17]])d[(t*(c?1.09:1)*sr)|0]+=g*(c?.9:1)}
   const cv=AC.createConvolver();cv.normalize=false;cv.buffer=ir;wet=AC.createGain();wet.gain.value=.20;wet.connect(cv).connect(master);
@@ -1052,7 +1058,9 @@ function react(done){
 /* one file: the murmur loops, the rest are single takes, all levelled alike */
 const HALLS={"bed":[0.5,26.0],"1":[[27.12,4.0],[31.24,4.6],[35.96,4.2]],"2":[[40.28,4.6],[45.0,3.0],[48.12,4.3]],"3":[[52.54,8.5],[61.16,9.0],[70.28,11.0],[81.4,11.0]],"4":[[92.52,14.0],[106.64,12.0]],"5":[[118.76,16.3]],"ooh":[[135.18,2.15],[137.45,1.9],[139.47,2.1]],"oh":[[141.69,2.0]],"shake":[[143.81,1.72],[145.65,1.45]],"sweep":[[147.22,1.3],[148.64,1.35],[150.11,1.4],[151.63,1.35],[153.1,1.5],[154.72,1.4]]},HV={1:.27,2:.36,3:.6,4:.74,5:1.25,'-1':.42,'-2':.55};
 let hallBuf,hallOut,hallIn,bedG,bedF,cheers=[],lastTake={};
-const crowded=()=>opt.crowd!==false&&!opt.mute&&!document.hidden;
+/* how loud each side of the sound is, set in the menu; 1 is the balance the game was mixed at */
+const FX=()=>opt.fx??1,AUD=()=>opt.aud??(opt.crowd===false?0:1);
+const crowded=()=>AUD()>0&&!opt.mute&&!document.hidden;
 function hallOpen(){ /* called once, when the sound starts */
   const ac=AC;hallOut=ac.createGain();hallOut.gain.value=0;hallOut.connect(ac.destination);
   /* a medium-sized hall with the crowd close by: a short, quiet echo that loses its brightness first */
@@ -1065,7 +1073,7 @@ function hallOpen(){ /* called once, when the sound starts */
 let excite=0,bedA=0,bedB=0;const HALLWET=.42;
 function hallTick(dt){
   excite=Math.max(0,excite-dt*.09);if(!bedG)return;const t=AC.currentTime,hush=rp?.35:S.queen==='pending'?.2:drag&&drag.mode!=='slide'||phase==='roll'?.42:1;
-  hallOut.gain.setTargetAtTime(crowded()?1:0,t,.25);
+  hallOut.gain.setTargetAtTime(crowded()?AUD():0,t,.12);
   /* smoothed twice, so every change starts as softly as it ends */
   const want=hush*(1+excite),k=1-Math.exp(-dt/(want<bedB?1.3:3));bedA+=(want-bedA)*k;bedB+=(bedA-bedB)*k;
   bedG.gain.setTargetAtTime(.16*bedB,t,.06);bedF.frequency.setTargetAtTime(700+2500*Math.min(1,bedB),t,.06)}
@@ -1218,15 +1226,22 @@ for(const n of['touchstart','touchmove'])gl.addEventListener(n,e=>e.cancelable&&
 gl.addEventListener('touchend',()=>audio());
 fsMode();
 $('bSnd').onclick=()=>{opt.mute=!opt.mute;audio();hud();keep()};
-$('bMenu').onclick=()=>{$('n0').value=names[0];$('n1').value=names[1];$('turnCam').checked=opt.turn;$('guide').checked=opt.guide;$('slide').checked=!!opt.slide;$('powder').checked=!!opt.powder;$('crowd').checked=opt.crowd!==false;$('objs').checked=wantObjs();$('who'+(opt.cpu?1:0)).checked=true;$('cpu'+(opt.cpu||opt.level||2)).checked=true;rivals();$('menu').showModal()};
+$('bMenu').onclick=()=>{$('n0').value=names[0];$('n1').value=names[1];$('turnCam').checked=opt.turn;$('guide').checked=opt.guide;$('slide').checked=!!opt.slide;$('powder').checked=!!opt.powder;levels();$('objs').checked=wantObjs();$('who'+(opt.cpu?1:0)).checked=true;$('cpu'+(opt.cpu||opt.level||2)).checked=true;rivals();$('menu').showModal()};
 const rival=()=>$('who1').checked?+document.querySelector('[name=cpu]:checked').value:0;
 const rivals=()=>{const v=rival()>0;$('lvl').hidden=!v;$('far').hidden=v;$('nl0').textContent=v?'Your name':'Near side';$('turnCam').disabled=v};
 for(const i of['who0','who1'])$(i).onchange=rivals;
 $('bClose').onclick=()=>$('menu').close();
-$('menu').onclose=()=>{const was=opt.cpu;opt.cpu=rival();if(opt.cpu)opt.level=opt.cpu;for(const i of opt.cpu?[0]:[0,1])names[i]=$('n'+i).value.trim()||'Player '+(i+1);opt.turn=$('turnCam').checked;opt.guide=$('guide').checked;opt.slide=$('slide').checked;opt.powder=$('powder').checked;opt.crowd=$('crowd').checked;dusted();if($('objs').checked!==wantObjs()){opt.objs=$('objs').checked;showObjs()}azTo=turned()?Math.PI:0;
+$('menu').onclose=()=>{const was=opt.cpu;opt.cpu=rival();if(opt.cpu)opt.level=opt.cpu;for(const i of opt.cpu?[0]:[0,1])names[i]=$('n'+i).value.trim()||'Player '+(i+1);opt.turn=$('turnCam').checked;opt.guide=$('guide').checked;opt.slide=$('slide').checked;opt.powder=$('powder').checked;dusted();if($('objs').checked!==wantObjs()){opt.objs=$('objs').checked;showObjs()}azTo=turned()?Math.PI:0;
   if(was!==opt.cpu&&S.turn===1&&(phase==='aim'||phase==='cpu'))begin(nm(1)+' to shoot.');
   else if(fresh)say(HINT());else if(phase==='aim')say(nm(S.turn)+' to shoot.');
   fresh=false;hud();if(phase==='aim'||phase==='cpu')save();else keep();dirty=true};
+/* the two volume sliders act at once, and let you hear a sample when released */
+function levels(){for(const[k,v]of[['Fx',FX()],['Aud',AUD()]]){const e=$('v'+k),n=Math.round(v*100);e.value=n;e.style.setProperty('--v',n/1.5+'%');$('o'+k).textContent=n?n+'%':'Off'}}
+let sampleT;
+for(const[k,o]of[['vFx','fx'],['vAud','aud']]){
+  $(k).oninput=()=>{opt[o]=$(k).value/100;if(o==='aud')delete opt.crowd;if(opt.mute){opt.mute=false;hud()}audio();levels();if(master)master.gain.setTargetAtTime(.72*FX(),AC.currentTime,.03)};
+  $(k).onchange=()=>{keep();clearTimeout(sampleT);if(o==='fx'){snd('hit',.55,0);sampleT=setTimeout(()=>snd('net',.4,.0),420)}else if(hallBuf&&AUD()){hallQuiet(.15);take(3,HV[3],.1);sampleT=setTimeout(()=>hallQuiet(.7),2600)}}}
+levels();
 $('ver').textContent=document.querySelector('.ver').textContent;
 $('bNew').onclick=()=>{$('menu').close();ending=null;newMatch()};
 
