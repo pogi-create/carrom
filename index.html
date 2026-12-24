@@ -38,6 +38,7 @@ nav button:hover,nav button:active{background:none;color:#fff}
 nav,#place{transition:opacity .45s,transform .45s,visibility .45s}
 /* full screen: nothing but the game until the top edge is tapped */
 body.fs nav{position:fixed;flex-direction:row;inset:calc(12px + env(safe-area-inset-top)) auto auto 50%;transform:translate(-50%,0)}
+body.fs #p1{grid-column-end:-1}
 body.fs:not(.ctl) nav,body.fs:not(.ctl) #place{opacity:0;visibility:hidden;pointer-events:none}
 body.fs:not(.ctl) nav{transform:translate(-50%,-14px)}
 button{font:600 16px/1 Mukta,system-ui,sans-serif;color:var(--ink);background:rgba(28,17,13,.82);border:1px solid rgba(247,234,210,.28);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
@@ -58,7 +59,7 @@ dialog{color:var(--ink);background:#21130f;border:1px solid rgba(247,234,210,.25
 dialog::backdrop{background:rgba(5,2,1,.6)}
 dialog h1{font:400 34px/1.05 "Rozha One",Georgia,serif;margin:0 0 10px}
 dialog h3{margin:16px 0 4px;font-size:17px}
-dialog p{margin:0 0 10px}dialog ul{margin:0;padding-left:20px}dialog li{margin:4px 0}
+dialog p{margin:0 0 10px}dialog ul,dialog ol{margin:0;padding-left:20px}dialog li{margin:4px 0}
 .f{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 label{font-size:14px;color:var(--dim);display:block}
 input[type=text]{width:100%;height:44px;font:16px Mukta,sans-serif;color:var(--ink);background:#120a08;border:1px solid rgba(247,234,210,.3);border-radius:8px;padding:0 12px;margin-top:4px}
@@ -123,6 +124,11 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl
   <li>Clear your colour to win the board: one point per coin your opponent has left, plus 3 if you covered the queen and had fewer than 22 points. First to 25 wins.</li></ul>
   <div class="acts"><button class="go" id="bClose">Play</button><button id="bNew">Start a new match</button></div>
 </dialog>
+<dialog id="app"><h1>Full screen on iPad</h1>
+  <p>The buttons are tucked away now. Tap the top edge of the board to bring them back.</p>
+  <p id="appHow">Safari closes its own full screen whenever you swipe down, and a web page can’t stop that. The game fills the whole screen, for good, when it runs from its own icon:</p>
+  <ol id="appDo"><li>In Safari, tap Share, then Add to Home Screen. It may be under More.</li><li>Leave “Open as Web App” switched on, then tap Add.</li><li>Open Carrom from the new icon. If you had an older icon that opens Safari, delete that one.</li></ol>
+  <div class="acts"><button class="go" id="appOk">Play</button></div></dialog>
 <dialog id="over2"><h1 id="wT"></h1><p id="wP"></p><div class="acts"><button class="go" id="bNext">Next board</button></div></dialog>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
@@ -1004,7 +1010,9 @@ $('bView').onclick=()=>{if(turnedBy()){home={a:orb.a,e:orb.e,z:orb.z,t:0};return
 /* In full screen the controls slip away; a tap along the top edge brings them back */
 let ctlT=0;const alone=navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
 function controls(on,ms=6000){clearTimeout(ctlT);document.body.classList.toggle('ctl',on);if(on)ctlT=setTimeout(()=>document.querySelector('dialog[open]')||document.querySelector('nav :focus-visible,#place :focus-visible')?controls(true):controls(false),ms)}
-function fsMode(){document.body.classList.toggle('fs',!!(alone||fsOn()));controls(true,4500)}
+function fsMode(){document.body.classList.toggle('fs',!!(alone||calmFs||fsOn()));controls(true,4500)}
+/* iPad browsers drop their full screen mode on any downward swipe, which this game is full of, so there the game never uses it: the page clears its own controls instead, and the Home Screen icon gives the true full screen */
+const touchApple=/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;let calmFs=false;
 let press=null;
 gl.addEventListener('pointerdown',e=>{press=touch.size===1?{x:e.clientX,y:e.clientY,on:document.body.classList.contains('ctl')}:null;if(press&&press.on&&e.clientY>120)controls(false)});
 gl.addEventListener('pointerup',e=>{const q=press;press=null;if(!q||Math.hypot(e.clientX-q.x,e.clientY-q.y)>10)return;const top=Math.max(96,H*.13);if(q.y<top)controls(!q.on)});
@@ -1012,8 +1020,12 @@ for(const q of['nav','#place'])for(const n of['pointerdown','input','focusin'])d
 addEventListener('keydown',e=>{if(e.key==='Tab')controls(true)});
 /* full screen where the browser offers it (iPad and computers; iPhones do not) */
 const root=document.documentElement,fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
-$('bFull').hidden=alone||!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
-$('bFull').onclick=async()=>{try{await(fsOn()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(root.requestFullscreen||root.webkitRequestFullscreen).call(root,{navigationUI:'hide'}))}catch{$('bFull').hidden=true;$('msg').textContent='Full screen isn’t allowed here. Try opening the game in Safari.'}};
+$('bFull').hidden=alone||!touchApple&&!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+if(window.top!==window){$('appDo').hidden=true;$('appHow').textContent='The browser’s own bars stay visible here. For a true full screen, play Carrom from its Home Screen icon.'}
+$('appOk').onclick=()=>{$('app').close();controls(true,2500)};
+$('bFull').onclick=async()=>{
+  if(touchApple){calmFs=!calmFs;$('bFull').textContent=calmFs?'Exit full screen':'Full screen';fsMode();resize();if(calmFs)$('app').showModal();return}
+  try{await(fsOn()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(root.requestFullscreen||root.webkitRequestFullscreen).call(root,{navigationUI:'hide'}))}catch{$('bFull').hidden=true;$('msg').textContent='Full screen isn’t allowed here. Try opening the game in Safari.'}};
 for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{$('bFull').textContent=fsOn()?'Exit full screen':'Full screen';fsMode();resize();setTimeout(resize,350)});
 /* keep the browser's own gestures away from the board */
 for(const n of['touchstart','touchmove'])gl.addEventListener(n,e=>e.cancelable&&e.preventDefault(),{passive:false});
