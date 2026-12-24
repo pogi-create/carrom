@@ -1250,19 +1250,19 @@ function startReplay(){
     const hero=falls.length?falls[falls.length-1][1]:-1,sk=pcs.indexOf(striker);
     let wake=0;if(hero>=0){const a=g.f[0];wake=Math.max(0,g.f.findIndex(q=>Math.hypot(q[hero*6]-a[hero*6],q[hero*6+1]-a[hero*6+1])>.15))*dt}
     const len=(g.f.length-1)*dt,end=Math.min(len,falls.length?falls[falls.length-1][0]+.75:(hit?hit[0]:0)+1.7);
-    aim=null;rp={g,t:0,e:0,keys,hero,sk,wake,end,x:0,z:0,A:0,E:0,Z:0,first:true,lead:.45};rateK=.52;document.body.classList.add('rep');$('veil').classList.remove('on')},calm?0:240)}
+    aim=null;rp={g,t:0,c:0,sp:Math.max(.11,Math.min(.2,end/11)),e:0,keys,hero,sk,wake,end,x:0,z:0,A:0,E:0,Z:0,first:true,lead:.45};rateK=.52;document.body.classList.add('rep');$('veil').classList.remove('on')},calm?0:240)}
 function stopReplay(){if(!rp||rp.out)return;rp.out=true;$('veil').classList.add('on');
   setTimeout(()=>{rp=null;rateK=1;$('rtag').textContent='Slow motion. '+SKIP;document.body.classList.remove('rep');$('veil').classList.remove('on');dirty=true;moving=0;hud()},calm?0:240)}
 function replayTick(dt){
-  const h=DT*REC,F=rp.g.f;let d=9;for(const k of rp.keys)d=Math.min(d,rp.t<k?k-rp.t:(rp.t-k)*1.4);
-  /* slowest around the strike and the pocket */
-  const sp=mixf(.07,.28,sstep(.03,.26,d));rp.first||(rp.lead>0?rp.lead-=dt:rp.t=Math.min(rp.end,rp.t+dt*sp));
+  const h=DT*REC,F=rp.g.f,sp=rp.sp;
+  /* one unchanging speed from the first frame to the last, through the fade as well; only longer shots run a little quicker as a whole */
+  if(!rp.first){rp.c+=dt*sp;rp.lead>0?rp.lead-=dt:rp.t+=dt*sp}
   while(rp.e<rp.g.ev.length&&rp.g.ev[rp.e][0]<=rp.t&&!rp.out){const e=rp.g.ev[rp.e++];if(rp.lead<=0)snd(e[1],e[2],e[3]);else{rp.e--;break}}
   const k=Math.min(F.length-1,rp.t/h),i=Math.min(F.length-2,k|0),u=k-i,a=F[Math.max(0,i)],b=F[Math.max(0,i)+1]||a,at=(n,j)=>mixf(a[n*6+j],b[n*6+j],u);
   /* the camera follows the striker, then the coin it sends home */
   const w=rp.hero<0?0:sstep(rp.wake-.06,rp.wake+.12,rp.t),lim=v=>Math.max(-24,Math.min(24,v)),x=lim(mixf(at(rp.sk,0),rp.hero<0?0:at(rp.hero,0),w)),z=lim(mixf(at(rp.sk,1),rp.hero<0?0:at(rp.hero,1),w)),q=rp.first?1:1-Math.exp(-dt*2.6);
   const fq=rp.first?1:1-Math.exp(-dt*9),cx=mixf(at(rp.sk,0),rp.hero<0?0:at(rp.hero,0),w),cz=mixf(at(rp.sk,1),rp.hero<0?0:at(rp.hero,1),w);if(rp.first){rp.fx=cx;rp.fz=cz}rp.fx+=(cx-rp.fx)*fq;rp.fz+=(cz-rp.fz)*fq;
-  rp.x+=(x*.8-rp.x)*q;rp.z+=(z*.8-rp.z)*q;const pr=rp.t/Math.max(.01,rp.end);
+  rp.x+=(x*.8-rp.x)*q;rp.z+=(z*.8-rp.z)*q;const pr=rp.c/Math.max(.01,rp.end);
   if(calm){rp.x=rp.z=0;rp.A=rp.g.az;rp.E=elev;rp.Z=fitS.d}else if(rp.base=fitS.d*(view===3?.62:1)){rp.A=rp.g.az+mixf(-.26,.20,pr);rp.E=mixf(.66,.56,pr);rp.Z=rp.base*mixf(.62,.50,pr)}
   rp.first=false;
   const keep=pcs.map(p=>[p.x,p.z,p.y,p.a,p.tilt,p.ta,p.vx,p.vz,p.st]);
