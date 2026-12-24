@@ -1046,28 +1046,34 @@ function react(done){
   if(done)hall.run=!foul&&sunk.includes(m)?hall.run+1:0;
   if(l<0?hall.at>=0&&(l===-2||!hall.at):l>hall.at){hall.at=l;ovate(l)}}
 /* one file: the murmur loops, the rest are single takes, all levelled alike */
-const HALLS={"bed":[0.5,26.0],"1":[[27.12,5.4],[32.64,5.2]],"2":[[37.96,5.5],[43.58,6.0]],"3":[[49.7,8.5],[58.32,8.0]],"4":[[66.44,10.5],[77.06,9.0]],"5":[[86.18,15.8]],"ooh":[[102.1,2.0],[104.22,1.7],[106.04,1.9]],"oh":[[108.06,1.75]]},HV={1:.34,2:.46,3:.6,4:.76,5:1.25,'-1':.5,'-2':.62};
-let hallBuf,hallOut,bedG,bedF,cheers=[],lastTake={};
+const HALLS={"bed":[0.5,26.0],"1":[[27.12,5.664],[32.904,5.9]],"2":[[38.924,8.5],[47.544,9.0]],"3":[[56.664,11.0],[67.784,11.0]],"4":[[78.904,14.0],[93.024,12.0]],"5":[[105.144,16.3]],"ooh":[[121.564,2.15],[123.834,1.9],[125.854,2.1]],"oh":[[128.074,2.0]]},HV={1:.34,2:.46,3:.6,4:.76,5:1.25,'-1':.5,'-2':.62};
+let hallBuf,hallOut,hallIn,bedG,bedF,cheers=[],lastTake={};
 const crowded=()=>opt.crowd!==false&&!opt.mute&&!document.hidden;
 function hallOpen(){ /* called once, when the sound starts */
   const ac=AC;hallOut=ac.createGain();hallOut.gain.value=0;hallOut.connect(ac.destination);
+  /* the crowd sits in a big room: its echo starts a moment later, loses its brightness first and rings on for about two seconds */
+  const sr=ac.sampleRate,ir=ac.createBuffer(2,sr*2.8|0,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let a=0,b=0;for(let i=sr*.024|0;i<d.length;i++){const t=i/sr,k=.5*Math.exp(-t*1.7)+.05;a+=((Math.random()*2-1)-a)*k;b+=(a-b)*.012;d[i]=(a-b)/Math.sqrt(k)*Math.exp(-t*3.3)*Math.min(1,(t-.024)*30)}}
+  const cv=ac.createConvolver(),dry=ac.createGain(),rv=ac.createGain();cv.buffer=ir;dry.gain.value=.72;rv.gain.value=HALLWET;hallIn=ac.createGain();hallIn.connect(dry).connect(hallOut);hallIn.connect(cv).connect(rv).connect(hallOut);
   fetch('assets/crowd.mp3').then(q=>q.arrayBuffer()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(b=>{hallBuf=b;
-    const s=ac.createBufferSource(),[a,n]=HALLS.bed;s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=a+n;bedF=ac.createBiquadFilter();bedF.type='lowpass';bedF.frequency.value=3200;bedG=ac.createGain();bedG.gain.value=.16;
-    s.connect(bedF).connect(bedG).connect(hallOut);s.start(0,a+Math.random()*n)}).catch(()=>{})}
-/* called every frame: the murmur drops while a shot is lined up or running, and swells after a good one */
-let excite=0;
+    const s=ac.createBufferSource(),[a,n]=HALLS.bed;s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=a+n;bedF=ac.createBiquadFilter();bedF.type='lowpass';bedF.frequency.value=3200;bedG=ac.createGain();bedG.gain.value=0;
+    s.connect(bedF).connect(bedG).connect(hallIn);s.start(0,a+Math.random()*n)}).catch(()=>{})}
+/* called every frame: the murmur sinks over about five seconds while a shot is lined up or running, and takes about twelve to come back; it swells after a good one */
+let excite=0,bedA=0,bedB=0;const HALLWET=1.1;
 function hallTick(dt){
   excite=Math.max(0,excite-dt*.09);if(!bedG)return;const t=AC.currentTime,hush=rp?.35:drag&&drag.mode!=='slide'||phase==='roll'?.42:1;
-  hallOut.gain.setTargetAtTime(crowded()?1:0,t,.25);bedG.gain.setTargetAtTime(.16*hush*(1+excite),t,hush<1?.35:1.1);bedF.frequency.setTargetAtTime(rp?700:hush<1?1500:3200,t,.4)}
-function hallQuiet(d=.4){if(AC)for(const c of cheers){c.g.gain.cancelScheduledValues(AC.currentTime);c.g.gain.setTargetAtTime(0,AC.currentTime,d)}cheers=[]}
+  hallOut.gain.setTargetAtTime(crowded()?1:0,t,.25);
+  /* smoothed twice, so every change starts as softly as it ends */
+  const want=hush*(1+excite),k=1-Math.exp(-dt/(want<bedB?1.3:3));bedA+=(want-bedA)*k;bedB+=(bedA-bedB)*k;
+  bedG.gain.setTargetAtTime(.16*bedB,t,.06);bedF.frequency.setTargetAtTime(700+2500*Math.min(1,bedB),t,.06)}
+function hallQuiet(d=.8){if(AC)for(const c of cheers){c.g.gain.cancelScheduledValues(AC.currentTime);c.g.gain.setTargetAtTime(0,AC.currentTime,d)}cheers=[]}
 function take(k,vol,when=0){
   const set=HALLS[k];let i=Math.random()*set.length|0;if(i===lastTake[k]&&set.length>1)i=(i+1)%set.length;lastTake[k]=i;
   const s=AC.createBufferSource(),g=AC.createGain(),[a,n]=set[i],c={s,g};s.buffer=hallBuf;s.playbackRate.value=.97+Math.random()*.06;g.gain.value=vol*(.9+Math.random()*.2);
-  s.connect(g).connect(hallOut);s.start(AC.currentTime+when,a,n);cheers.push(c);s.onended=()=>{cheers=cheers.filter(q=>q!==c)}}
+  s.connect(g).connect(hallIn);s.start(AC.currentTime+when,a,n);cheers.push(c);s.onended=()=>{cheers=cheers.filter(q=>q!==c)}}
 function ovate(l){
   if(l>0)excite=Math.max(excite,l*.16);if(!hallBuf||!crowded())return;const v=HV[l],w=.12+Math.random()*.14;
-  if(l<0){hallQuiet(.25);take(l===-1?'ooh':'oh',v,w*.5);return}
-  hallQuiet(.5);take(l,v,w);if(l===5)take(4,.75,w+.3)}
+  if(l<0){hallQuiet(.6);take(l===-1?'ooh':'oh',v,w*.5);return}
+  hallQuiet(1.3);take(l,v,w);if(l===5)take(4,.75,w+.3)}
 
 /* ---------- Camera ---------- */
 /* ---------- Camera lens ----------
