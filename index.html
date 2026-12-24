@@ -25,14 +25,15 @@ header{position:absolute;inset:0 0 auto;display:grid;grid-template-columns:1fr a
 .pl.on{opacity:1}
 .pl h2{margin:0;font-size:15px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pl.on h2::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:8px;vertical-align:2px}
-.pl b{font:600 36px/1.1 Montserrat,system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pl b{font:600 36px/1.1 Montserrat,system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;flex:none}
 .row{display:flex;gap:10px;align-items:center}
 .r{text-align:right}.r .row{flex-direction:row-reverse}
-.pips{display:flex;flex-wrap:wrap;gap:3px;max-width:122px}
+.pips{display:flex;flex-wrap:wrap;gap:2px;max-width:180px}
 .r .pips{justify-content:flex-end}
-.pips i{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),0 0 0 1px rgba(247,234,210,.35)}
-.pips .w{background:#ecd3a2}.pips .k{background:#0d0807;box-shadow:0 0 0 1.5px #cdb48a}.pips .q{background:#d22a22}
-.pips .gone{background:none;box-shadow:inset 0 0 0 1px rgba(247,234,210,.35)}
+/* the score's coins are pictures of the game's own pieces: white, black, queen */
+.pips i{width:16px;height:16px;border-radius:50%;background:url(assets/coins.png) 0 0/48px 16px;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.6))}
+.pips .k{background-position:-16px 0}.pips .q{background-position:-32px 0}
+.pips .gone{background:rgba(10,5,3,.34);filter:none;transform:scale(.8);box-shadow:inset 0 1px 2px rgba(0,0,0,.6),0 0 0 1px rgba(247,234,210,.2)}
 /* one quiet strip of text controls */
 nav{display:flex;pointer-events:auto;background:rgba(38,18,11,.64);border:1px solid rgba(247,234,210,.13);border-radius:22px;padding:0 8px;box-shadow:0 6px 24px rgba(0,0,0,.28)}
 nav button{background:none;border:0;border-radius:18px;font-weight:500;font-size:14px;letter-spacing:0;color:rgba(247,234,210,.82);padding:0 13px;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.6);transition:color .2s}
@@ -96,7 +97,8 @@ body::before{top:0;transform:translateY(-101%)}body::after{bottom:0;transform:tr
 #rtag{position:fixed;z-index:3;left:0;right:0;bottom:calc(9vh + 14px);margin:0;text-align:center;font-style:italic;font-weight:500;font-size:14px;color:rgba(247,234,210,.75);text-shadow:0 1px 5px #000;opacity:0;pointer-events:none;transition:opacity .5s}body.rep #rtag{opacity:1}
 @media(prefers-reduced-motion:reduce){nav,#place{transition:none}}
 @media(max-width:440px){nav{padding:0 3px}nav button{padding:0 6px!important;font-size:12px!important}}
-@media(max-width:760px){header{grid-template-columns:1fr 1fr}nav{grid-row:2;grid-column:1/-1;justify-self:center}nav button{padding:0 11px;font-size:13px}body.fs nav{top:calc(70px + env(safe-area-inset-top))}.pips{max-width:96px}.pl b{font-size:30px}}
+@media(max-width:900px){.pips{max-width:90px}}
+@media(max-width:760px){header{grid-template-columns:1fr 1fr}nav{grid-row:2;grid-column:1/-1;justify-self:center}nav button{padding:0 11px;font-size:13px}body.fs nav{top:calc(70px + env(safe-area-inset-top))}.pl b{font-size:30px}}
 /* the opening picture: drifts closer at one steady pace, which carries on unchanged while it dissolves into the board */
 #splash{position:fixed;inset:0;z-index:60;overflow:hidden;background:linear-gradient(#17110d,#17110d 45%,#0a1129 70%,#070b1a);user-select:none;-webkit-user-select:none;touch-action:none}
 #splash img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 45%;animation:drift 30s linear both;will-change:transform}
