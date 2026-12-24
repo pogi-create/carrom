@@ -688,7 +688,7 @@ function rack(){
   const by=[pcs.slice(0,9),pcs.slice(9,18),[pcs[18]]],k=[0,0,0];
   for(const[x,z,c]of spots)Object.assign(by[c][k[c]++],{x,z,y:0,vx:0,vz:0,w:0,st:'on',tilt:0,tw:null});
 }
-function newBoard(breaker){wantRep=false;past.length=0;dustSeed=Math.random()*1e9|0;dusted();S.turn=breaker;S.brk=breaker;S.col=breaker?[1,0]:[0,1];S.left=[9,9];S.queen='board';S.due=[0,0];rack();begin(nm(breaker)+' to break with white.')}
+function newBoard(breaker){wantRep=false;past.length=0;dustSeed=Math.random()*1e9|0;dusted();S.turn=breaker;S.brk=breaker;S.col=breaker?[1,0]:[0,1];S.left=[9,9];S.queen='board';S.due=[0,0];rack();powderUp();begin(nm(breaker)+' to break with white.')}
 function newMatch(){S={turn:0,brk:0,col:[0,1],left:[9,9],queen:'board',due:[0,0],score:[0,0]};newBoard(0)}
 
 const free=(x,z,r,me)=>pcs.every(p=>p===me||p.st!=='on'||p===striker&&me!==striker||Math.hypot(p.tw?p.tw.x-x:p.x-x,p.tw?p.tw.z-z:p.z-z)>=p.r+r+.01);
@@ -817,7 +817,7 @@ function fallStep(p){
   /* wood on wood is dull: tumbling dies quickly */
   const sp=Math.hypot(...w),dr=(1-1.2*DT)*(sp>42?42/sp:1);for(let i=0;i<3;i++)w[i]*=dr;
   const held=net||f.held;f.held=0;
-  if(held){if(net){/* the bag cradles it flat */const s=m[4]>-.2?70:-70;w[0]+=m[7]*s*DT*-1;w[2]+=m[1]*s*DT}const k=1-(9+Math.min(30,f.t>.25?(f.t-.25)*60:0))*DT;for(let i=0;i<3;i++){v[i]*=k;w[i]*=k}if(net&&!f.net){f.net=1;snd('net',Math.min(1,.25-v[1]/160),c[0])}}
+  if(held){if(net){/* the bag cradles it flat */const s=m[4]>-.2?70:-70;w[0]+=m[7]*s*DT*-1;w[2]+=m[1]*s*DT}const k=1-(9+Math.min(30,f.t>.25?(f.t-.25)*60:0))*DT;for(let i=0;i<3;i++){v[i]*=k;w[i]*=k}if(net&&!f.net){f.net=1;snd('net',Math.min(1,.25-v[1]/160),c[0]);if(pcs.some(o=>o!==p&&o.st==='in'&&mates(o,p)))snd('clink',Math.min(.5,.22-v[1]/300),c[0])}}
   if(bang>14&&f.t-f.snd>.03){snd(f.snd?'click':'drop',f.snd?Math.min(.35,bang/260):Math.min(.9,.35+bang/200),c[0]);f.snd=f.t}
   /* hand position and attitude back to the renderer */
   p.x=c[0]-m[1]*h/2;p.y=c[1]-m[4]*h/2;p.z=c[2]-m[7]*h/2;p.vx=v[0];p.vz=v[2];
@@ -920,7 +920,7 @@ function shoot(){
   if(phase!=='aim'&&phase!=='cpu'||!aim||aim.p<.03)return;
   if(phase==='aim')remember();
   const v=35+(MAXV-35)*aim.p**1.35;striker.vx=aim.x*v;striker.vz=aim.z*v;striker.w=0;
-  aim=null;phase='roll';hallShot();newRec();say('');hud();snd('flick',v/MAXV,striker.x);
+  aim=null;phase='roll';hallShot();prepStop();newRec();say('');hud();snd('flick',v/MAXV,striker.x);
 }
 
 /*CPU-START*/
@@ -1020,21 +1020,22 @@ function snd(k,v,x=0){
   else if(k==='wall'){play('wall',a*.85,.95,900+5000*v,p);play('click',a*.22,.8,b*.6,p)}
   else if(k==='drop'){play('wall',.38,1.25,3000,p);play('click',.20,.85,5000,p,.012);play('rattle',.07,.95,3200,p,.05)}
   else if(k==='net'){play('net',.30,.8,2600,p);play('body',.13,.8,1500,p,.015)}
+  else if(k==='clink'){play('click',a*.30,1.22,4200,p,.02);play('tick',a*.10,.8,3800,p,.075)}
   else if(k==='flick'){play('click',.10+.22*a,.7,1600+3500*v,p);play('body',.10+.25*a,.75,1400,p)}
   else if(k==='set'){play('click',.05,.9,2600,p);play('wall',.05,1.4,1400,p)}
 }
 
 /* ---------- The hall ----------
    Spectators murmur, hush while a shot is being lined up, and answer each shot by its worth:
-   1 a few hands, 2 applause, 3 warm applause, 4 cheers, 5 ovation; -1 a sigh for a near thing, -2 a groan for a foul. */
+   1 a low murmur, 2 a gasp of praise, 3 applause, 4 cheers, 5 ovation; -1 a sigh for a near thing, -2 a groan for a foul. */
 /*CROWD-START*/
 function worth(s,sunk,foul,x={}){ /* x: banked, far, near, run, done */
   if(foul)return -2;
   const q=JSON.parse(JSON.stringify(s)),j=judge(q,sunk,false),me=s.turn,own=sunk.filter(c=>c===s.col[me]).length;
   if(j.win===me)return 5;if(j.win>=0)return 3;
-  if(q.queen===me&&s.queen!==me)return own>1||x.banked?5:4;
-  let l=own?[0,1,3,4][Math.min(3,own)]+(x.banked?1:0)+(x.far?1:0)+(x.run>2?1:0):0;
-  if(q.queen==='pending'&&sunk.includes(2))l=Math.max(l,2);
+  if(q.queen===me&&s.queen!==me)return own>1||x.banked?4:3; /* the cover breaks the silence */
+  let l=own?[0,1,2,3][Math.min(3,own)]+(x.banked?1:0)+(x.far?1:0)+(x.run>2?1:0):0;
+  if(q.queen==='pending'&&sunk.includes(2))return 0; /* everyone holds their breath for the cover */
   if(!l&&x.done&&(x.near||s.queen==='pending'))return -1;
   return Math.min(4,l)}
 /*CROWD-END*/
@@ -1048,21 +1049,21 @@ function react(done){
   if(done)hall.run=!foul&&sunk.includes(m)?hall.run+1:0;
   if(l<0?hall.at>=0&&(l===-2||!hall.at):l>hall.at){hall.at=l;ovate(l)}}
 /* one file: the murmur loops, the rest are single takes, all levelled alike */
-const HALLS={"bed":[0.5,26.0],"1":[[27.12,5.664],[32.904,5.9]],"2":[[38.924,8.5],[47.544,9.0]],"3":[[56.664,11.0],[67.784,11.0]],"4":[[78.904,14.0],[93.024,12.0]],"5":[[105.144,16.3]],"ooh":[[121.564,2.15],[123.834,1.9],[125.854,2.1]],"oh":[[128.074,2.0]]},HV={1:.34,2:.46,3:.6,4:.76,5:1.25,'-1':.5,'-2':.62};
+const HALLS={"bed":[0.5,26.0],"1":[[27.12,4.0],[31.24,4.6],[35.96,4.2]],"2":[[40.28,4.6],[45.0,3.0],[48.12,4.3]],"3":[[52.54,8.5],[61.16,9.0],[70.28,11.0],[81.4,11.0]],"4":[[92.52,14.0],[106.64,12.0]],"5":[[118.76,16.3]],"ooh":[[135.18,2.15],[137.45,1.9],[139.47,2.1]],"oh":[[141.69,2.0]],"shake":[[143.81,1.72],[145.65,1.45]],"sweep":[[147.22,1.3],[148.64,1.35],[150.11,1.4],[151.63,1.35],[153.1,1.5],[154.72,1.4]]},HV={1:.27,2:.36,3:.6,4:.74,5:1.25,'-1':.42,'-2':.55};
 let hallBuf,hallOut,hallIn,bedG,bedF,cheers=[],lastTake={};
 const crowded=()=>opt.crowd!==false&&!opt.mute&&!document.hidden;
 function hallOpen(){ /* called once, when the sound starts */
   const ac=AC;hallOut=ac.createGain();hallOut.gain.value=0;hallOut.connect(ac.destination);
-  /* the crowd sits in a big room: its echo starts a moment later, loses its brightness first and rings on for about two seconds */
-  const sr=ac.sampleRate,ir=ac.createBuffer(2,sr*2.8|0,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let a=0,b=0;for(let i=sr*.024|0;i<d.length;i++){const t=i/sr,k=.5*Math.exp(-t*1.7)+.05;a+=((Math.random()*2-1)-a)*k;b+=(a-b)*.012;d[i]=(a-b)/Math.sqrt(k)*Math.exp(-t*3.3)*Math.min(1,(t-.024)*30)}}
-  const cv=ac.createConvolver(),dry=ac.createGain(),rv=ac.createGain();cv.buffer=ir;dry.gain.value=.72;rv.gain.value=HALLWET;hallIn=ac.createGain();hallIn.connect(dry).connect(hallOut);hallIn.connect(cv).connect(rv).connect(hallOut);
+  /* a medium-sized hall with the crowd close by: a short, quiet echo that loses its brightness first */
+  const sr=ac.sampleRate,ir=ac.createBuffer(2,sr*1.3|0,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let a=0,b=0;for(let i=sr*.012|0;i<d.length;i++){const t=i/sr,k=.5*Math.exp(-t*1.7)+.05;a+=((Math.random()*2-1)-a)*k;b+=(a-b)*.012;d[i]=(a-b)/Math.sqrt(k)*Math.exp(-t*6.4)*Math.min(1,(t-.012)*60)}}
+  const cv=ac.createConvolver(),dry=ac.createGain(),rv=ac.createGain();cv.buffer=ir;dry.gain.value=.9;rv.gain.value=HALLWET;hallIn=ac.createGain();hallIn.connect(dry).connect(hallOut);hallIn.connect(cv).connect(rv).connect(hallOut);
   fetch('assets/crowd.mp3').then(q=>q.arrayBuffer()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(b=>{hallBuf=b;
     const s=ac.createBufferSource(),[a,n]=HALLS.bed;s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=a+n;bedF=ac.createBiquadFilter();bedF.type='lowpass';bedF.frequency.value=3200;bedG=ac.createGain();bedG.gain.value=0;
     s.connect(bedF).connect(bedG).connect(hallIn);s.start(0,a+Math.random()*n)}).catch(()=>{})}
 /* called every frame: the murmur sinks over about five seconds while a shot is lined up or running, and takes about twelve to come back; it swells after a good one */
-let excite=0,bedA=0,bedB=0;const HALLWET=1.1;
+let excite=0,bedA=0,bedB=0;const HALLWET=.42;
 function hallTick(dt){
-  excite=Math.max(0,excite-dt*.09);if(!bedG)return;const t=AC.currentTime,hush=rp?.35:drag&&drag.mode!=='slide'||phase==='roll'?.42:1;
+  excite=Math.max(0,excite-dt*.09);if(!bedG)return;const t=AC.currentTime,hush=rp?.35:S.queen==='pending'?.2:drag&&drag.mode!=='slide'||phase==='roll'?.42:1;
   hallOut.gain.setTargetAtTime(crowded()?1:0,t,.25);
   /* smoothed twice, so every change starts as softly as it ends */
   const want=hush*(1+excite),k=1-Math.exp(-dt/(want<bedB?1.3:3));bedA+=(want-bedA)*k;bedB+=(bedA-bedB)*k;
@@ -1072,10 +1073,16 @@ function take(k,vol,when=0){
   const set=HALLS[k];let i=Math.random()*set.length|0;if(i===lastTake[k]&&set.length>1)i=(i+1)%set.length;lastTake[k]=i;
   const s=AC.createBufferSource(),g=AC.createGain(),[a,n]=set[i],c={s,g};s.buffer=hallBuf;s.playbackRate.value=.97+Math.random()*.06;g.gain.value=vol*(.9+Math.random()*.2);
   s.connect(g).connect(hallIn);s.start(AC.currentTime+when,a,n);cheers.push(c);s.onended=()=>{cheers=cheers.filter(q=>q!==c)}}
+/* before each board the wood is powdered: a few shakes of the bottle, then palms smoothing it out */
+let prep=[];
+function powderUp(){
+  if(!hallBuf||opt.mute)return;prepStop();const one=(k,i,at,v,pan)=>{const s=AC.createBufferSource(),g=AC.createGain(),[a,n]=HALLS[k][i%HALLS[k].length];s.buffer=hallBuf;s.playbackRate.value=.94+Math.random()*.12;g.gain.value=v*(.85+Math.random()*.3);let o=g;s.connect(g);if(AC.createStereoPanner){o=AC.createStereoPanner();o.pan.value=pan;g.connect(o)}o.connect(master);o.connect(wet);s.start(AC.currentTime+at,a,n);prep.push(g)};
+  const i=Math.random()*6|0;one('shake',i,.35,.2,-.25);let t=2.35;for(let k=0;k<4;k++){one('sweep',i+k,t,.24-.03*k,k%2?.3:-.3);t+=.95+Math.random()*.2}}
+function prepStop(){for(const g of prep)g.gain.setTargetAtTime(0,AC.currentTime,.08);prep=[]}
 function ovate(l){
   if(l>0)excite=Math.max(excite,l*.16);if(!hallBuf||!crowded())return;const v=HV[l],w=.12+Math.random()*.14;
   if(l<0){hallQuiet(.6);take(l===-1?'ooh':'oh',v,w*.5);return}
-  hallQuiet(1.3);take(l,v,w);if(l===5)take(4,.75,w+.3)}
+  hallQuiet(1.3);if(l===1&&Math.random()<.35)return;take(l,v,w);if(l===5)take(4,.75,w+.3)}
 
 /* ---------- Camera ---------- */
 /* ---------- Camera lens ----------
