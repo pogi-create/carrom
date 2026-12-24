@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Carrom for two</title>
-<meta name="claude:search" content="A realistic 3D carrom board game for two players sharing one device, or one player against the computer at three levels. Players slide the striker along the baseline, drag from it to aim, and release to pocket their coins and cover the red queen, first to 25 points. It shows a lacquered plywood board in a rosewood frame under a hanging lamp, that can be turned and zoomed, made with photographed wood and cloth and recorded sounds. Also known as carrom board, karrom or carom, a tabletop flick game similar to finger billiards or pool.">
+<meta name="claude:search" content="A realistic 3D carrom board game for two players sharing one device, or one player against the computer at three levels. Players slide the striker along the baseline, drag from it to aim, and release to pocket their coins and cover the red queen, first to 25 points. It shows a lacquered plywood board in a rosewood frame under a hanging lamp, that can be turned and zoomed, with slow-motion replays, made with photographed wood and cloth and recorded sounds. Also known as carrom board, karrom or carom, a tabletop flick game similar to finger billiards or pool.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -71,7 +71,16 @@ input:disabled{opacity:.45}
 #menu .acts{position:sticky;bottom:-22px;margin:16px -22px -22px;padding:12px 22px;background:#21130f;border-top:1px solid rgba(247,234,210,.18)}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 @media(min-width:901px){#msg{position:fixed;top:14px;left:220px;right:220px}#place{width:270px}nav{position:fixed;right:14px;top:43%;flex-direction:column;padding:6px 0}body.fs nav{padding:0 8px}body.fs.ctl #msg{top:calc(68px + env(safe-area-inset-top))}#p1{grid-column:3}}
+/* slow-motion replay: film bars, no controls */
+#again{position:fixed;right:16px;bottom:calc(46px + env(safe-area-inset-bottom));background:rgba(38,18,11,.64);border:1px solid rgba(247,234,210,.16);border-radius:22px;font-weight:500;font-size:15px;color:rgba(247,234,210,.9);padding:0 18px;transition:opacity .45s,visibility .45s}
+#again:not(.on),body.rep #again{opacity:0;visibility:hidden}
+body.rep header,body.rep footer{visibility:hidden}body.rep nav,body.rep #place{visibility:hidden!important}
+body::before,body::after{content:"";position:fixed;z-index:1;left:0;right:0;height:9vh;background:#000;transition:transform .5s;pointer-events:none}
+body::before{top:0;transform:translateY(-101%)}body::after{bottom:0;transform:translateY(101%)}body.rep::before,body.rep::after{transform:none}
+#veil{position:fixed;inset:0;z-index:2;background:#000;opacity:0;transition:opacity .22s;pointer-events:none}#veil.on{opacity:1}
+#rtag{position:fixed;z-index:3;left:0;right:0;bottom:calc(9vh + 14px);margin:0;text-align:center;font-size:15px;color:rgba(247,234,210,.75);text-shadow:0 1px 5px #000;opacity:0;pointer-events:none;transition:opacity .5s}body.rep #rtag{opacity:1}
 @media(prefers-reduced-motion:reduce){nav,#place{transition:none}}
+@media(max-width:440px){nav{padding:0 3px}nav button{padding:0 7px!important;font-size:13px!important;letter-spacing:0}}
 @media(max-width:760px){header{grid-template-columns:1fr 1fr}nav{grid-row:2;grid-column:1/-1;justify-self:center}nav button{padding:0 11px;font-size:14px}body.fs nav{top:calc(70px + env(safe-area-inset-top))}.pips{max-width:96px}.pl b{font-size:32px}}
 /* keep clear of the clock, battery and home bar when run from the Home Screen */
 header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl) #msg{top:calc(14px + env(safe-area-inset-top))}}
@@ -80,9 +89,10 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl
 <body>
 <canvas id="gl" tabindex="0" aria-label="Carrom board. Left and right arrows move the striker, A and D aim, up and down set power, space shoots."></canvas>
 <canvas id="over"></canvas><div id="vig"></div>
+<button id="again">Replay</button><div id="veil"></div><p id="rtag">Slow motion. Tap to finish.</p>
 <header>
   <section class="pl on" id="p0"><h2>Player 1</h2><div class="row"><b>0</b><div class="pips"></div></div></section>
-  <nav><button id="bView">Whole board</button><button id="bSnd">Mute</button><button id="bFull" hidden>Full screen</button><button id="bMenu">Menu</button></nav>
+  <nav><button id="bView">Whole board</button><button id="bRep" hidden>Replay</button><button id="bSnd">Mute</button><button id="bFull" hidden>Full screen</button><button id="bMenu">Menu</button></nav>
   <section class="pl r" id="p1"><h2>Player 2</h2><div class="row"><b>0</b><div class="pips"></div></div></section>
 </header>
 <footer>
@@ -102,7 +112,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl
   <label class="ck"><input type="checkbox" id="guide" checked>Show the aiming guide</label>
   <label class="ck"><input type="checkbox" id="slide"> Show a slider for the striker</label>
   <h3>Shooting</h3>
-  <ul><li>Slide the striker sideways with your finger, or tap the baseline. A slider can be switched on above.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. Pinch or scroll to zoom. In full screen on an iPad, push rather than pull: a swipe down can close full screen.</li><li>In full screen the buttons hide. Tap along the top edge to bring them back.</li><li>Keyboard: arrows move and set power, A and D aim, space shoots, Q and E turn the board.</li></ul>
+  <ul><li>Slide the striker sideways with your finger, or tap the baseline. A slider can be switched on above.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. Pinch or scroll to zoom. In full screen on an iPad, push rather than pull: a swipe down can close full screen.</li><li>In full screen the buttons hide. Tap along the top edge to bring them back.</li><li>Replay shows the last shot that pocketed a coin, in slow motion.</li><li>Keyboard: arrows move and set power, A and D aim, space shoots, Q and E turn the board, R replays.</li></ul>
   <h3>Rules</h3>
   <ul><li>Whoever breaks plays white. Pocket one of your coins and you shoot again.</li>
   <li>The red queen can be taken once you have a coin down, and must be covered by pocketing one of yours in the same or next shot. Otherwise she goes back to the centre.</li>
@@ -556,7 +566,7 @@ function step(){
 function shoot(){
   if(phase!=='aim'&&phase!=='cpu'||!aim||aim.p<.03)return;
   const v=35+(MAXV-35)*aim.p**1.35;striker.vx=aim.x*v;striker.vz=aim.z*v;striker.w=0;
-  aim=null;phase='roll';say('');hud();snd('flick',v/MAXV,striker.x);
+  aim=null;phase='roll';newRec();say('');hud();snd('flick',v/MAXV,striker.x);
 }
 
 /*CPU-START*/
@@ -623,7 +633,7 @@ function cpuTick(dt){
 
 /* ---------- Sound: recorded wood, chips and card, mixed by impact ---------- */
 const SPR={"click":[[0,4851],[5251,4851],[10502,3969],[14871,4410]],"tick":[[19681,1984],[22065,1984],[24449,1984],[26833,1984]],"body":[[29217,7056],[36673,6615],[43688,5733]],"wall":[[49821,7497],[57718,7497],[65615,7938],[73953,9702]],"net":[[84055,11466],[95921,13230],[109551,11466]],"rattle":[[121417,18522],[140339,14994]],"slide":[[155733,220500]]};
-let AC,master,wet,slideG,slideF,slideS,lastS={},lastN={};
+let rateK=1,AC,master,wet,slideG,slideF,slideS,lastS={},lastN={};
 function audio(){
   if(AC){if(AC.state!=='running')AC.resume?.();return}
   try{AC=new(window.AudioContext||webkitAudioContext)()}catch{return}
@@ -643,10 +653,11 @@ function audio(){
 function play(n,vol,rate,bright,pan,when=0){
   const set=SPR[n];if(!(set[0]instanceof AudioBuffer)||vol<.002)return;
   let i=Math.random()*set.length|0;if(i===lastN[n]&&set.length>1)i=(i+1)%set.length;lastN[n]=i;
-  const t=AC.currentTime+when,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=set[i];s.playbackRate.value=rate*(.95+Math.random()*.1);
+  const t=AC.currentTime+when,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=set[i];s.playbackRate.value=rate*rateK*(.95+Math.random()*.1);
   f.type='lowpass';f.frequency.value=Math.min(18000,bright);f.Q.value=.3;g.gain.value=vol*(.88+Math.random()*.24);s.connect(f).connect(g);
   let o=g;if(AC.createStereoPanner){o=AC.createStereoPanner();o.pan.value=Math.max(-.7,Math.min(.7,pan));g.connect(o)}o.connect(master);o.connect(wet);s.start(t)}
 function snd(k,v,x=0){
+  if(!sim&&phase==='roll'&&rec&&v>.02)rec.ev.push([rec.t,k,v,x]);
   if(sim||!AC||!master||opt.mute||v<.006)return;const now=AC.currentTime,gap=k==='click'||k==='hit'?.009:.02;if(now-(lastS[k]||-1)<gap)return;lastS[k]=now;
   v=Math.min(1,v);const p=x/HALF*.55*flip(),a=v**.72,b=1400+15000*v**.6;
   if(k==='hit'){play('click',a*.75,.92,b,p);play('tick',a*a*.26,.62,b,p);play('body',a*.34,.95,2600,p)}
@@ -667,13 +678,13 @@ const FULL='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);
 const bufs=n=>({hdr:new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType,samples:n,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,depthTexture:new T.DepthTexture(8,8)}),acc:new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType,depthBuffer:false}),w:8,h:8});
 const full=bufs(devicePixelRatio>1.7?2:4),fast=bufs(4);
 const SW=6;/* fast pieces drawn with motion blur */
-const lens=new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,uniforms:{c:{value:null},d:{value:null},taps:{value:28},sw:{value:Array.from({length:SW},()=>new T.Vector4())},sr:{value:new Float32Array(SW)},sn:{value:0},sz:{value:new T.Vector2()},px:{value:new T.Vector2()},nf:{value:new T.Vector2(20,900)},fo:{value:200},ap:{value:0},k:{value:1},seed},vertexShader:FULL,fragmentShader:`
-varying vec2 u;uniform sampler2D c,d;uniform vec2 px,nf;uniform float fo,ap,k,seed;uniform int taps,sn;uniform vec4 sw[${SW}];uniform float sr[${SW}];uniform vec2 sz;${NOISE}
-float coc(vec2 q){float z=texture2D(d,q).r*2.-1.;z=2.*nf.x*nf.y/(nf.y+nf.x-z*(nf.y-nf.x));return max(0.,abs(z-fo)/z-.115)*ap;}
+const lens=new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,uniforms:{c:{value:null},d:{value:null},taps:{value:28},dz:{value:.115},sw:{value:Array.from({length:SW},()=>new T.Vector4())},sr:{value:new Float32Array(SW)},sn:{value:0},sz:{value:new T.Vector2()},px:{value:new T.Vector2()},nf:{value:new T.Vector2(20,900)},fo:{value:200},ap:{value:0},k:{value:1},seed},vertexShader:FULL,fragmentShader:`
+varying vec2 u;uniform sampler2D c,d;uniform vec2 px,nf;uniform float fo,ap,k,seed,dz;uniform int taps,sn;uniform vec4 sw[${SW}];uniform float sr[${SW}];uniform vec2 sz;${NOISE}
+float coc(vec2 q){float z=texture2D(d,q).r*2.-1.;z=2.*nf.x*nf.y/(nf.y+nf.x-z*(nf.y-nf.x));return max(0.,abs(z-fo)/z-dz)*ap;}
 void main(){float r0=coc(u);vec3 s=min(textureLod(c,u,0.).rgb,vec3(8.));float w=1.,R=ap*.36;
- if(ap>0.){float a0=h1(gl_FragCoord.xy)*6.283+seed*2.39996;
+ if(ap>0.){float a0=h1(gl_FragCoord.xy)*(dz<.1?1.2:6.283)+seed*2.39996;
   for(int i=0;i<28;i++){if(i>=taps)break;float fi=float(i),r=sqrt((fi+.5)/float(taps))*R,a=fi*2.39996+a0;vec2 q=u+vec2(cos(a),sin(a))*r*px;float m=min(coc(q),max(r0,0.)+R*.15);float kk=smoothstep(r-.6,r+.6,m);
-   s+=min(textureLod(c,q,0.).rgb,vec3(8.))*kk;w+=kk;}}
+   s+=min(textureLod(c,q,dz<.1?clamp(log2(max(R,1.)/3.6),0.,3.)*smoothstep(0.,R*.6,m):0.).rgb,vec3(8.))*kk;w+=kk;}}
  s/=w;
  /* open shutter: smear each fast piece along the path it covered during this frame */
  vec2 P=vec2(u.x,1.-u.y)*sz;for(int i=0;i<${SW};i++){if(i>=sn)break;vec2 a=sw[i].xy,v=sw[i].zw-a;float t=clamp(dot(P-a,v)/dot(v,v),0.,1.),e=length(P-a-v*t);float m=1.-smoothstep(sr[i]*1.02,sr[i]*1.3,e);if(m<=0.)continue;
@@ -685,7 +696,7 @@ void main(){vec2 e=(u-.5);vec2 o=e*dot(e,e)*.0022;vec3 s=vec3(texture2D(c,u-o).r
  gl_FragColor=vec4(s,1.);${TAIL} float l=dot(gl_FragColor.rgb,vec3(.3,.6,.1));gl_FragColor.rgb+=(h1(gl_FragCoord.xy)+h1(gl_FragCoord.xy+91.)-1.)*mix(.030,.012,l);}`});
 const pass=(m,t)=>{quad.material=m;R.setRenderTarget(t);R.autoClear=false;R.render(qs,cam);R.autoClear=true;R.setRenderTarget(null)};
 const halton=(i,b)=>{let f=1,r=0;while(i){f/=b;r+=f*(i%b);i=i/b|0}return r};
-let still=99,aimD=false;
+let still=99,aimD=false,rec=null,nice=null,rp=null,swap=false,wantRep=false,againT=0;
 /* Resolution in motion, as a share of full. It adapts between movements, never during one, and is remembered.
    If lowering it does not help, the limit lies elsewhere (such as Low Power Mode), so sharpness is restored. */
 let mq=1,moving=0,sum=0,cnt=0,tried=null,locked=false,resizeFast=false;
@@ -727,6 +738,7 @@ const orbitEnd=()=>{hud()};
 const two=()=>{const[a,b]=[...touch.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y),t:Math.atan2(b.y-a.y,b.x-a.x)}};
 let spin=false,tap=null;
 gl.addEventListener('pointerdown',e=>{
+  if(rp||swap){stopReplay();e.stopImmediatePropagation();return}
   if(touch.size>1)return;touch.set(e.pointerId,{x:e.clientX,y:e.clientY});gl.setPointerCapture(e.pointerId);
   if(touch.size===2||e.button||e.shiftKey||!drag&&!onStriker(e)){tap=touch.size===1&&!e.button?{x:e.clientX,y:e.clientY}:null;spin=true;if(drag){drag=null;aim=null;dirty=true}}
 },true);
@@ -837,8 +849,10 @@ function frame(now){
   requestAnimationFrame(frame);setTime();
   /* timestamps wobble by a millisecond or so; follow the display's steady beat instead */
   const raw=Math.min(.05,(now-prev)/1000||0);prev=now;beat+=(Math.min(raw,.034)-beat)*.08;clock+=raw;let dt=beat+(clock-beat)*.15;if(Math.abs(raw-beat)>beat*.6)dt=clock;dt=Math.max(0,Math.min(.05,dt));clock-=dt;
+  if(wantRep&&phase!=='roll'&&!pcs.some(p=>p.tw)&&!document.querySelector('dialog[open]')){wantRep=false;startReplay()}
+  if(rp){replayTick(dt);return}
   if(phase==='cpu')cpuTick(dt);
-  if(phase==='roll'){dirty=true;acc+=dt;let mv=true;while(acc>=DT&&mv){mv=step();acc-=DT}if(!mv){acc=0;settle()}}
+  if(phase==='roll'){dirty=true;acc+=dt;let mv=true;while(acc>=DT&&mv){mv=step();acc-=DT;rec.t+=DT;if(++rec.n%REC===0)sample()}if(!mv){acc=0;sample();shotDone();settle()}}
   if(slideG){let v=0,m=0;if(phase==='roll')for(const p of pcs)if(p.st==='on'){const q=Math.hypot(p.vx,p.vz);v+=q*q;m=Math.max(m,q)}v=Math.sqrt(v);slideG.gain.setTargetAtTime(opt.mute?0:Math.min(.17,v*.00042),AC.currentTime,.025);slideF.frequency.setTargetAtTime(700+m*9,AC.currentTime,.03);slideS.playbackRate.setTargetAtTime(.7+Math.min(.6,m*.0013),AC.currentTime,.03)}
   let tw=false;for(const p of pcs)if(p.tw){const w=p.tw;tw=dirty=true;w.t=Math.min(1,w.t+dt/.7);const e=ease(w.t);p.x=w.x0+(w.x-w.x0)*e;p.z=w.z0+(w.z-w.z0)*e;p.y=w.y0+(w.y-w.y0)*ease(Math.min(1,w.t*1.8))+Math.sin(Math.PI*w.t)*5;p.tilt=w.t0*(1-e);if(w.t>=1){p.x=w.x;p.z=w.z;p.y=w.y;p.tilt=0;p.tw=null;snd('set',.5,p.x)}}
   if(ending&&!tw){ending.t-=dt;if(ending.t<=0){const f=ending.f;ending=null;f()}}
@@ -852,21 +866,67 @@ function frame(now){
   if(aimD){aimD=false;drawAim()}
 }
 function draw(n,b){
-  const pr=b.w/W,go=phase==='roll'?acc:0;seed.value=n;cam.setViewOffset(W,H,n?(halton(n,2)-.5)/pr:0,fitS.o+(n?(halton(n,3)-.5)/pr:0),W,H);lens.uniforms.k.value=1/(n+1);lens.uniforms.fo.value=fitS.d*orb.z;
+  const pr=b.w/W,go=phase==='roll'&&!rp?acc:0;seed.value=n;cam.setViewOffset(W,H,n?(halton(n,2)-.5)/pr:0,(rp?0:fitS.o)+(n?(halton(n,3)-.5)/pr:0),W,H);lens.uniforms.k.value=1/(n+1);lens.uniforms.fo.value=rp?rp.Z:fitS.d*orb.z;
   pcs.forEach((p,i)=>{const m=p.mesh;const on=go&&p.st==='on',px=on?p.x+p.vx*go:p.x,pz=on?p.z+p.vz*go:p.z;m.position.set(px,p.y,pz);QA.setFromAxisAngle(YY,-p.a);if(p.tilt){AX.set(Math.sin(p.ta),0,-Math.cos(p.ta));QB.setFromAxisAngle(AX,-p.tilt);QA.premultiply(QB)}m.quaternion.copy(QA);
     discs[i].set(px,pz,p.r,p.y<0?-9:p.y)});
-  const A=az+orb.a,E=Math.min(Math.PI/2-.001,elev+orb.e),Z=fitS.d*orb.z;place3(cam,A,Z,E,1);place3(mir,A,Z,E,-1);mir.projectionMatrix.copy(cam.projectionMatrix);mir.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
+  const A=rp?rp.A:az+orb.a,E=rp?rp.E:Math.min(Math.PI/2-.001,elev+orb.e),Z=rp?rp.Z:fitS.d*orb.z;place3(cam,A,Z,E,1);place3(mir,A,Z,E,-1);
+  if(rp)for(const c of[cam,mir]){c.position.x+=rp.x;c.position.z+=rp.z;c.updateMatrixWorld()}
+  /* focus is pulled to the piece being followed */
+  if(rp){const e=cam.matrixWorld.elements,o=cam.position;lens.uniforms.fo.value=Math.max(20,-((rp.fx-o.x)*e[8]+(.4-o.y)*e[9]+(rp.fz-o.z)*e[10]))}mir.projectionMatrix.copy(cam.projectionMatrix);mir.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
   /* the mirrored camera shares the lens, so its vertical shift is undone in the lookup matrix */
   mirM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(mir.projectionMatrix).multiply(mir.matrixWorldInverse);
   room.visible=true;for(const u of under)u.visible=false;R.clippingPlanes=clipP;const tm=R.toneMapping;R.toneMapping=T.NoToneMapping;
   R.setRenderTarget(refl);R.render(scene,mir);R.setRenderTarget(null);
   R.toneMapping=tm;R.clippingPlanes=[];room.visible=false;for(const u of under)u.visible=true;
-  const lu=lens.uniforms;lu.c.value=b.hdr.texture;lu.d.value=b.hdr.depthTexture;lu.px.value.set(1/b.w,1/b.h);lu.ap.value=view===2?0:b.h*.021;lu.taps.value=b===fast?14:28;film.uniforms.c.value=b.acc.texture;
-  let ns=0;if(phase==='roll')for(const p of pcs){if(p.st!=='on'||ns>=SW)continue;const f=beat*.36,x=p.x+p.vx*go,z=p.z+p.vz*go,a=scr(x-p.vx*f,z-p.vz*f,.4),q=scr(x+p.vx*f,z+p.vz*f,.4);if(Math.hypot(a[0]-q[0],a[1]-q[1])<2.5)continue;
+  const lu=lens.uniforms;lu.c.value=b.hdr.texture;lu.d.value=b.hdr.depthTexture;lu.px.value.set(1/b.w,1/b.h);lu.ap.value=rp?b.h*.055:view===2?0:b.h*.021;lu.taps.value=rp?28:b===fast?14:28;lu.dz.value=rp?.035:.115;film.uniforms.c.value=b.acc.texture;
+  let ns=0;if(phase==='roll'||rp)for(const p of pcs){if(p.st!=='on'||ns>=SW)continue;const f=beat*.36,x=p.x+p.vx*go,z=p.z+p.vz*go,a=scr(x-p.vx*f,z-p.vz*f,.4),q=scr(x+p.vx*f,z+p.vz*f,.4);if(Math.hypot(a[0]-q[0],a[1]-q[1])<2.5)continue;
     const o=scr(x,z,.4),e=scr(x+Math.cos(A)*p.r,z-Math.sin(A)*p.r,.4);lu.sw.value[ns].set(a[0],a[1],q[0],q[1]);lu.sr.value[ns++]=Math.hypot(o[0]-e[0],o[1]-e[1])}
   lu.sn.value=ns;
   R.setRenderTarget(b.hdr);R.render(scene,cam);R.setRenderTarget(null);pass(lens,b.acc);pass(film,null);if(!n)drawAim();
 }
+
+/* ---------- Slow-motion replay ----------
+   Every shot is recorded as positions and sounds. A replay plays them back through the same renderer; the game itself waits untouched. */
+const REC=3,mixf=(a,b,t)=>a+(b-a)*t,sstep=(a,b,t)=>ease(Math.max(0,Math.min(1,(t-a)/(b-a))));
+function sample(){const f=new Float32Array(120);pcs.forEach((p,i)=>f.set([p.x,p.z,p.y,p.a,p.tilt||0,p.ta||0],i*6));rec.f.push(f)}
+function newRec(){rec={t:0,n:0,f:[],ev:[],az};sample();$('again').classList.remove('on')}
+function shotDone(){
+  const f=rec.f,last=f[f.length-1],dt=DT*REC;rec.falls=[];
+  for(let i=0;i<20;i++)if(last[i*6+2]<0&&f[0][i*6+2]>=0&&pcs[i]!==striker)rec.falls.push([f.findIndex(q=>q[i*6+2]<0)*dt,i]);
+  rec.falls.sort((a,b)=>a[0]-b[0]);if(rec.falls.length||!nice||!nice.falls.length)nice=rec;
+  $('bRep').hidden=false;
+  if(rec.falls.length){$('again').classList.add('on');clearTimeout(againT);againT=setTimeout(()=>$('again').classList.remove('on'),12000)}
+}
+function startReplay(){
+  if(!nice||rp||swap)return;swap=true;$('veil').classList.add('on');$('again').classList.remove('on');aim=null;drag=null;
+  setTimeout(()=>{swap=false;if(phase==='roll'){$('veil').classList.remove('on');return}
+    const g=nice,dt=DT*REC,falls=g.falls,hit=g.ev.find(e=>e[1]==='hit'),keys=[...(hit?[hit[0]]:[]),...falls.map(q=>q[0])];
+    const hero=falls.length?falls[falls.length-1][1]:-1,sk=pcs.indexOf(striker);
+    let wake=0;if(hero>=0){const a=g.f[0];wake=Math.max(0,g.f.findIndex(q=>Math.hypot(q[hero*6]-a[hero*6],q[hero*6+1]-a[hero*6+1])>.15))*dt}
+    const len=(g.f.length-1)*dt,end=Math.min(len,falls.length?falls[falls.length-1][0]+.32:(hit?hit[0]:0)+1.3);
+    rp={g,t:0,e:0,keys,hero,sk,wake,end,x:0,z:0,A:0,E:0,Z:0,first:true,lead:.45};rateK=.6;document.body.classList.add('rep');$('veil').classList.remove('on')},calm?0:240)}
+function stopReplay(){if(!rp||rp.out)return;rp.out=true;$('veil').classList.add('on');
+  setTimeout(()=>{rp=null;rateK=1;document.body.classList.remove('rep');$('veil').classList.remove('on');dirty=true;moving=0;hud()},calm?0:240)}
+function replayTick(dt){
+  const h=DT*REC,F=rp.g.f;let d=9;for(const k of rp.keys)d=Math.min(d,rp.t<k?k-rp.t:(rp.t-k)*1.4);
+  /* slowest around the strike and the pocket */
+  const sp=mixf(.10,.40,sstep(.03,.26,d));rp.first||(rp.lead>0?rp.lead-=dt:rp.t=Math.min(rp.end,rp.t+dt*sp));
+  while(rp.e<rp.g.ev.length&&rp.g.ev[rp.e][0]<=rp.t&&!rp.out){const e=rp.g.ev[rp.e++];if(rp.lead<=0)snd(e[1],e[2],e[3]);else{rp.e--;break}}
+  const k=Math.min(F.length-1,rp.t/h),i=Math.min(F.length-2,k|0),u=k-i,a=F[Math.max(0,i)],b=F[Math.max(0,i)+1]||a,at=(n,j)=>mixf(a[n*6+j],b[n*6+j],u);
+  /* the camera follows the striker, then the coin it sends home */
+  const w=rp.hero<0?0:sstep(rp.wake-.06,rp.wake+.12,rp.t),lim=v=>Math.max(-24,Math.min(24,v)),x=lim(mixf(at(rp.sk,0),rp.hero<0?0:at(rp.hero,0),w)),z=lim(mixf(at(rp.sk,1),rp.hero<0?0:at(rp.hero,1),w)),q=rp.first?1:1-Math.exp(-dt*2.6);
+  const fq=rp.first?1:1-Math.exp(-dt*9),cx=mixf(at(rp.sk,0),rp.hero<0?0:at(rp.hero,0),w),cz=mixf(at(rp.sk,1),rp.hero<0?0:at(rp.hero,1),w);if(rp.first){rp.fx=cx;rp.fz=cz}rp.fx+=(cx-rp.fx)*fq;rp.fz+=(cz-rp.fz)*fq;
+  rp.x+=(x*.8-rp.x)*q;rp.z+=(z*.8-rp.z)*q;const pr=rp.t/Math.max(.01,rp.end);
+  if(calm){rp.x=rp.z=0;rp.A=rp.g.az;rp.E=elev;rp.Z=fitS.d}else{rp.A=rp.g.az+mixf(-.26,.20,pr);rp.E=mixf(.66,.56,pr);rp.Z=fitS.d*mixf(.62,.50,pr)}
+  rp.first=false;
+  const keep=pcs.map(p=>[p.x,p.z,p.y,p.a,p.tilt,p.ta,p.vx,p.vz,p.st]);
+  pcs.forEach((p,n)=>{const s0=a[n*6+2],v=rp.lead>0?0:sp/h;p.x=at(n,0);p.z=at(n,1);p.y=at(n,2);p.a=at(n,3);p.tilt=at(n,4);p.ta=b[n*6+5];p.vx=(b[n*6]-a[n*6])*v;p.vz=(b[n*6+1]-a[n*6+1])*v;p.st=s0<0?'fall':'on'});
+  draw(0,fast);
+  pcs.forEach((p,n)=>[p.x,p.z,p.y,p.a,p.tilt,p.ta,p.vx,p.vz,p.st]=keep[n]);
+  if(rp.t>=rp.end&&(rp.hold=(rp.hold||0)+dt)>.7)stopReplay();
+}
+for(const n of['again','bRep'])$(n).onclick=()=>{audio();wantRep=true;controls(false)};
+addEventListener('keydown',e=>{if(rp){e.preventDefault();e.stopImmediatePropagation();stopReplay()}else if(e.key.toLowerCase()==='r'&&nice&&!e.metaKey&&!e.ctrlKey&&!e.target.closest('input[type=text]')&&!document.querySelector('dialog[open]'))wantRep=true},true);
 addEventListener('resize',resize);gl.addEventListener('webglcontextrestored',()=>location.reload());
 document.fonts?.ready.then(()=>{if(S){fit();dirty=true}});
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
