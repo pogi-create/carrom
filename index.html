@@ -903,14 +903,14 @@ function startReplay(){
     const g=nice,dt=DT*REC,falls=g.falls,hit=g.ev.find(e=>e[1]==='hit'),keys=[...(hit?[hit[0]]:[]),...falls.map(q=>q[0])];
     const hero=falls.length?falls[falls.length-1][1]:-1,sk=pcs.indexOf(striker);
     let wake=0;if(hero>=0){const a=g.f[0];wake=Math.max(0,g.f.findIndex(q=>Math.hypot(q[hero*6]-a[hero*6],q[hero*6+1]-a[hero*6+1])>.15))*dt}
-    const len=(g.f.length-1)*dt,end=Math.min(len,falls.length?falls[falls.length-1][0]+.32:(hit?hit[0]:0)+1.3);
-    rp={g,t:0,e:0,keys,hero,sk,wake,end,x:0,z:0,A:0,E:0,Z:0,first:true,lead:.45};rateK=.6;document.body.classList.add('rep');$('veil').classList.remove('on')},calm?0:240)}
+    const len=(g.f.length-1)*dt,end=Math.min(len,falls.length?falls[falls.length-1][0]+.75:(hit?hit[0]:0)+1.7);
+    rp={g,t:0,e:0,keys,hero,sk,wake,end,x:0,z:0,A:0,E:0,Z:0,first:true,lead:.45};rateK=.52;document.body.classList.add('rep');$('veil').classList.remove('on')},calm?0:240)}
 function stopReplay(){if(!rp||rp.out)return;rp.out=true;$('veil').classList.add('on');
   setTimeout(()=>{rp=null;rateK=1;document.body.classList.remove('rep');$('veil').classList.remove('on');dirty=true;moving=0;hud()},calm?0:240)}
 function replayTick(dt){
   const h=DT*REC,F=rp.g.f;let d=9;for(const k of rp.keys)d=Math.min(d,rp.t<k?k-rp.t:(rp.t-k)*1.4);
   /* slowest around the strike and the pocket */
-  const sp=mixf(.10,.40,sstep(.03,.26,d));rp.first||(rp.lead>0?rp.lead-=dt:rp.t=Math.min(rp.end,rp.t+dt*sp));
+  const sp=mixf(.07,.28,sstep(.03,.26,d));rp.first||(rp.lead>0?rp.lead-=dt:rp.t=Math.min(rp.end,rp.t+dt*sp));
   while(rp.e<rp.g.ev.length&&rp.g.ev[rp.e][0]<=rp.t&&!rp.out){const e=rp.g.ev[rp.e++];if(rp.lead<=0)snd(e[1],e[2],e[3]);else{rp.e--;break}}
   const k=Math.min(F.length-1,rp.t/h),i=Math.min(F.length-2,k|0),u=k-i,a=F[Math.max(0,i)],b=F[Math.max(0,i)+1]||a,at=(n,j)=>mixf(a[n*6+j],b[n*6+j],u);
   /* the camera follows the striker, then the coin it sends home */
@@ -923,7 +923,7 @@ function replayTick(dt){
   pcs.forEach((p,n)=>{const s0=a[n*6+2],v=rp.lead>0?0:sp/h;p.x=at(n,0);p.z=at(n,1);p.y=at(n,2);p.a=at(n,3);p.tilt=at(n,4);p.ta=b[n*6+5];p.vx=(b[n*6]-a[n*6])*v;p.vz=(b[n*6+1]-a[n*6+1])*v;p.st=s0<0?'fall':'on'});
   draw(0,fast);
   pcs.forEach((p,n)=>[p.x,p.z,p.y,p.a,p.tilt,p.ta,p.vx,p.vz,p.st]=keep[n]);
-  if(rp.t>=rp.end&&(rp.hold=(rp.hold||0)+dt)>.7)stopReplay();
+  if(rp.t>=rp.end&&(rp.hold=(rp.hold||0)+dt)>1.6)stopReplay();
 }
 for(const n of['again','bRep'])$(n).onclick=()=>{audio();wantRep=true;controls(false)};
 addEventListener('keydown',e=>{if(rp){e.preventDefault();e.stopImmediatePropagation();stopReplay()}else if(e.key.toLowerCase()==='r'&&nice&&!e.metaKey&&!e.ctrlKey&&!e.target.closest('input[type=text]')&&!document.querySelector('dialog[open]'))wantRep=true},true);
