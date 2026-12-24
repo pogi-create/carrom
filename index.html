@@ -153,6 +153,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl
   <label class="ck"><input type="checkbox" id="powder"> Board dusted with powder</label>
   <label class="ck"><input type="checkbox" id="objs"> More objects (faster devices)</label>
   <label class="ck"><input type="checkbox" id="slide"> Show a slider for the striker</label>
+  <label class="ck"><input type="checkbox" id="crowd"> Crowd in the hall</label>
   </div>
   <details name="help"><summary>How to shoot</summary>
   <ul><li>Slide the striker sideways with your finger, or tap the baseline. A slider can be switched on above.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. The first button switches the view; Table steps back to show everything around it. Pinch or scroll to zoom.</li><li>In full screen the buttons hide. Tap along the top edge to bring them back.</li><li>Let go by accident? Undo takes your last shot back, even while the pieces are moving. Against the computer, its reply is taken back too.</li><li>Replay shows the last shot that pocketed a coin, in slow motion. The strike that wins a board is replayed by itself.</li><li>Keyboard: arrows move and set power, A and D aim, space shoots, Q and E turn the board, R replays, U takes a shot back.</li></ul>
@@ -736,6 +737,7 @@ function spotFree(p){for(let r=0;r<30;r+=.35){const n=r?Math.ceil(r*9):1;for(let
 
 const SKIP=matchMedia('(pointer:coarse)').matches?'Tap to skip.':'Click to skip.';
 function settle(){
+  react(true);
   const before=S.turn,j=judge(S,sunk,foul);
   for(let c=0;c<3;c++)for(let n=j.back[c];n>0;n--){const p=pcs.find(q=>q.c===c&&q.st==='in')||pcs.find(q=>q.c===c&&q.st==='rail');if(p)send(p,spotFree(p),'on')}
   for(const p of pcs)if(p.st==='in'&&p!==striker)p.st='rail';
@@ -766,7 +768,7 @@ const tipAt=q=>Math.sqrt((RP+.09)**2-q*q);
 const GRIP=Array.from({length:65},(_,i)=>{const v=i/64,w=1-v;let F=0,M=0,n=0;for(let a=0;a<48;a++)for(let k=0;k<24;k++){const q=(k+.5)/24,c=Math.cos((a+.5)/48*6.2832)*q,d=Math.sin((a+.5)/48*6.2832)*q,x=v-w*d,y=w*c,l=Math.hypot(x,y)||1;F+=x/l*q;M+=(c*y-d*x)/l*q;n+=q}return[F/n,M/n*1.5]});
 /* ---- A piece in a pocket is a true rigid disc: it teeters on the lip, tips, knocks against the wall and is caught by the net ---- */
 const RIM=Array.from({length:24},(_,i)=>[Math.cos(i*Math.PI/12),Math.sin(i*Math.PI/12)]),LIP=Array.from({length:72},(_,i)=>[Math.cos(i*Math.PI/36)*(RP+.04),Math.sin(i*Math.PI/36)*(RP+.04)]);
-function sink(p){if(p===striker)foul=true;else sunk.push(p.c)}
+function sink(p){if(p===striker)foul=true;else sunk.push(p.c);if(!sim)hallSink(p)}
 const mates=(a,b)=>a.x*b.x>0&&a.z*b.z>0;
 function dropIn(p){const h=p.c===3?HS:HC;
   p.f={h,hx:Math.sign(p.x)*PC,hz:Math.sign(p.z)*PC,c:[p.x,h/2,p.z],v:[p.vx,0,p.vz],w:[0,-p.w,0],q:[0,Math.sin(-p.a/2),0,Math.cos(p.a/2)],t:0,calm:0,snd:0,net:0,m:[1,0,0,0,1,0,0,0,1]};
@@ -874,7 +876,7 @@ function step(){
     }else if(d>RP)p.air=0;
     const L=HALF-p.r;
     for(const[q,vq,vt,s]of[['x','vx','vz',1],['z','vz','vx',-1]])if(Math.abs(p[q])>L){const n=Math.sign(p[q]);const u=p[vq]*n;p[q]=n*(L-(u>0?(Math.abs(p[q])-L)*CUSHION:0));
-      if(u>0){p[vq]=-n*u*CUSHION;const slip=p[vt]+s*n*p.w*p.r,j=Math.max(-.12*(1+CUSHION)*u,Math.min(.12*(1+CUSHION)*u,slip/3));p[vt]-=j;p.w-=s*n*2*j/p.r;snd('wall',u/320,p.x)}}
+      if(u>0){p[vq]=-n*u*CUSHION;const slip=p[vt]+s*n*p.w*p.r,j=Math.max(-.12*(1+CUSHION)*u,Math.min(.12*(1+CUSHION)*u,slip/3));p[vt]-=j;p.w-=s*n*2*j/p.r;if(!sim&&Math.min(Math.abs(p.x),Math.abs(p.z))<HALF-12)p.bk=1;snd('wall',u/320,p.x)}}
   }
   /* a hard hit runs through a cluster within one tick, so the pairs are visited until everything has separated */
   for(let pass=0,again=true;again&&pass<6;pass++){again=false;
@@ -910,13 +912,13 @@ function undo(){
   S=JSON.parse(q.S);ending=cpu=null;wantRep=false;for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,tilt:0,ta:0,tw:null,f:null});
   q.p.forEach(([x,z,y,a,st],i)=>Object.assign(pcs[i],{x,z,y,a,st}));
   nice=q.nice;rec=null;$('bRep').hidden=!nice;$('again').classList.remove('on');$('undo').classList.remove('on');
-  begin('Shot taken back. '+nm(S.turn)+' to shoot.');place(q.x);hud();save()}
+  hallQuiet();hall.run=0;begin('Shot taken back. '+nm(S.turn)+' to shoot.');place(q.x);hud();save()}
 for(const n of['undo','bUndo'])$(n).onclick=()=>{undo()};
 function shoot(){
   if(phase!=='aim'&&phase!=='cpu'||!aim||aim.p<.03)return;
   if(phase==='aim')remember();
   const v=35+(MAXV-35)*aim.p**1.35;striker.vx=aim.x*v;striker.vz=aim.z*v;striker.w=0;
-  aim=null;phase='roll';newRec();say('');hud();snd('flick',v/MAXV,striker.x);
+  aim=null;phase='roll';hallShot();newRec();say('');hud();snd('flick',v/MAXV,striker.x);
 }
 
 /*CPU-START*/
@@ -998,6 +1000,7 @@ function audio(){
     for(const n in SPR)SPR[n]=SPR[n].map(clip);
     slideS=ac.createBufferSource();slideS.buffer=SPR.slide[0];slideS.loop=true;slideF=ac.createBiquadFilter();slideF.type='lowpass';slideF.frequency.value=1500;slideG=ac.createGain();slideG.gain.value=0;
     slideS.connect(slideF).connect(slideG);slideG.connect(master);slideG.connect(wet);slideS.start()}).catch(()=>{});
+  hallOpen();
 }
 /* one recording: never the same take twice running; harder knocks are louder and brighter */
 function play(n,vol,rate,bright,pan,when=0){
@@ -1018,6 +1021,53 @@ function snd(k,v,x=0){
   else if(k==='flick'){play('click',.10+.22*a,.7,1600+3500*v,p);play('body',.10+.25*a,.75,1400,p)}
   else if(k==='set'){play('click',.05,.9,2600,p);play('wall',.05,1.4,1400,p)}
 }
+
+/* ---------- The hall ----------
+   Spectators murmur, hush while a shot is being lined up, and answer each shot by its worth:
+   1 a few hands, 2 applause, 3 warm applause, 4 cheers, 5 ovation; -1 a sigh for a near thing, -2 a groan for a foul. */
+/*CROWD-START*/
+function worth(s,sunk,foul,x={}){ /* x: banked, far, near, run, done */
+  if(foul)return -2;
+  const q=JSON.parse(JSON.stringify(s)),j=judge(q,sunk,false),me=s.turn,own=sunk.filter(c=>c===s.col[me]).length;
+  if(j.win===me)return 5;if(j.win>=0)return 3;
+  if(q.queen===me&&s.queen!==me)return own>1||x.banked?5:4;
+  let l=own?[0,1,3,4][Math.min(3,own)]+(x.banked?1:0)+(x.far?1:0)+(x.run>2?1:0):0;
+  if(q.queen==='pending'&&sunk.includes(2))l=Math.max(l,2);
+  if(!l&&x.done&&(x.near||s.queen==='pending'))return -1;
+  return Math.min(4,l)}
+/*CROWD-END*/
+const hall={at:0,run:0,from:[],banked:false,far:false};
+const corner=p=>Math.hypot(HALF-Math.abs(p.x),HALF-Math.abs(p.z));
+function hallShot(){hall.at=0;hall.banked=hall.far=false;hall.from=pcs.map(p=>{p.bk=0;return[p.x,p.z]})}
+function hallSink(p){const i=pcs.indexOf(p),f=hall.from[i];if(p!==striker&&f&&p.c===S.col[S.turn]){if(p.bk)hall.banked=true;const c=[Math.sign(p.x)*HALF,Math.sign(p.z)*HALF];if(Math.hypot(f[0]-c[0],f[1]-c[1])>44)hall.far=true}react(false)}
+function react(done){
+  const m=S.col[S.turn],near=done&&pcs.some((p,i)=>p.st==='on'&&(p.c===m||p.c===2&&S.left[m]<9)&&corner(p)<8&&Math.hypot(p.x-hall.from[i][0],p.z-hall.from[i][1])>8);
+  const l=worth(S,sunk,foul,{banked:hall.banked,far:hall.far,run:hall.run,near,done});
+  if(done)hall.run=!foul&&sunk.includes(m)?hall.run+1:0;
+  if(l<0?hall.at>=0&&(l===-2||!hall.at):l>hall.at){hall.at=l;ovate(l)}}
+/* one file: the murmur loops, the rest are single takes, all levelled alike */
+const HALLS={"bed":[0.5,26.0],"1":[[27.12,5.4],[32.64,5.2]],"2":[[37.96,5.5],[43.58,6.0]],"3":[[49.7,8.5],[58.32,8.0]],"4":[[66.44,10.5],[77.06,9.0]],"5":[[86.18,15.8]],"ooh":[[102.1,2.0],[104.22,1.7],[106.04,1.9]],"oh":[[108.06,1.75]]},HV={1:.34,2:.46,3:.6,4:.76,5:1.25,'-1':.5,'-2':.62};
+let hallBuf,hallOut,bedG,bedF,cheers=[],lastTake={};
+const crowded=()=>opt.crowd!==false&&!opt.mute&&!document.hidden;
+function hallOpen(){ /* called once, when the sound starts */
+  const ac=AC;hallOut=ac.createGain();hallOut.gain.value=0;hallOut.connect(ac.destination);
+  fetch('assets/crowd.mp3').then(q=>q.arrayBuffer()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(b=>{hallBuf=b;
+    const s=ac.createBufferSource(),[a,n]=HALLS.bed;s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=a+n;bedF=ac.createBiquadFilter();bedF.type='lowpass';bedF.frequency.value=3200;bedG=ac.createGain();bedG.gain.value=.16;
+    s.connect(bedF).connect(bedG).connect(hallOut);s.start(0,a+Math.random()*n)}).catch(()=>{})}
+/* called every frame: the murmur drops while a shot is lined up or running, and swells after a good one */
+let excite=0;
+function hallTick(dt){
+  excite=Math.max(0,excite-dt*.09);if(!bedG)return;const t=AC.currentTime,hush=rp?.35:drag&&drag.mode!=='slide'||phase==='roll'?.42:1;
+  hallOut.gain.setTargetAtTime(crowded()?1:0,t,.25);bedG.gain.setTargetAtTime(.16*hush*(1+excite),t,hush<1?.35:1.1);bedF.frequency.setTargetAtTime(rp?700:hush<1?1500:3200,t,.4)}
+function hallQuiet(d=.4){if(AC)for(const c of cheers){c.g.gain.cancelScheduledValues(AC.currentTime);c.g.gain.setTargetAtTime(0,AC.currentTime,d)}cheers=[]}
+function take(k,vol,when=0){
+  const set=HALLS[k];let i=Math.random()*set.length|0;if(i===lastTake[k]&&set.length>1)i=(i+1)%set.length;lastTake[k]=i;
+  const s=AC.createBufferSource(),g=AC.createGain(),[a,n]=set[i],c={s,g};s.buffer=hallBuf;s.playbackRate.value=.97+Math.random()*.06;g.gain.value=vol*(.9+Math.random()*.2);
+  s.connect(g).connect(hallOut);s.start(AC.currentTime+when,a,n);cheers.push(c);s.onended=()=>{cheers=cheers.filter(q=>q!==c)}}
+function ovate(l){
+  if(l>0)excite=Math.max(excite,l*.16);if(!hallBuf||!crowded())return;const v=HV[l],w=.12+Math.random()*.14;
+  if(l<0){hallQuiet(.25);take(l===-1?'ooh':'oh',v,w*.5);return}
+  hallQuiet(.5);take(l,v,w);if(l===5)take(4,.75,w+.3)}
 
 /* ---------- Camera ---------- */
 /* ---------- Camera lens ----------
@@ -1152,12 +1202,12 @@ for(const n of['touchstart','touchmove'])gl.addEventListener(n,e=>e.cancelable&&
 gl.addEventListener('touchend',()=>audio());
 fsMode();
 $('bSnd').onclick=()=>{opt.mute=!opt.mute;audio();hud();keep()};
-$('bMenu').onclick=()=>{$('n0').value=names[0];$('n1').value=names[1];$('turnCam').checked=opt.turn;$('guide').checked=opt.guide;$('slide').checked=!!opt.slide;$('powder').checked=!!opt.powder;$('objs').checked=wantObjs();$('who'+(opt.cpu?1:0)).checked=true;$('cpu'+(opt.cpu||opt.level||2)).checked=true;rivals();$('menu').showModal()};
+$('bMenu').onclick=()=>{$('n0').value=names[0];$('n1').value=names[1];$('turnCam').checked=opt.turn;$('guide').checked=opt.guide;$('slide').checked=!!opt.slide;$('powder').checked=!!opt.powder;$('crowd').checked=opt.crowd!==false;$('objs').checked=wantObjs();$('who'+(opt.cpu?1:0)).checked=true;$('cpu'+(opt.cpu||opt.level||2)).checked=true;rivals();$('menu').showModal()};
 const rival=()=>$('who1').checked?+document.querySelector('[name=cpu]:checked').value:0;
 const rivals=()=>{const v=rival()>0;$('lvl').hidden=!v;$('far').hidden=v;$('nl0').textContent=v?'Your name':'Near side';$('turnCam').disabled=v};
 for(const i of['who0','who1'])$(i).onchange=rivals;
 $('bClose').onclick=()=>$('menu').close();
-$('menu').onclose=()=>{const was=opt.cpu;opt.cpu=rival();if(opt.cpu)opt.level=opt.cpu;for(const i of opt.cpu?[0]:[0,1])names[i]=$('n'+i).value.trim()||'Player '+(i+1);opt.turn=$('turnCam').checked;opt.guide=$('guide').checked;opt.slide=$('slide').checked;opt.powder=$('powder').checked;dusted();if($('objs').checked!==wantObjs()){opt.objs=$('objs').checked;showObjs()}azTo=turned()?Math.PI:0;
+$('menu').onclose=()=>{const was=opt.cpu;opt.cpu=rival();if(opt.cpu)opt.level=opt.cpu;for(const i of opt.cpu?[0]:[0,1])names[i]=$('n'+i).value.trim()||'Player '+(i+1);opt.turn=$('turnCam').checked;opt.guide=$('guide').checked;opt.slide=$('slide').checked;opt.powder=$('powder').checked;opt.crowd=$('crowd').checked;dusted();if($('objs').checked!==wantObjs()){opt.objs=$('objs').checked;showObjs()}azTo=turned()?Math.PI:0;
   if(was!==opt.cpu&&S.turn===1&&(phase==='aim'||phase==='cpu'))begin(nm(1)+' to shoot.');
   else if(fresh)say(HINT());else if(phase==='aim')say(nm(S.turn)+' to shoot.');
   fresh=false;hud();if(phase==='aim'||phase==='cpu')save();else keep();dirty=true};
@@ -1221,7 +1271,7 @@ function frame(now){
   /* timestamps wobble by a millisecond or so; follow the display's steady beat instead */
   const raw=Math.min(.05,(now-prev)/1000||0);prev=now;beat+=(Math.min(raw,.034)-beat)*.08;clock+=raw;let dt=beat+(clock-beat)*.15;if(Math.abs(raw-beat)>beat*.6)dt=clock;dt=Math.max(0,Math.min(.05,dt));clock-=dt;
   if(wantRep&&phase!=='roll'&&!pcs.some(p=>p.tw)&&!document.querySelector('dialog[open]')){wantRep=false;startReplay()}
-  if(rp){replayTick(dt);return}
+  hallTick(raw);if(rp){replayTick(dt);return}
   if(phase==='cpu'&&!swap&&!splash.on)cpuTick(dt);
   settleSlip(dt);
   if(phase==='roll'){dirty=true;acc+=dt;let mv=true;while(acc>=DT&&mv){mv=step();acc-=DT;rec.t+=DT;if(++rec.n%REC===0)sample()}if(!mv){acc=0;sample();shotDone();settle()}}
