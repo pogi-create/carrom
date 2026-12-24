@@ -685,12 +685,20 @@ function why(x){
   if(!c){off();return}
   if(Math.abs(l)===BX){if(!blockMsg){blockMsg=$('msg').textContent;say(WHY)}}
   blockT=setTimeout(function q(){if(drag)blockT=setTimeout(q,900);else off()},2600)}
+/* The striker always has a lawful spot (striker.x), but on screen it follows the hand freely: over the red circles, and lifted over any coin on its way. Once let go, it settles into that spot. */
+const slip={x:0,y:0,bar:false},held=()=>slip.bar||drag?.mode==='slide';
+function slideTo(x,hold){const was=striker.x+slip.x;place(x);why(x);slip.x=(hold?Math.max(-BX,Math.min(BX,x)):was)-striker.x;dirty=true}
+function settleSlip(dt){
+  if(phase!=='aim'){slip.x=slip.y=0;return}
+  if(!held()&&slip.x){slip.x*=Math.exp(-dt*(calm?60:9.5));if(Math.abs(slip.x)<.004)slip.x=0;dirty=true}
+  let up=0;if(slip.x){const x=striker.x+slip.x;for(const p of pcs)if(p!==striker&&p.st==='on'){const k=(p.r+RS+.9-Math.hypot(p.x-x,p.z-striker.z))/.9;if(k>0)up=Math.max(up,sstep(0,1,Math.min(1,k)))}up*=(HC+.06)*sstep(0,.5,Math.abs(slip.x))}
+  if(up!==slip.y){slip.y+=(up-slip.y)*(1-Math.exp(-dt*30));if(Math.abs(up-slip.y)<.004)slip.y=up;dirty=true}}
 const WHY='The ringed coin is too close. The striker must cover the whole red circle without touching a coin.';
 function place(x){ /* nearest legal, unoccupied spot; screen right is the player's right */
   const z=BASE*side();
   for(let d=0;d<44;d+=.1)for(const t of[x+d,x-d]){if(Math.abs(t)>BX+.001)continue;const l=legal(t);if(free(l,z,RS,striker)){striker.x=l;striker.z=z;dirty=true;return}}
 }
-function begin(msg){
+function begin(msg){slip.x=slip.y=0;slip.bar=false;
   Object.assign(striker,{y:0,vx:0,vz:0,w:0,st:'on',tilt:0,tw:null});place(0);
   azTo=turned()?Math.PI:0;if(calm)az=azTo;
   phase=opt.cpu&&S.turn===1?'cpu':'aim';cpu=phase==='cpu'?{t:0,x:0}:null;if(cpu)cpu.g=think(cpu,opt.cpu);drag=null;aim=null;sunk=[];foul=false;say(msg);hud();save();dirty=true;
@@ -1059,7 +1067,7 @@ const pt=e=>{ray.setFromCamera(new T.Vector2(e.clientX/W*2-1,1-e.clientY/H*2),ca
 const gl=$('gl');
 /* Turning the board: drag anywhere except the striker, or Q and E. Two fingers also twist and pinch;
    the wheel zooms. A tap on the baseline still places the striker. */
-const onStriker=e=>{if(phase!=='aim'||Math.abs(az-azTo)>.02)return false;const p=pt(e),[x,y]=scr(striker.x,striker.z,.5);return Math.hypot(e.clientX-x,e.clientY-y)<(e.pointerType==='mouse'?26:42)||!!p&&Math.hypot(p.x-striker.x,p.z-striker.z)<3.4};
+const onStriker=e=>{if(phase!=='aim'||Math.abs(az-azTo)>.02)return false;const p=pt(e),[x,y]=scr(striker.x+slip.x,striker.z,.5);return Math.hypot(e.clientX-x,e.clientY-y)<(e.pointerType==='mouse'?26:42)||!!p&&Math.hypot(p.x-striker.x,p.z-striker.z)<3.4};
 const turnedBy=()=>Math.abs(orb.a)+Math.abs(orb.e)+Math.abs(orb.z-1)>.02;
 let home=null;const touch=new Map();
 function orbit(da,de,z=1){home=null;orb.a=Math.atan2(Math.sin(orb.a+da),Math.cos(orb.a+da));orb.e=Math.max(.52-elev,Math.min(Math.PI/2-elev,orb.e+de));orb.z=Math.max(.5,Math.min(1.4,orb.z*z));dirty=true}
@@ -1075,15 +1083,15 @@ gl.addEventListener('pointermove',e=>{const t=touch.get(e.pointerId);if(!t)retur
   if(tap){if(Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<7)return;tap=null;t.x=e.clientX;t.y=e.clientY;return}
   if(touch.size===2){const a=two();t.x=e.clientX;t.y=e.clientY;const b=two();let tw=b.t-a.t;tw=Math.atan2(Math.sin(tw),Math.cos(tw));orbit(-(b.x-a.x)*.006+tw,(b.y-a.y)*.005,a.d>20&&b.d>20?a.d/b.d:1)}
   else{const dx=e.clientX-t.x,dy=e.clientY-t.y;t.x=e.clientX;t.y=e.clientY;orbit(-dx*.006,dy*.005)}},true);
-const lift=e=>{touch.delete(e.pointerId);if(spin&&!touch.size){spin=false;const p=tap&&e.type==='pointerup'&&phase==='aim'&&pt(e);tap=null;if(p&&Math.abs(p.z-BASE*side())<4&&Math.abs(p.x)<26){aim=null;place(p.x);why(p.x);save()}orbitEnd()}};
+const lift=e=>{touch.delete(e.pointerId);if(spin&&!touch.size){spin=false;const p=tap&&e.type==='pointerup'&&phase==='aim'&&pt(e);tap=null;if(p&&Math.abs(p.z-BASE*side())<4&&Math.abs(p.x)<26){aim=null;slideTo(p.x);save()}orbitEnd()}};
 gl.addEventListener('pointerup',lift,true);gl.addEventListener('pointercancel',lift,true);
 gl.addEventListener('contextmenu',e=>e.preventDefault());for(const g of['gesturestart','gesturechange'])addEventListener(g,e=>e.preventDefault(),{passive:false});
 gl.addEventListener('wheel',e=>{e.preventDefault();orbit(0,0,Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.0022));orbitEnd()},{passive:false});
-gl.addEventListener('pointerdown',e=>{audio();if(spin)return;if(phase!=='aim'||drag||Math.abs(az-azTo)>.02||e.button)return;const p=pt(e);if(!p)return;aim=null;drag={id:e.pointerId,...p,off:striker.x-p.x};gl.setPointerCapture(e.pointerId)});
+gl.addEventListener('pointerdown',e=>{audio();if(spin)return;if(phase!=='aim'||drag||Math.abs(az-azTo)>.02||e.button)return;const p=pt(e);if(!p)return;aim=null;drag={id:e.pointerId,...p,off:striker.x+slip.x-p.x};gl.setPointerCapture(e.pointerId)});
 gl.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const p=pt(e);if(!p)return;const x=drag.x-p.x,z=drag.z-p.z;
   /* the first movement decides: along the baseline slides, toward the target pushes, away from it pulls back */
   if(!drag.mode&&Math.hypot(x,z)>1)drag.mode=Math.abs(x)>1.9*Math.abs(z)?'slide':-z*side()>0?'pull':'push';
-  if(drag.mode==='slide'){place(p.x+drag.off);why(p.x+drag.off);$('pos').value=striker.x*flip()}
+  if(drag.mode==='slide'){slideTo(p.x+drag.off,true);$('pos').value=(striker.x+slip.x)*flip()}
   else if(drag.mode==='pull')setAim(x,z,Math.hypot(x,z)/24);
   else if(drag.mode==='push'){const u=p.x-striker.x,v=p.z-striker.z,l=Math.hypot(u,v);if(l<RS+.8){aim=null;aimD=true}else setAim(u,v,(l-RS)/34)}});
 function setAim(x,z,pw){const l=Math.hypot(x,z);if(l<1.2){aim=null;aimD=true;return}x/=l;z/=l;const s=side();if(-z*s<.05){if(-z*s<-.3){aim=null;aimD=true;return}z=-s*.05;const k=Math.hypot(x,z);x/=k;z/=k}aim={x,z,p:Math.min(1,pw)};aimD=true}
@@ -1091,13 +1099,14 @@ addEventListener('pointerup',()=>{if(AC)audio()},true);
 const up=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(d.mode==='slide'){save();return}if(e.type==='pointercancel'){aim=null;aimD=true;return}
   if(aim)shoot()};
 gl.addEventListener('pointerup',up);gl.addEventListener('pointercancel',up);
-$('pos').oninput=e=>{if(phase!=='aim')return;aim=null;place(+e.target.value*flip());why(+e.target.value*flip())};
-$('pos').onchange=()=>{$('pos').value=striker.x*flip();save()};
+$('pos').oninput=e=>{if(phase!=='aim')return;aim=null;slip.bar=true;slideTo(+e.target.value*flip(),true)};
+addEventListener('pointerup',()=>{slip.bar=false});addEventListener('pointercancel',()=>{slip.bar=false});
+$('pos').onchange=()=>{slip.bar=false;$('pos').value=striker.x*flip();save()};
 addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]')||e.target.closest('button,input[type=text]'))return;
   const k=e.key.toLowerCase();if(k==='q'||k==='e'){orbit(k==='q'?-.08:.08,0);orbitEnd();return}
   if(phase!=='aim'||rp||swap)return;const sl=e.target.id==='pos';if(k===' '){e.preventDefault();audio();shoot();return}
-  if((k==='arrowleft'||k==='arrowright')){e.preventDefault();const d=(k==='arrowleft'?-1:1)*flip()*.5,x=striker.x;place(x+d);if(Math.abs(striker.x-x)<.05||(striker.x-x)*d<0)place(x+d*8);hud();return}
+  if((k==='arrowleft'||k==='arrowright')){e.preventDefault();const d=(k==='arrowleft'?-1:1)*flip()*.5,x=striker.x,was=x+slip.x;place(x+d);if(Math.abs(striker.x-x)<.05||(striker.x-x)*d<0)place(x+d*8);slip.x=was-striker.x;hud();return}
   if(!['a','d','arrowup','arrowdown'].includes(k))return;e.preventDefault();
   if(!aim)aim={x:0,z:-side(),p:.5};
   if(k==='arrowup')aim.p=Math.min(1,aim.p+.03);else if(k==='arrowdown')aim.p=Math.max(.05,aim.p-.03);
@@ -1188,6 +1197,7 @@ function frame(now){
   if(wantRep&&phase!=='roll'&&!pcs.some(p=>p.tw)&&!document.querySelector('dialog[open]')){wantRep=false;startReplay()}
   if(rp){replayTick(dt);return}
   if(phase==='cpu'&&!swap&&!splash.on)cpuTick(dt);
+  settleSlip(dt);
   if(phase==='roll'){dirty=true;acc+=dt;let mv=true;while(acc>=DT&&mv){mv=step();acc-=DT;rec.t+=DT;if(++rec.n%REC===0)sample()}if(!mv){acc=0;sample();shotDone();settle()}}
   if(slideG){let v=0,m=0;if(phase==='roll')for(const p of pcs)if(p.st==='on'){const q=Math.hypot(p.vx,p.vz);v+=q*q;m=Math.max(m,q)}v=Math.sqrt(v);slideG.gain.setTargetAtTime(opt.mute?0:Math.min(.17,v*.00042),AC.currentTime,.025);slideF.frequency.setTargetAtTime(700+m*9,AC.currentTime,.03);slideS.playbackRate.setTargetAtTime(.7+Math.min(.6,m*.0013),AC.currentTime,.03)}
   let tw=false;for(const p of pcs)if(p.tw){const w=p.tw;tw=dirty=true;w.t=Math.min(1,w.t+dt/.7);const e=ease(w.t);p.x=w.x0+(w.x-w.x0)*e;p.z=w.z0+(w.z-w.z0)*e;p.y=w.y0+(w.y-w.y0)*ease(Math.min(1,w.t*1.8))+Math.sin(Math.PI*w.t)*5;p.tilt=w.t0*(1-e);if(w.t>=1){p.x=w.x;p.z=w.z;p.y=w.y;p.tilt=0;p.tw=null;snd('set',.5,p.x)}}
@@ -1203,8 +1213,8 @@ function frame(now){
 }
 function draw(n,b){
   const pr=b.w/W,go=phase==='roll'&&!rp?acc:0;seed.value=n;cam.setViewOffset(W,H,n?(halton(n,2)-.5)/pr:0,(rp?0:fitS.o)+(n?(halton(n,3)-.5)/pr:0),W,H);lens.uniforms.k.value=1/(n+1);lens.uniforms.fo.value=rp?rp.Z:fitS.d*orb.z;
-  pcs.forEach((p,i)=>{const m=p.mesh;const on=go&&(p.st==='on'||p.st==='fall'),px=on?p.x+p.vx*go:p.x,pz=on?p.z+p.vz*go:p.z;m.position.set(px,p.y,pz);QA.setFromAxisAngle(YY,-p.a);if(p.tilt){AX.set(Math.sin(p.ta),0,-Math.cos(p.ta));QB.setFromAxisAngle(AX,-p.tilt);QA.premultiply(QB)}m.quaternion.copy(QA);
-    const sr=p.y<0?p.r*(1+p.y*1.4):p.r;discs[i].set(px,pz,Math.max(.05,sr),sr<.06?-9:Math.max(0,p.y))});
+  pcs.forEach((p,i)=>{const m=p.mesh;const on=go&&(p.st==='on'||p.st==='fall'),own=p===striker&&phase==='aim'&&!rp,py=p.y+(own?slip.y:0),px=(on?p.x+p.vx*go:p.x)+(own?slip.x:0),pz=on?p.z+p.vz*go:p.z;m.position.set(px,py,pz);QA.setFromAxisAngle(YY,-p.a);if(p.tilt){AX.set(Math.sin(p.ta),0,-Math.cos(p.ta));QB.setFromAxisAngle(AX,-p.tilt);QA.premultiply(QB)}m.quaternion.copy(QA);
+    const sr=p.y<0?p.r*(1+p.y*1.4):p.r;discs[i].set(px,pz,Math.max(.05,sr),sr<.06?-9:Math.max(0,py))});
   const A=rp?rp.A:az+orb.a,E=rp?rp.E:Math.min(Math.PI/2-.001,elev+orb.e),Z=rp?rp.Z:fitS.d*orb.z;place3(cam,A,Z,E,1);place3(mir,A,Z,E,-1);
   if(rp)for(const c of[cam,mir]){c.position.x+=rp.x;c.position.z+=rp.z;c.updateMatrixWorld()}
   /* focus is pulled to the piece being followed */
