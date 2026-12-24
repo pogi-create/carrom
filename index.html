@@ -64,7 +64,10 @@ dialog p{margin:0 0 10px}dialog ul,dialog ol{margin:0;padding-left:20px}dialog l
 label{font-size:14px;color:var(--dim);display:block}
 input[type=text]{width:100%;height:44px;font:16px Mukta,sans-serif;color:var(--ink);background:#120a08;border:1px solid rgba(247,234,210,.3);border-radius:8px;padding:0 12px;margin-top:4px}
 .ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;color:var(--ink)}.ck input{width:20px;height:20px;accent-color:var(--red)}
-fieldset{border:0;margin:0 0 14px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}legend{padding:0 0 6px;font-size:14px;color:var(--dim)}
+#menu{width:min(720px,calc(100% - 32px))}.opts{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;margin-top:8px}
+#menu details{border-top:1px solid rgba(247,234,210,.18)}#menu .opts+details{margin-top:8px}#menu summary{min-height:44px;padding:11px 0 9px;font-size:16px;font-weight:600;cursor:pointer}#menu details ul{padding-bottom:12px}
+@media(max-width:620px){.opts{grid-template-columns:1fr}#menu fieldset{grid-template-columns:1fr 1fr}}
+fieldset{border:0;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}legend{padding:0 0 6px;font-size:14px;color:var(--dim)}
 fieldset label{position:relative}fieldset input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 fieldset span{display:grid;place-items:center;text-align:center;min-height:44px;padding:4px 8px;border:1px solid rgba(247,234,210,.3);border-radius:8px;font-size:16px;font-weight:600;line-height:1.15;color:var(--ink)}
 fieldset :checked+span{background:var(--red);border-color:var(--red);color:#fff}fieldset :focus-visible+span{outline:3px solid #ffd58a;outline-offset:2px}
@@ -110,18 +113,21 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl
     <label><input type="radio" name="cpu" id="cpu3" value="3"><span>Computer, hard</span></label>
   </fieldset>
   <div class="f"><label>Near side<input type="text" id="n0" maxlength="16" autocomplete="off"></label><label>Far side<input type="text" id="n1" maxlength="16" autocomplete="off"></label></div>
-  <label class="ck"><input type="checkbox" id="turnCam" checked>Turn the board between players</label>
+  <div class="opts"><label class="ck"><input type="checkbox" id="turnCam" checked>Turn the board between players</label>
   <label class="ck"><input type="checkbox" id="guide" checked>Show the aiming guide</label>
-  <label class="ck"><input type="checkbox" id="powder"> Tournament board, dusted with powder</label>
+  <label class="ck"><input type="checkbox" id="powder"> Board dusted with powder</label>
+  <label class="ck"><input type="checkbox" id="objs"> More objects (faster devices)</label>
   <label class="ck"><input type="checkbox" id="slide"> Show a slider for the striker</label>
-  <h3>Shooting</h3>
-  <ul><li>Slide the striker sideways with your finger, or tap the baseline. A slider can be switched on above.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. Pinch or scroll to zoom. In full screen on an iPad, push rather than pull: a swipe down can close full screen.</li><li>In full screen the buttons hide. Tap along the top edge to bring them back.</li><li>Let go by accident? Undo takes your last shot back, even while the pieces are moving. Against the computer, its reply is taken back too.</li><li>Replay shows the last shot that pocketed a coin, in slow motion.</li><li>Keyboard: arrows move and set power, A and D aim, space shoots, Q and E turn the board, R replays, U takes a shot back.</li></ul>
-  <h3>Rules</h3>
+  </div>
+  <details name="help"><summary>How to shoot</summary>
+  <ul><li>Slide the striker sideways with your finger, or tap the baseline. A slider can be switched on above.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. The first button switches the view; Table steps back to show everything around it. Pinch or scroll to zoom.</li><li>In full screen the buttons hide. Tap along the top edge to bring them back.</li><li>Let go by accident? Undo takes your last shot back, even while the pieces are moving. Against the computer, its reply is taken back too.</li><li>Replay shows the last shot that pocketed a coin, in slow motion.</li><li>Keyboard: arrows move and set power, A and D aim, space shoots, Q and E turn the board, R replays, U takes a shot back.</li></ul>
+  </details><details name="help"><summary>Rules</summary>
   <ul><li>Whoever breaks plays white. Pocket one of your coins and you shoot again.</li>
   <li>The red queen can be taken once you have a coin down, and must be covered by pocketing one of yours in the same or next shot. Otherwise she goes back to the centre.</li>
   <li>Pocketing the striker is a foul: coins you sank on that shot come back, plus one more, and your turn ends.</li>
   <li>The queen must be covered before either colour's last coin can go down.</li>
   <li>Clear your colour to win the board: one point per coin your opponent has left, plus 3 if you covered the queen and had fewer than 22 points. First to 25 wins.</li></ul>
+  </details>
   <div class="acts"><button class="go" id="bClose">Play</button><button id="bNew">Start a new match</button></div>
 </dialog>
 <dialog id="app"><h1>Full screen on iPad</h1>
@@ -177,7 +183,7 @@ function judge(s,sunk,foul){
 /*RULES-END*/
 
 /* ---------- Photographs and recordings, all CC0 ----------
-   Wood, cloth, the room and the pocket watch: Poly Haven. Wood, chip and card recordings: OpenGameArt and Kenney. */
+   Wood, cloth, the room, the pocket watch and the other scanned objects: Poly Haven. Wood, chip and card recordings: OpenGameArt and Kenney. */
 const FILES=['board.jpg','frame.jpg','frame-normal.jpg','coin.jpg','cloth.jpg','rough.jpg','room.jpg','room-bright.jpg','watch-color.jpg','watch-surface.jpg','watch-normal.jpg','watch.json'],BYTES=9.1e6,IMG={};
 {let got=0;const grab=async n=>{const q=await fetch('assets/'+n);if(!q.ok)throw Error(n);const rd=q.body.getReader(),b=[];for(;;){const{done,value}=await rd.read();if(done)break;b.push(value);got+=value.length;$('msg').textContent='Setting up the board… '+Math.min(99,got/BYTES*100|0)+'%'}
   if(n.endsWith('json')){IMG[n]=JSON.parse(await new Blob(b).text());return}
@@ -316,9 +322,10 @@ float dust(vec2 p){if(powderK<.5)return 0.;float d=texture2D(powder,vec2(p.x,-p.
 
 /* ---------- Shared shading ---------- */
 const discs=Array.from({length:20},()=>new T.Vector4(0,0,0,-9));
-const U={disc:{value:discs},lamp:{value:LAMP},lampI:{value:LAMPI},lampC:{value:LAMPC},win:{value:WIN},winI:{value:WINI},winC:{value:WINC}};
+const U={disc:{value:discs},lamp:{value:LAMP},lampI:{value:LAMPI},lampC:{value:LAMPC},win:{value:WIN},winI:{value:WINI},winC:{value:WINC},flame:{value:new T.Vector4(0,30,-60,0)}};
 /* Analytic area-light shadows and contact occlusion for every disc. x lamp, y window, z ambient */
-const SHADE=`uniform vec4 disc[20];uniform vec3 lamp,lampC,win,winC;uniform float lampI,winI;
+const SHADE=`uniform vec4 disc[20];uniform vec3 lamp,lampC,win,winC;uniform float lampI,winI;uniform vec4 flame;
+vec3 flameE(vec3 p,vec3 n){vec3 l=flame.xyz-p;float d2=dot(l,l);return vec3(1.,.47,.15)*flame.w*max(dot(n,l),0.)/(d2*sqrt(d2)+1.);}
 float sg(vec2 p,vec2 a,vec2 b,float r,float w0,float w1){vec2 ba=b-a;float t=clamp(dot(p-a,ba)/max(dot(ba,ba),1e-5),0.,1.);float w=mix(w0,w1,t);return 1.-smoothstep(-w,w,length(p-a-ba*t)-r);}
 vec3 discShade(vec2 p,float lvl){vec3 s=vec3(1.);
  for(int i=0;i<20;i++){vec4 d=disc[i];float y=d.w-lvl;if(y<-.1||y>4.)continue;vec2 e=p-d.xy;if(dot(e,e)>60.)continue;
@@ -353,6 +360,7 @@ const room=new T.Group();
 scene.environmentIntensity=.95;
 scene.add(room);
 const spot=new T.SpotLight(LAMPC,LAMPI,0,1.02,.7,2);spot.position.copy(LAMP);spot.target.position.set(LAMP.x,0,LAMP.z);scene.add(spot,spot.target);
+const flameL=new T.PointLight(new T.Color(1,.47,.15),0,0,2);scene.add(flameL);
 const wl=new T.DirectionalLight(WINC,WINI*Math.PI*.6);wl.position.copy(WIN).multiplyScalar(100);scene.add(wl);
 
 /* ---------- Playing surface ---------- */
@@ -370,7 +378,7 @@ void main(){vec2 p=w.xz;float pd=length(abs(p)-${PC.toFixed(2)})-${RP.toFixed(2)
  s.y*=wall(p.x+37.,-win.x)*wall(p.y+37.,-win.z);
  vec2 e=37.-abs(p);vec2 wo=.5*(1.-e/sqrt(e*e+vec2(6.)));s.z*=(1.-1.1*wo.x)*(1.-1.1*wo.y);s.x*=(1.-.45*exp(-e.x*3.))*(1.-.45*exp(-e.y*3.));
  float rim=smoothstep(0.,.16,pd);a*=mix(.32,1.,rim);s.z*=1.-.35*exp(-pd*1.6);
- vec3 c=a*(lampE(w)*s.x/3.14159+winC*winI*win.y*s.y+${AMB}*2.*s.z);
+ vec3 c=a*(flameE(w,vec3(0.,1.,0.))*s.z/3.14159+lampE(w)*s.x/3.14159+winC*winI*win.y*s.y+${AMB}*2.*s.z);
  vec3 v=normalize(cameraPosition-w);float nv=max(v.y,0.);float F=.055+.945*pow(1.-nv,5.);
  vec4 q=mm*vec4(w,1.);vec2 uv=q.xy/q.w+.010*(vec2(vn(p*.22),vn(p*.22+70.))-.5)+.0022*(vec2(vn(p*1.6),vn(p*1.6+20.))-.5);
  /* the grain has a faint relief under the lacquer: it bends and breaks up reflections */
@@ -429,10 +437,11 @@ for(const sx of[-1,1])for(const sz of[-1,1]){
   scene.add(new T.Mesh(g,m));
 }
 /* ---------- Handloom cloth on the table ---------- */
+const EXT=92,shdU={value:null};
 const propU=[new T.Vector4(),new T.Vector4(),new T.Vector4()]; /* x, z, radius, height */
-const cloth=new T.Mesh(new T.PlaneGeometry(700,700),new T.ShaderMaterial({uniforms:{...U,we:{value:clothT},prop:{value:propU}},vertexShader:WV,fragmentShader:`
+const cloth=new T.Mesh(new T.PlaneGeometry(700,700),new T.ShaderMaterial({uniforms:{...U,we:{value:clothT},prop:{value:propU},shd:shdU},vertexShader:WV,fragmentShader:`
 varying vec3 w;uniform sampler2D we;${NOISE}${SHADE}
-uniform vec4 prop[3];
+uniform vec4 prop[3];uniform sampler2D shd;
 float bx(vec2 p,vec2 c,float h,float s){vec2 d=abs(p-c)-h;return smoothstep(-s,s,length(max(d,0.))+min(max(d.x,d.y),0.));}
 void main(){vec2 p=w.xz;if(length(abs(p)-${PC.toFixed(3)})<${(RP+.3).toFixed(3)})discard;vec2 u=p/34.;vec3 t=texture2D(we,u).rgb;
  vec2 g=(t.gb*2.-1.)*vec2(-1.,1.);
@@ -447,10 +456,8 @@ void main(){vec2 p=w.xz;if(length(abs(p)-${PC.toFixed(3)})<${(RP+.3).toFixed(3)}
  float H=${(HALF+FW).toFixed(1)},hh=${(FH-FLOOR).toFixed(1)};
  vec2 o=-lamp.xz/(lamp.y)*hh;float ls=bx(p,o*.5,H+1.2,2.);float ws=bx(p,-win.xz/win.y*hh*.6,H+hh*.45,3.);
  vec2 d=abs(p)-H;float dd=length(max(d,0.))+min(max(d.x,d.y),0.);float ao=1.-.8*exp(-max(dd,0.)*.33);
- for(int i=0;i<3;i++){vec4 k=prop[i];if(k.z<.1)continue;vec2 lo=(k.xy-lamp.xz)/(lamp.y-k.w)*k.w;
-  ls*=1.-.93*sg(p,k.xy,k.xy+lo,k.z,.12,k.w*.17);ws*=1.-.85*sg(p,k.xy,k.xy-win.xz/win.y*k.w,k.z,.2,k.w*.28);
-  float q0=max(length(p-k.xy)-k.z*.8,0.);ao*=1.-.55*(1.-q0/sqrt(q0*q0+k.w*k.w*.7));}
- vec3 r=c*(lampE(w)*nl*ls*ao/3.14159+winC*winI*max(dot(n,win),0.)*ws*ao+${AMB}*1.4*ao);
+ {vec2 q=p/${EXT.toFixed(1)};float in1=1.-smoothstep(.96,1.,max(abs(q.x),abs(q.y)));vec3 h=texture2D(shd,q*.5+.5).rgb*in1;ls*=1.-.95*h.r;ws*=1.-.9*h.g;ao*=1.-.85*h.b;}
+ vec3 r=c*(flameE(w,n)*ao/3.14159+lampE(w)*nl*ls*ao/3.14159+winC*winI*max(dot(n,win),0.)*ws*ao+${AMB}*1.4*ao);
  gl_FragColor=vec4(r,1.);${TAIL}}`}));
 cloth.rotation.x=-Math.PI/2;cloth.position.y=FLOOR;scene.add(cloth);
 under.push(board,cloth);
@@ -565,9 +572,62 @@ const watch=new T.Group(),hands=[],tea=new T.Group(),bottle=new T.Group();
     bottle.add(L(body,pl,96),lab,cap);bottle.rotation.y=2.2;bottle.position.y=FLOOR;scene.add(bottle);
   }
 }
-function setProps(){const tall=W<H*.8;watch.position.x=tall?-37:51;watch.position.z=tall?-51.5:-25;tea.position.x=tall?22:-51.5;tea.position.z=tall?52:-24;
-  propU[0].set(watch.position.x,watch.position.z,3.1,1.3);propU[1].set(tea.position.x,tea.position.z,2.8,7.6);
-  bottle.position.x=tall?37:50.6;bottle.position.z=tall?-53:-28;watch.position.z=tall?-51.5:-14;watch.position.x=tall?-37:50;propU[0].set(watch.position.x,watch.position.z,3.1,1.3);propU[2].set(bottle.position.x,bottle.position.z,2.7,11.5)}
+/* ---------- More objects: scanned models, fetched once the game is running ---------- */
+const objs=new T.Group();objs.visible=false;scene.add(objs);
+/* where things stand: x, z, turn; first for a wide screen, then for a tall one */
+const SPOTS={watch:[50,-14,-.38,-37,-51.5],tea:[-51.5,-24,0,22,52],bottle:[50.6,-28,2.2,37,-53],
+  lamp:[-57.5,-46,0,-19,-60],elephant:[-53.8,-7,2.75,3,-53.5],pot:[-63,-32,0,-31,55],glasses:[-57,10.5,.5,2,52.5],vase:[59.5,-45,0,21,-61],lighter:[50.6,-1,-.5,-14,51.5],camera:[64,6,-.35,-2,65]};
+const SIZE={lamp:.33,pot:.34,vase:.92,camera:1,elephant:1.12,glasses:.92,lighter:1.1},LIFT={glasses:2.32,lighter:2.92,elephant:.1};
+let lite=(navigator.deviceMemory||8)<4,objState=0,castKey='';try{lite=lite||localStorage.getItem('carromLite')==='1'}catch{}
+const wantObjs=()=>opt.objs??!lite;
+function setProps(){const tall=W<H*.8,at=(g,k)=>{const q=SPOTS[k];g.position.x=tall?q[3]:q[0];g.position.z=tall?q[4]:q[1];if(k!=='watch')g.rotation.y=q[2]};
+  at(watch,'watch');at(tea,'tea');at(bottle,'bottle');for(const g of objs.children)at(g,g.name);propU[2].set(bottle.position.x,bottle.position.z,2.7,11.5);
+  const f=objs.children.find(g=>g.name==='lamp'),on=f&&objs.visible;if(on){U.flame.value.set(f.position.x,FLOOR+16.6,f.position.z,430);flameL.position.set(f.position.x,FLOOR+16.6,f.position.z)}else U.flame.value.w=0;flameL.intensity=on?430:0;
+  const key=tall+'|'+objs.visible;if(key!==castKey){castKey=key;castShadows()}dirty=true}
+/* Shadows on the cloth, from the real shapes: each pass flattens everything onto the table as seen from one point of the lamp (red), of the window (green) and of the whole room (blue); together they give soft edges that sharpen towards the foot. */
+let castRT=null,castTmp=null,castMix=null;
+function castShadows(){
+  const N=small?1024:1536,n=32,opt3={depthBuffer:false};
+  if(!castRT){castRT=new T.WebGLRenderTarget(N,N,{...opt3,type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});castTmp=new T.WebGLRenderTarget(N,N,opt3);
+    castMix=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{t:{value:castTmp.texture}},depthTest:false,depthWrite:false,transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,toneMapped:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 u;uniform sampler2D t;void main(){gl_FragColor=vec4(texture2D(t,u).rgb/${n}.,1.);}`}));castMix.frustumCulled=false}
+  const sc=new T.Scene(),mk=c=>new T.ShaderMaterial({uniforms:{L:{value:new T.Vector4()},k:{value:c}},side:T.DoubleSide,depthTest:false,depthWrite:false,transparent:true,blending:T.CustomBlending,blendEquation:T.MaxEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,toneMapped:false,
+    vertexShader:`uniform vec4 L;void main(){vec3 q=(modelMatrix*vec4(position,1.)).xyz;float y=max(q.y-(${FLOOR.toFixed(1)}),0.);vec2 P=L.w>.5?q.xz+(q.xz-L.xz)*y/max(L.y-q.y,1.):q.xz-L.xz/L.y*y;gl_Position=vec4(P/${EXT.toFixed(1)},0.,1.);}`,fragmentShader:'uniform vec3 k;void main(){gl_FragColor=vec4(k,1.);}'});
+  const M=[mk(new T.Vector3(1,0,0)),mk(new T.Vector3(0,1,0)),mk(new T.Vector3(0,0,1))];
+  for(const g of[watch,tea,bottle,objs]){if(!g.visible)continue;g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh||o.material.transparent)return;for(const m of M){const q=new T.Mesh(o.geometry,m);q.matrixAutoUpdate=false;q.matrixWorldAutoUpdate=false;q.matrix.copy(o.matrixWorld);q.matrixWorld.copy(o.matrixWorld);q.frustumCulled=false;sc.add(q)}})}
+  const mix=new T.Scene();mix.add(castMix);const ac=R.autoClear,cc=R.getClearColor(new T.Color()),ca=R.getClearAlpha();R.setClearColor(0,1);R.autoClear=false;
+  R.setRenderTarget(castRT);R.clear();
+  for(let i=0;i<n;i++){const a=i*2.39996,q=Math.sqrt((i+.5)/n);
+    M[0].uniforms.L.value.set(LAMP.x+Math.cos(a)*q*9,LAMP.y,LAMP.z+Math.sin(a)*q*9,1);M[1].uniforms.L.value.set(WIN.x+Math.cos(a)*q*.16,WIN.y,WIN.z+Math.sin(a)*q*.16,0);
+    const e=q*.97;M[2].uniforms.L.value.set(Math.cos(a)*e,Math.sqrt(1-e*e),Math.sin(a)*e,0);
+    R.setRenderTarget(castTmp);R.clear();R.render(sc,cam);R.setRenderTarget(castRT);R.render(mix,cam)}
+  R.setRenderTarget(null);R.autoClear=ac;R.setClearColor(cc,ca);for(const m of M)m.dispose();shdU.value=castRT.texture}
+async function loadObjs(){
+  objState=1;const get=async(n,k)=>{const q=await fetch('assets/'+n);if(!q.ok)throw Error(n);return q[k]()};
+  const[d,b]=await Promise.all([get('objects.json','json'),get('objects.bin','arrayBuffer')]);
+  const tex=async(n,c)=>{const im=new Image();im.src=URL.createObjectURL(await get(n,'blob'));await im.decode();URL.revokeObjectURL(im.src);const t=new T.Texture(im);t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,aniso);if(c)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t};
+  const mats={glass:new T.MeshPhysicalMaterial({color:0x223033,roughness:.04,transparent:true,opacity:.13,depthWrite:false,side:T.DoubleSide})};
+  mats.glass.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <opaque_fragment>','float fz=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);diffuseColor.a=clamp(.05+.4*fz+dot(outgoingLight,vec3(.22)),0.,1.);\n#include <opaque_fragment>')};
+  await Promise.all(d.mats.map(async n=>{const[c,a,m]=await Promise.all([tex(`o-${n}-color.jpg`,1),tex(`o-${n}-surface.jpg`),tex(`o-${n}-normal.jpg`)]);
+    const q=mats[n]=new T.MeshStandardMaterial({map:c,normalMap:m,roughnessMap:a,metalnessMap:a,aoMap:a,metalness:1,roughness:1,envMapIntensity:1.35,side:T.DoubleSide});q.customProgramCacheKey=()=>'object';
+    /* things standing on the cloth darken towards the foot, where the room cannot reach */
+    q.onBeforeCompile=x=>{x.vertexShader='varying float wY;\n'+x.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwY=(modelMatrix*vec4(position,1.)).y;');x.fragmentShader='varying float wY;\n'+x.fragmentShader.replace('#include <opaque_fragment>',`outgoingLight*=mix(.42,1.,smoothstep(0.,2.6,wY-(${FLOOR.toFixed(1)})));\n#include <opaque_fragment>`)}}));
+  const G={};
+  for(const p of d.parts){const g=new T.BufferGeometry(),P=new Int16Array(b,p.p,p.n*3),V=new Float32Array(p.n*3),Q=new Uint16Array(b,p.t,p.n*2),uv=new Float32Array(p.n*2);for(let i=0;i<V.length;i++)V[i]=P[i]*p.s;for(let i=0;i<uv.length;i++)uv[i]=Q[i]/65535*p.us+p.u0[i%2];
+    g.setAttribute('position',new T.BufferAttribute(V,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(b,p.q,p.n*3),3,true));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(new T.BufferAttribute(new Uint16Array(b,p.x,p.i),1));
+    const o=G[p.o]??=new T.Group();o.name=p.o;const m=new T.Mesh(g,mats[p.m]);if(p.m==='glass')m.renderOrder=2;o.add(m)}
+  /* the flame faces the viewer: a blue root, a bright body, a soft tip */
+  {const f=new T.Mesh(new T.PlaneGeometry(4.2,8),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;vec4 c=modelMatrix*vec4(0.,0.,0.,1.);float k=length(modelMatrix[1].xyz);vec3 v=normalize(cameraPosition-c.xyz),r=normalize(cross(vec3(0.,1.,0.),v)+vec3(1e-4,0.,0.));gl_Position=projectionMatrix*viewMatrix*vec4(c.xyz+(r*position.x+vec3(0.,1.,0.)*position.y)*k,1.);}',
+    fragmentShader:'varying vec2 u;void main(){float y=u.y*.5+.5,w=.40*sqrt(max(y-.12,0.))*pow(max(.92-y,0.),.75)*1.9;float b=1.-smoothstep(w*.35,w+.02,abs(u.x));float body=b*step(.12,y);vec3 c=mix(vec3(1.,.30,.05),vec3(1.,.72,.34),smoothstep(.0,.8,b))*5.*body*smoothstep(.10,.34,y);c+=vec3(.05,.12,.5)*body*(1.-smoothstep(.12,.32,y))*1.6;float d=length(u*vec2(1.,.8)-vec2(0.,-.1));c+=vec3(1.,.42,.12)*.22*exp(-d*d*6.);gl_FragColor=vec4(c,1.);}'}));f.position.y=50.2;f.renderOrder=1;G.lamp.add(f)}
+  for(const k in G){G[k].scale.setScalar(SIZE[k]);G[k].position.y=FLOOR+(LIFT[k]||0)*SIZE[k];objs.add(G[k])}
+  objState=2}
+async function showObjs(){
+  const on=wantObjs();if(on){try{if(opt.objs)localStorage.removeItem('carromLite')}catch{}}
+  if(on&&objState===0){try{await loadObjs()}catch(e){objState=0;while(objs.children.length)objs.remove(objs.children[0]);return}}
+  if(objState===1)return;const v=wantObjs()&&objState===2;
+  if(v&&!objs.visible&&R.compileAsync){for(const g of objs.children)g.visible=true;objs.visible=true;try{await R.compileAsync(objs,cam,scene)}catch{}}
+  objs.visible=v;setProps()}
+/* a device that cannot keep up puts them away again, unless they were asked for by hand */
+function dropObjs(){if(!objs.visible||opt.objs)return false;lite=true;try{localStorage.setItem('carromLite','1')}catch{}objs.visible=false;setProps();return true}
 
 let minute=-1;
 function setTime(){const d=new Date(),m=d.getHours()*60+d.getMinutes();if(m===minute)return;minute=m;for(const h of hands)h.m.rotation.z=h.an-(h.h?m/720:m/60)*Math.PI*2;dirty=true}
@@ -610,7 +670,7 @@ function hud(){
     const q=e.querySelector('.pips');q.innerHTML=h;q.title=S.left[c]+(c?' black':' white')+' left'}
   $('place').classList.toggle('off',phase!=='aim');$('pos').disabled=phase!=='aim';$('pos').value=striker.x*flip();
   if($('place').classList.toggle('none',!opt.slide)!==noSlide){noSlide=!opt.slide;resize()}
-  $('bView').textContent=turnedBy()?'Reset view':['Whole board','Top view','Close-up'][view];$('bSnd').textContent=opt.mute?'Unmute':'Mute';$('bUndo').hidden=!past.length;
+  $('bView').textContent=turnedBy()?'Reset view':['Whole board','Top view','Close-up','Table'][view];$('bSnd').textContent=opt.mute?'Unmute':'Mute';$('bUndo').hidden=!past.length;
 }
 const flip=()=>(turned()?-1:1)*(Math.cos(orb.a)<0?-1:1);
 
@@ -935,6 +995,7 @@ let mq=1,moving=0,sum=0,cnt=0,tried=null,locked=false,resizeFast=false;
 try{const v=+localStorage.getItem('carromSpeed');if(v>=.45&&v<=1)mq=v}catch{}
 function judgeSpeed(){const avg=sum/cnt,n=cnt;sum=cnt=0;if(n<24)return;
   if(tried){if(avg>tried.avg*.93){mq=tried.mq;locked=true}tried=null;resizeFast=true}
+  if(!locked&&avg>.0195&&mq<.75&&dropObjs()){tried=null;return}
   if(!locked&&avg>.0195&&mq>.5){tried={avg,mq};mq=Math.max(.5,mq*(avg>.028?.7:.85));resizeFast=true}
   try{localStorage.setItem('carromSpeed',mq.toFixed(3))}catch{}}
 function sizeSet(b,k){const w=Math.max(8,fullW*k|0),h=Math.max(8,fullH*k|0);if(w===b.w&&h===b.h)return;b.w=w;b.h=h;b.hdr.setSize(w,h);b.acc.setSize(w,h)}
@@ -945,9 +1006,9 @@ let W=1,H=1,fitS={d:200,o:0},elev=1;
 const place3=(c,a,d,e,ym)=>{c.position.set(Math.sin(a)*Math.cos(e)*d,ym*Math.sin(e)*d,Math.cos(a)*Math.cos(e)*d);c.up.set(-Math.sin(a)*Math.sin(e),ym*Math.cos(e),-Math.cos(a)*Math.sin(e));c.lookAt(0,0,0);c.updateMatrixWorld()};
 function fit(){
   const b=document.querySelector('header').getBoundingClientRect().bottom,f=$('place').getBoundingClientRect().top-24;
-  const wide=W>900,tall=W<H*.8,close=view===0,y0=(wide?(close?-14:16):b+(tall||!close?6:-50))/H,y1=(close&&!tall?H-6:f-(wide?0:4))/H,v=new T.Vector3(),q=HALF+FW,qx=close?HALF+1.4:q,qz=close&&!tall?HALF+6.2:q,qf=close&&!tall?HALF+3:q;let lo=90,hi=700,o=0;elev=view===2?Math.PI/2-.001:tall?(view?1.18:1.08):view?.93:.86;
+  const wide=W>900,tall=W<H*.8,close=view===0,y0=(wide?(close?-14:16):b+(tall||!close?6:-50))/H,y1=(close&&!tall?H-6:f-(wide?0:4))/H,v=new T.Vector3(),q=HALF+FW,qx=close?HALF+1.4:q,qz=close&&!tall?HALF+6.2:q,qf=close&&!tall?HALF+3:q,table=view===3,qX=table?(tall?q+3:77):qx,qN=table?(tall?q+19:q+2):qz,qF=table?(tall?q+16:q+9):qf;let lo=90,hi=700,o=0;elev=view===2?Math.PI/2-.001:tall?(view?1.18:1.08):view?.93:.86;
   cam.clearViewOffset();cam.aspect=W/H;cam.updateProjectionMatrix();
-  const ext=d=>{place3(cam,0,d,elev,1);let x=0,a=9,b=-9;for(const sx of[-1,1])for(const sz of[-1,1])for(const y of[FH,FLOOR]){v.set(sx*qx,y,sz>0?qz:-qf).project(cam);x=Math.max(x,Math.abs(v.x));a=Math.min(a,v.y);b=Math.max(b,v.y)}return[x,a,b]};
+  const ext=d=>{place3(cam,0,d,elev,1);let x=0,a=9,b=-9;for(const sx of[-1,1])for(const sz of[-1,1])for(const y of[FH,FLOOR]){v.set(sx*qX,y,sz>0?qN:-qF).project(cam);x=Math.max(x,Math.abs(v.x));a=Math.min(a,v.y);b=Math.max(b,v.y)}return[x,a,b]};
   for(let i=0;i<24;i++){const d=(lo+hi)/2,[x,a,b]=ext(d);if(x<.985&&(b-a)/2<(y1-y0))hi=d;else lo=d}
   const[,a,c]=ext(hi);o=(1-(a+c)/2)/2-(y0+y1)/2;cam.setViewOffset(W,H,0,o*H,W,H);fitS={d:hi,o:o*H};setProps();
 }
@@ -1006,7 +1067,7 @@ addEventListener('keydown',e=>{
   if(k==='arrowup')aim.p=Math.min(1,aim.p+.03);else if(k==='arrowdown')aim.p=Math.max(.05,aim.p-.03);
   else{const r=(k==='a'?-1:1)*(e.shiftKey?.004:.02)*1,c=Math.cos(r),s=Math.sin(r),x=aim.x*c-aim.z*s,z=aim.x*s+aim.z*c;setAim(x*9,z*9,aim.p)}
   dirty=true});
-$('bView').onclick=()=>{if(turnedBy()){home={a:orb.a,e:orb.e,z:orb.z,t:0};return}view=(view+1)%3;resize();hud();dirty=true;keep()};
+$('bView').onclick=()=>{if(turnedBy()){home={a:orb.a,e:orb.e,z:orb.z,t:0};return}view=(view+1)%4;resize();hud();dirty=true;keep()};
 /* In full screen the controls slip away; a tap along the top edge brings them back */
 let ctlT=0;const alone=navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
 function controls(on,ms=6000){clearTimeout(ctlT);document.body.classList.toggle('ctl',on);if(on)ctlT=setTimeout(()=>document.querySelector('dialog[open]')||document.querySelector('nav :focus-visible,#place :focus-visible')?controls(true):controls(false),ms)}
@@ -1032,11 +1093,11 @@ for(const n of['touchstart','touchmove'])gl.addEventListener(n,e=>e.cancelable&&
 gl.addEventListener('touchend',()=>audio());
 fsMode();
 $('bSnd').onclick=()=>{opt.mute=!opt.mute;audio();hud();keep()};
-$('bMenu').onclick=()=>{$('n0').value=names[0];$('n1').value=names[1];$('turnCam').checked=opt.turn;$('guide').checked=opt.guide;$('slide').checked=!!opt.slide;$('powder').checked=!!opt.powder;$('cpu'+opt.cpu).checked=true;rivals();$('menu').showModal()};
+$('bMenu').onclick=()=>{$('n0').value=names[0];$('n1').value=names[1];$('turnCam').checked=opt.turn;$('guide').checked=opt.guide;$('slide').checked=!!opt.slide;$('powder').checked=!!opt.powder;$('objs').checked=wantObjs();$('cpu'+opt.cpu).checked=true;rivals();$('menu').showModal()};
 const rivals=()=>{const v=+document.querySelector('[name=cpu]:checked').value;$('n1').disabled=$('turnCam').disabled=v>0;$('n1').value=v?'Computer':names[1]};
 for(let i=0;i<4;i++)$('cpu'+i).onchange=rivals;
 $('bClose').onclick=()=>$('menu').close();
-$('menu').onclose=()=>{const was=opt.cpu;opt.cpu=+document.querySelector('[name=cpu]:checked').value;for(const i of opt.cpu?[0]:[0,1])names[i]=$('n'+i).value.trim()||'Player '+(i+1);opt.turn=$('turnCam').checked;opt.guide=$('guide').checked;opt.slide=$('slide').checked;opt.powder=$('powder').checked;dusted();azTo=turned()?Math.PI:0;
+$('menu').onclose=()=>{const was=opt.cpu;opt.cpu=+document.querySelector('[name=cpu]:checked').value;for(const i of opt.cpu?[0]:[0,1])names[i]=$('n'+i).value.trim()||'Player '+(i+1);opt.turn=$('turnCam').checked;opt.guide=$('guide').checked;opt.slide=$('slide').checked;opt.powder=$('powder').checked;dusted();if($('objs').checked!==wantObjs()){opt.objs=$('objs').checked;showObjs()}azTo=turned()?Math.PI:0;
   if(was!==opt.cpu&&S.turn===1&&(phase==='aim'||phase==='cpu'))begin(nm(1)+' to shoot.');
   else if(fresh)say(HINT());else if(phase==='aim')say(nm(S.turn)+' to shoot.');
   fresh=false;hud();if(phase==='aim'||phase==='cpu')save();else keep();dirty=true};
@@ -1059,7 +1120,7 @@ function start(d){
     else{begin(nm(S.turn)+' to shoot.');place(g.sx||0);hud()}
     az=azTo;resize();
   }else{newMatch();fresh=true;say(HINT());$('bMenu').click()}
-  window.ready=true;requestAnimationFrame(frame);
+  window.ready=true;requestAnimationFrame(frame);setTimeout(showObjs,900);
 }
 
 /* ---------- Aiming guide ---------- */
@@ -1155,7 +1216,7 @@ function replayTick(dt){
   const w=rp.hero<0?0:sstep(rp.wake-.06,rp.wake+.12,rp.t),lim=v=>Math.max(-24,Math.min(24,v)),x=lim(mixf(at(rp.sk,0),rp.hero<0?0:at(rp.hero,0),w)),z=lim(mixf(at(rp.sk,1),rp.hero<0?0:at(rp.hero,1),w)),q=rp.first?1:1-Math.exp(-dt*2.6);
   const fq=rp.first?1:1-Math.exp(-dt*9),cx=mixf(at(rp.sk,0),rp.hero<0?0:at(rp.hero,0),w),cz=mixf(at(rp.sk,1),rp.hero<0?0:at(rp.hero,1),w);if(rp.first){rp.fx=cx;rp.fz=cz}rp.fx+=(cx-rp.fx)*fq;rp.fz+=(cz-rp.fz)*fq;
   rp.x+=(x*.8-rp.x)*q;rp.z+=(z*.8-rp.z)*q;const pr=rp.t/Math.max(.01,rp.end);
-  if(calm){rp.x=rp.z=0;rp.A=rp.g.az;rp.E=elev;rp.Z=fitS.d}else{rp.A=rp.g.az+mixf(-.26,.20,pr);rp.E=mixf(.66,.56,pr);rp.Z=fitS.d*mixf(.62,.50,pr)}
+  if(calm){rp.x=rp.z=0;rp.A=rp.g.az;rp.E=elev;rp.Z=fitS.d}else if(rp.base=fitS.d*(view===3?.62:1)){rp.A=rp.g.az+mixf(-.26,.20,pr);rp.E=mixf(.66,.56,pr);rp.Z=rp.base*mixf(.62,.50,pr)}
   rp.first=false;
   const keep=pcs.map(p=>[p.x,p.z,p.y,p.a,p.tilt,p.ta,p.vx,p.vz,p.st]);
   pcs.forEach((p,n)=>{const s0=a[n*6+2],v=rp.lead>0?0:sp/h;p.x=at(n,0);p.z=at(n,1);p.y=at(n,2);p.a=at(n,3);p.tilt=at(n,4);{const t0=a[n*6+5],t1=b[n*6+5];p.ta=t1+Math.atan2(Math.sin(t0-t1),Math.cos(t0-t1))*(1-u)}p.vx=(b[n*6]-a[n*6])*v;p.vz=(b[n*6+1]-a[n*6+1])*v;p.st=s0<0?'fall':'on'});
