@@ -31,20 +31,29 @@ header{position:absolute;inset:0 0 auto;display:grid;grid-template-columns:1fr a
 .pips i{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),0 0 0 1px rgba(247,234,210,.35)}
 .pips .w{background:#ecd3a2}.pips .k{background:#0d0807;box-shadow:0 0 0 1.5px #cdb48a}.pips .q{background:#d22a22}
 .pips .gone{background:none;box-shadow:inset 0 0 0 1px rgba(247,234,210,.35)}
-nav{display:flex;gap:8px;pointer-events:auto}
+/* one quiet strip of text controls */
+nav{display:flex;pointer-events:auto;background:rgba(38,18,11,.64);border:1px solid rgba(247,234,210,.13);border-radius:22px;padding:0 8px;box-shadow:0 6px 24px rgba(0,0,0,.28)}
+nav button{background:none;border:0;border-radius:18px;font-weight:500;font-size:15px;letter-spacing:.015em;color:rgba(247,234,210,.82);padding:0 13px;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.6);transition:color .2s}
+nav button:hover,nav button:active{background:none;color:#fff}
+nav,#place{transition:opacity .45s,transform .45s,visibility .45s}
+/* full screen: nothing but the game until the top edge is tapped */
+body.fs nav{position:fixed;flex-direction:row;inset:calc(12px + env(safe-area-inset-top)) auto auto 50%;transform:translate(-50%,0)}
+body.fs:not(.ctl) nav,body.fs:not(.ctl) #place{opacity:0;visibility:hidden;pointer-events:none}
+body.fs:not(.ctl) nav{transform:translate(-50%,-14px)}
 button{font:600 16px/1 Mukta,system-ui,sans-serif;color:var(--ink);background:rgba(28,17,13,.82);border:1px solid rgba(247,234,210,.28);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
 button:hover{background:#3a221a}
 button.go{background:var(--red);border-color:var(--red);color:#fff}button.go:hover{background:#c93724}
 :focus-visible{outline:3px solid #ffd58a;outline-offset:2px}
 footer{position:absolute;inset:auto 0 0;padding:0 16px 46px;display:grid;justify-items:center;gap:4px;pointer-events:none}
 #msg{margin:0;text-align:center;font-size:17px;font-weight:600;text-shadow:0 1px 6px #000,0 0 2px #000;min-height:24px;text-wrap:balance}
-#place{display:grid;justify-items:center;width:min(420px,100%);pointer-events:auto;font-size:14px;color:var(--dim)}
+#place{display:grid;justify-items:center;width:min(300px,100%);pointer-events:auto;font-size:14px;color:var(--dim)}
 #place.off{opacity:.25;pointer-events:none}
 input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:grab}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--red) 0 3%,#e8cf9f 3% 97%,var(--red) 97%)}
-input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#e8cf9f}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-14px;border-radius:50%;border:0;background:radial-gradient(circle at 50% 50%,#c42b22 0 22%,#fff6e4 23% 52%,#1d5a63 53% 64%,#fff3dc 65%);box-shadow:0 3px 8px #000}
-input[type=range]::-moz-range-thumb{width:34px;height:34px;border-radius:50%;border:0;background:radial-gradient(circle,#c42b22 0 22%,#fff6e4 23% 52%,#1d5a63 53% 64%,#fff3dc 65%)}
+input[type=range]::-webkit-slider-runnable-track{height:2px;border-radius:1px;background:linear-gradient(90deg,transparent,rgba(247,234,210,.5) 12% 88%,transparent)}
+input[type=range]::-moz-range-track{height:2px;border-radius:1px;background:linear-gradient(90deg,transparent,rgba(247,234,210,.5) 12% 88%,transparent)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-10px;border-radius:50%;border:0;background:radial-gradient(circle at 42% 36%,#fffaf0,#e9dcc2 70%,#cdbb98);box-shadow:0 2px 6px rgba(0,0,0,.55)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;border:0;background:radial-gradient(circle at 42% 36%,#fffaf0,#e9dcc2 70%,#cdbb98);box-shadow:0 2px 6px rgba(0,0,0,.55)}
+#place.none{visibility:hidden;height:0;overflow:hidden}
 dialog{color:var(--ink);background:#21130f;border:1px solid rgba(247,234,210,.25);border-radius:12px;padding:22px;width:min(480px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;user-select:text}
 dialog::backdrop{background:rgba(5,2,1,.6)}
 dialog h1{font:400 34px/1.05 "Rozha One",Georgia,serif;margin:0 0 10px}
@@ -61,10 +70,11 @@ fieldset :checked+span{background:var(--red);border-color:var(--red);color:#fff}
 input:disabled{opacity:.45}
 #menu .acts{position:sticky;bottom:-22px;margin:16px -22px -22px;padding:12px 22px;background:#21130f;border-top:1px solid rgba(247,234,210,.18)}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-@media(min-width:901px){#msg{position:fixed;top:14px;left:220px;right:220px}#place{width:270px}nav{position:fixed;right:12px;top:43%;flex-direction:column}#p1{grid-column:3}}
-@media(max-width:760px){header{grid-template-columns:1fr 1fr}nav{grid-row:2;grid-column:1/-1;justify-content:center;gap:6px}nav button{padding:0 9px;font-size:14px}.pips{max-width:96px}.pl b{font-size:32px}}
+@media(min-width:901px){#msg{position:fixed;top:14px;left:220px;right:220px}#place{width:270px}nav{position:fixed;right:14px;top:43%;flex-direction:column;padding:6px 0}body.fs nav{padding:0 8px}body.fs.ctl #msg{top:calc(68px + env(safe-area-inset-top))}#p1{grid-column:3}}
+@media(prefers-reduced-motion:reduce){nav,#place{transition:none}}
+@media(max-width:760px){header{grid-template-columns:1fr 1fr}nav{grid-row:2;grid-column:1/-1;justify-self:center}nav button{padding:0 11px;font-size:14px}body.fs nav{top:calc(70px + env(safe-area-inset-top))}.pips{max-width:96px}.pl b{font-size:32px}}
 /* keep clear of the clock, battery and home bar when run from the Home Screen */
-header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){#msg{top:calc(14px + env(safe-area-inset-top))}}
+header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl) #msg{top:calc(14px + env(safe-area-inset-top))}}
 </style>
 </head>
 <body>
@@ -90,8 +100,9 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){#msg{top:calc
   <div class="f"><label>Near side<input type="text" id="n0" maxlength="16" autocomplete="off"></label><label>Far side<input type="text" id="n1" maxlength="16" autocomplete="off"></label></div>
   <label class="ck"><input type="checkbox" id="turnCam" checked>Turn the board between players</label>
   <label class="ck"><input type="checkbox" id="guide" checked>Show the aiming guide</label>
+  <label class="ck"><input type="checkbox" id="slide"> Show a slider for the striker</label>
   <h3>Shooting</h3>
-  <ul><li>Slide the striker sideways with your finger, use the slider, or tap the baseline.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. Pinch or scroll to zoom. In full screen on an iPad, push rather than pull: a swipe down can close full screen.</li><li>Keyboard: arrows move and set power, A and D aim, space shoots, Q and E turn the board.</li></ul>
+  <ul><li>Slide the striker sideways with your finger, or tap the baseline. A slider can be switched on above.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. Pinch or scroll to zoom. In full screen on an iPad, push rather than pull: a swipe down can close full screen.</li><li>In full screen the buttons hide. Tap along the top edge to bring them back.</li><li>Keyboard: arrows move and set power, A and D aim, space shoots, Q and E turn the board.</li></ul>
   <h3>Rules</h3>
   <ul><li>Whoever breaks plays white. Pocket one of your coins and you shoot again.</li>
   <li>The red queen can be taken once you have a coin down, and must be covered by pocketing one of yours in the same or next shot. Otherwise she goes back to the centre.</li>
@@ -149,7 +160,7 @@ function judge(s,sunk,foul){
 
 /* ---------- Photographs and recordings, all CC0 ----------
    Wood, cloth, the room and the pocket watch: Poly Haven. Wood, chip and card recordings: OpenGameArt and Kenney. */
-const FILES=['board.jpg','frame.jpg','frame-normal.jpg','coin.jpg','cloth.jpg','room.jpg','room-bright.jpg','watch-color.jpg','watch-surface.jpg','watch-normal.jpg','watch.json'],BYTES=7.2e6,IMG={};
+const FILES=['board.jpg','frame.jpg','frame-normal.jpg','coin.jpg','cloth.jpg','rough.jpg','room.jpg','room-bright.jpg','watch-color.jpg','watch-surface.jpg','watch-normal.jpg','watch.json'],BYTES=9.1e6,IMG={};
 {let got=0;const grab=async n=>{const q=await fetch('assets/'+n);if(!q.ok)throw Error(n);const rd=q.body.getReader(),b=[];for(;;){const{done,value}=await rd.read();if(done)break;b.push(value);got+=value.length;$('msg').textContent='Setting up the board… '+Math.min(99,got/BYTES*100|0)+'%'}
   if(n.endsWith('json')){IMG[n]=JSON.parse(await new Blob(b).text());return}
   const im=new Image();im.src=URL.createObjectURL(new Blob(b,{type:'image/jpeg'}));await im.decode();IMG[n]=im};
@@ -213,7 +224,9 @@ const N=small?2048:4096;
 const marks=markings(N);
 /* photographed cherry veneer, overprinted with ink, fine wear and boric powder; alpha holds gloss */
 const boardP=photo('board.jpg',T.MirroredRepeatWrapping);
-const plyT=bake(N,N,`uniform sampler2D m,wd;
+/* roughness read from the same veneer photographs: red for the board, green for the frame */
+const roughP=photo('rough.jpg',T.MirroredRepeatWrapping);
+const plyT=bake(N,N,`uniform sampler2D m,wd,rg;
 void main(){vec2 p=(u-.5)*74.;vec2 q=u+vec2(0.,.07);
  vec3 c=texture2D(wd,q).rgb;c*=c;
  /* a second, finer reading of the same photograph keeps the grain crisp close up */
@@ -224,7 +237,8 @@ void main(){vec2 p=(u-.5)*74.;vec2 q=u+vec2(0.,.07);
  float dust=smoothstep(.45,.85,fbm(p*.16+31.))*.5+.5*smoothstep(.55,.9,fbm(p*vec2(.5,.42)+61.));
  float scr=0.;for(int i=0;i<5;i++){float a=float(i)*1.27+.3;vec2 z=mat2(cos(a),sin(a),-sin(a),cos(a))*p;scr+=smoothstep(.975,1.,vn(z*vec2(.13,24.)+float(i)*17.));}
  c=mix(c,vec3(.8,.76,.68),dust*.06+scr*.05);
- gl_FragColor=vec4(sqrt(c),1.-.5*dust-.25*scr);}`,{m:{value:marks},wd:{value:boardP}});boardP.dispose();
+ float ro=texture2D(rg,q).r*.7+texture2D(rg,q*3.7+.31).r*.3;
+ gl_FragColor=vec4(sqrt(c),clamp(.96-.53*ro-.4*dust-.25*scr-.15*k.a,0.,1.));}`,{rg:{value:roughP},m:{value:marks},wd:{value:boardP}});boardP.dispose();roughP.dispose();
 /* photographed walnut veneer stained to rosewood, ash for the coins, handwoven linen for the cloth */
 const roseT=photo('frame.jpg'),roseN=photo('frame-normal.jpg'),coinT=photo('coin.jpg',T.MirroredRepeatWrapping),clothT=photo('cloth.jpg');
 
@@ -287,11 +301,13 @@ void main(){vec2 p=w.xz;float pd=length(abs(p)-${PC.toFixed(2)})-${RP.toFixed(2)
  vec3 c=a*(lampE(w)*s.x/3.14159+winC*winI*win.y*s.y+${AMB}*2.*s.z);
  vec3 v=normalize(cameraPosition-w);float nv=max(v.y,0.);float F=.055+.945*pow(1.-nv,5.);
  vec4 q=mm*vec4(w,1.);vec2 uv=q.xy/q.w+.010*(vec2(vn(p*.22),vn(p*.22+70.))-.5)+.0022*(vec2(vn(p*1.6),vn(p*1.6+20.))-.5);
- float rot=h1(gl_FragCoord.xy)*6.283+seed*2.39996;float rad=mix(.05,.016,gloss);vec3 r=vec3(0.);
- for(int i=0;i<14;i++){float fi=float(i);float an=fi*2.39996+rot,rr=sqrt((fi+.5)/14.);r+=textureLod(rf,uv+rad*rr*vec2(cos(an),sin(an)),mix(4.,2.6,gloss)).rgb;}
+ /* the grain has a faint relief under the lacquer: it bends and breaks up reflections */
+ vec2 tu=vec2(p.x,-p.y)/74.+.5;vec2 gr=vec2(texture2D(ply,tu+vec2(.0009,0.)).a,texture2D(ply,tu+vec2(0.,.0009)).a)-gloss;uv+=gr*.020;
+ float rot=h1(gl_FragCoord.xy)*6.283+seed*2.39996;float rad=mix(.075,.010,gloss);vec3 r=vec3(0.);
+ for(int i=0;i<14;i++){float fi=float(i);float an=fi*2.39996+rot,rr=sqrt((fi+.5)/14.);r+=textureLod(rf,uv+rad*rr*vec2(cos(an),sin(an)),mix(4.4,2.2,gloss)).rgb;}
  r=min(r/14.,vec3(6.));
- c+=r*F*mix(.55,1.15,gloss)*mix(.25,1.,s.z)*rim;
- vec3 l=normalize(lamp-w),h=normalize(l+v);c+=lampC*pow(max(h.y,0.),90.)*.045*s.x*pool(w);
+ c+=r*F*mix(.22,1.9,gloss)*mix(.25,1.,s.z)*rim;
+ vec3 l=normalize(lamp-w),h=normalize(l+v);h=normalize(h+vec3(gr.x,0.,-gr.y)*.10);c+=lampC*pow(max(h.y,0.),mix(35.,170.,gloss))*mix(.010,.11,gloss)*s.x*pool(w);
  if(!(c.r<1.6&&c.g<1.6&&c.b<1.6))c=vec3(c.r<1.6?c.r:.6,c.g<1.6?c.g:.5,c.b<1.6?c.b:.35);
  gl_FragColor=vec4(c,1.);${TAIL}}`}));
 board.rotation.x=-Math.PI/2;scene.add(board);
@@ -322,14 +338,17 @@ for(const sx of[-1,1])for(const sz of[-1,1]){
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(Nn,3));g.setAttribute('uv',new T.Float32BufferAttribute(V,2));g.setIndex(I);
   const m=new T.MeshPhysicalMaterial({roughness:.42,clearcoat:.75,clearcoatRoughness:.19});
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{wood:{value:roseT},wn:{value:roseN}});
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{wood:{value:roseT},wn:{value:roseN},rg:{value:photo('rough.jpg')}});
     s.vertexShader='varying vec3 wP;varying vec2 wU;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwP=position;wU=uv;');
-    s.fragmentShader='varying vec3 wP;varying vec2 wU;uniform sampler2D wood,wn;\n'+NOISE+SHADE+s.fragmentShader
-     .replace('#include <map_fragment>','vec3 wd=texture2D(wood,wU).rgb;float seam=smoothstep(.015,.07,abs(abs(wP.x)-abs(wP.z)));diffuseColor.rgb=wd*wd*(.82+.36*fbm(wP.xz*.09))*mix(.25,1.,seam);')
-     .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(.62-.7*wd.r,.3,.6);')
+    s.fragmentShader='varying vec3 wP;varying vec2 wU;uniform sampler2D wood,wn,rg;\n'+NOISE+SHADE+s.fragmentShader
+     .replace('#include <map_fragment>','vec3 wd=texture2D(wood,wU).rgb;float ro=texture2D(rg,wU).g,hz=fbm(wP.xz*.35+9.);ro=clamp(.5+(ro-.5)*.5+(hz-.5)*.18,0.,1.);float seam=smoothstep(.015,.07,abs(abs(wP.x)-abs(wP.z)));diffuseColor.rgb=wd*wd*(.82+.36*fbm(wP.xz*.09))*mix(.25,1.,seam);')
+     .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.24,.78,ro);')
      .replace('#include <normal_fragment_maps>','{vec2 tn2=texture2D(wn,wU).xy*2.-1.;vec3 al=abs(wP.x)>abs(wP.z)?vec3(0.,0.,1.):vec3(1.,0.,0.),ac=abs(wP.x)>abs(wP.z)?vec3(1.,0.,0.):vec3(0.,0.,1.);normal=normalize(normal+(viewMatrix*vec4(al*tn2.x+ac*tn2.y,0.)).xyz*.55);}')
      .replace('#include <clearcoat_normal_fragment_begin>',`#include <clearcoat_normal_fragment_begin>
-       {vec2 q=wP.xz*.42;clearcoatNormal=normalize(clearcoatNormal+(viewMatrix*vec4(vn(q)-.5,0.,vn(q+30.)-.5,0.)).xyz*.014);}`)
+       {vec2 q=wP.xz*.42;clearcoatNormal=normalize(clearcoatNormal+(viewMatrix*vec4(vn(q)-.5,0.,vn(q+30.)-.5,0.)).xyz*.014);
+        vec2 gr=vec2(texture2D(rg,wU+vec2(.0012,0.)).g,texture2D(rg,wU+vec2(0.,.0012)).g)-texture2D(rg,wU).g;vec3 al=abs(wP.x)>abs(wP.z)?vec3(0.,0.,1.):vec3(1.,0.,0.),ac=abs(wP.x)>abs(wP.z)?vec3(1.,0.,0.):vec3(0.,0.,1.);clearcoatNormal=normalize(clearcoatNormal-(viewMatrix*vec4(al*gr.x+ac*gr.y,0.)).xyz*.08);}`)
+     .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
+       material.clearcoat*=mix(1.15,.30,ro);material.clearcoatRoughness=mix(.09,.42,ro);`)
      .replace('#include <opaque_fragment>',`float sh=1.;if(wP.y>${(FH-.1).toFixed(2)}){vec3 q=discShade(wP.xz,${FH.toFixed(2)});sh=.62*q.x+.12*q.y+.26*q.z;}
        sh*=mix(.35,1.,smoothstep(${FLOOR.toFixed(1)},${(FLOOR+2.4).toFixed(1)},wP.y));if(max(abs(wP.x),abs(wP.z))>${(HALF+FW-.12).toFixed(2)})sh*=.5;outgoingLight*=min(1.,40./max(1e-4,max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b))));outgoingLight*=sh/(1.+1.6*dot(outgoingLight,vec3(.33)));\n#include <opaque_fragment>`)};
   scene.add(new T.Mesh(g,m));
@@ -461,11 +480,13 @@ function begin(msg){
   phase=opt.cpu&&S.turn===1?'cpu':'aim';cpu=phase==='cpu'?{t:0,x:0}:null;if(cpu)cpu.g=think(cpu,opt.cpu);drag=null;aim=null;sunk=[];foul=false;say(msg);hud();save();dirty=true;
 }
 const say=t=>{$('msg').textContent=t};
+let noSlide=null;
 function hud(){
   for(const p of[0,1]){const e=$('p'+p),c=S.col[p];e.classList.toggle('on',S.turn===p);e.querySelector('h2').textContent=nm(p);e.querySelector('b').textContent=S.score[p];
     let h='';for(let i=0;i<9;i++)h+=`<i class="${i<S.left[c]?(c?'k':'w'):'gone'}"></i>`;if(S.queen===p||S.queen==='pending'&&S.turn===p)h+='<i class="q"></i>';
     const q=e.querySelector('.pips');q.innerHTML=h;q.title=S.left[c]+(c?' black':' white')+' left'}
   $('place').classList.toggle('off',phase!=='aim');$('pos').disabled=phase!=='aim';$('pos').value=striker.x*flip();
+  if($('place').classList.toggle('none',!opt.slide)!==noSlide){noSlide=!opt.slide;resize()}
   $('bView').textContent=turnedBy()?'Reset view':['Whole board','Top view','Close-up'][view];$('bSnd').textContent=opt.mute?'Unmute':'Mute';
 }
 const flip=()=>(turned()?-1:1)*(Math.cos(orb.a)<0?-1:1);
@@ -742,20 +763,30 @@ addEventListener('keydown',e=>{
   else{const r=(k==='a'?-1:1)*(e.shiftKey?.004:.02)*1,c=Math.cos(r),s=Math.sin(r),x=aim.x*c-aim.z*s,z=aim.x*s+aim.z*c;setAim(x*9,z*9,aim.p)}
   dirty=true});
 $('bView').onclick=()=>{if(turnedBy()){home={a:orb.a,e:orb.e,z:orb.z,t:0};return}view=(view+1)%3;resize();hud();dirty=true;keep()};
+/* In full screen the controls slip away; a tap along the top edge brings them back */
+let ctlT=0;const alone=navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
+function controls(on,ms=6000){clearTimeout(ctlT);document.body.classList.toggle('ctl',on);if(on)ctlT=setTimeout(()=>document.querySelector('dialog[open]')||document.querySelector('nav :focus-visible,#place :focus-visible')?controls(true):controls(false),ms)}
+function fsMode(){document.body.classList.toggle('fs',!!(alone||fsOn()));controls(true,4500)}
+let press=null;
+gl.addEventListener('pointerdown',e=>{press=touch.size===1?{x:e.clientX,y:e.clientY,on:document.body.classList.contains('ctl')}:null;if(press&&press.on&&e.clientY>120)controls(false)});
+gl.addEventListener('pointerup',e=>{const q=press;press=null;if(!q||Math.hypot(e.clientX-q.x,e.clientY-q.y)>10)return;const top=Math.max(96,H*.13);if(q.y<top)controls(!q.on)});
+for(const q of['nav','#place'])for(const n of['pointerdown','input','focusin'])document.querySelector(q).addEventListener(n,()=>controls(true));
+addEventListener('keydown',e=>{if(e.key==='Tab')controls(true)});
 /* full screen where the browser offers it (iPad and computers; iPhones do not) */
 const root=document.documentElement,fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
-$('bFull').hidden=navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+$('bFull').hidden=alone||!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
 $('bFull').onclick=async()=>{try{await(fsOn()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(root.requestFullscreen||root.webkitRequestFullscreen).call(root,{navigationUI:'hide'}))}catch{$('bFull').hidden=true;$('msg').textContent='Full screen isn’t allowed here. Try opening the game in Safari.'}};
-for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{$('bFull').textContent=fsOn()?'Exit full screen':'Full screen';resize();setTimeout(resize,350)});
+for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{$('bFull').textContent=fsOn()?'Exit full screen':'Full screen';fsMode();resize();setTimeout(resize,350)});
 /* keep the browser's own gestures away from the board */
 for(const n of['touchstart','touchmove'])gl.addEventListener(n,e=>e.cancelable&&e.preventDefault(),{passive:false});
 gl.addEventListener('touchend',()=>audio());
+fsMode();
 $('bSnd').onclick=()=>{opt.mute=!opt.mute;audio();hud();keep()};
-$('bMenu').onclick=()=>{$('n0').value=names[0];$('n1').value=names[1];$('turnCam').checked=opt.turn;$('guide').checked=opt.guide;$('cpu'+opt.cpu).checked=true;rivals();$('menu').showModal()};
+$('bMenu').onclick=()=>{$('n0').value=names[0];$('n1').value=names[1];$('turnCam').checked=opt.turn;$('guide').checked=opt.guide;$('slide').checked=!!opt.slide;$('cpu'+opt.cpu).checked=true;rivals();$('menu').showModal()};
 const rivals=()=>{const v=+document.querySelector('[name=cpu]:checked').value;$('n1').disabled=$('turnCam').disabled=v>0;$('n1').value=v?'Computer':names[1]};
 for(let i=0;i<4;i++)$('cpu'+i).onchange=rivals;
 $('bClose').onclick=()=>$('menu').close();
-$('menu').onclose=()=>{const was=opt.cpu;opt.cpu=+document.querySelector('[name=cpu]:checked').value;for(const i of opt.cpu?[0]:[0,1])names[i]=$('n'+i).value.trim()||'Player '+(i+1);opt.turn=$('turnCam').checked;opt.guide=$('guide').checked;azTo=turned()?Math.PI:0;
+$('menu').onclose=()=>{const was=opt.cpu;opt.cpu=+document.querySelector('[name=cpu]:checked').value;for(const i of opt.cpu?[0]:[0,1])names[i]=$('n'+i).value.trim()||'Player '+(i+1);opt.turn=$('turnCam').checked;opt.guide=$('guide').checked;opt.slide=$('slide').checked;azTo=turned()?Math.PI:0;
   if(was!==opt.cpu&&S.turn===1&&(phase==='aim'||phase==='cpu'))begin(nm(1)+' to shoot.');
   else if(fresh)say(HINT());else if(phase==='aim')say(nm(S.turn)+' to shoot.');
   fresh=false;hud();if(phase==='aim'||phase==='cpu')save();else keep();dirty=true};
