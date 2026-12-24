@@ -94,7 +94,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl
 <body>
 <canvas id="gl" tabindex="0" aria-label="Carrom board. Left and right arrows move the striker, A and D aim, up and down set power, space shoots."></canvas>
 <canvas id="over"></canvas><div id="vig"></div>
-<button id="undo">Undo shot</button><button id="again">Replay</button><div id="veil"></div><p id="rtag">Slow motion. Tap to finish.</p>
+<button id="undo">Undo shot</button><button id="again">Replay</button><div id="veil"></div><p id="rtag">Slow motion. Tap to skip.</p>
 <header>
   <section class="pl on" id="p0"><h2>Player 1</h2><div class="row"><b>0</b><div class="pips"></div></div></section>
   <nav><button id="bView">Whole board</button><button id="bUndo" hidden>Undo</button><button id="bRep" hidden>Replay</button><button id="bSnd">Mute</button><button id="bFull" hidden>Full screen</button><button id="bMenu">Menu</button></nav>
@@ -120,7 +120,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl
   <label class="ck"><input type="checkbox" id="slide"> Show a slider for the striker</label>
   </div>
   <details name="help"><summary>How to shoot</summary>
-  <ul><li>Slide the striker sideways with your finger, or tap the baseline. A slider can be switched on above.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. The first button switches the view; Table steps back to show everything around it. Pinch or scroll to zoom.</li><li>In full screen the buttons hide. Tap along the top edge to bring them back.</li><li>Let go by accident? Undo takes your last shot back, even while the pieces are moving. Against the computer, its reply is taken back too.</li><li>Replay shows the last shot that pocketed a coin, in slow motion.</li><li>Keyboard: arrows move and set power, A and D aim, space shoots, Q and E turn the board, R replays, U takes a shot back.</li></ul>
+  <ul><li>Slide the striker sideways with your finger, or tap the baseline. A slider can be switched on above.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. The first button switches the view; Table steps back to show everything around it. Pinch or scroll to zoom.</li><li>In full screen the buttons hide. Tap along the top edge to bring them back.</li><li>Let go by accident? Undo takes your last shot back, even while the pieces are moving. Against the computer, its reply is taken back too.</li><li>Replay shows the last shot that pocketed a coin, in slow motion. The strike that wins a board is replayed by itself.</li><li>Keyboard: arrows move and set power, A and D aim, space shoots, Q and E turn the board, R replays, U takes a shot back.</li></ul>
   </details><details name="help"><summary>Rules</summary>
   <ul><li>Whoever breaks plays white. Pocket one of your coins and you shoot again.</li>
   <li>The red queen can be taken once you have a coin down, and must be covered by pocketing one of yours in the same or next shot. Otherwise she goes back to the centre.</li>
@@ -648,7 +648,7 @@ function rack(){
   const by=[pcs.slice(0,9),pcs.slice(9,18),[pcs[18]]],k=[0,0,0];
   for(const[x,z,c]of spots)Object.assign(by[c][k[c]++],{x,z,y:0,vx:0,vz:0,w:0,st:'on',tilt:0,tw:null});
 }
-function newBoard(breaker){past.length=0;dustSeed=Math.random()*1e9|0;dusted();S.turn=breaker;S.brk=breaker;S.col=breaker?[1,0]:[0,1];S.left=[9,9];S.queen='board';S.due=[0,0];rack();begin(nm(breaker)+' to break with white.')}
+function newBoard(breaker){wantRep=false;past.length=0;dustSeed=Math.random()*1e9|0;dusted();S.turn=breaker;S.brk=breaker;S.col=breaker?[1,0]:[0,1];S.left=[9,9];S.queen='board';S.due=[0,0];rack();begin(nm(breaker)+' to break with white.')}
 function newMatch(){S={turn:0,brk:0,col:[0,1],left:[9,9],queen:'board',due:[0,0],score:[0,0]};newBoard(0)}
 
 const free=(x,z,r,me)=>pcs.every(p=>p===me||p.st!=='on'||p===striker&&me!==striker||Math.hypot(p.tw?p.tw.x-x:p.x-x,p.tw?p.tw.z-z:p.z-z)>=p.r+r+.01);
@@ -680,6 +680,7 @@ function railSlot(p){const own=p.c===2?S.queen:S.col.indexOf(p.c);const o=p.c===
 function send(p,to,st){p.st=st;p.tw={x0:p.x,z0:p.z,y0:p.y,t0:p.tilt,...to,t:0};p.vx=p.vz=p.w=0}
 function spotFree(p){for(let r=0;r<30;r+=.35){const n=r?Math.ceil(r*9):1;for(let i=0;i<n;i++){const a=i/n*6.2832+r,x=r*Math.cos(a),z=r*Math.sin(a);if(free(x,z,p.r,p))return{x,z,y:0}}}return{x:0,z:0,y:0}}
 
+const SKIP=matchMedia('(pointer:coarse)').matches?'Tap to skip.':'Click to skip.';
 function settle(){
   const before=S.turn,j=judge(S,sunk,foul);
   for(let c=0;c<3;c++)for(let n=j.back[c];n>0;n--){const p=pcs.find(q=>q.c===c&&q.st==='in')||pcs.find(q=>q.c===c&&q.st==='rail');if(p)send(p,spotFree(p),'on')}
@@ -688,8 +689,10 @@ function settle(){
   phase='wait';hud();
   const next=j.win>=0?'':j.again?nm(before)+' shoots again.':nm(S.turn)+(S.queen==='board'||S.queen===0||S.queen===1?' to shoot.':'');
   say(j.msg||next);
-  ending={t:j.msg?1.5:.75,f:()=>j.win>=0?finish(j):begin((j.msg?j.msg+' ':'')+next)};
+  ending={t:j.msg?1.5:.75,f:()=>j.win>=0?lastShot(j):begin((j.msg?j.msg+' ':'')+next)};
 }
+/* the winning strike is always shown again before the result; the result waits until the replay has ended or been skipped */
+function lastShot(j){$('rtag').textContent='The winning strike. '+SKIP;S.over=true;save();wantRep=true;ending={t:.25,f:()=>finish(j)}}
 function finish(j){
   const w=j.win,m=S.score[w]>=25;$('wT').textContent=nm(w)+(m?' wins the match':' wins the board');
   $('wP').textContent=`${j.pts} point${j.pts===1?'':'s'} this board. The score is ${nm(0)} ${S.score[0]}, ${nm(1)} ${S.score[1]}.`;
@@ -1154,7 +1157,7 @@ function frame(now){
   if(phase==='roll'){dirty=true;acc+=dt;let mv=true;while(acc>=DT&&mv){mv=step();acc-=DT;rec.t+=DT;if(++rec.n%REC===0)sample()}if(!mv){acc=0;sample();shotDone();settle()}}
   if(slideG){let v=0,m=0;if(phase==='roll')for(const p of pcs)if(p.st==='on'){const q=Math.hypot(p.vx,p.vz);v+=q*q;m=Math.max(m,q)}v=Math.sqrt(v);slideG.gain.setTargetAtTime(opt.mute?0:Math.min(.17,v*.00042),AC.currentTime,.025);slideF.frequency.setTargetAtTime(700+m*9,AC.currentTime,.03);slideS.playbackRate.setTargetAtTime(.7+Math.min(.6,m*.0013),AC.currentTime,.03)}
   let tw=false;for(const p of pcs)if(p.tw){const w=p.tw;tw=dirty=true;w.t=Math.min(1,w.t+dt/.7);const e=ease(w.t);p.x=w.x0+(w.x-w.x0)*e;p.z=w.z0+(w.z-w.z0)*e;p.y=w.y0+(w.y-w.y0)*ease(Math.min(1,w.t*1.8))+Math.sin(Math.PI*w.t)*5;p.tilt=w.t0*(1-e);if(w.t>=1){p.x=w.x;p.z=w.z;p.y=w.y;p.tilt=0;p.tw=null;snd('set',.5,p.x)}}
-  if(ending&&!tw){ending.t-=dt;if(ending.t<=0){const f=ending.f;ending=null;f()}}
+  if(ending&&!tw&&!swap&&!wantRep){ending.t-=dt;if(ending.t<=0){const f=ending.f;ending=null;f()}}
   if(home){home.t=Math.min(1,home.t+dt/.6);const k=1-ease(calm?1:home.t);orb.a=home.a*k;orb.e=home.e*k;orb.z=1+(home.z-1)*k;dirty=true;if(calm||home.t>=1){Object.assign(orb,{a:0,e:0,z:1});home=null;hud()}}
   if(azTo!==azGoal){azGoal=azTo;azFrom=az;camT=0}
   if(az!==azTo){dirty=true;camT=Math.min(1,camT+dt/1.5);az=camT>=1?azTo:azFrom+(azTo-azFrom)*ease(camT)}
@@ -1205,7 +1208,7 @@ function startReplay(){
     const len=(g.f.length-1)*dt,end=Math.min(len,falls.length?falls[falls.length-1][0]+.75:(hit?hit[0]:0)+1.7);
     aim=null;rp={g,t:0,e:0,keys,hero,sk,wake,end,x:0,z:0,A:0,E:0,Z:0,first:true,lead:.45};rateK=.52;document.body.classList.add('rep');$('veil').classList.remove('on')},calm?0:240)}
 function stopReplay(){if(!rp||rp.out)return;rp.out=true;$('veil').classList.add('on');
-  setTimeout(()=>{rp=null;rateK=1;document.body.classList.remove('rep');$('veil').classList.remove('on');dirty=true;moving=0;hud()},calm?0:240)}
+  setTimeout(()=>{rp=null;rateK=1;$('rtag').textContent='Slow motion. '+SKIP;document.body.classList.remove('rep');$('veil').classList.remove('on');dirty=true;moving=0;hud()},calm?0:240)}
 function replayTick(dt){
   const h=DT*REC,F=rp.g.f;let d=9;for(const k of rp.keys)d=Math.min(d,rp.t<k?k-rp.t:(rp.t-k)*1.4);
   /* slowest around the strike and the pocket */
