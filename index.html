@@ -145,7 +145,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.39</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.40</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -402,16 +402,30 @@ function drawPowder(){
    d*=.80+.30*fbm(p*4.);
    gl_FragColor=vec4(vec3(clamp(d,0.,1.)),1.);}`,{A:{value:A},C:{value:C},F:{value:F},E:{value:E},sd:{value:rr(0,60)}});
 }
-function dusted(){era++;powderK.value=opt.powder?1:0;if(brushG)brushG.visible=!!opt.powder;MU=opt.powder?.045:.060;if(opt.powder&&dustDone!==dustSeed){drawPowder();dustDone=dustSeed}wearAll();dirty=true}
+function dusted(){era++;powderK.value=opt.powder?1:0;if(brushG)brushG.visible=!!opt.powder;MU=opt.powder?.045:.060;if(opt.powder&&dustDone!==dustSeed){drawPowder();dustDone=dustSeed;heaps()}wearAll();dirty=true}
 /* ---- Trails: a piece that slides through the powder thins it unevenly along its way: soft at the sides, patchy where the face barely touches, and drags soft smears along. One pass leaves a soft streak; it takes many to wear the powder down. Every shot is kept as a list of straight runs, so a shot can be taken back, shown again and saved. */
 const worn={value:new T.DataTexture(new Uint8Array(4),1,1)};worn.value.needsUpdate=true;let trails=[],wornRT=null,wornQ=null;
 const WQ=256;
+/* a small copy of the powder for the pieces: a coin picks powder up where it lies thick, carries it out onto the bare wood and loses it there little by little */
+const HN=128;let heap=null;
+function heaps(){const t=bake(HN,HN,'uniform sampler2D pw;void main(){float d=textureLod(pw,u,4.5).r;gl_FragColor=vec4(vec3(smoothstep(.10,.27,d)),1.);}',{pw:powder}),b=new Uint8Array(HN*HN*4);R.readRenderTargetPixels(t.userData.rt,0,0,HN,HN,b);heap=b;t.userData.rt.dispose()}
+const thick=(x,z)=>{const i=Math.floor((x/PW+.5)*HN),j=Math.floor((.5-z/PW)*HN);return heap&&i>=0&&j>=0&&i<HN&&j<HN?heap[(j*HN+i)*4]/255:0};
+/* cuts runs into short pieces and adds the load at both ends of each; `ends` remembers what every piece still carries from one call to the next */
+const CARRY=13;
+function laden(l,ends){const out=[];
+  for(let i=0;i<l.length;i+=5){const x0=l[i],z0=l[i+1],dx=l[i+2]-x0,dz=l[i+3]-z0,r=l[i+4],L=Math.hypot(dx,dz)||1e-3;
+    let k=-1,near=.15;ends.forEach((e,j)=>{const d=Math.hypot(e[0]-x0,e[1]-z0);if(d<near){near=d;k=j}});const e=k<0?[0,0,0]:ends[k];if(k<0){ends.push(e);if(ends.length>48)ends.shift()}
+    let c=e[2];const n=Math.ceil(L/2.5),m=Math.max(1,Math.ceil(L/n/.5)),ds=L/n/m;
+    for(let a=0;a<n;a++){const c0=c;for(let q=1;q<=m;q++){const t=(a+q/m)/n,h=thick(x0+dx*t,z0+dz*t);c*=Math.exp(-ds/CARRY);if(h>c)c+=(h-c)*(1-Math.exp(-ds/1.6))}
+      out.push(x0+dx*a/n,z0+dz*a/n,x0+dx*(a+1)/n,z0+dz*(a+1)/n,r,c0,c)}
+    e[0]=l[i+2];e[1]=l[i+3];e[2]=c}
+  return out}
 function wear(list,fresh){
   if(!wornRT){if(!list.length)return;const N=small?1024:2048;wornRT=new T.WebGLRenderTarget(N,N,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:aniso,depthBuffer:false});worn.value=wornRT.texture;fresh=true;
-    const g=new T.BufferGeometry(),ix=[];for(let i=0;i<WQ;i++)ix.push(i*4,i*4+1,i*4+2,i*4+2,i*4+1,i*4+3);g.setIndex(ix);g.setAttribute('position',new T.BufferAttribute(new Float32Array(WQ*12),3));g.setAttribute('sg',new T.BufferAttribute(new Float32Array(WQ*16),4));
+    const g=new T.BufferGeometry(),ix=[];for(let i=0;i<WQ;i++)ix.push(i*4,i*4+1,i*4+2,i*4+2,i*4+1,i*4+3);g.setIndex(ix);g.setAttribute('position',new T.BufferAttribute(new Float32Array(WQ*12),3));g.setAttribute('sg',new T.BufferAttribute(new Float32Array(WQ*16),4));g.setAttribute('ld',new T.BufferAttribute(new Float32Array(WQ*8),2));
     const m=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,transparent:true,side:T.DoubleSide,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,
-      vertexShader:`attribute vec4 sg;varying vec3 q;varying vec4 s;void main(){q=position;s=sg;gl_Position=vec4(vec2(position.x,-position.y)/${PW/2}.,0.,1.);}`,
-      fragmentShader:`varying vec3 q;varying vec4 s;${NOISE}
+      vertexShader:`attribute vec4 sg;attribute vec2 ld;varying vec2 c2;varying vec3 q;varying vec4 s;void main(){q=position;s=sg;c2=ld;gl_Position=vec4(vec2(position.x,-position.y)/${PW/2}.,0.,1.);}`,
+      fragmentShader:`varying vec3 q;varying vec4 s;varying vec2 c2;${NOISE}
       void main(){vec2 p=q.xy,e=s.zw-s.xy;float L=max(length(e),1e-4);vec2 d=e/L,o=vec2(-d.y,d.x);float t=dot(p-s.xy,d);if(t<0.||t>=L)discard; /* runs join end to end without counting twice */
        float a=dot(p,d),w0=dot(p,o),id=dot(s.xy,o)*1.7+d.x*9.;
        /* nothing slides through powder in a ruler line: the streak wanders, swells, thins out and breaks off */
@@ -423,17 +437,20 @@ function wear(list,fresh){
        /* powder caught under the piece is dragged along in soft smears that come and go */
        float h=vn(vec2(w*2.1+31.,a*.055))*.62+vn(vec2(w*6.5,a*.10+5.))*.38;
        float ridge=(1.-smoothstep(r*.55,r,D))*smoothstep(.57,.82,h)*(.25+.75*smoothstep(.38,.70,vn(vec2(a*.13+w*.2,w*.35+13.))));
-       gl_FragColor=vec4(lane*.42*gap,ridge*1.25*gap,0.,1.);}`});
+       /* and carried on beyond it: strands that get fewer, thinner and more broken as the load runs out */
+       float c=clamp(mix(c2.x,c2.y,t/L),0.,1.),st=vn(vec2(w*2.6+31.,a*.05))*.55+vn(vec2(w*7.5,a*.09+5.))*.45,br=vn(vec2(a*.34+w*.5,w*.8+77.));
+       float lead=(1.-smoothstep(r*mix(.35,.72,c),r*mix(.70,1.05,c),D))*smoothstep(mix(.74,.40,c),mix(.90,.72,c),st)*smoothstep(mix(.62,.12,c),mix(.85,.45,c),br)*smoothstep(.02,.35,c)*(.35+.65*c);
+       gl_FragColor=vec4(lane*.42*gap,ridge*1.25*gap,lead*mix(.55,1.,gap),1.);}`});
     wornQ=new T.Mesh(g,m);wornQ.frustumCulled=false;const c=new T.Scene();c.add(wornQ);wornQ.userData.sc=c}
-  const g=wornQ.geometry,P=g.attributes.position,Q=g.attributes.sg,ac=R.autoClear,cc=R.getClearColor(new T.Color()),ca=R.getClearAlpha();
+  const g=wornQ.geometry,P=g.attributes.position,Q=g.attributes.sg,C=g.attributes.ld,ac=R.autoClear,cc=R.getClearColor(new T.Color()),ca=R.getClearAlpha();
   R.autoClear=false;R.setRenderTarget(wornRT);if(fresh){R.setClearColor(0,1);R.clear();R.setClearColor(cc,ca)}
   /* also drawn once when the list is empty: only drawing renews the smaller copies seen from afar */
   for(let i=0,go=fresh;go||i<list.length;){let n=0;go=false;
-    for(;n<WQ&&i<list.length;n++,i+=5){const x0=list[i],z0=list[i+1],x1=list[i+2],z1=list[i+3],r=list[i+4],b=r+.9,l=Math.hypot(x1-x0,z1-z0)||1,dx=(x1-x0)/l*b,dz=(z1-z0)/l*b;
-      [[x0-dx-dz,z0-dz+dx],[x0-dx+dz,z0-dz-dx],[x1+dx-dz,z1+dz+dx],[x1+dx+dz,z1+dz-dx]].forEach(([x,z],k)=>{P.setXYZ(n*4+k,x,z,r);Q.setXYZW(n*4+k,x0,z0,x1,z1)})}
-    P.needsUpdate=Q.needsUpdate=true;g.setDrawRange(0,n*6);R.render(wornQ.userData.sc,cam)}
+    for(;n<WQ&&i<list.length;n++,i+=7){const x0=list[i],z0=list[i+1],x1=list[i+2],z1=list[i+3],r=list[i+4],b=r+.9,l=Math.hypot(x1-x0,z1-z0)||1,dx=(x1-x0)/l*b,dz=(z1-z0)/l*b;
+      [[x0-dx-dz,z0-dz+dx],[x0-dx+dz,z0-dz-dx],[x1+dx-dz,z1+dz+dx],[x1+dx+dz,z1+dz-dx]].forEach(([x,z],k)=>{P.setXYZ(n*4+k,x,z,r);Q.setXYZW(n*4+k,x0,z0,x1,z1);C.setXY(n*4+k,list[i+5],list[i+6])})}
+    P.needsUpdate=Q.needsUpdate=C.needsUpdate=true;g.setDrawRange(0,n*6);R.render(wornQ.userData.sc,cam)}
   R.setRenderTarget(null);R.autoClear=ac;dirty=true}
-const wearAll=(n=trails.length)=>{era++;if(opt.powder)wear(trails.slice(0,n).flat(),true)};
+const wearAll=(n=trails.length)=>{era++;if(opt.powder)wear(trails.slice(0,n).flatMap(l=>laden(l,[])),true)};
 /* turns recorded frames i0 to i1 into straight runs; `st` carries each piece's present run from one call to the next */
 function runs(f,i0,i1,st){
   const out=[],put=(q,r)=>{if(Math.hypot(q.x-q.X,q.z-q.Z)>.03)out.push(+q.X.toFixed(2),+q.Z.toFixed(2),+q.x.toFixed(2),+q.z.toFixed(2),r)};
@@ -446,10 +463,10 @@ function runs(f,i0,i1,st){
     if(q){put(q,r);q.X=q.x;q.Z=q.z}st[n]=q}
   return out}
 let liveW=null;
-function wearLive(f,i){if(!opt.powder)return;if(!liveW||liveW.f!==f)liveW={f,i:0,st:[]};if(i<=liveW.i)return;const l=runs(f,liveW.i,i,liveW.st);liveW.i=i;if(l.length)wear(l)}
+function wearLive(f,i){if(!opt.powder)return;if(!liveW||liveW.f!==f)liveW={f,i:0,st:[],ends:[]};if(i<=liveW.i)return;const l=runs(f,liveW.i,i,liveW.st);liveW.i=i;if(l.length)wear(laden(l,liveW.ends))}
 /* fine grains break the smears up close; pd is thickness, 0 to 1 */
 const POWDER=`uniform sampler2D powder,worn;uniform float powderK;
-float dust(vec2 p){if(powderK<.5)return 0.;vec2 pu=vec2(p.x,-p.y)/${PW}.+.5;float d=texture2D(powder,pu).r;vec2 wo=texture2D(worn,pu).rg;/* streaks need powder to show: they follow how thickly it lies around here */ float lies=smoothstep(.10,.27,textureLod(powder,pu,5.).r*.7+d*.3);d=d*(1.-.78*(1.-exp(-mix(.4,4.2,lies)*wo.r)))+lies*wo.g/(1.+.7*wo.g)*(1.0+.25*d)*(1.-.55*(1.-exp(-.55*wo.r)));float fine=vn(p*19.)*.5+vn(p*43.+7.)*.5;
+float dust(vec2 p){if(powderK<.5)return 0.;vec2 pu=vec2(p.x,-p.y)/${PW}.+.5;float d=texture2D(powder,pu).r;vec3 wo=texture2D(worn,pu).rgb;/* streaks need powder to show: they follow how thickly it lies around here */ float lies=smoothstep(.10,.27,textureLod(powder,pu,5.).r*.7+d*.3);d=d*(1.-.78*(1.-exp(-mix(.4,4.2,lies)*wo.r)))+lies*wo.g/(1.+.7*wo.g)*(1.0+.25*d)*(1.-.55*(1.-exp(-.55*wo.r)))+.47*(1.-.8*lies)*wo.b/(1.+.8*wo.b);float fine=vn(p*19.)*.5+vn(p*43.+7.)*.5;
  return clamp(d*(.72+.56*fine)+step(.965,vn(p*15.+90.))*smoothstep(.02,.3,d)*.25,0.,1.);}
 `;
 
@@ -1323,10 +1340,10 @@ void main(){float r0=coc(u);vec3 s=min(ok(textureLod(c,u,0.).rgb),vec3(8.));floa
   vec3 b=vec3(0.);float j=h1(gl_FragCoord.xy+seed);vec2 q=vec2(v.x,-v.y)/sz;for(int n=0;n<32;n++){float f=float(n),a=f*2.39996+j*.5;b+=min(ok(textureLod(c,u+q*(fract(f*.61803+j*.06)-.5)+vec2(cos(a),sin(a))*sqrt((f+.5)/32.)*cr*px,clamp(log2(max(cr,1.)/2.2),0.,3.)).rgb),vec3(8.));}s=mix(s,b/32.,m);}
  vec3 g=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*.785+seed;vec2 o=vec2(cos(a),sin(a))*px;g+=min(ok(textureLod(c,u+o*20.,4.).rgb),vec3(60.))*.6+min(ok(textureLod(c,u+o*70.,6.).rgb),vec3(60.))*.4;}
  s=ok(mix(s,g/8.,.032));gl_FragColor=vec4(s,k);}`});
-const film=new T.ShaderMaterial({depthTest:false,uniforms:{c:{value:null},base:{value:null},now:{value:null},path:{value:null},on:{value:0},iv:{value:new T.Matrix4()},powder,powderK},vertexShader:'varying vec2 u;varying vec4 n,f;uniform mat4 iv;void main(){u=uv;n=iv*vec4(position.xy,-1.,1.);f=iv*vec4(position.xy,1.,1.);gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 u;varying vec4 n,f;uniform sampler2D c,base,now,path,powder;uniform float on,powderK;${NOISE}
+const film=new T.ShaderMaterial({depthTest:false,uniforms:{c:{value:null},base:{value:null},now:{value:null},path:{value:null},on:{value:0},iv:{value:new T.Matrix4()},powder,worn,powderK},vertexShader:'varying vec2 u;varying vec4 n,f;uniform mat4 iv;void main(){u=uv;n=iv*vec4(position.xy,-1.,1.);f=iv*vec4(position.xy,1.,1.);gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 u;varying vec4 n,f;uniform sampler2D c,base,now,path,powder,worn;uniform float on,powderK;${NOISE}
 void main(){vec2 e=(u-.5);vec2 o=e*dot(e,e)*.0022;float m=1.;
  if(on>.5){m=0.;vec3 a=n.xyz/n.w,d=f.xyz/f.w-a;if(d.y<0.){vec2 p=a.xz-d.xz*(a.y/d.y),q=vec2(p.x,p.y)/MW.+.5;if(max(abs(q.x-.5),abs(q.y-.5))<.5){m=texture2D(now,q).r;
-   if(powderK>.5&&max(abs(p.x),abs(p.y))<37.)m=max(m,texture2D(path,q).r*smoothstep(.03,.12,textureLod(powder,vec2(p.x,-p.y)/PW.+.5,5.).r));}}}
+   if(powderK>.5&&max(abs(p.x),abs(p.y))<37.)m=max(m,texture2D(path,q).r*max(smoothstep(.03,.12,textureLod(powder,vec2(p.x,-p.y)/PW.+.5,5.).r),smoothstep(.01,.08,textureLod(worn,vec2(p.x,-p.y)/94.+.5,2.).b)));}}}
  vec3 s=vec3(0.);if(m>0.)s=vec3(texture2D(c,u-o).r,texture2D(c,u).g,texture2D(c,u+o).b);
  if(m<1.)s=mix(vec3(texture2D(base,u-o).r,texture2D(base,u).g,texture2D(base,u+o).b),s,m);
  s*=1.-.42*dot(e,e);
