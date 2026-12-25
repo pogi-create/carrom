@@ -101,7 +101,7 @@ input[type=text]{width:100%;height:44px;font:500 16px Montserrat,system-ui,sans-
 .ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;color:var(--ink)}.ck input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin:0 2px 0 0;border:1px solid rgba(210,162,90,.55);border-radius:5px;background:#120a08 center/14px no-repeat;cursor:pointer}
 .ck input:checked{border-color:#ead296;background-color:var(--gold);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.6 7.4l3 3 5.8-6.6' fill='none' stroke='%232a120c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 #menu{width:min(720px,calc(100% - 32px))}.opts{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;margin-top:8px}
-#menu details{border-top:1px solid rgba(247,234,210,.18)}#menu .opts+details{margin-top:8px}#menu summary{min-height:44px;padding:11px 0;font-size:15px;font-weight:600;cursor:pointer}#menu details ul{padding-bottom:12px}
+#menu details{border-top:1px solid rgba(247,234,210,.18)}#keys dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:2px 0 16px;font-size:15px}#keys dt{font-weight:600;color:#f0cf8e;white-space:nowrap}#keys dd{margin:0}@media(hover:none) and (pointer:coarse){body:not(.kb) #keys{display:none}}#menu .opts+details{margin-top:8px}#menu summary{min-height:44px;padding:11px 0;font-size:15px;font-weight:600;cursor:pointer}#menu details ul{padding-bottom:12px}
 #cred{margin:10px 0 0;font-size:12px;color:var(--dim)}#menu .acts{align-items:center}#ver{margin-left:auto;font-size:12px;font-weight:500;color:var(--dim);white-space:nowrap}@media(max-width:440px){#ver{white-space:normal;width:min-content;text-align:right}}
 #menu summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding-right:4px}#menu summary::-webkit-details-marker{display:none}
 #menu summary::after{content:"";width:7px;height:7px;border:solid var(--gold);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .25s}#menu [open]>summary::after{transform:translateY(2px) rotate(225deg)}
@@ -111,7 +111,7 @@ fieldset label{position:relative}fieldset input{position:absolute;inset:0;width:
 fieldset span{display:grid;place-items:center;text-align:center;min-height:44px;padding:4px 8px;border:1px solid var(--edge);border-radius:8px;font-size:14px;font-weight:600;line-height:1.2;color:var(--ink)}
 fieldset :checked+span{background:var(--red);border-color:var(--gold);color:#fdf3dd}fieldset :focus-visible+span{outline:3px solid #ffd58a;outline-offset:2px}
 input:disabled{opacity:.45}.ck:has(:disabled){opacity:.45}.ck:has(:disabled) input{opacity:1}
-#menu fieldset.who{grid-template-columns:repeat(3,1fr)}.four #menu fieldset.who{grid-template-columns:repeat(4,1fr)}@media(max-width:620px){.four #menu fieldset.who{grid-template-columns:1fr 1fr}}#menu #online .acts{position:static;margin:14px 0 6px;padding:0;background:none;border:0}#online [hidden],#online[hidden]{display:none}#onT{font-size:15px;line-height:1.45}#onCode{font-size:18px;letter-spacing:.06em;color:#f0cf8e;margin-left:6px;user-select:text;-webkit-user-select:text}#menu #lvl{grid-template-columns:repeat(3,1fr);margin:0}#lvl legend{padding-bottom:4px;line-height:1.5}#lvl[hidden],#far[hidden]{display:none}#lvl :checked+span{background:rgba(210,162,90,.13);border-color:var(--gold);color:#f0cf8e}
+#menu fieldset.who{grid-template-columns:repeat(3,1fr)}.four #menu fieldset.who{grid-template-columns:repeat(4,1fr)}@media(max-width:620px){.four #menu fieldset.who{grid-template-columns:1fr 1fr}}#menu #online .acts{position:static;margin:14px 0 6px;padding:0;background:none;border:0}#online [hidden],#online[hidden]{display:none}#onHave p{margin:14px 0 0}#online .ln{display:block;margin-top:12px}#online .cd{display:flex;gap:10px;align-items:flex-end;margin:16px 0 8px}#online .cd label{flex:1;min-width:0}#onT{font-size:15px;line-height:1.45}#onCode{font-size:18px;letter-spacing:.06em;color:#f0cf8e;margin-left:6px;user-select:text;-webkit-user-select:text}#menu #lvl{grid-template-columns:repeat(3,1fr);margin:0}#lvl legend{padding-bottom:4px;line-height:1.5}#lvl[hidden],#far[hidden]{display:none}#lvl :checked+span{background:rgba(210,162,90,.13);border-color:var(--gold);color:#f0cf8e}
 @media(max-width:620px){.f:has(#lvl:not([hidden])){grid-template-columns:1fr}}
 #menu .acts{position:sticky;bottom:-22px;margin:16px -22px -22px;padding:12px 22px;background:#21130f;border-top:1px solid rgba(247,234,210,.18)}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
@@ -145,7 +145,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.42</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.43</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -194,7 +194,8 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
   </fieldset>
   <div id="course" hidden><fieldset id="tlv"><legend>Training course</legend></fieldset><fieldset id="town"><legend>My positions</legend></fieldset><p id="tdesc" role="status"></p></div>
   <div id="online" hidden><p id="onT" role="status"></p>
-    <div id="onForm"><div class="f"><label>Your name<input type="text" id="nn" maxlength="16" autocomplete="off"></label><label>Code or link<input type="text" id="nc" autocomplete="off" autocapitalize="characters" spellcheck="false"></label></div><div class="acts"><button id="onNew" class="go">Create a match</button><button id="onJoin">Join</button></div></div>
+    <label class="ln">Your name<input type="text" id="nn" maxlength="16" autocomplete="off"></label>
+    <div id="onForm"><div class="acts"><button id="onNew" class="go">Create a match</button></div><div class="cd"><label>Or enter a code you were sent<input type="text" id="nc" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button id="onJoin">Join</button></div></div>
     <div id="onWho" hidden><div class="acts"><button id="seat1"></button><button id="seat0"></button><button id="onBack">Back</button></div></div>
     <div id="onHave" hidden><p>Code <b id="onCode"></b></p><div class="acts"><button id="onSend">Send the link</button><button id="onEnd">Leave this match</button></div></div></div>
   <div class="f" id="folk"><label><span id="nl0">Near side</span><input type="text" id="n0" maxlength="16" autocomplete="off"></label><label id="far">Far side<input type="text" id="n1" maxlength="16" autocomplete="off"></label>
@@ -211,7 +212,9 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
   </div>
   <div class="f vol"><label for="vFx">Game sounds<output id="oFx" for="vFx"></output><input type="range" id="vFx" min="0" max="150" step="5"></label><label for="vAud">Audience<output id="oAud" for="vAud"></output><input type="range" id="vAud" min="0" max="150" step="5"></label></div>
   <details name="help"><summary>How to shoot</summary>
-  <ul><li>Slide the striker sideways with your finger, or tap the baseline. A slider can be switched on above.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. The first button switches the view; Table steps back to show everything around it. Pinch or scroll to zoom.</li><li>In full screen the buttons hide. Tap along the top edge to bring them back.</li><li>Let go by accident? Undo takes your last shot back, even while the pieces are moving. Against the computer, its reply is taken back too.</li><li>Replay shows the last shot that pocketed a coin, in slow motion. The strike that wins a board is replayed by itself.</li><li>When a board is won, Assessment shows what went well, what to work on and an open shot you missed.</li><li>Practice sets up positions that can always be solved. Shoot as often as you like; the coins go back each time. Show me plays a solution. Under My positions you can place the coins yourself and save them; Variation changes the position slightly. Your match waits where you left it.</li><li>Online, each player uses their own device and sees the board from their own side. Every shot is stored, so both can leave and carry on later. Shots can’t be taken back there.</li><li>Keyboard: arrows move and set power, A and D aim, space shoots, Q and E turn the board, R replays, U takes a shot back.</li></ul>
+  <ul><li>Slide the striker sideways with your finger, or tap the baseline. A slider can be switched on above.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. The first button switches the view; Table steps back to show everything around it. Pinch or scroll to zoom.</li><li>In full screen the buttons hide. Tap along the top edge to bring them back.</li><li>Let go by accident? Undo takes your last shot back, even while the pieces are moving. Against the computer, its reply is taken back too.</li><li>Replay shows the last strike in slow motion, whoever played it. The strike that wins a board is replayed by itself.</li><li>When a board is won, Assessment shows what went well, what to work on and an open shot you missed.</li><li>Practice sets up positions that can always be solved. Shoot as often as you like; the coins go back each time. Show me plays a solution. Under My positions you can place the coins yourself and save them; Variation changes the position slightly. Your match waits where you left it.</li><li>Online, each player uses their own device and sees the board from their own side. Every shot is stored, so both can leave and carry on later. While the other player is at the table, you see the whole board; your own view returns for your turn. Shots can’t be taken back there.</li></ul>
+  </details><details name="help" id="keys"><summary>Keyboard shortcuts</summary>
+  <dl><dt>← →</dt><dd>Move the striker</dd><dt>A D</dt><dd>Aim left and right (with Shift: finely)</dd><dt>↑ ↓</dt><dd>More or less power</dd><dt>Space</dt><dd>Shoot</dd><dt>R</dt><dd>Replay</dd><dt>U</dt><dd>Undo</dd><dt>V</dt><dd>Next view (with Shift: previous)</dd><dt>1 – 4</dt><dd>Close-up, whole board, top view, table</dd><dt>Q E</dt><dd>Turn the board</dd><dt>0</dt><dd>Reset the view</dd><dt>M</dt><dd>Mute</dd><dt>F</dt><dd>Full screen</dd><dt>H</dt><dd>Show these shortcuts</dd></dl>
   </details><details name="help"><summary>Rules</summary>
   <ul><li>Whoever breaks plays white. Pocket one of your coins and you shoot again.</li>
   <li>The red queen can be taken once you have a coin down, and must be covered by pocketing one of yours in the same or next shot. Otherwise she goes back to the centre.</li>
@@ -837,7 +840,7 @@ function place(x){ /* nearest legal, unoccupied spot; screen right is the player
 function begin(msg){slip.x=slip.y=0;slip.bar=false;
   Object.assign(striker,{y:0,vx:0,vz:0,w:0,st:'on',tilt:0,tw:null});place(0);
   azTo=turned()?Math.PI:0;if(calm)az=azTo;
-  phase=net&&S.turn!==net.seat?'far':opt.cpu&&S.turn===1?'cpu':'aim';cpu=phase==='cpu'?{t:0,x:0}:null;if(cpu)cpu.g=think(cpu,opt.cpu);drag=null;aim=null;sunk=[];foul=false;if(phase==='far')netFar(msg);else{say(msg);hud()}save();dirty=true;
+  phase=net&&S.turn!==net.seat?'far':opt.cpu&&S.turn===1?'cpu':'aim';cpu=phase==='cpu'?{t:0,x:0}:null;if(cpu)cpu.g=think(cpu,opt.cpu);drag=null;aim=null;sunk=[];foul=false;if(phase==='far')netFar(msg);else{if(net)lookTo(net.own);say(msg);hud()}save();dirty=true;
 }
 const say=t=>{$('msg').textContent=t};
 let noSlide=null;
@@ -1076,7 +1079,7 @@ function shoot(){
   if(train){train.search=null;train.x=train.demo?train.x:striker.x;train.won=false}else if(phase==='aim')remember();
   if(net&&!net.play)net.aim={x:+aim.x.toFixed(5),z:+aim.z.toFixed(5),p:+aim.p.toFixed(4),sx:+striker.x.toFixed(3)};
   const v=35+(MAXV-35)*aim.p**1.35;launch(aim.x,aim.z,v);
-  if(!train)noteShot();aim=null;phase='roll';hallShot();prepStop();newRec();say('');hud();snd('flick',v/MAXV,striker.x);if(net?.play)netRoll();
+  if(!train)noteShot();aim=null;phase='roll';hallShot();prepStop();newRec();say('');hud();snd('flick',v/MAXV,striker.x);if(net?.play)netRoll();else if(net?.there)tell({shot:foresee()});
 }
 
 /*CPU-START*/
@@ -1237,7 +1240,7 @@ function play(n,vol,rate,bright,pan,when=0){
   f.type='lowpass';f.frequency.value=Math.min(18000,bright);f.Q.value=.3;g.gain.value=vol*(.88+Math.random()*.24);s.connect(f).connect(g);
   let o=g;if(AC.createStereoPanner){o=AC.createStereoPanner();o.pan.value=Math.max(-.7,Math.min(.7,pan));g.connect(o)}o.connect(master);o.connect(wet);s.start(t)}
 function snd(k,v,x=0){
-  if(!sim&&phase==='roll'&&rec&&v>.02)rec.ev.push([rec.t,k,v,x]);
+  if((!sim||ahead)&&phase==='roll'&&rec&&v>.02)rec.ev.push([rec.t,k,v,x]);
   if(sim||!live()||!master||opt.mute||v<.006)return;const now=AC.currentTime,gap=k==='click'||k==='hit'?.009:.02;if(now-(lastS[k]||-1)<gap)return;lastS[k]=now;
   v=Math.min(1,v);const p=x/HALF*.55*flip(),a=v**.72,b=1400+15000*v**.6;
   if(k==='hit'){play('click',a*.75,.92,b,p);play('tick',a*a*.26,.62,b,p);play('body',a*.34,.95,2600,p)}
@@ -1425,7 +1428,7 @@ function fit(){
 /* A Home Screen app under a see-through status bar can be told a height that is too short by exactly that bar, which leaves an empty strip below. */
 const alone=navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches,strip=document.createElement('i');strip.style.cssText='position:fixed;visibility:hidden;pointer-events:none;width:0;height:env(safe-area-inset-top)';document.body.append(strip);
 function tallest(w,h,out,scr){for(const[a,b]of[scr,[scr[1],scr[0]]])if(Math.abs(w-a)<=1&&b>h&&b-h<=60)return b;return out>h&&out-h<=60?out:h}
-function resize(){era++;
+function resize(){era++;glide=null;
   const all=[document.documentElement,document.body,gl,$('over'),$('vig')];for(const e of all)e.style.height='';
   const page=document.documentElement.clientHeight;W=innerWidth;H=Math.max(innerHeight,page);if(alone&&strip.offsetHeight>0)H=tallest(W,H,outerHeight,[screen.width,screen.height]);
   if(H>page)for(const e of all)e.style.height=H+'px';const pr=Math.min(devicePixelRatio||1,small?2:3,Math.max(1,Math.sqrt((small?4e6:6.2e6)/(W*H))));R.setPixelRatio(pr);R.setSize(W,H,false);fullW=Math.max(8,W*pr|0);fullH=Math.max(8,H*pr|0);
@@ -1486,7 +1489,22 @@ addEventListener('keydown',e=>{
   if(k==='arrowup')aim.p=Math.min(1,aim.p+.03);else if(k==='arrowdown')aim.p=Math.max(.05,aim.p-.03);
   else{const r=(k==='a'?-1:1)*(e.shiftKey?.004:.02)*1,c=Math.cos(r),s=Math.sin(r),x=aim.x*c-aim.z*s,z=aim.x*s+aim.z*c;setAim(x*9,z*9,aim.p)}
   dirty=true});
-$('bView').onclick=()=>{if(turnedBy()){home={a:orb.a,e:orb.e,z:orb.z,t:0};return}view=(view+1)%4;resize();hud();dirty=true;keep()};
+const chosen=()=>{if(net){if(phase==='aim'||phase==='wait'&&S.turn===net.seat)net.own=view;else net.watch=view}};
+const viewTo=v=>{view=v;glide=null;resize();chosen();hud();dirty=true;keep()};
+$('bView').onclick=()=>{if(turnedBy()){home={a:orb.a,e:orb.e,z:orb.z,t:0};return}viewTo((view+1)%4)};
+/* online, the camera steps back to the whole board while the other player is at the table and returns for the next own turn */
+let glide=null;
+function lookTo(v){if(turnedBy()&&v!==net?.own)home={a:orb.a,e:orb.e,z:orb.z,t:0};if(view===v)return;const e=elev,d=fitS.d,o=fitS.o;view=v;fit();era++;dirty=true;glide=calm?null:{e,d,o,E:elev,D:fitS.d,O:fitS.o,t:0};if(glide)glideTo(0);hud()}
+function glideTo(k){const g=glide;elev=mixf(g.e,g.E,k);fitS={d:mixf(g.d,g.D,k),o:mixf(g.o,g.O,k)};dirty=true}
+/* keys that work at any time while no page is open */
+addEventListener('keydown',e=>{if(rp||swap||splash.on||e.metaKey||e.ctrlKey||e.altKey||e.repeat||document.querySelector('dialog[open]:not(#app)')||e.target.closest('input[type=text]'))return;const k=e.key.toLowerCase(),flat=()=>Object.assign(orb,{a:0,e:0,z:1});
+  if(k==='v'){flat();home=null;viewTo((view+(e.shiftKey?3:1))%4)}
+  else if(k>='1'&&k<='4'&&k.length===1){flat();home=null;viewTo(+k-1)}
+  else if(k==='0'){if(turnedBy())home={a:orb.a,e:orb.e,z:orb.z,t:0}}
+  else if(k==='m')$('bSnd').click();
+  else if(k==='f'){if(!$('bFull').hidden)$('bFull').click()}
+  else if(k==='h'||k==='?'){document.body.classList.add('kb');$('bMenu').click();$('keys').open=true;setTimeout(()=>$('keys').scrollIntoView({block:'center'}),60)}
+  else return;e.preventDefault()});
 /* In full screen the controls slip away; a tap along the top edge brings them back */
 let ctlT=0;
 function controls(on,ms=6000){clearTimeout(ctlT);document.body.classList.toggle('ctl',on);if(on)ctlT=setTimeout(()=>document.querySelector('dialog[open]')||document.querySelector('nav :focus-visible')?controls(true):controls(false),ms)}
@@ -1497,7 +1515,7 @@ let press=null;
 gl.addEventListener('pointerdown',e=>{press=touch.size===1?{x:e.clientX,y:e.clientY,on:document.body.classList.contains('ctl')}:null;if(press&&press.on&&e.clientY>120)controls(false)});
 gl.addEventListener('pointerup',e=>{const q=press;press=null;if(!q||Math.hypot(e.clientX-q.x,e.clientY-q.y)>10)return;const top=Math.max(96,H*.13);if(q.y<top)controls(!q.on)});
 for(const q of['nav'])for(const n of['pointerdown','input','focusin'])document.querySelector(q).addEventListener(n,()=>controls(true));
-addEventListener('keydown',e=>{if(e.key==='Tab')controls(true)});
+addEventListener('keydown',e=>{document.body.classList.add('kb');if(e.key==='Tab')controls(true)});
 /* full screen where the browser offers it (iPad and computers; iPhones do not) */
 const root=document.documentElement,fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
 $('bFull').hidden=alone||!touchApple&&!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
@@ -1513,12 +1531,12 @@ for(const n of['touchstart','touchmove'])gl.addEventListener(n,e=>{if(e.cancelab
 fsMode();
 let wasOff=false;$('bSnd').addEventListener('pointerdown',()=>{wasOff=!opt.mute&&!live()});
 $('bSnd').onclick=()=>{if(wasOff){wasOff=false;audio();return}opt.mute=!opt.mute;audio();hud();keep()};
-$('bMenu').onclick=()=>{found=null;const hm=net?.home,who=hm?hm.names:names,cp=hm?hm.cpu:opt.cpu;$('n0').value=who[0];$('n1').value=who[1];$('turnCam').checked=opt.turn;$('guide').checked=opt.guide;$('slide').checked=!!opt.slide;$('powder').checked=!!opt.powder;levels();$('objs').checked=wantObjs();$('who'+(net?3:train?2:opt.cpu?1:0)).checked=true;pick(train?train.key:TR.lv);$('cpu'+(cp||opt.level||2)).checked=true;rivals();$('menu').showModal()};
+$('bMenu').onclick=()=>{found=null;if(net?.here[net.seat])$('nn').value=names[net.seat]==='Player'?'':names[net.seat];const hm=net?.home,who=hm?hm.names:names,cp=hm?hm.cpu:opt.cpu;$('n0').value=who[0];$('n1').value=who[1];$('turnCam').checked=opt.turn;$('guide').checked=opt.guide;$('slide').checked=!!opt.slide;$('powder').checked=!!opt.powder;levels();$('objs').checked=wantObjs();$('who'+(net?3:train?2:opt.cpu?1:0)).checked=true;pick(train?train.key:TR.lv);$('cpu'+(cp||opt.level||2)).checked=true;rivals();$('menu').showModal()};
 const rival=()=>$('who1').checked?+document.querySelector('[name=cpu]:checked').value:0;
 const rivals=()=>{const v=rival()>0,t=$('who2').checked,o=$('who3').checked;$('course').hidden=!t;$('online').hidden=!o;$('folk').hidden=$('bNew').hidden=t||o;$('bClose').textContent=t?'Start practice':'Play';if(t)levelsShown();$('lvl').hidden=!v;$('far').hidden=v;$('nl0').textContent=v?'Your name':'Near side';$('turnCam').disabled=v||t||o;if(o)online()};
 for(const i of['who0','who1','who2','who3'])$(i).onchange=rivals;
 $('bClose').onclick=()=>$('menu').close();
-$('menu').onclose=()=>{const on=$('who3').checked;if(net&&(!on||!NT||NT.id!==net.id))leaveNet();const was=opt.cpu,pr=$('who2').checked;if(!pr&&!on){opt.cpu=rival();if(opt.cpu)opt.level=opt.cpu}for(const i of pr||on?[]:opt.cpu?[0]:[0,1])names[i]=$('n'+i).value.trim()||'Player '+(i+1);opt.turn=$('turnCam').checked;opt.guide=$('guide').checked;opt.slide=$('slide').checked;opt.powder=$('powder').checked;dusted();if(!opt.powder)prepStop();if($('objs').checked!==wantObjs()){opt.objs=$('objs').checked;showObjs()}azTo=turned()?Math.PI:0;
+$('menu').onclose=()=>{const on=$('who3').checked;if(net&&on)rename();if(net&&(!on||!NT||NT.id!==net.id))leaveNet();const was=opt.cpu,pr=$('who2').checked;if(!pr&&!on){opt.cpu=rival();if(opt.cpu)opt.level=opt.cpu}for(const i of pr||on?[]:opt.cpu?[0]:[0,1])names[i]=$('n'+i).value.trim()||'Player '+(i+1);opt.turn=$('turnCam').checked;opt.guide=$('guide').checked;opt.slide=$('slide').checked;opt.powder=$('powder').checked;dusted();if(!opt.powder)prepStop();if($('objs').checked!==wantObjs()){opt.objs=$('objs').checked;showObjs()}azTo=turned()?Math.PI:0;
   if(on&&NT){fresh=false;keep();if(!net){netEnter();say('Connecting…');netJoin()}else netSay();hud();dirty=true;return}
   if(pr){fresh=false;keep();enterTrain(picked());hud();dirty=true;return}
   if(train){fresh=false;leaveTrain();dirty=true;return}
@@ -1770,9 +1788,9 @@ function thin(v,tol){const o=[v[0]];let s=0,lo=-1e9,hi=1e9;
   for(let i=1;i<v.length;i++){const d=i-s,k=(v[i]-v[s])/d;if(k<lo||k>hi){o.push(i-1-s,v[i-1]-v[s]);s=i-1;lo=v[i]-v[s]-tol;hi=v[i]-v[s]+tol}else{lo=Math.max(lo,(v[i]-tol-v[s])/d);hi=Math.min(hi,(v[i]+tol-v[s])/d)}}
   const n=v.length-1;if(o.length>1||v.some(q=>q!==v[0]))o.push(n-s,v[n]-v[s]);return o}
 const CH=[[100,1.5],[100,1.5],[100,2.5],[100,3],[100,3],[100,4]]; /* x, z, height, turn, tilt and its direction */
-function packShot(){const f=rec.f,t={};
+function packShot(rec,inn,sunk,foul){const f=rec.f,t={};
   for(let i=0;i<20;i++){const ch=CH.map(([k,tol],c)=>{let w=0,o=0;return thin(f.map((q,n)=>{let v=q[i*6+c];if(c===5){if(q[i*6+4]<.004)v=n?o:0;else if(n){w=o+Math.atan2(Math.sin(v-o),Math.cos(v-o));v=w}o=v}return Math.round(v*k)}),tol)});if(ch.some(q=>q.length>1))t[i]=ch}
-  return{n:f.length,t,ev:rec.ev.map(([a,k,v,x])=>[Math.round(a*1e3),k,Math.round(v*100),Math.round(x)]),aim:net.aim,inn:net.inn,sunk:[...sunk],foul}}
+  return{n:f.length,t,ev:rec.ev.map(([a,k,v,x])=>[Math.round(a*1e3),k,Math.round(v*100),Math.round(x)]),aim:net.aim,inn,sunk:[...sunk],foul}}
 function unpackShot(s,first){const n=Math.min(s.n|0,12000),F=Array.from({length:n},()=>first.slice());
   for(const i in s.t)s.t[i].forEach((o,c)=>{const k=CH[c][0],j=i*6+c;let at=0,v=o[0];const put=(q,x)=>{if(q<n)F[q][j]=x/k};put(0,v);
     for(let q=1;q<o.length;q+=2){const d=o[q],e=o[q+1];for(let u=1;u<=d;u++)put(at+u,v+e*u/d);at+=d;v+=e}
@@ -1791,36 +1809,54 @@ async function flush(){
   catch(e){ok=false;job.wait=Math.min(15,(job.wait||1)*2);sendT=setTimeout(flush,job.wait*1e3)}
   clearTimeout(late);sending=false;if(ok){delete job.wait;if(net?.stuck){net.stuck=false;netSay()}}return ok}
 function sendState(extra,s){net.n++;const st={n:net.n,by:net.seat,d:netState()};if(s)st.s=JSON.stringify(s);NT.out.push({n:net.n,body:{'live/state':st,...extra}});keepNT();return flush()}
-const netShot=()=>sendState({['tr/'+(trails.length-1)]:JSON.stringify([trails[trails.length-1],log[log.length-1]])},packShot());
+const netShot=()=>sendState({['tr/'+(trails.length-1)]:JSON.stringify([trails[trails.length-1],log[log.length-1]])},packShot(rec,net.inn,sunk,foul));
 const netBoard=(x={})=>sendState({tr:null,...x});
+/* The physics repeats exactly, so the whole shot is worked out the moment it is struck and sent ahead; the board after it follows when the pieces have come to rest. */
+let ahead=false;
+function foresee(){const K=[...KEEP,'f','vy'],old=pcs.map(p=>K.map(k=>p[k])),os=sunk,of=foul,or=rec;
+  rec={t:0,n:0,f:[or.f[0]],ev:[...or.ev]};sunk=[];foul=false;for(const p of pcs)if(p.f)p.f=structuredClone(p.f);sim=exact=ahead=true;let o;
+  try{let mv=true;for(let i=0;mv&&i<24000;i++){mv=step();rec.t+=DT;if(++rec.n%REC===0)sample()}sample();o=packShot(rec,pcs.flatMap((p,i)=>p.st==='in'?[i]:[]),sunk,foul)}
+  finally{sim=exact=ahead=false;pcs.forEach((p,i)=>K.forEach((k,m)=>p[k]=old[i][m]));sunk=os;foul=of;rec=or}return o}
+function tell(o){const t=JSON.stringify({n:net.n+1,q:Date.now(),...o});return t.length>58000?Promise.resolve():patch(net.id,{'tr/live':t}).catch(()=>{})}
+/* the striker and the aim are shown to the other player as they move */
+function tellAim(){const me=net,now=performance.now();if(!me.there||me.busy||now-(me.told||0)<130)return;const o={x:+striker.x.toFixed(2),a:aim&&aim.p>=.03?[aim.x,aim.z,aim.p].map(v=>+v.toFixed(3)):null},k=net.n+JSON.stringify(o);if(k===me.lastAim)return;
+  me.lastAim=k;me.told=now;me.busy=true;tell(o).finally(()=>{me.busy=false})}
+function seeAim(o,dt){const k=1-Math.exp(-dt*11),d=o.x-striker.x;if(Math.abs(d)>.005){striker.x+=Math.abs(d)<.03?d:d*k;dirty=true}
+  if(!o.a){if(aim){aim=null;dirty=true}return}const[x,z,p]=o.a;if(!aim)aim={x,z,p:.03};if(Math.abs(x-aim.x)+Math.abs(z-aim.z)+Math.abs(p-aim.p)>.0005){aim.x+=(x-aim.x)*k;aim.z+=(z-aim.z)*k;const l=Math.hypot(aim.x,aim.z)||1;aim.x/=l;aim.z/=l;aim.p+=(p-aim.p)*k;dirty=true}}
 /* what the message line says while the other player is at the table */
 function netSay(){if(!net)return;if(phase==='far'){const o=1-net.seat;say(net.lost?'No connection. The match goes on as soon as it is back.':net.stuck?'No connection. Your shot will be sent as soon as it is back.':!net.here[o]?'Send your friend the link from the menu. The match starts when they join.':net.line+(net.there?'':' '+nm(o)+' is not connected right now.'))}}
-function netFar(line){phase='far';net.line=line;netSay();hud()}
+function netFar(line){phase='far';lookTo(net.watch);net.line=line;netSay();hud()}
 const starter=()=>Math.max(...S.score)>=25?0:1-S.brk;
 function netNext(){if(starter()===net.seat&&!net.q.length){Math.max(...S.score)>=25?newMatch():newBoard(1-S.brk);netBoard()}else netFar(net.q.length?'':'Waiting for '+nm(starter())+' to start the next board.')}
 /* brings the board to a stored state at once */
-function netLoad(st,tr){const g=JSON.parse(st.d),t=tr?Object.keys(tr).sort((a,b)=>a-b).map(k=>JSON.parse(tr[k])):[],old=g.nb?log.filter(e=>e.b<g.nb):[];for(const e of old)delete e.l;
-  net.pw=!!g.pw;nice=null;wantRep=false;ending=cpu=null;rec=null;for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,tilt:0,ta:0,tw:null,f:null});
+function netLoad(st,tr){const g=JSON.parse(st.d),t=tr?Object.keys(tr).filter(k=>/^\d+$/.test(k)).sort((a,b)=>a-b).map(k=>JSON.parse(tr[k])):[],old=g.nb?log.filter(e=>e.b<g.nb):[];for(const e of old)delete e.l;
+  net.pw=!!g.pw;net.run=net.play=null;nice=null;wantRep=false;ending=cpu=null;rec=null;for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,tilt:0,ta:0,tw:null,f:null});
   const fresh=!t.length&&g.S.left[0]+g.S.left[1]===18&&g.S.queen==='board'&&!g.S.over;
   restore({...g,tr:t.map(q=>q[0]),log:[...old,...t.map(q=>q[1]).filter(Boolean)]});$('bRep').hidden=true;$('again').classList.remove('on');
   if(fresh){powderUp();const m=nm(S.brk)+' to break with white.';if(phase==='far'){net.line=m;netSay()}else say(m)}}
 /* the other player's shot: the striker slides into place and aims, then the recording runs */
-function netPlay(st){const s=JSON.parse(st.s);net.play={...s,d:JSON.parse(st.d)};cpu={t:0,x:striker.x,shot:{x:s.aim.sx,dx:s.aim.x,dz:s.aim.z,p:s.aim.p}};phase='cpu';drag=aim=null;say('');hud()}
+function netPlay(s,d,q){net.play={...s,d,q};net.wait=0;cpu={t:aim&&Math.abs(striker.x-s.aim.sx)<.8?1.6:0,x:striker.x,shot:{x:s.aim.sx,dx:s.aim.x,dz:s.aim.z,p:s.aim.p}};phase='cpu';drag=aim=null;say('');hud()}
 function netRoll(){net.run={F:unpackShot(net.play,rec.f[0]),e:0};acc=0;for(const p of pcs)p.vx=p.vz=p.vy=p.w=0}
 function netRun(dt){const q=net.run,s=net.play,F=q.F,h=DT*REC;dirty=true;rec.t+=dt;const k=Math.min(F.length-1,rec.t/h|0);while(rec.f.length<=k)rec.f.push(F[rec.f.length]);
   while(q.e<s.ev.length&&s.ev[q.e][0]<=rec.t*1e3){const e=s.ev[q.e++];snd(e[1],e[2]/100,e[3])}
   const a=F[k],b=F[Math.min(k+4,F.length-1)],o=Math.max(1,Math.min(4,F.length-1-k))*h;
   pcs.forEach((p,n)=>{if(p.st!=='on'&&p.st!=='fall')return;[p.x,p.z,p.y,p.a,p.tilt,p.ta]=a.subarray(n*6,n*6+6);p.vx=(b[n*6]-a[n*6])/o;p.vz=(b[n*6+1]-a[n*6+1])/o;if(p.y<0&&p.st==='on'){p.st='fall';sink(p)}});
   wearLive(rec.f,rec.f.length-1);if(k<F.length-1)return;
+  /* a shot that was sent ahead is complete once the board after it has arrived */
+  if(!s.d){const st=net.q[0];if(st&&st.n===net.n+1&&st.by===S.turn&&st.s){net.q.shift();net.n=st.n;s.d=JSON.parse(st.d)}
+    else{if(st||(net.wait+=dt)>25){net.dead=s.q;net.run=net.play=null;net.n=0;net.q=[];netFar('');netJoin()}return}}
   pcs.forEach((p,n)=>{p.vx=p.vz=0;if(p.st==='on'||p.st==='fall')p.st=s.inn.includes(n)?'in':'on'});sunk=s.sunk;foul=!!s.foul;net.run=net.play=null;shotDone();settle();
   /* both boards are the same to the last digit from here on */
   const over=s.d.S.over;S={...s.d.S};delete S.over;if(over)S.over=true;s.d.p.forEach(([x,z],i)=>{const p=pcs[i],w=p.tw||p;w.x=x;w.z=z});hud()}
-function netTick(){const q=net.q;if(!q.length||phase!=='far'&&(phase!=='aim'||drag||q[0].by!==net.seat)||rp||swap||ending||wantRep||splash.on||az!==azTo||pcs.some(p=>p.tw)||document.querySelector('dialog[open]'))return;
+function netTick(dt){const q=net.q,e=net.soon;if(phase==='aim'&&!rp&&!swap)tellAim();const see=phase==='far'&&!q.length&&net.n&&e?.n===net.n+1&&e.q!==net.dead;if(!q.length&&!see||phase!=='far'&&(phase!=='aim'||drag||q[0].by!==net.seat)||rp||swap||ending||wantRep||splash.on||az!==azTo||pcs.some(p=>p.tw)||document.querySelector('dialog[open]'))return;
+  if(see){if(e.shot)netPlay(e.shot,null,e.q);else seeAim(e,dt);return}
   const s=q[0];if(s.n<=net.n){q.shift();return}
-  if(s.n===net.n+1&&s.s&&s.by===S.turn){q.shift();net.n=s.n;netPlay(s);return}
+  if(s.n===net.n+1&&s.s&&s.by===S.turn){q.shift();net.n=s.n;netPlay(JSON.parse(s.s),JSON.parse(s.d));return}
   const l=q[q.length-1];net.q=[];if(!l.s){net.n=l.n;netLoad(l)}else{net.n=0;netJoin()}}
 /* listening: the database pushes every change */
-function netHear(){const me=net;me.es?.close();const m={},es=me.es=new EventSource(dbu(me.id+'/live')),put=(path,v)=>{const k=path.split('/').filter(Boolean);if(!k.length){for(const q in m)delete m[q];Object.assign(m,v||{});return}let o=m;while(k.length>1){const q=k.shift();o=o[q]=o[q]&&typeof o[q]==='object'?o[q]:{}}if(v===null)delete o[k[0]];else o[k[0]]=v};
+function netHear(){const me=net;me.es?.close();me.ez?.close();
+  const ez=me.ez=new EventSource(dbu(me.id+'/tr/live'));ez.addEventListener('put',e=>{if(net!==me||me.ez!==ez)return;let d;try{d=JSON.parse(JSON.parse(e.data).data)}catch{return}
+    if(!d||me.soon&&d.n===me.soon.n&&d.q<=me.soon.q)return;me.soon=d;if(d.shot&&me.play&&!me.play.d&&me.play.q!==d.q&&d.n===me.n+1)me.wait=99});const m={},es=me.es=new EventSource(dbu(me.id+'/live')),put=(path,v)=>{const k=path.split('/').filter(Boolean);if(!k.length){for(const q in m)delete m[q];Object.assign(m,v||{});return}let o=m;while(k.length>1){const q=k.shift();o=o[q]=o[q]&&typeof o[q]==='object'?o[q]:{}}if(v===null)delete o[k[0]];else o[k[0]]=v};
   const on=kind=>e=>{if(net!==me||me.es!==es)return;me.heard=performance.now();if(me.lost){me.lost=false;netSay()}
     let d;try{d=JSON.parse(e.data)}catch{return}if(!d)return;if(kind==='put')put(d.path,d.data);else for(const k in d.data)put(d.path+'/'+k,d.data[k]);
     const was=names.join();for(const i of[0,1]){const n=m.names?.['ab'[i]];me.here[i]=typeof n==='string';names[i]=me.here[i]?n.slice(0,16):'Your friend'}
@@ -1840,30 +1876,34 @@ async function netJoin(){const me=net;try{await flush();if(net!==me)return;const
   catch(e){if(net!==me)return;me.lost=true;netSay();setTimeout(()=>{if(net===me)netJoin()},4000)}}
 function netEnter(){ /* the match on this device waits, untouched, in its last saved state */
   if(train)leaveTrain();if(phase==='roll')past.pop();
-  net={id:NT.id,seat:NT.seat,n:0,q:[],here:[false,false],there:true,seen:0,heard:performance.now(),line:'',pw:!!opt.powder,home:{past:past.splice(0),names:[...names],cpu:opt.cpu}};
+  net={id:NT.id,seat:NT.seat,n:0,q:[],here:[false,false],there:true,seen:0,heard:performance.now(),line:'',own:view,watch:1,pw:!!opt.powder,home:{past:past.splice(0),names:[...names],cpu:opt.cpu}};
   opt.cpu=0;NT.on=true;keepNT();ending=cpu=aim=drag=rec=note=null;wantRep=false;nice=null;$('bRep').hidden=true;hallQuiet();prepStop();
   for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,tilt:0,ta:0,tw:null,f:null});phase='far'}
-function leaveNet(){const h=net.home;net.es?.close();patch(net.id,{['live/seen/'+'ab'[net.seat]]:0}).catch(()=>{});net=null;if(NT){NT.on=false;keepNT()}
+function leaveNet(){view=net.own;const h=net.home;net.es?.close();net.ez?.close();patch(net.id,{['live/seen/'+'ab'[net.seat]]:0}).catch(()=>{});net=null;if(NT){NT.on=false;keepNT()}
   ending=cpu=aim=drag=rec=null;wantRep=false;nice=null;$('bRep').hidden=true;$('again').classList.remove('on');hallQuiet();names.splice(0,2,...h.names);opt.cpu=h.cpu;
   for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,tilt:0,ta:0,tw:null,f:null});if(last)restore(last);past.push(...h.past);az=azTo;resize();hud()}
 /* ---- the page in the menu ---- */
-let found=null;const myName=()=>$('nn').value.trim().slice(0,16)||'Player';
+let found=null;const myName=()=>$('nn').value.trim().slice(0,16);
+const named=()=>{if(myName())return true;oops('Please type your name first.');$('nn').focus();return false};
+/* the name can also be changed during a match */
+function rename(){const n=myName();if(!net||!n||!net.here[net.seat]||n===names[net.seat])return;const me=net;try{localStorage.carromName=n}catch{}names[me.seat]=n;hud();patch(me.id,{['live/names/'+'ab'[me.seat]]:n}).catch(()=>{})}
+$('nn').onchange=rename;
 function online(){const on=!!NT;if($('who3').checked)$('bClose').textContent=on?'Play':'Close';$('onForm').hidden=on||!!found;$('onWho').hidden=on||!found;$('onHave').hidden=!on;
   if(on){const o=1-NT.seat,h=net?.here[o];$('onCode').textContent=showCode(NT.id);$('onT').textContent=!net?'Your online match is waiting. Play takes you there.':h?`You are playing ${names[o]}, who is ${net.there?'connected':'not connected right now'}.`:'Your match is ready. Send your friend the link. You can start as soon as you like.'}
-  else if(!found)$('onT').textContent='Play with someone on another device. Create a match and send them the link, or enter the code you were sent.'}
-const oops=t=>{$('onT').textContent=t},busy=b=>{for(const i of['onNew','onJoin'])$(i).disabled=b};
-$('onNew').onclick=async()=>{busy(true);NT={id:newCode(),seat:0,out:[]};const mine=NT;try{localStorage.carromName=myName()}catch{}
+  else if(!found)$('onT').textContent='Play with someone on another device. Create a match and send them the link.'}
+const joinAs=()=>myName()?'Join as '+myName():'Join',oops=t=>{$('onT').textContent=t},busy=b=>{for(const i of['onNew','onJoin'])$(i).disabled=b};
+$('onNew').onclick=async()=>{if(!named())return;busy(true);NT={id:newCode(),seat:0,out:[]};const mine=NT;try{localStorage.carromName=myName()}catch{}
   netEnter();net.here[0]=true;names.splice(0,2,myName(),'Your friend');newMatch();const ok=await netBoard({'live/names/a':myName()});busy(false);if(NT!==mine)return;
   if(!ok){leaveNet();NT=null;keepNT();online();oops('The match could not be created. Please check the connection and try again.');return}
   netHear();beat2();az=azTo;online();$('onSend').focus()};
 async function look(){const c=readCode($('nc').value);if(!c){oops('That does not look like a code. It has ten letters and digits.');return}busy(true);
   try{const n=await(await fetch(dbu(c+'/live/names'))).json();busy(false);if(!n?.a){oops('No match was found for this code.');return}
-    found={id:c,n:[n.a,n.b]};$('onT').textContent=n.b?`This is the match of ${n.a} and ${n.b}. Who are you?`:`${n.a} invites you to a match.`;
-    $('seat0').textContent='I am '+n.a;$('seat1').textContent=n.b?'I am '+n.b:'Join as '+myName();$('seat1').className=n.b?'':'go';online()}
+    found={id:c,n:[n.a,n.b]};$('onT').textContent=n.b?`This is the match of ${n.a} and ${n.b}. Who are you?`:`${n.a} invites you to a match. Type your name and join.`;
+    $('seat0').textContent='I am '+n.a;$('seat1').textContent=n.b?'I am '+n.b:joinAs();$('seat1').className=n.b?'':'go';online()}
   catch{busy(false);oops('No connection. Please try again.')}}
 $('onJoin').onclick=look;$('nc').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();look()}};
-$('nn').oninput=()=>{if(found&&!found.n[1])$('seat1').textContent='Join as '+myName()};
-for(const s of[0,1])$('seat'+s).onclick=async()=>{const f=found;if(!f)return;try{localStorage.carromName=myName()}catch{}
+$('nn').oninput=()=>{if(found&&!found.n[1])$('seat1').textContent=joinAs()};
+for(const s of[0,1])$('seat'+s).onclick=async()=>{const f=found;if(!f||s&&!f.n[1]&&!named())return;try{if(myName())localStorage.carromName=myName()}catch{}
   if(s&&!f.n[1]){let ok=false;try{ok=(await patch(f.id,{'live/names/b':myName()})).ok}catch{}if(!ok){oops('No connection. Please try again.');return}}
   found=null;NT={id:f.id,seat:s,out:[]};keepNT();$('menu').close()};
 $('onBack').onclick=()=>{found=null;online()};
@@ -1883,7 +1923,7 @@ if(DB)addEventListener('hashchange',()=>{if(/play=/i.test(location.hash))locatio
 const snap=()=>({v:1,S,names,opt,view,dust:dustSeed,tr:trails.slice(-60),log,nb:log.nb||0,sx:striker.x,p:pcs.slice(0,19).map(p=>{const q=p.tw||p;return[+q.x.toFixed(3),+q.z.toFixed(3),p.st==='rail'?1:0,+p.a.toFixed(2)]})});
 let last=null;
 function save(){if(train||net){keep();return}last=JSON.parse(JSON.stringify(snap()));keep()}
-function keep(){if(!last)return;last.opt={...opt};last.view=view;if(net)last.opt.cpu=net.home.cpu;else last.names=[...names];try{localStorage.setItem('carrom2',JSON.stringify(last))}catch{}}
+function keep(){if(!last)return;last.opt={...opt};last.view=net?net.own:view;if(net)last.opt.cpu=net.home.cpu;else last.names=[...names];try{localStorage.setItem('carrom2',JSON.stringify(last))}catch{}}
 window.claude?.hot?.snapshot(()=>last?{game:last}:{});
 const HINT=()=>names[0]+' breaks with white. Touch the striker, drag toward your target, let go to shoot.';
 function restore(g){
@@ -1925,7 +1965,7 @@ function powerTag(sx,sz,x,z,p,t,hit){
 function drawAim(){
   ctx.clearRect(0,0,W,H);if(grab){const o=over(grab.p);ctx.lineWidth=2.5;ctx.strokeStyle=o?'#ff7a62':'#ffd58a';ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=4;circ(grab.p.x,grab.p.z,RC+2.4,grab.p.y);ctx.stroke();ctx.shadowBlur=0;return}if(!rp&&!swap&&phase==='aim'&&block&&block.st==='on'){ctx.lineWidth=2.5;ctx.strokeStyle='#ffd58a';ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=4;circ(block.x,block.z,block.r+.45,.1);ctx.stroke();ctx.shadowBlur=0}
   if(!aim||!drag)tagD=0;
-  if(rp||swap||phase!=='aim'&&phase!=='cpu'||!aim)return;const{x,z,p}=aim,sx=striker.x,sz=striker.z;
+  if(rp||swap||phase!=='aim'&&phase!=='cpu'&&phase!=='far'||!aim)return;const{x,z,p}=aim,sx=striker.x,sz=striker.z;
   let t=1e9,hit=null;for(const q of pcs){if(q.st!=='on'||q===striker)continue;const dx=q.x-sx,dz=q.z-sz,b=dx*x+dz*z,c=dx*dx+dz*dz-(q.r+RS)**2,D=b*b-c;if(b>0&&D>0){const u=b-Math.sqrt(D);if(u<t){t=u;hit=q}}}
   const L=HALF-RS,tx=x?((x>0?L:-L)-sx)/x:1e9,tz=z?((z>0?L:-L)-sz)/z:1e9,tw=Math.min(tx,tz);if(tw<t){t=tw;hit=null}
   ctx.lineCap='round';ctx.shadowColor='rgba(0,0,0,.75)';ctx.shadowBlur=4;
@@ -1950,10 +1990,11 @@ function frame(now){
   hallTick(raw);if(rp){replayTick(dt);return}
   if(phase==='cpu'&&!swap&&!splash.on)cpuTick(dt);
   settleSlip(dt);if(train)trainTick();
-  if(net)netTick();if(phase==='roll'&&net?.run)netRun(dt);else if(phase==='roll'){dirty=true;const slow=train?.demo;if(slow)rateK=.7;acc+=slow?dt*.4:dt;let mv=true;while(acc>=DT&&mv){mv=step();acc-=DT;rec.t+=DT;if(++rec.n%REC===0)sample()}wearLive(rec.f,rec.f.length-1);if(!mv){acc=0;sample();shotDone();if(net)net.inn=pcs.flatMap((p,i)=>p.st==='in'?[i]:[]);settle();if(net)netShot()}}
+  if(net)netTick(dt);if(phase==='roll'&&net?.run)netRun(dt);else if(phase==='roll'){dirty=true;const slow=train?.demo;if(slow)rateK=.7;acc+=slow?dt*.4:dt;let mv=true;while(acc>=DT&&mv){mv=step();acc-=DT;rec.t+=DT;if(++rec.n%REC===0)sample()}wearLive(rec.f,rec.f.length-1);if(!mv){acc=0;sample();shotDone();if(net)net.inn=pcs.flatMap((p,i)=>p.st==='in'?[i]:[]);settle();if(net)netShot()}}
   if(slideG&&live()){let v=0,m=0;if(phase==='roll')for(const p of pcs)if(p.st==='on'){const q=Math.hypot(p.vx,p.vz);v+=q*q;m=Math.max(m,q)}v=Math.sqrt(v);slideG.gain.setTargetAtTime(opt.mute?0:Math.min(.17,v*.00042),AC.currentTime,.025);slideF.frequency.setTargetAtTime(700+m*9,AC.currentTime,.03);slideS.playbackRate.setTargetAtTime(.7+Math.min(.6,m*.0013),AC.currentTime,.03)}
   let tw=false;for(const p of pcs)if(p.tw){const w=p.tw;tw=dirty=true;w.t=Math.min(1,w.t+dt/.7);const e=ease(w.t);p.x=w.x0+(w.x-w.x0)*e;p.z=w.z0+(w.z-w.z0)*e;p.y=w.y0+(w.y-w.y0)*ease(Math.min(1,w.t*1.8))+Math.sin(Math.PI*w.t)*5;p.tilt=w.t0*(1-e);if(w.t>=1){p.x=w.x;p.z=w.z;p.y=w.y;p.tilt=0;p.tw=null;snd('set',.5,p.x)}}
   if(ending&&!tw&&!swap&&!wantRep){ending.t-=dt;if(ending.t<=0){const f=ending.f;ending=null;f()}}
+  if(glide){glide.t=Math.min(1,glide.t+dt/.9);glideTo(ease(glide.t));if(glide.t>=1){glide=null;hud()}}
   if(home){home.t=Math.min(1,home.t+dt/.6);const k=1-ease(calm?1:home.t);orb.a=home.a*k;orb.e=home.e*k;orb.z=1+(home.z-1)*k;dirty=true;if(calm||home.t>=1){Object.assign(orb,{a:0,e:0,z:1});home=null;hud()}}
   if(azTo!==azGoal){azGoal=azTo;azFrom=az;camT=0}
   if(az!==azTo){dirty=true;camT=Math.min(1,camT+dt/1.5);az=camT>=1?azTo:azFrom+(azTo-azFrom)*ease(camT)}
@@ -1996,7 +2037,7 @@ function newRec(){rec={t:0,n:0,f:[],ev:[],az,tn:trails.length};sample();$('again
 function shotDone(){
   const f=rec.f,last=f[f.length-1],dt=DT*REC;{const l=runs(f,0,f.length-1,[]);trails.push(l);wearLive(f,f.length-1)}rec.falls=[];
   for(let i=0;i<20;i++)if(last[i*6+2]<0&&f[0][i*6+2]>=0&&pcs[i]!==striker)rec.falls.push([f.findIndex(q=>q[i*6+2]<0)*dt,i]);
-  rec.falls.sort((a,b)=>a[0]-b[0]);if(rec.falls.length||!nice||!nice.falls.length)nice=rec;
+  rec.falls.sort((a,b)=>a[0]-b[0]);nice=rec;
   $('bRep').hidden=false;
   if(rec.falls.length){$('again').classList.add('on');clearTimeout(againT);againT=setTimeout(()=>$('again').classList.remove('on'),12000)}
 }
