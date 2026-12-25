@@ -121,7 +121,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.14</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.15</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready */
 {const el=document.getElementById('splash'),im=el.querySelector('img'),HOLD=3500,t0=performance.now();let shown=0,skip=false,done,tick=0;
@@ -1056,7 +1056,7 @@ function react(done){
   if(done)hall.run=!foul&&sunk.includes(m)?hall.run+1:0;
   if(l<0?hall.at>=0&&(l===-2||!hall.at):l>hall.at){hall.at=l;ovate(l)}}
 /* one file: the murmur loops, the rest are single takes, all levelled alike */
-const HALLS={"bed":[0.5,26.0],"1":[[27.12,4.0],[31.24,4.6],[35.96,4.2]],"2":[[40.28,4.6],[45.0,3.0],[48.12,4.3]],"3":[[52.54,8.5],[61.16,9.0],[70.28,11.0],[81.4,11.0]],"4":[[92.52,14.0],[106.64,12.0]],"5":[[118.76,16.3]],"ooh":[[135.18,2.15],[137.45,1.9],[139.47,2.1]],"oh":[[141.69,2.0]],"shake":[[143.81,1.72],[145.65,1.45]],"sweep":[[147.22,1.3],[148.64,1.35],[150.11,1.4],[151.63,1.35],[153.1,1.5],[154.72,1.4]]},HV={1:.27,2:.36,3:.6,4:.74,5:1.25,'-1':.42,'-2':.55};
+const HALLS={"bed":[0.5,26.0],"1":[[27.12,4.0],[31.24,4.6],[35.96,4.2]],"2":[[40.28,4.6],[45.0,3.0],[48.12,4.4]],"3":[[52.64,8.5],[61.26,9.0],[70.38,11.0],[81.5,11.0]],"4":[[92.62,14.0],[106.74,12.0]],"5":[[118.86,16.3]],"ooh":[[135.28,3.6],[139.0,1.9],[141.02,2.1]],"oh":[[143.24,4.2],[147.56,4.2],[151.88,4.0]],"shake":[[156.0,1.72],[157.84,1.45]],"sweep":[[159.41,1.3],[160.83,1.35],[162.3,1.4],[163.82,1.35],[165.29,1.5],[166.91,1.4]]},HV={1:.27,2:.36,3:.6,4:.74,5:1.25,'-1':.42,'-2':.55};
 let hallBuf,hallOut,hallIn,bedG,bedF,cheers=[],lastTake={};
 /* how loud each side of the sound is, set in the menu; 1 is the balance the game was mixed at */
 const FX=()=>opt.fx??1,AUD=()=>opt.aud??(opt.crowd===false?0:1);
@@ -1066,7 +1066,7 @@ function hallOpen(){ /* called once, when the sound starts */
   /* a medium-sized hall with the crowd close by: a short, quiet echo that loses its brightness first */
   const sr=ac.sampleRate,ir=ac.createBuffer(2,sr*1.3|0,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let a=0,b=0;for(let i=sr*.012|0;i<d.length;i++){const t=i/sr,k=.5*Math.exp(-t*1.7)+.05;a+=((Math.random()*2-1)-a)*k;b+=(a-b)*.012;d[i]=(a-b)/Math.sqrt(k)*Math.exp(-t*6.4)*Math.min(1,(t-.012)*60)}}
   const cv=ac.createConvolver(),dry=ac.createGain(),rv=ac.createGain();cv.buffer=ir;dry.gain.value=.9;rv.gain.value=HALLWET;hallIn=ac.createGain();hallIn.connect(dry).connect(hallOut);hallIn.connect(cv).connect(rv).connect(hallOut);
-  fetch('assets/crowd-12.mp3').then(q=>q.arrayBuffer()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(b=>{hallBuf=b;
+  fetch('assets/crowd-15.mp3').then(q=>q.arrayBuffer()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(b=>{hallBuf=b;
     const s=ac.createBufferSource(),[a,n]=HALLS.bed;s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=a+n;bedF=ac.createBiquadFilter();bedF.type='lowpass';bedF.frequency.value=3200;bedG=ac.createGain();bedG.gain.value=0;
     s.connect(bedF).connect(bedG).connect(hallIn);s.start(0,a+Math.random()*n)}).catch(()=>{})}
 /* called every frame: the murmur sinks over about five seconds while a shot is lined up or running, and takes about twelve to come back; it swells after a good one */
