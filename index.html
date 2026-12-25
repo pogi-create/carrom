@@ -132,7 +132,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.24</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.25</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready */
 {const el=document.getElementById('splash'),im=el.querySelector('img'),HOLD=3500,t0=performance.now();let shown=0,skip=false,done,tick=0;
@@ -377,7 +377,7 @@ function drawPowder(){
    gl_FragColor=vec4(vec3(clamp(d,0.,1.)),1.);}`,{A:{value:A},C:{value:C},F:{value:F},E:{value:E},sd:{value:rr(0,60)}});
 }
 function dusted(){powderK.value=opt.powder?1:0;if(brushG)brushG.visible=!!opt.powder;MU=opt.powder?.045:.060;if(opt.powder&&dustDone!==dustSeed){drawPowder();dustDone=dustSeed}wearAll();dirty=true}
-/* ---- Trails: a piece that slides through the powder wipes a streaked lane and leaves a thin ridge on both sides. Every shot is kept as a list of straight runs, so a shot can be taken back, shown again and saved. */
+/* ---- Trails: a piece that slides through the powder thins it unevenly along its way: soft at the sides, patchy where the face barely touches, with hardly any ridge. Every shot is kept as a list of straight runs, so a shot can be taken back, shown again and saved. */
 const worn={value:new T.DataTexture(new Uint8Array(4),1,1)};worn.value.needsUpdate=true;let trails=[],wornRT=null,wornQ=null;
 const WQ=256;
 function wear(list,fresh){
@@ -387,9 +387,9 @@ function wear(list,fresh){
       vertexShader:`attribute vec4 sg;varying vec3 q;varying vec4 s;void main(){q=position;s=sg;gl_Position=vec4(vec2(position.x,-position.y)/${PW/2}.,0.,1.);}`,
       fragmentShader:`varying vec3 q;varying vec4 s;${NOISE}
       void main(){vec2 p=q.xy,e=s.zw-s.xy;float L=max(length(e),1e-4);vec2 d=e/L,o=vec2(-d.y,d.x);float t=dot(p-s.xy,d),l=dot(p-s.xy,o),D=length(p-s.xy-d*clamp(t,0.,L)),r=q.z,w=dot(p,o),a=dot(p,d);
-       float in1=1.-smoothstep(r-.16,r+.02,D+.10*(vn(p*2.3)-.5));float k=vn(vec2(w*5.5,a*.10))*.6+vn(vec2(w*15.,a*.22+9.))*.4;
-       float lane=in1*(.34+.56*smoothstep(.28,.62,k));
-       float R=(abs(l)-r-.03)/.10;float ridge=exp(-R*R)*step(-.05,t)*step(t,L+.05)*(.35+.65*vn(vec2(a*.9,sign(l)*3.+w*.2)));
+       float in1=1.-smoothstep(r*.6,r+.05,D+.9*(vn(p*.9)-.5)+.35*(vn(p*3.1+20.)-.5));float k=vn(vec2(w*5.5,a*.10))*.6+vn(vec2(w*15.,a*.22+9.))*.4;
+       float lane=in1*(.24+.58*smoothstep(.30,.75,k))*(.35+.65*smoothstep(.30,.68,vn(p*.33+50.)*.65+vn(p*1.1+7.)*.35));
+       float R=(abs(l)-r-.03)/.10;float ridge=exp(-R*R)*step(-.05,t)*step(t,L+.05)*.16*smoothstep(.55,.8,vn(vec2(a*.45,sign(l)*3.+w*.6)));
        gl_FragColor=vec4(lane,ridge,0.,1.);}`});
     wornQ=new T.Mesh(g,m);wornQ.frustumCulled=false;const c=new T.Scene();c.add(wornQ);wornQ.userData.sc=c}
   const g=wornQ.geometry,P=g.attributes.position,Q=g.attributes.sg,ac=R.autoClear,cc=R.getClearColor(new T.Color()),ca=R.getClearAlpha();
