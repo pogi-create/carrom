@@ -135,26 +135,31 @@ body::before{top:0;transform:translateY(-101%)}body::after{bottom:0;transform:tr
 #splash::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 45%,transparent 55%,rgba(5,3,2,.45))}
 #splash p{position:absolute;z-index:1;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));margin:0;text-align:center;font-size:11px;font-weight:500;letter-spacing:.06em;color:rgba(247,234,210,.5);text-shadow:0 1px 3px rgba(0,0,0,.6);transition:opacity .5s}
 @media(max-aspect-ratio:1/1){#splash img{inset:50% auto auto 50%;width:160vw;height:120vw;max-width:none;margin:-60vw 0 0 -80vw;-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 88%,transparent)}}
+#splash .go{bottom:calc(9% + env(safe-area-inset-bottom));font-size:clamp(17px,2vmin,24px);font-weight:600;letter-spacing:.02em;color:#f7ead2;text-shadow:0 1px 2px rgba(0,0,0,.8),0 0 18px rgba(0,0,0,.7);animation:come 1.2s ease both,breathe 3.2s 1.2s ease-in-out infinite}#splash .go[hidden]{display:none}@keyframes come{from{opacity:0}}@keyframes breathe{50%{opacity:.5}}
 #splash.out{pointer-events:none;animation:melt 1.8s cubic-bezier(.45,0,.55,1) both}#splash.out p{opacity:0}
 @keyframes drift{from{transform:scale(1)}to{transform:scale(1.09)}}
 @keyframes melt{from{opacity:1}to{opacity:0}}
-@media(prefers-reduced-motion:reduce){#splash img{animation:none}#splash.out{animation:dim .9s both}}@keyframes dim{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){#splash img,#splash .go{animation:none}#splash.out{animation:dim .9s both}}@keyframes dim{to{opacity:0}}
 /* keep clear of the clock, battery and home bar when run from the Home Screen */
 header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs) #msg{top:calc(14px + env(safe-area-inset-top))}}
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.38</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.39</p></div>
 <script>
-/* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready */
-{const el=document.getElementById('splash'),im=el.querySelector('img'),HOLD=3500,t0=performance.now();let shown=0,skip=false,done,tick=0;
+/* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
+   Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
+{const el=document.getElementById('splash'),im=el.querySelector('img'),HOLD=3500,t0=performance.now();let shown=0,skip=false,done,tick=0,down=null,quiet=false;const go=el.querySelector('.go');
  window.splash={on:true,seen:0,gone:new Promise(f=>done=f)};
+ try{quiet=!!JSON.parse(localStorage.getItem('carrom2')).opt.mute}catch{}
+ try{splash.ctx=new(window.AudioContext||webkitAudioContext)()}catch{}
+ const wake=()=>{const c=splash.ctx;if(c&&c.state!=='running')c.resume?.()?.catch?.(()=>{})},heard=()=>quiet||!splash.ctx||splash.ctx.state==='running',tap=()=>{wake();skip=true};
  const show=()=>{shown=shown||performance.now()};splash.seen=(im.decode?im.decode():Promise.reject()).then(show,show);
  const end=()=>{if(!splash.on)return;splash.on=false;clearInterval(tick);removeEventListener('keydown',key,true);el.classList.add('out');setTimeout(done,900);setTimeout(()=>el.remove(),2000)};
- const key=e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();skip=true};addEventListener('keydown',key,true);
- el.addEventListener('pointerup',()=>{skip=true});for(const n of['touchstart','touchmove'])el.addEventListener(n,e=>e.cancelable&&e.preventDefault(),{passive:false});
+ const key=e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();tap()};addEventListener('keydown',key,true);
+ el.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});el.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<12)tap()});el.addEventListener('touchend',wake);el.addEventListener('click',tap);
  splash.end=end;
- tick=setInterval(()=>{const n=performance.now(),s=shown?n-shown:0;if(window.ready&&(skip||s>HOLD&&(window.tableSet||s>HOLD+3000))||n-t0>30000)end()},60)}
+ tick=setInterval(()=>{const n=performance.now(),s=shown?n-shown:0;const set=window.ready&&s>HOLD&&(window.tableSet||s>HOLD+3000);if(window.ready&&skip||set&&heard()||!window.ready&&n-t0>30000)end();else if(set&&go.hidden){go.textContent=(matchMedia('(pointer:coarse)').matches?'Tap':'Click')+' to start';go.hidden=false}},60)}
 </script>
 <script>
 /* Browsers may keep an old copy for ten minutes. So the game asks which version is online, when it starts and when it is opened again, and fetches the new one itself. */
@@ -1183,10 +1188,10 @@ const SPR={"click":[[0,4851],[5251,4851],[10502,3969],[14871,4410]],"tick":[[196
 let rateK=1,AC,master,wet,slideG,slideF,slideS,lastS={},lastN={};
 /* Is sound really coming out? Tablets hold it back until a finished tap, and after a call or a pause. Nothing may be played meanwhile: it would queue up and burst out all at once. */
 let out,stall=0,lastT=-1,powderDue=0;const live=()=>!!AC&&AC.state==='running'&&stall<.7;
-function woke(){const t=AC.currentTime,g=out.gain;g.cancelScheduledValues(t);g.setValueAtTime(0,t);if(AC.state==='running')g.linearRampToValueAtTime(1,t+.12);hud()}
+function woke(){const t=AC.currentTime,g=out.gain;g.cancelScheduledValues(t);g.setValueAtTime(0,t);if(AC.state==='running'){g.linearRampToValueAtTime(1,t+.12);bedA=1;bedB=Math.max(bedB,.4)}hud()}
 function audio(){
-  if(AC){if(stall>=.7&&AC.state==='running'){stall=0;AC.suspend().then(()=>AC.resume()).catch(()=>{})}else if(AC.state!=='running')AC.resume?.()?.catch?.(()=>{});return}
-  try{AC=new(window.AudioContext||webkitAudioContext)()}catch{return}
+  if(AC){if(stall>=.7&&AC.state==='running'){stall=0;AC.suspend().catch(()=>{});AC.resume().catch(()=>{})}else if(AC.state!=='running')AC.resume?.()?.catch?.(()=>{});return}
+  try{AC=splash.ctx||new(window.AudioContext||webkitAudioContext)()}catch{return}
   const ac=AC;out=ac.createGain();out.gain.value=0;out.connect(ac.destination);ac.addEventListener('statechange',woke);AC.resume?.()?.catch?.(()=>{});if(ac.state==='running')woke();
   const lim=AC.createDynamicsCompressor();lim.threshold.value=-9;lim.ratio.value=5;lim.attack.value=.002;lim.release.value=.09;
   master=AC.createGain();master.gain.value=.504*FX();{const hi=AC.createBiquadFilter(),lo=AC.createBiquadFilter();hi.type='highshelf';hi.frequency.value=2300;hi.gain.value=6;lo.type='lowshelf';lo.frequency.value=190;lo.gain.value=-5;master.connect(lo).connect(hi).connect(lim).connect(out)}
@@ -1480,7 +1485,7 @@ $('bFull').onclick=async()=>{
   try{await(fsOn()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(root.requestFullscreen||root.webkitRequestFullscreen).call(root,{navigationUI:'hide'}))}catch{$('bFull').hidden=true;$('msg').textContent='Full screen isn’t allowed here. Try opening the game in Safari.'}};
 for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{$('bFull').textContent=fsOn()?'Exit full screen':'Full screen';fsMode();resize();setTimeout(resize,350)});
 /* keep the browser's own gestures away from the board */
-for(const n of['touchstart','touchmove'])gl.addEventListener(n,e=>e.cancelable&&e.preventDefault(),{passive:false});
+for(const n of['touchstart','touchmove'])gl.addEventListener(n,e=>{if(e.cancelable&&(n==='touchmove'||e.touches.length>1))e.preventDefault()},{passive:false}); /* a plain tap has to stay one, it may switch the sound on */
 fsMode();
 let wasOff=false;$('bSnd').addEventListener('pointerdown',()=>{wasOff=!opt.mute&&!live()});
 $('bSnd').onclick=()=>{if(wasOff){wasOff=false;audio();return}opt.mute=!opt.mute;audio();hud();keep()};
