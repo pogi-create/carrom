@@ -84,6 +84,16 @@ dialog h1{font:700 28px/1.15 Montserrat,system-ui,sans-serif;letter-spacing:-.01
 dialog h1:focus-visible{outline:0}
 #over2{text-align:center;padding:32px 28px 30px}#over2 p{text-wrap:balance}#over2 .acts{justify-content:center;margin-top:22px}
 dialog h3{margin:16px 0 4px;font-size:17px}
+/* the assessment after a board */
+#over2.wide{width:min(860px,calc(100% - 32px));padding:26px 32px 0}#over2.wide #wP{margin-bottom:0}#over2 [hidden]{display:none}
+#over2.wide .acts{position:sticky;bottom:0;margin:22px -32px 0;padding:14px;background:#21130f;border-top:1px solid rgba(247,234,210,.18)}
+#rTab{width:100%;max-width:560px;margin:18px auto 0;border-collapse:collapse;font-variant-numeric:tabular-nums}#rTab caption{font-size:13px;font-weight:500;color:var(--dim);padding-bottom:4px}
+#rTab td,#rTab th{width:33.3%;padding:5px 4px;font-size:16px;font-weight:600;text-align:center}#rTab tbody tr{border-top:1px solid rgba(247,234,210,.12)}#rTab tbody th{font-size:14px;white-space:nowrap;font-weight:500;color:var(--dim)}#rTab thead th{color:#f0cf8e;overflow-wrap:anywhere}
+#rWho{display:grid;gap:28px;margin-top:22px;padding-top:20px;border-top:1px solid rgba(247,234,210,.18);text-align:left}#rWho section{display:grid;grid-template-columns:1fr 250px;gap:28px;align-items:start}
+#rWho h2{margin:0;font-size:20px;color:#f0cf8e}#rWho h3{font-size:14px;margin:12px 0 4px}#rWho h2+h3{margin-top:8px}#rWho ul{padding-left:18px}#rWho li{font-size:15px;line-height:1.45;margin:5px 0}#rWho li::marker{color:var(--gold)}
+#rWho figure{margin:0}#rWho svg{display:block;width:100%;border-radius:6px}#rWho figcaption{margin-top:8px;font-size:13px;line-height:1.4;color:var(--dim)}#rWho .wait{display:grid;place-items:center;aspect-ratio:1;border:1px dashed rgba(210,162,90,.35);border-radius:6px;text-align:center}
+@media(min-width:760px){#rWho.two{grid-template-columns:1fr 1fr}#rWho.two section{grid-template-columns:1fr;gap:16px}#rWho.two figure{max-width:250px}}
+@media(max-width:620px){#over2.wide{padding:22px 18px 0}#over2.wide .acts{margin:18px -18px 0}#rWho section{grid-template-columns:1fr}#rWho figure{max-width:260px}}
 dialog p{margin:0 0 10px}dialog ul,dialog ol{margin:0;padding-left:20px}dialog li{margin:4px 0}
 .f{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 label{font-size:13px;font-weight:500;color:var(--dim);display:block}
@@ -134,7 +144,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.31</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.32</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready */
 {const el=document.getElementById('splash'),im=el.querySelector('img'),HOLD=3500,t0=performance.now();let shown=0,skip=false,done,tick=0;
@@ -181,7 +191,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
   </div>
   <div class="f vol"><label for="vFx">Game sounds<output id="oFx" for="vFx"></output><input type="range" id="vFx" min="0" max="150" step="5"></label><label for="vAud">Audience<output id="oAud" for="vAud"></output><input type="range" id="vAud" min="0" max="150" step="5"></label></div>
   <details name="help"><summary>How to shoot</summary>
-  <ul><li>Slide the striker sideways with your finger, or tap the baseline. A slider can be switched on above.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. The first button switches the view; Table steps back to show everything around it. Pinch or scroll to zoom.</li><li>In full screen the buttons hide. Tap along the top edge to bring them back.</li><li>Let go by accident? Undo takes your last shot back, even while the pieces are moving. Against the computer, its reply is taken back too.</li><li>Replay shows the last shot that pocketed a coin, in slow motion. The strike that wins a board is replayed by itself.</li><li>Practice sets up positions that can always be solved. Shoot as often as you like; the coins go back each time. Show me plays a solution. Under My positions you can place the coins yourself and save them; Variation changes the position slightly. Your match waits where you left it.</li><li>Keyboard: arrows move and set power, A and D aim, space shoots, Q and E turn the board, R replays, U takes a shot back.</li></ul>
+  <ul><li>Slide the striker sideways with your finger, or tap the baseline. A slider can be switched on above.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. The first button switches the view; Table steps back to show everything around it. Pinch or scroll to zoom.</li><li>In full screen the buttons hide. Tap along the top edge to bring them back.</li><li>Let go by accident? Undo takes your last shot back, even while the pieces are moving. Against the computer, its reply is taken back too.</li><li>Replay shows the last shot that pocketed a coin, in slow motion. The strike that wins a board is replayed by itself.</li><li>When a board is won, Assessment shows what went well, what to work on and an open shot you missed.</li><li>Practice sets up positions that can always be solved. Shoot as often as you like; the coins go back each time. Show me plays a solution. Under My positions you can place the coins yourself and save them; Variation changes the position slightly. Your match waits where you left it.</li><li>Keyboard: arrows move and set power, A and D aim, space shoots, Q and E turn the board, R replays, U takes a shot back.</li></ul>
   </details><details name="help"><summary>Rules</summary>
   <ul><li>Whoever breaks plays white. Pocket one of your coins and you shoot again.</li>
   <li>The red queen can be taken once you have a coin down, and must be covered by pocketing one of yours in the same or next shot. Otherwise she goes back to the centre.</li>
@@ -198,7 +208,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
   <ol id="appDo"><li>In Safari, tap Share, then Add to Home Screen. It may be under More.</li><li>Leave “Open as Web App” switched on, then tap Add.</li><li>Open Carrom from the new icon. If you had an older icon that opens Safari, delete that one.</li></ol>
   <div class="acts"><button class="go" id="appOk">Play</button></div></dialog>
 <dialog id="nmD"><h1 tabindex="-1" autofocus>Name this position</h1><label>Name<input type="text" id="nmIn" maxlength="28" autocomplete="off"></label><div class="acts"><button class="go" id="nmGo">Save and practise</button><button id="nmNo">Practise without saving</button><button id="nmDel">Delete</button></div></dialog>
-<dialog id="over2"><h1 id="wT" tabindex="-1" autofocus></h1><p id="wP"></p><div class="acts"><button class="go" id="bNext">Next board</button></div></dialog>
+<dialog id="over2"><h1 id="wT" tabindex="-1" autofocus></h1><p id="wP"></p><div id="rep2" hidden><table id="rTab"></table><div id="rWho" aria-live="polite"></div></div><div class="acts"><button class="go" id="bNext">Next board</button><button id="bAss">Assessment</button></div></dialog>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 <script>addEventListener('error',e=>{if(e.target.closest?.('#splash'))return;const m=document.getElementById('msg');if(!window.ready){splash.end();m.textContent='The 3D board could not load. Check your connection and that WebGL is on, then reload.'}},true)</script>
@@ -425,7 +435,7 @@ let liveW=null;
 function wearLive(f,i){if(!opt.powder)return;if(!liveW||liveW.f!==f)liveW={f,i:0,st:[]};if(i<=liveW.i)return;const l=runs(f,liveW.i,i,liveW.st);liveW.i=i;if(l.length)wear(l)}
 /* fine grains break the smears up close; pd is thickness, 0 to 1 */
 const POWDER=`uniform sampler2D powder,worn;uniform float powderK;
-float dust(vec2 p){if(powderK<.5)return 0.;vec2 pu=vec2(p.x,-p.y)/${PW}.+.5;float d=texture2D(powder,pu).r;vec2 wo=texture2D(worn,pu).rg;/* streaks need powder to show: they follow how thickly it lies around here */ float lies=smoothstep(.15,.34,textureLod(powder,pu,5.).r*.7+d*.3);d=d*(1.-.78*(1.-exp(-mix(.4,3.0,lies)*wo.r)))+lies*wo.g/(1.+.7*wo.g)*(.62+.30*d)*(1.-.55*(1.-exp(-.55*wo.r)));float fine=vn(p*19.)*.5+vn(p*43.+7.)*.5;
+float dust(vec2 p){if(powderK<.5)return 0.;vec2 pu=vec2(p.x,-p.y)/${PW}.+.5;float d=texture2D(powder,pu).r;vec2 wo=texture2D(worn,pu).rg;/* streaks need powder to show: they follow how thickly it lies around here */ float lies=smoothstep(.10,.27,textureLod(powder,pu,5.).r*.7+d*.3);d=d*(1.-.78*(1.-exp(-mix(.4,4.2,lies)*wo.r)))+lies*wo.g/(1.+.7*wo.g)*(1.0+.25*d)*(1.-.55*(1.-exp(-.55*wo.r)));float fine=vn(p*19.)*.5+vn(p*43.+7.)*.5;
  return clamp(d*(.72+.56*fine)+step(.965,vn(p*15.+90.))*smoothstep(.02,.3,d)*.25,0.,1.);}
 `;
 
@@ -760,8 +770,8 @@ function rack(){
   const by=[pcs.slice(0,9),pcs.slice(9,18),[pcs[18]]],k=[0,0,0];
   for(const[x,z,c]of spots)Object.assign(by[c][k[c]++],{x,z,y:0,vx:0,vz:0,w:0,st:'on',tilt:0,tw:null});
 }
-function newBoard(breaker){wantRep=false;past.length=0;trails=[];dustSeed=Math.random()*1e9|0;dusted();S.turn=breaker;S.brk=breaker;S.col=breaker?[1,0]:[0,1];S.left=[9,9];S.queen='board';S.due=[0,0];rack();powderUp();begin(nm(breaker)+' to break with white.')}
-function newMatch(){S={turn:0,brk:0,col:[0,1],left:[9,9],queen:'board',due:[0,0],score:[0,0]};newBoard(0)}
+function newBoard(breaker){newNotes(false);wantRep=false;past.length=0;trails=[];dustSeed=Math.random()*1e9|0;dusted();S.turn=breaker;S.brk=breaker;S.col=breaker?[1,0]:[0,1];S.left=[9,9];S.queen='board';S.due=[0,0];rack();powderUp();begin(nm(breaker)+' to break with white.')}
+function newMatch(){newNotes(true);S={turn:0,brk:0,col:[0,1],left:[9,9],queen:'board',due:[0,0],score:[0,0]};newBoard(0)}
 
 const free=(x,z,r,me)=>pcs.every(p=>p===me||p.st!=='on'||p===striker&&me!==striker||Math.hypot(p.tw?p.tw.x-x:p.x-x,p.tw?p.tw.z-z:p.z-z)>=p.r+r+.01);
 function legal(x){const s=Math.sign(x)||1;x=Math.min(BX,Math.abs(x));const d=BX-x,g=CR+RS;if(d<g)x=d<g/2?BX:BX-g;return x*s}
@@ -814,7 +824,7 @@ const SKIP=matchMedia('(pointer:coarse)').matches?'Tap to skip.':'Click to skip.
 function settle(){
   if(train){trainSettle();return}
   react(true);
-  const before=S.turn,j=judge(S,sunk,foul);
+  const before=S.turn,queen=S.queen,j=judge(S,sunk,foul);noteEnd(queen);
   for(let c=0;c<3;c++)for(let n=j.back[c];n>0;n--){const p=pcs.find(q=>q.c===c&&q.st==='in')||pcs.find(q=>q.c===c&&q.st==='rail');if(p)send(p,spotFree(p),'on')}
   for(const p of pcs)if(p.st==='in'&&p!==striker)p.st='rail';
   for(const p of pcs)if(p.st==='rail'){const t=railSlot(p);if(Math.hypot(t.x-p.x,t.z-p.z)>.01||p.y!==FH)send(p,t,'rail')}
@@ -828,11 +838,12 @@ function lastShot(j){$('rtag').textContent='The winning strike. '+SKIP;S.over=tr
 function finish(j){
   const w=j.win,m=S.score[w]>=25;$('wT').textContent=nm(w)+(m?' wins the match':' wins the board');
   $('wP').textContent=`${j.pts} point${j.pts===1?'':'s'} this board. The score is ${nm(0)} ${S.score[0]}, ${nm(1)} ${S.score[1]}.`;
-  $('bNext').textContent=m?'Play a new match':'Next board';S.over=true;$('over2').showModal();save();
+  $('bNext').textContent=m?'Play a new match':'Next board';S.over=true;assess(w,m);$('over2').showModal();save();
 }
 $('bNext').onclick=()=>$('over2').close();
-$('over2').onkeydown=e=>{if(e.key==='Enter'&&e.target.id!=='bNext'&&!e.repeat){e.preventDefault();$('over2').close()}};
-$('over2').onclose=()=>{S.over=false;if(Math.max(...S.score)>=25)newMatch();else newBoard(1-S.brk)};
+$('bAss').onclick=()=>{$('rep2').hidden=false;$('bAss').hidden=true;$('over2').classList.add('wide');$('over2').scrollTop=0;$('wT').focus()};
+$('over2').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName!=='BUTTON'&&!e.repeat){e.preventDefault();$('over2').close()}};
+$('over2').onclose=()=>{study++;S.over=false;if(Math.max(...S.score)>=25)newMatch();else newBoard(1-S.brk)};
 
 /* ---------- Physics ---------- */
 /*PHYS-START*/
@@ -1010,20 +1021,20 @@ function step(){
    The table is remembered before every shot a person plays. Undo works while pieces are still moving, and against the computer it also takes back its reply. */
 const past=[];let undoT=0;
 function remember(){const q=x=>x.map(p=>{const t=p.tw||p;return[t.x,t.z,p.st==='rail'?FH:0,p.a,p.st]});
-  past.push({S:JSON.stringify(S),p:q(pcs.slice(0,19)),x:striker.x,nice,tn:trails.length});if(past.length>40)past.shift();
+  past.push({S:JSON.stringify(S),p:q(pcs.slice(0,19)),x:striker.x,nice,tn:trails.length,ln:log.length});if(past.length>40)past.shift();
   $('undo').classList.add('on');clearTimeout(undoT);undoT=setTimeout(()=>$('undo').classList.remove('on'),12000)}
 function undo(){
   if(!past.length||rp||swap||document.querySelector('dialog[open]'))return;const q=past.pop();
   S=JSON.parse(q.S);ending=cpu=null;wantRep=false;for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,tilt:0,ta:0,tw:null,f:null});
   q.p.forEach(([x,z,y,a,st],i)=>Object.assign(pcs[i],{x,z,y,a,st}));
-  nice=q.nice;rec=null;trails.length=Math.min(trails.length,q.tn??0);wearAll();$('bRep').hidden=!nice;$('again').classList.remove('on');$('undo').classList.remove('on');
+  nice=q.nice;rec=null;note=null;log.length=Math.min(log.length,q.ln??0);trails.length=Math.min(trails.length,q.tn??0);wearAll();$('bRep').hidden=!nice;$('again').classList.remove('on');$('undo').classList.remove('on');
   hallQuiet();hall.run=0;begin('Shot taken back. '+nm(S.turn)+' to shoot.');place(q.x);hud();save()}
 for(const n of['undo','bUndo'])$(n).onclick=()=>{undo()};
 function shoot(){
   if(phase!=='aim'&&phase!=='cpu'||!aim||aim.p<.03)return;
   if(train){train.search=null;train.x=train.demo?train.x:striker.x;train.won=false}else if(phase==='aim')remember();
   const v=35+(MAXV-35)*aim.p**1.35;launch(aim.x,aim.z,v);
-  aim=null;phase='roll';hallShot();prepStop();newRec();say('');hud();snd('flick',v/MAXV,striker.x);
+  if(!train)noteShot();aim=null;phase='roll';hallShot();prepStop();newRec();say('');hud();snd('flick',v/MAXV,striker.x);
 }
 
 /*CPU-START*/
@@ -1125,7 +1136,7 @@ function ways(list,t,{bank=0,ks=[1.06,1.5],x0}={}){
       const n=Math.hypot(ex,ez)||1,dx=ex/n,dz=ez/n,d=bank?go*n+back*Math.hypot(1,sr)*1.8:n;if(dz>-.12)continue;
       let ix=dx,iz=dz;if(bank){ix=sr;iz=1;const k=Math.hypot(ix,iz);ix/=k;iz/=k;const hx=x+dx*(wz-BASE)/dz;if(Math.abs(hx)>HALF-RS||!clr(x,BASE,hx,wz,RS)||!clr(hx,wz,gx,gz,RS))continue}else if(!clr(x,BASE,gx,gz,RS))continue;
       const cut=ix*ux+iz*uz;if(cut<.34)continue;const vs=Math.sqrt(A*(D+12))/(1.4*cut),v=Math.sqrt(vs*vs+A*d)*(bank?1.3:1);
-      V=v*k;if(!go2)out.push({x,dx,dz,p:powerFor(V),q:cut/(1+D*d/900),cut,D})}}
+      V=v*k;if(!go2)out.push({x,dx,dz,p:powerFor(V),q:cut/(1+D*d/900),cut,D,c:t,g:[gx,gz],k:[px,pz]})}}
   return out.sort((a,b)=>b.q-a.q)}
 function* solve(list,shots,goal,most=16){
   const good=[];for(const q of shots.slice(0,most)){const r=tryShot(list,q);yield;if(goal(r)){good.push({q,r});if(good.length>=3)break}}
@@ -1549,14 +1560,105 @@ function levelsShown(){for(const e of $('tlv').querySelectorAll('[name=tl]')){co
   const k=picked(),own=TR.own.find(o=>'o'+o.id===k),r=own?own.r:TR.r[k];$('tdesc').textContent=k==='new'?'Place the coins yourself and practise what you find difficult.':(own?own.n+'.':LV[k][1])+' '+(r?.[0]?r[1]+' of '+r[0]+(r[0]===1?' try':' tries')+' successful so far.':own?'Not tried yet.':'Solve three positions to pass.')}
 $('course').onchange=levelsShown;
 
+/* ---------- Assessment ----------
+   Every shot of a match is noted as it is played. After a board the notes become statistics and advice; the misses are also
+   played again, silently and in the real physics, to see whether an open shot was there. */
+let log=[],note=null,study=0;
+const seen=[];/* what the study found: the entry and the shot that was open */
+/* what the striker meets first, and how: straight from the hand or off one cushion */
+function firstHit(x,z,dx,dz){let bank=0,run=0;for(;;){let hit=null,near=1e9;
+    for(const p of pcs)if(p.st==='on'&&p!==striker){const a=(p.x-x)*dx+(p.z-z)*dz,o=Math.abs((p.x-x)*dz-(p.z-z)*dx),r=p.r+RS;if(a>0&&o<r){const t=a-Math.sqrt(r*r-o*o);if(t<near){near=t;hit={c:p.c,full:Math.sqrt(1-o*o/(r*r))}}}}
+    const L=HALF-RS,tx=dx?(Math.sign(dx)*L-x)/dx:1e9,tz=dz?(Math.sign(dz)*L-z)/dz:1e9,w=Math.min(tx,tz);
+    if(hit&&near<w)return{...hit,d:run+near,bank};if(bank)return{c:-1,full:1,d:run+w,bank};
+    bank=1;run+=w;x+=dx*w;z+=dz*w;if(tx<tz)dx=-dx;else dz=-dz}}
+function noteShot(){ /* called as the striker leaves; positions are kept as the shooter sees them, own coins as 0 */
+  const s=side(),m=S.col[S.turn],h=firstHit(striker.x,striker.z,aim.x,aim.z),f=v=>+v.toFixed(2),b=log.length?log[log.length-1].b:0;
+  note={t:S.turn,b:log.nb??b,brk:S.left[0]+S.left[1]===18&&S.queen==='board'&&!log.some(e=>e.b===(log.nb??b))?1:0,p:f(aim.p),h:h.c<0?-1:h.c===2?2:h.c===m?0:1,full:f(h.full),d:Math.round(h.d),bank:h.bank,
+    lock:S.left[m]===1&&S.queen!==0&&S.queen!==1?1:0,m,x:f(striker.x*s),v:[+(aim.x*s).toFixed(4),+(aim.z*s).toFixed(4)],l:pcs.filter(p=>p.st==='on'&&p!==striker).map(p=>[p.c===2?2:p.c===m?0:1,f(p.x*s),f(p.z*s)])}}
+function noteEnd(queen){ /* after the rules have spoken; queen is where she stood before the shot */
+  if(!note)return;const m=note.m,n=note;note=null;
+  n.own=sunk.filter(c=>c===m).length;n.opp=sunk.filter(c=>c===1-m).length;n.foul=foul?1:0;
+  n.took=sunk.includes(2)?1:0;n.cov=S.queen===n.t&&queen!==n.t?1:0;n.lost=(queen==='pending'||n.took)&&S.queen==='board'?1:0;
+  n.near=!n.own&&!foul&&pcs.some((p,i)=>p.st==='on'&&p.c===m&&corner(p)<8&&Math.hypot(p.x-hall.from[i][0],p.z-hall.from[i][1])>8)?1:0;
+  log.push(n)}
+const newNotes=match=>{if(match)log=[];const b=log.length?log[log.length-1].b+1:0;for(const e of log)delete e.l;log.nb=b;note=null};
+function tally(es,t){const e=es.filter(q=>q.t===t),n=e.filter(q=>!q.brk),hit=q=>q.own>0&&!q.foul,of=f=>{const a=n.filter(f);return[a.filter(hit).length,a.length]};
+  let run=0,best=0;for(const q of e){run=hit(q)?run+1:0;best=Math.max(best,run)}
+  const sum=k=>e.reduce((a,q)=>a+q[k],0);
+  return{shots:e.length,acc:of(()=>true),best,foul:sum('foul'),opp:sum('opp'),near:sum('near'),cov:sum('cov'),lost:sum('lost'),coins:e.reduce((a,q)=>a+(q.foul?0:q.own),0),
+    multi:e.filter(q=>hit(q)&&q.own>1).length,bank:of(q=>q.bank),far:of(q=>!q.bank&&q.h>=0&&q.d>38),thin:of(q=>!q.bank&&q.h===0&&q.full<.8),hard:of(q=>q.p>.7),soft:of(q=>q.p<=.7),wrong:n.filter(q=>q.h===1&&!hit(q)).length}}
+const word=n=>['no','one','two','three','four','five','six','seven','eight','nine'][n]??n,times=n=>n===1?'once':n===2?'twice':word(n)+' times',cap=s=>s[0].toUpperCase()+s.slice(1),rate=a=>a[1]?a[0]/a[1]:0;
+function advice(q,o,won,ch){ /* ch: {open, other} once the misses have been studied */
+  const good=[],work=[],g=(w,s)=>good.push([w,s]),b=(w,s)=>work.push([w,s]);
+  if(q.cov)g(9,q.cov>1?`Took and covered the queen ${times(q.cov)}.`:'Took the queen and covered her.');
+  if(q.best>2)g(6+q.best,`${cap(word(q.best))} scoring shots in a row.`);
+  if(q.multi)g(7,q.multi>1?`Pocketed more than one coin in a single shot, ${times(q.multi)}.`:'Pocketed more than one coin in a single shot.');
+  if(q.acc[1]>4&&rate(q.acc)>=.5)g(8,`Accurate: ${q.acc[0]} of ${q.acc[1]} shots after the break scored.`);
+  else if(q.acc[1]>4&&o.acc[1]>4&&rate(q.acc)-rate(o.acc)>.12)g(6,'The more accurate player.');
+  if(q.bank[0])g(6.5,`${q.bank[0]>1?cap(word(q.bank[0]))+' cushion shots':'A cushion shot'} went in.`);
+  if(q.far[0]>1&&rate(q.far)>=.4)g(6,`Strong from far away: ${q.far[0]} of ${q.far[1]}.`);
+  if(q.thin[0]>1&&rate(q.thin)>=.45)g(6.2,`Thin cuts worked: ${q.thin[0]} of ${q.thin[1]}.`);
+  if(!q.foul&&q.shots>6)g(4,'No fouls: the striker never went down.');
+  if(ch&&ch.open===0&&q.acc[1]>4)g(5,'Every open shot was taken.');
+  if(!good.length)g(1,q.near?`${cap(word(q.near))} ${q.near>1?'coins':'coin'} stopped just short of a pocket. The direction was right.`:q.coins?`Pocketed ${word(q.coins)} ${q.coins>1?'coins':'coin'}.`:'Kept playing to the end.');
+  if(q.foul)b(6+q.foul*1.5,`The striker went down ${times(q.foul)}. On a straight line it follows the coin into the pocket, so use only as much power as the coin needs.`);
+  if(q.lost)b(8,'The queen was not covered. Look for the covering coin first, then take her.');
+  if(ch&&ch.open>1){const k=ch.other>ch.open/2;b(6+ch.open*.4,k?`${cap(word(ch.open))} misses had an open shot elsewhere. Look at every coin before settling on one.`:`${cap(word(ch.open))} open shots were missed. Take a moment longer over the easy ones.`)}
+  else if(ch&&ch.open===1)b(3,'One open shot was missed. The board shows which one.');
+  if(q.hard[1]>3&&q.soft[1]>3&&rate(q.soft)-rate(q.hard)>.15)b(7,`Softer shots scored more often: ${Math.round(rate(q.soft)*100)}% against ${Math.round(rate(q.hard)*100)}% for hard ones. Ease off a little.`);
+  if(q.thin[1]>2&&rate(q.thin)<.34)b(6,`Thin cuts are difficult: ${q.thin[0]} of ${q.thin[1]} went in. Practice, level 2, trains them.`);
+  if(q.far[1]>2&&rate(q.far)<.3)b(5.5,`Long shots: ${q.far[0]} of ${q.far[1]} went in. Practice, level 3, is made for this.`);
+  if(q.bank[1]>1&&!q.bank[0])b(5,`${cap(word(q.bank[1]))} cushion shots, none went in. Practice, level 5, shows the angles.`);
+  if(q.opp)b(5+q.opp,`Pocketed ${word(q.opp)} of the opponent’s coins. Check what lies behind your target.`);
+  if(q.near>2)b(4.5,`${cap(word(q.near))} times a coin stopped just short of a pocket. A touch more power would have helped.`);
+  if(q.wrong>3)b(4,`${cap(word(q.wrong))} shots met an opponent’s coin first. Slide the striker along the line to find a free path.`);
+  if(!work.length)b(1,won?'Nothing stood out. Aim for a longer run next time.':'No clear weak spot this time. Keep shooting like this.');
+  const top=a=>a.sort((x,y)=>y[0]-x[0]).slice(0,3).map(x=>x[1]);return[top(good),top(work)]}
+/* looks through this board's misses, a few milliseconds at a time */
+function* lookBack(es){
+  for(const e of es){if(!e.l)continue;const list=e.l,shots=[];
+    list.forEach(([c],i)=>{if(c===0)shots.push(...ways(list,i).slice(0,2))});yield;
+    if(!shots.length)continue;const g=yield* solve(list,shots.sort((a,b)=>b.q-a.q),WHITE,6);if(g&&g.rate>=.8)seen.push({e,q:g.q,rate:g.rate})}}
+function studyBoard(es,then){const id=++study;seen.length=0;let m=es.filter(e=>!(opt.cpu&&e.t===1)&&!e.brk&&!e.lock&&(!e.own||e.foul));
+  if(m.length>26){const k=m.length/26;m=Array.from({length:26},(_,i)=>m[i*k|0])}
+  const it=lookBack(m),go=()=>{if(id!==study)return;const end=performance.now()+9;let d=false;while(!d&&performance.now()<end)d=it.next().done;if(d)then();else setTimeout(go,4)};setTimeout(go,300)}
+/* which coin the player went for: the one the striker met first */
+const same=s=>{const e=s.e,[,x,z]=e.l[s.q.c],vx=e.v[0],vz=e.v[1],a=(x-e.x)*vx+(z-BASE)*vz;return!e.bank&&a>0&&Math.abs((x-e.x)*vz-(z-BASE)*vx)<RC+RS+1};
+/* the easiest one, but rather a shot across the board than a coin lying right in front of the striker */
+const clearest=s=>s.rate+s.q.q*.3-(Math.hypot(s.q.g[0]-s.q.x,s.q.g[1]-BASE)<10?1:0);
+function moment(s){const e=s.e,q=s.q,t=e.l[q.c],f=v=>v.toFixed(1),col=c=>c===2?'#d23a2a':(c?1-e.m:e.m)?'#2c211c':'#efd9ac';
+  const far=Math.min(...[[e.v[0],e.x],[e.v[1],BASE]].map(([v,p])=>v?(Math.sign(v)*(HALF-RS)-p)/v:1e9));let d=Math.min(far,e.d);
+  const ln=(x0,z0,x1,z1,c,w,da='')=>`<line x1="${f(x0)}" y1="${f(z0)}" x2="${f(x1)}" y2="${f(z1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${da}/>`;
+  return`<svg viewBox="-41 -41 82 82" role="img" aria-label="Board diagram of the open shot"><rect x="-41" y="-41" width="82" height="82" rx="3" fill="#5a2a1c"/><rect x="-37" y="-37" width="74" height="74" fill="#c9a673"/>`+
+    [-PC,PC].map(x=>[-PC,PC].map(z=>`<circle cx="${x}" cy="${z}" r="${RP}" fill="#1c100c"/>`).join('')).join('')+
+    [0,90,180,270].map(a=>`<g transform="rotate(${a})" stroke="#4a2a1c" stroke-width=".35" fill="none"><path d="M-21.9 23.7H21.9M-21.9 26.8H21.9"/><circle cx="-21.9" cy="25.3" r="1.6"/><circle cx="21.9" cy="25.3" r="1.6"/></g>`).join('')+'<circle r="8.5" fill="none" stroke="#4a2a1c" stroke-width=".35"/>'+
+    ln(e.x,BASE,e.x+e.v[0]*d,BASE+e.v[1]*d,'#4a2a1c',.7,'stroke-dasharray="1.6 1.8"')+
+    ln(q.x,BASE,q.g[0],q.g[1],'#fff3d2',1)+ln(t[1],t[2],q.k[0],q.k[1],'#fff3d2',1)+
+    e.l.map(([c,x,z],i)=>`<circle cx="${f(x)}" cy="${f(z)}" r="${RC}" fill="${col(c)}" stroke="${i===q.c?'#fff3d2':'#3a2016'}" stroke-width="${i===q.c?.9:.3}"/>`).join('')+
+    `<circle cx="${f(e.x)}" cy="${BASE}" r="${RS}" fill="none" stroke="#4a2a1c" stroke-width=".5" stroke-dasharray="1 1"/><circle cx="${f(q.x)}" cy="${BASE}" r="${RS}" fill="#fffaf0" stroke="#3a2016" stroke-width=".4"/><circle cx="${f(q.g[0])}" cy="${f(q.g[1])}" r="${RS}" fill="none" stroke="#fff3d2" stroke-width=".5"/></svg>`}
+function assess(win,match){
+  const nb=log.nb??0,bd=log.filter(e=>e.b===nb),es=match?log:bd,people=opt.cpu?[0]:[0,1],esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+  $('bAss').hidden=!bd.length;$('over2').classList.remove('wide');$('rep2').hidden=true;if(!bd.length)return;
+  const q=[tally(es,0),tally(es,1)],pc=a=>a[1]?Math.round(rate(a)*100)+'%':'–',of=a=>a[1]?a[0]+' of '+a[1]:'–';
+  const show=done=>{
+    const op=t=>seen.filter(s=>s.e.t===t),rows=[['Shots',...q.map(a=>a.shots)],['Scoring shots',...q.map(a=>pc(a.acc))],['Best run',...q.map(a=>a.best)],['Long shots',...q.map(a=>of(a.far))],['Thin cuts',...q.map(a=>of(a.thin))],['Cushion shots',...q.map(a=>of(a.bank))],['Fouls',...q.map(a=>a.foul)]];
+    if(!match&&!opt.cpu)rows.push(['Open shots missed',...[0,1].map(t=>done?op(t).length:'…')]);
+    $('rTab').innerHTML=`<caption>${match?'The whole match':'This board'}</caption><thead><tr><th scope="col">${esc(nm(0))}</th><td></td><th scope="col">${esc(nm(1))}</th></tr></thead><tbody>`+rows.map(r=>`<tr><td>${r[1]}</td><th scope="row">${r[0]}</th><td>${r[2]}</td></tr>`).join('')+'</tbody>';
+    $('rWho').className=people.length>1?'two':'';
+    $('rWho').innerHTML=people.map(t=>{const o=op(t),[a,b]=advice(q[t],q[1-t],win===t,done&&!match?{open:o.length,other:o.filter(s=>!same(s)).length}:null),k=o.slice().sort((x,y)=>clearest(y)-clearest(x))[0];
+      return`<section><div><h2>${esc(nm(t))}</h2><h3>Went well</h3><ul>${a.map(s=>`<li>${s}</li>`).join('')}</ul><h3>To work on</h3><ul>${b.map(s=>`<li>${s}</li>`).join('')}</ul></div>`+
+        (k?`<figure>${moment(k)}<figcaption>${match?'On the last board, this':'This'} shot was open. The dashed line is the one played.</figcaption></figure>`:done?'':'<figure class="wait"><figcaption>Looking through the misses…</figcaption></figure>')+'</section>'}).join('')};
+  show(false);studyBoard(bd,()=>show(true))}
+
 /* ---------- Saved game ---------- */
-const snap=()=>({v:1,S,names,opt,view,dust:dustSeed,tr:trails.slice(-60),sx:striker.x,p:pcs.slice(0,19).map(p=>{const q=p.tw||p;return[+q.x.toFixed(3),+q.z.toFixed(3),p.st==='rail'?1:0,+p.a.toFixed(2)]})});
+const snap=()=>({v:1,S,names,opt,view,dust:dustSeed,tr:trails.slice(-60),log,nb:log.nb||0,sx:striker.x,p:pcs.slice(0,19).map(p=>{const q=p.tw||p;return[+q.x.toFixed(3),+q.z.toFixed(3),p.st==='rail'?1:0,+p.a.toFixed(2)]})});
 let last=null;
 function save(){if(train){keep();return}last=JSON.parse(JSON.stringify(snap()));keep()}
 function keep(){if(!last)return;last.opt={...opt};last.view=view;last.names=[...names];try{localStorage.setItem('carrom2',JSON.stringify(last))}catch{}}
 window.claude?.hot?.snapshot(()=>last?{game:last}:{});
 const HINT=()=>names[0]+' breaks with white. Touch the striker, drag toward your target, let go to shoot.';
 function restore(g){
+  log=JSON.parse(JSON.stringify(g.log||[]));log.nb=g.nb||0;note=null;
   if(g.dust!=null)dustSeed=g.dust;trails=(g.tr||[]).map(a=>a.slice());dusted();
   S=JSON.parse(JSON.stringify(g.S));g.p.forEach(([x,z,r,a],i)=>Object.assign(pcs[i],{x,z,a,st:r?'rail':'on',y:r?FH:0}));
   if(S.over){S.over=false;Math.max(...S.score)>=25?newMatch():newBoard(1-S.brk)}
