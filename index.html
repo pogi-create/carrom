@@ -44,7 +44,7 @@ nav,#place{transition:opacity .45s,transform .45s,visibility .45s}
 body.fs #peek{display:block}body.ctl #peek,body.rep #peek{opacity:0;visibility:hidden;pointer-events:none}
 body.fs nav{position:fixed;flex-direction:row;inset:calc(12px + env(safe-area-inset-top)) auto auto 50%;transform:translate(-50%,0)}
 body.fs #p1{grid-column-end:-1}
-body.fs:not(.ctl) nav,body.fs:not(.ctl) #place{opacity:0;visibility:hidden;pointer-events:none}
+body.fs:not(.ctl) nav{opacity:0;visibility:hidden;pointer-events:none}
 body.fs:not(.ctl) nav{transform:translate(-50%,-14px)}
 button{font:600 15px/1 Montserrat,system-ui,sans-serif;color:var(--ink);background:rgba(28,17,13,.82);border:1px solid rgba(247,234,210,.28);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
 button:hover{background:#3a221a}
@@ -144,7 +144,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.33</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.34</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready */
 {const el=document.getElementById('splash'),im=el.querySelector('img'),HOLD=3500,t0=performance.now();let shown=0,skip=false,done,tick=0;
@@ -1396,14 +1396,14 @@ addEventListener('keydown',e=>{
 $('bView').onclick=()=>{if(turnedBy()){home={a:orb.a,e:orb.e,z:orb.z,t:0};return}view=(view+1)%4;resize();hud();dirty=true;keep()};
 /* In full screen the controls slip away; a tap along the top edge brings them back */
 let ctlT=0;
-function controls(on,ms=6000){clearTimeout(ctlT);document.body.classList.toggle('ctl',on);if(on)ctlT=setTimeout(()=>document.querySelector('dialog[open]')||document.querySelector('nav :focus-visible,#place :focus-visible')?controls(true):controls(false),ms)}
+function controls(on,ms=6000){clearTimeout(ctlT);document.body.classList.toggle('ctl',on);if(on)ctlT=setTimeout(()=>document.querySelector('dialog[open]')||document.querySelector('nav :focus-visible')?controls(true):controls(false),ms)}
 function fsMode(){document.body.classList.toggle('fs',!!(alone||calmFs||fsOn()));controls(true,4500)}
 /* iPad browsers drop their full screen mode on any downward swipe, which this game is full of, so there the game never uses it: the page clears its own controls instead, and the Home Screen icon gives the true full screen */
 const touchApple=/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;let calmFs=false;
 let press=null;
 gl.addEventListener('pointerdown',e=>{press=touch.size===1?{x:e.clientX,y:e.clientY,on:document.body.classList.contains('ctl')}:null;if(press&&press.on&&e.clientY>120)controls(false)});
 gl.addEventListener('pointerup',e=>{const q=press;press=null;if(!q||Math.hypot(e.clientX-q.x,e.clientY-q.y)>10)return;const top=Math.max(96,H*.13);if(q.y<top)controls(!q.on)});
-for(const q of['nav','#place'])for(const n of['pointerdown','input','focusin'])document.querySelector(q).addEventListener(n,()=>controls(true));
+for(const q of['nav'])for(const n of['pointerdown','input','focusin'])document.querySelector(q).addEventListener(n,()=>controls(true));
 addEventListener('keydown',e=>{if(e.key==='Tab')controls(true)});
 /* full screen where the browser offers it (iPad and computers; iPhones do not) */
 const root=document.documentElement,fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
