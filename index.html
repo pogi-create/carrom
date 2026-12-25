@@ -144,7 +144,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.35</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.36</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready */
 {const el=document.getElementById('splash'),im=el.querySelector('img'),HOLD=3500,t0=performance.now();let shown=0,skip=false,done,tick=0;
@@ -155,6 +155,15 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
  el.addEventListener('pointerup',()=>{skip=true});for(const n of['touchstart','touchmove'])el.addEventListener(n,e=>e.cancelable&&e.preventDefault(),{passive:false});
  splash.end=end;
  tick=setInterval(()=>{const n=performance.now(),s=shown?n-shown:0;if(window.ready&&(skip||s>HOLD&&(window.tableSet||s>HOLD+3000))||n-t0>30000)end()},60)}
+</script>
+<script>
+/* Browsers may keep an old copy for ten minutes. So the game asks which version is online, when it starts and when it is opened again, and fetches the new one itself. */
+{const here=document.querySelector('.ver').textContent.match(/[0-9.]+/)[0],get=k=>{try{return sessionStorage.getItem(k)}catch{return'x'}};let away=0;
+ const look=async()=>{try{const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
+   if(!/^[0-9]+[.][0-9]+$/.test(v)||v===here||get('carromUp')===v||get('carromUp')==='x')return;
+   const t=await(await fetch(location.href,{cache:'reload'})).text();if(!t.includes('Version '+v+'<'))return;
+   if(!splash.on&&!window.resting?.())return;sessionStorage.setItem('carromUp',v);location.reload()}catch{}};
+ look();document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>60000)look()})}
 </script>
 <canvas id="gl" tabindex="0" aria-label="Carrom board. Left and right arrows move the striker, A and D aim, up and down set power, space shoots."></canvas>
 <canvas id="over"></canvas><div id="vig"></div>
@@ -1724,6 +1733,8 @@ function start(d){opt.mix=2;
   requestAnimationFrame(frame);setTimeout(()=>{window.ready=true},250);setTimeout(()=>showObjs().finally(()=>setTimeout(()=>{window.tableSet=true},350)),300);
 }
 
+/* a moment when the page may be loaded again without anyone losing anything: the match is saved before every shot */
+window.resting=()=>phase==='aim'&&!train&&!rp&&!swap&&!drag&&!aim&&!document.querySelector('dialog[open]');
 /* ---------- Aiming guide ---------- */
 const scr=(x,z,y=.1)=>{tmp.set(x,y,z).project(cam);return[(tmp.x+1)/2*W,(1-tmp.y)/2*H]};
 function circ(x,z,r,y){ctx.beginPath();for(let i=0;i<=40;i++){const a=i/40*6.2832,q=scr(x+r*Math.cos(a),z+r*Math.sin(a),y);i?ctx.lineTo(...q):ctx.moveTo(...q)}}
