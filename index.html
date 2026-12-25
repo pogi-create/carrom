@@ -144,7 +144,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.32</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.33</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready */
 {const el=document.getElementById('splash'),im=el.querySelector('img'),HOLD=3500,t0=performance.now();let shown=0,skip=false,done,tick=0;
@@ -838,7 +838,10 @@ function lastShot(j){$('rtag').textContent='The winning strike. '+SKIP;S.over=tr
 function finish(j){
   const w=j.win,m=S.score[w]>=25;$('wT').textContent=nm(w)+(m?' wins the match':' wins the board');
   $('wP').textContent=`${j.pts} point${j.pts===1?'':'s'} this board. The score is ${nm(0)} ${S.score[0]}, ${nm(1)} ${S.score[1]}.`;
-  $('bNext').textContent=m?'Play a new match':'Next board';S.over=true;assess(w,m);$('over2').showModal();save();
+  $('bNext').textContent=m?'Play a new match':'Next board';S.over=true;
+  /* the result must always appear, whatever happens in the assessment */
+  try{assess(w,m)}catch(e){console.warn('assessment',e);study++;$('bAss').hidden=true;$('rep2').hidden=true;$('over2').classList.remove('wide')}
+  $('over2').showModal();save();
 }
 $('bNext').onclick=()=>$('over2').close();
 $('bAss').onclick=()=>{$('rep2').hidden=false;$('bAss').hidden=true;$('over2').classList.add('wide');$('over2').scrollTop=0;$('wT').focus()};
@@ -1587,7 +1590,7 @@ function tally(es,t){const e=es.filter(q=>q.t===t),n=e.filter(q=>!q.brk),hit=q=>
   const sum=k=>e.reduce((a,q)=>a+q[k],0);
   return{shots:e.length,acc:of(()=>true),best,foul:sum('foul'),opp:sum('opp'),near:sum('near'),cov:sum('cov'),lost:sum('lost'),coins:e.reduce((a,q)=>a+(q.foul?0:q.own),0),
     multi:e.filter(q=>hit(q)&&q.own>1).length,bank:of(q=>q.bank),far:of(q=>!q.bank&&q.h>=0&&q.d>38),thin:of(q=>!q.bank&&q.h===0&&q.full<.8),hard:of(q=>q.p>.7),soft:of(q=>q.p<=.7),wrong:n.filter(q=>q.h===1&&!hit(q)).length}}
-const word=n=>['no','one','two','three','four','five','six','seven','eight','nine'][n]??n,times=n=>n===1?'once':n===2?'twice':word(n)+' times',cap=s=>s[0].toUpperCase()+s.slice(1),rate=a=>a[1]?a[0]/a[1]:0;
+const word=n=>['no','one','two','three','four','five','six','seven','eight','nine'][n]??String(n),times=n=>n===1?'once':n===2?'twice':word(n)+' times',cap=s=>s[0].toUpperCase()+s.slice(1),rate=a=>a[1]?a[0]/a[1]:0;
 function advice(q,o,won,ch){ /* ch: {open, other} once the misses have been studied */
   const good=[],work=[],g=(w,s)=>good.push([w,s]),b=(w,s)=>work.push([w,s]);
   if(q.cov)g(9,q.cov>1?`Took and covered the queen ${times(q.cov)}.`:'Took the queen and covered her.');
