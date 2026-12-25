@@ -111,7 +111,7 @@ fieldset label{position:relative}fieldset input{position:absolute;inset:0;width:
 fieldset span{display:grid;place-items:center;text-align:center;min-height:44px;padding:4px 8px;border:1px solid var(--edge);border-radius:8px;font-size:14px;font-weight:600;line-height:1.2;color:var(--ink)}
 fieldset :checked+span{background:var(--red);border-color:var(--gold);color:#fdf3dd}fieldset :focus-visible+span{outline:3px solid #ffd58a;outline-offset:2px}
 input:disabled{opacity:.45}.ck:has(:disabled){opacity:.45}.ck:has(:disabled) input{opacity:1}
-#menu fieldset.who{grid-template-columns:repeat(3,1fr)}.four #menu fieldset.who{grid-template-columns:repeat(4,1fr)}@media(max-width:620px){.four #menu fieldset.who{grid-template-columns:1fr 1fr}}#menu #online .acts{position:static;margin:14px 0 6px;padding:0;background:none;border:0}#online [hidden],#online[hidden]{display:none}#onHave p{margin:14px 0 0}#online .ln{display:block;margin-top:12px}#online .cd{display:flex;gap:10px;align-items:flex-end;margin:16px 0 8px}#online .cd label{flex:1;min-width:0}#onT{font-size:15px;line-height:1.45}#onCode{font-size:18px;letter-spacing:.06em;color:#f0cf8e;margin-left:6px;user-select:text;-webkit-user-select:text}#menu #lvl{grid-template-columns:repeat(3,1fr);margin:0}#lvl legend{padding-bottom:4px;line-height:1.5}#lvl[hidden],#far[hidden]{display:none}#lvl :checked+span{background:rgba(210,162,90,.13);border-color:var(--gold);color:#f0cf8e}
+#menu fieldset.who{grid-template-columns:repeat(3,1fr)}.four #menu fieldset.who{grid-template-columns:repeat(4,1fr)}@media(max-width:620px){.four #menu fieldset.who{grid-template-columns:1fr 1fr}}#menu #online .acts{position:static;margin:14px 0 6px;padding:0;background:none;border:0}#online [hidden],#online[hidden]{display:none}#onHave p{margin:14px 0 0}#online .ln{display:block;margin-top:12px}#online .cd{display:flex;gap:10px;align-items:flex-end;margin:16px 0 8px}#online .cd label{flex:1;min-width:0}#menu #moods{grid-template-columns:repeat(4,1fr);margin-top:14px}@media(max-width:620px){#menu #moods{grid-template-columns:1fr 1fr}}#onT{font-size:15px;line-height:1.45}#onCode{font-size:18px;letter-spacing:.06em;color:#f0cf8e;margin-left:6px;user-select:text;-webkit-user-select:text}#menu #lvl{grid-template-columns:repeat(3,1fr);margin:0}#lvl legend{padding-bottom:4px;line-height:1.5}#lvl[hidden],#far[hidden]{display:none}#lvl :checked+span{background:rgba(210,162,90,.13);border-color:var(--gold);color:#f0cf8e}
 @media(max-width:620px){.f:has(#lvl:not([hidden])){grid-template-columns:1fr}}
 #menu .acts{position:sticky;bottom:-22px;margin:16px -22px -22px;padding:12px 22px;background:#21130f;border-top:1px solid rgba(247,234,210,.18)}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
@@ -119,6 +119,10 @@ input:disabled{opacity:.45}.ck:has(:disabled){opacity:.45}.ck:has(:disabled) inp
 /* slow-motion replay: film bars, no controls */
 #again{position:fixed;right:16px;bottom:calc(46px + env(safe-area-inset-bottom));background:rgba(38,18,11,.64);border:1px solid rgba(247,234,210,.16);border-radius:22px;font-weight:500;font-size:14px;color:rgba(247,234,210,.9);padding:0 18px;transition:opacity .45s,visibility .45s}
 #undo{position:fixed;left:16px;bottom:calc(46px + env(safe-area-inset-bottom));background:rgba(38,18,11,.64);border:1px solid rgba(247,234,210,.16);border-radius:22px;font-weight:500;font-size:14px;color:rgba(247,234,210,.9);padding:0 18px;transition:opacity .45s,visibility .45s}
+#bHey{position:fixed;left:16px;bottom:calc(46px + env(safe-area-inset-bottom));background:rgba(38,18,11,.64);border:1px solid rgba(247,234,210,.16);border-radius:22px;font-weight:500;font-size:14px;color:rgba(247,234,210,.9);padding:0 18px}
+#heys{position:fixed;left:16px;bottom:calc(98px + env(safe-area-inset-bottom));display:flex;flex-direction:column;background:rgba(38,18,11,.86);border:1px solid rgba(247,234,210,.16);border-radius:22px;padding:6px 0;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#heys button{background:none;border:0;border-radius:0;font-weight:500;font-size:14px;text-align:left;padding:0 20px;color:rgba(247,234,210,.9)}#heys button:hover{color:#fff}#bHey[hidden],#heys[hidden],body.rep #bHey,body.rep #heys{display:none}
+.pl{position:relative}.hey{position:absolute;top:calc(100% + 10px);left:0;background:#f7ead2;color:#2a120c;font-weight:600;font-size:14px;line-height:1.2;white-space:nowrap;padding:9px 14px;border-radius:14px 14px 14px 4px;box-shadow:0 6px 20px rgba(0,0,0,.4);animation:hey .25s ease-out;pointer-events:none}.r .hey{left:auto;right:0;border-radius:14px 14px 4px 14px}@keyframes hey{from{opacity:0;transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){.hey{animation:none}}.pl:has(.hey){opacity:1}@media(max-width:760px){.hey{top:calc(100% + 66px)}#bHey{bottom:calc(92px + env(safe-area-inset-bottom))}#heys{bottom:calc(144px + env(safe-area-inset-bottom))}}
 #undo:not(.on),body.rep #undo,#again:not(.on),body.rep #again{opacity:0;visibility:hidden}
 body.rep,body.rep #gl{cursor:none}body.rep header,body.rep footer{visibility:hidden}body.rep nav,body.rep #place{visibility:hidden!important}
 body::before,body::after{content:"";position:fixed;z-index:1;left:0;right:0;height:9vh;background:#000;transition:transform .5s;pointer-events:none}
@@ -145,7 +149,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.44</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.45</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -173,7 +177,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 <script>window.CARROM_DB="https://carrom-3b201-default-rtdb.asia-southeast1.firebasedatabase.app"</script>
 <canvas id="gl" tabindex="0" aria-label="Carrom board. Left and right arrows move the striker, A and D aim, up and down set power, space shoots."></canvas>
 <canvas id="over"></canvas><div id="vig"></div>
-<button id="undo">Undo shot</button><button id="again">Replay</button><div id="veil"></div><p id="rtag">Slow motion. Tap to skip.</p>
+<button id="undo">Undo shot</button><button id="again">Replay</button><button id="bHey" hidden aria-expanded="false">React</button><div id="heys" hidden></div><div id="veil"></div><p id="rtag">Slow motion. Tap to skip.</p>
 <header>
   <section class="pl on" id="p0"><h2>Player 1</h2><div class="row"><b>0</b><div class="pips"></div></div></section>
   <nav><button id="bView">Whole board</button><button id="bUndo" hidden>Undo</button><button id="bRep" hidden>Replay</button><button id="bSnd">Mute</button><button id="bFull" hidden>Full screen</button><button id="bMenu">Menu</button></nav>
@@ -197,13 +201,14 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
     <label class="ln">Your name<input type="text" id="nn" maxlength="16" autocomplete="off"></label>
     <div id="onForm"><div class="acts"><button id="onNew" class="go">Create a match</button></div><div class="cd"><label>Or enter a code you were sent<input type="text" id="nc" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button id="onJoin">Join</button></div></div>
     <div id="onWho" hidden><div class="acts"><button id="seat1"></button><button id="seat0"></button><button id="onBack">Back</button></div></div>
-    <div id="onHave" hidden><p>Code <b id="onCode"></b></p><div class="acts"><button id="onSend">Send the link</button><button id="onEnd">Leave this match</button></div></div></div>
+    <label class="ck" id="tellL" hidden><input type="checkbox" id="tellMe">Notify me when it’s my turn</label><div id="onHave" hidden><p>Code <b id="onCode"></b></p><div class="acts"><button id="onSend">Send the link</button><button id="onEnd">Leave this match</button></div></div></div>
   <div class="f" id="folk"><label><span id="nl0">Near side</span><input type="text" id="n0" maxlength="16" autocomplete="off"></label><label id="far">Far side<input type="text" id="n1" maxlength="16" autocomplete="off"></label>
   <fieldset id="lvl" hidden><legend>Level</legend>
     <label><input type="radio" name="cpu" id="cpu1" value="1"><span>Easy</span></label>
     <label><input type="radio" name="cpu" id="cpu2" value="2" checked><span>Medium</span></label>
     <label><input type="radio" name="cpu" id="cpu3" value="3"><span>Hard</span></label>
   </fieldset></div>
+  <fieldset id="moods"><legend>Mood</legend><label><input type="radio" name="mood" value="club"><span>Club night</span></label><label><input type="radio" name="mood" value="evening"><span>Lamplight</span></label><label><input type="radio" name="mood" value="day"><span>Daylight</span></label><label><input type="radio" name="mood" value="arena"><span>Championship</span></label></fieldset>
   <div class="opts"><label class="ck"><input type="checkbox" id="turnCam" checked>Turn the board between players</label>
   <label class="ck"><input type="checkbox" id="guide" checked>Show the aiming guide</label>
   <label class="ck"><input type="checkbox" id="powder"> Board dusted with powder</label>
@@ -214,7 +219,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
   <details name="help"><summary>How to shoot</summary>
   <ul><li>Slide the striker sideways with your finger, or tap the baseline. A slider can be switched on above.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. The first button switches the view; Table steps back to show everything around it. Pinch or scroll to zoom.</li><li>In full screen the buttons hide. Tap along the top edge to bring them back.</li><li>Let go by accident? Undo takes your last shot back, even while the pieces are moving. Against the computer, its reply is taken back too.</li><li>Replay shows the last strike in slow motion, whoever played it. The strike that wins a board is replayed by itself.</li><li>When a board is won, Assessment shows what went well, what to work on and an open shot you missed.</li><li>Practice sets up positions that can always be solved. Shoot as often as you like; the coins go back each time. Show me plays a solution. Under My positions you can place the coins yourself and save them; Variation changes the position slightly. Your match waits where you left it.</li><li>While the computer or an online opponent is at the table, you see the whole board. Your own view returns for your turn.</li><li>Online, each player uses their own device and sees the board from their own side. Every shot is stored, so both can leave and carry on later. Shots can’t be taken back there.</li></ul>
   </details><details name="help" id="keys"><summary>Keyboard shortcuts</summary>
-  <dl><dt>← →</dt><dd>Move the striker</dd><dt>A D</dt><dd>Aim left and right (with Shift: finely)</dd><dt>↑ ↓</dt><dd>More or less power</dd><dt>Space</dt><dd>Shoot</dd><dt>R</dt><dd>Replay</dd><dt>U</dt><dd>Undo</dd><dt>V</dt><dd>Next view (with Shift: previous)</dd><dt>1 – 4</dt><dd>Close-up, whole board, top view, table</dd><dt>Q E</dt><dd>Turn the board</dd><dt>0</dt><dd>Reset the view</dd><dt>M</dt><dd>Mute</dd><dt>F</dt><dd>Full screen</dd><dt>H</dt><dd>Show these shortcuts</dd></dl>
+  <dl><dt>← →</dt><dd>Move the striker</dd><dt>A D</dt><dd>Aim left and right (with Shift: finely)</dd><dt>↑ ↓</dt><dd>More or less power</dd><dt>Space</dt><dd>Shoot</dd><dt>R</dt><dd>Replay</dd><dt>U</dt><dd>Undo</dd><dt>V</dt><dd>Next view (with Shift: previous)</dd><dt>1 – 4</dt><dd>Close-up, whole board, top view, table</dd><dt>Q E</dt><dd>Turn the board</dd><dt>0</dt><dd>Reset the view</dd><dt>L</dt><dd>Next mood (with Shift: previous)</dd><dt>M</dt><dd>Mute</dd><dt>F</dt><dd>Full screen</dd><dt>H</dt><dd>Show these shortcuts</dd></dl>
   </details><details name="help"><summary>Rules</summary>
   <ul><li>Whoever breaks plays white. Pocket one of your coins and you shoot again.</li>
   <li>The red queen can be taken once you have a coin down, and must be covered by pocketing one of yours in the same or next shot. Otherwise she goes back to the centre.</li>
@@ -481,9 +486,21 @@ float dust(vec2 p){if(powderK<.5)return 0.;vec2 pu=vec2(p.x,-p.y)/${PW}.+.5;floa
 
 /* ---------- Shared shading ---------- */
 const discs=Array.from({length:20},()=>new T.Vector4(0,0,0,-9));
-const U={disc:{value:discs},lamp:{value:LAMP},lampI:{value:LAMPI},lampC:{value:LAMPC},win:{value:WIN},winI:{value:WINI},winC:{value:WINC},flame:{value:new T.Vector4(0,30,-60,0)}};
+/* ---------- Moods ----------
+   The same table in different light. Each mood sets the lamp, the light from the window, the light of the room and how bright the picture is taken. */
+const MOODS={
+  club:{lamp:[-13,84,-17],lampI:13500,lampC:[1,.86,.68],pool:[.52,.86],win:[-1,.52,-.42],winI:1.15,winC:[.86,.93,1],amb:[.150,.128,.104],bounce:[.55,.38,.2],bnc:[.60,.41,.21],shw:[.62,.12,.26],env:.95,exp:.93,flame:430,roomA:[1,1,1],roomB:[1,1,1],glow:[1,1,1],vig:1},
+  evening:{lamp:[-13,64,-15],lampI:7600,lampC:[1,.64,.33],pool:[.40,.94],win:[-1,.5,-.5],winI:.22,winC:[.42,.60,1],amb:[.062,.050,.046],bounce:[.40,.21,.07],bnc:[.40,.20,.07],shw:[.80,.05,.15],env:.5,exp:1.02,flame:900,roomA:[.34,.24,.20],roomB:[.10,.13,.22],glow:[1.1,.72,.42],vig:1.25},
+  day:{lamp:[-13,84,-17],lampI:900,lampC:[1,.86,.68],pool:[.52,.86],win:[-1,.86,-.62],winI:2.55,winC:[1,.91,.77],amb:[.225,.238,.258],bounce:[.62,.50,.36],bnc:[.74,.62,.46],shw:[.10,.62,.28],env:1.25,exp:.88,flame:120,panes:.80,roomA:[1.5,1.6,1.8],roomB:[1.5,1.5,1.5],glow:[.12,.12,.12],vig:.45},
+  arena:{lamp:[2,104,-6],lampI:23500,lampC:[1,.97,.93],pool:[.80,.95],win:[1,.55,-.75],winI:.62,winC:[.46,.60,1],amb:[.080,.086,.104],bounce:[.55,.46,.34],bnc:[.52,.45,.36],shw:[.74,.08,.18],env:.62,exp:.95,flame:200,roomA:[.24,.28,.40],roomB:[.9,1.0,1.3],glow:[1.5,1.8,2.4],vig:1.3}};
+let mood='club';const FLAME={k:430},ROOM={a:{value:new T.Vector3(1,1,1)},b:{value:new T.Vector3(1,1,1)},g:{value:new T.Vector3(1,1,1)}},GOBO=new Float32Array(4);
+/* sunlight through a window: how much of it reaches a point, with the shadows of the bars; g is the slope of the light and the strength */
+const PANE=(f,g)=>`float ${f}(vec3 p){if(${g}.z<=0.)return 1.;vec2 q=p.xz-${g}.xy*p.y,d=normalize(${g}.xy);float a=dot(q,d)+6.,c=dot(q,vec2(-d.y,d.x))-3.;
+ float k=smoothstep(-1.6,1.6,41.-abs(c))*smoothstep(-1.9,1.9,57.-abs(a));vec2 b=vec2(abs(fract(c/27.33+.5)-.5)*27.33,abs(fract(a/38.+.5)-.5)*38.);k*=smoothstep(.3,2.6,13.67-b.x)*smoothstep(.4,3.2,19.-b.y);return mix(1.,.045+.955*k,${g}.z);}`;
+const U={disc:{value:discs},amb:{value:new T.Vector3(.150,.128,.104)},poolW:{value:new T.Vector2(.52,.86)},gobo:{value:GOBO},shw:{value:new T.Vector3(.62,.12,.26)},bnc:{value:new T.Color(.60,.41,.21)},lamp:{value:LAMP},lampI:{value:LAMPI},lampC:{value:LAMPC},win:{value:WIN},winI:{value:WINI},winC:{value:WINC},flame:{value:new T.Vector4(0,30,-60,0)}};
 /* Analytic area-light shadows and contact occlusion for every disc. x lamp, y window, z ambient */
-const SHADE=`uniform vec4 disc[20];uniform vec3 lamp,lampC,win,winC;uniform float lampI,winI;uniform vec4 flame;
+const SHADE=`uniform vec4 disc[20];uniform vec3 lamp,lampC,win,winC;uniform float lampI,winI;uniform vec4 flame,gobo;uniform vec3 amb,shw;uniform vec2 poolW;
+${PANE('paneW','gobo')}
 vec3 flameE(vec3 p,vec3 n){vec3 l=flame.xyz-p;float d2=dot(l,l);return vec3(1.,.47,.15)*flame.w*max(dot(n,l),0.)/(d2*sqrt(d2)+1.);}
 float sg(vec2 p,vec2 a,vec2 b,float r,float w0,float w1){vec2 ba=b-a;float t=clamp(dot(p-a,ba)/max(dot(ba,ba),1e-5),0.,1.);float w=mix(w0,w1,t);return 1.-smoothstep(-w,w,length(p-a-ba*t)-r);}
 vec3 discShade(vec2 p,float lvl){vec3 s=vec3(1.);
@@ -495,31 +512,31 @@ vec3 discShade(vec2 p,float lvl){vec3 s=vec3(1.);
   s.y*=1.-.9*k*sg(p,d.xy+q*y,d.xy+q*h,d.z,.08+y*.3,.45);
   float g=max(length(e)-d.z,0.);float oc=.5*(1.-g/sqrt(g*g+h*h*1.6));s.z*=1.-1.15*k*oc;}
  return s;}
-float pool(vec3 p){vec3 l=normalize(lamp-p);return smoothstep(.52,.86,l.y);}
+float pool(vec3 p){vec3 l=normalize(lamp-p);return smoothstep(poolW.x,poolW.y,l.y);}
 vec3 lampE(vec3 p){vec3 l=lamp-p;float d2=dot(l,l);return lampC*lampI*(l.y/sqrt(d2))/d2*pool(p);}
 `;
-const AMB='vec3(.150,.128,.104)';
 
 /* ---------- Room, seen only in reflections ---------- */
 const room=new T.Group();
 {
-  const dome=new T.Mesh(new T.SphereGeometry(500,48,24),new T.ShaderMaterial({side:T.BackSide,toneMapped:false,uniforms:{a:{value:photo('room.jpg')},b:{value:photo('room-bright.jpg')}},vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 p;uniform sampler2D a,b;void main(){vec3 d=normalize(p);
-    vec2 q=vec2(atan(d.z,d.x)*.1591549+.896,asin(d.y)*.3183099+.5);vec3 c=textureLod(a,q,0.).rgb;c*=c;vec3 h=textureLod(b,q,0.).rgb;h*=h*16.;gl_FragColor=vec4(max(c,h*step(.9,max(c.r,max(c.g,c.b)))),1.);}`}));
+  const dome=new T.Mesh(new T.SphereGeometry(500,48,24),new T.ShaderMaterial({side:T.BackSide,toneMapped:false,uniforms:{a:{value:photo('room.jpg')},b:{value:photo('room-bright.jpg')},ka:ROOM.a,kb:ROOM.b},vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 p;uniform sampler2D a,b;uniform vec3 ka,kb;void main(){vec3 d=normalize(p);
+    vec2 q=vec2(atan(d.z,d.x)*.1591549+.896,asin(d.y)*.3183099+.5);vec3 c=textureLod(a,q,0.).rgb;c*=c;vec3 h=textureLod(b,q,0.).rgb;h*=h*16.;gl_FragColor=vec4(max(c*ka,h*kb*step(.9,max(c.r,max(c.g,c.b)))),1.);}`}));
   const em=(c,k)=>new T.MeshBasicMaterial({color:new T.Color(...c).multiplyScalar(k),side:T.DoubleSide,toneMapped:false});
-  const glow=new T.Mesh(new T.CircleGeometry(15,48),new T.ShaderMaterial({side:T.DoubleSide,toneMapped:false,vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;void main(){float d=length(u);gl_FragColor=vec4(vec3(1.,.8,.55)*(.25+4.6*exp(-d*d*4.5)),1.);}'}));glow.rotation.x=Math.PI/2;glow.position.copy(LAMP);
+  const glow=new T.Mesh(new T.CircleGeometry(15,48),new T.ShaderMaterial({uniforms:{kg:ROOM.g},side:T.DoubleSide,toneMapped:false,vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform vec3 kg;void main(){float d=length(u);gl_FragColor=vec4(kg*vec3(1.,.8,.55)*(.25+4.6*exp(-d*d*4.5)),1.);}'}));glow.rotation.x=Math.PI/2;glow.position.copy(LAMP);
   const shade=new T.Mesh(new T.CylinderGeometry(4,15,11,48,1,true),em([.10,.035,.02],1));shade.position.copy(LAMP).y+=5;
-  room.add(dome,glow,shade);
+  room.add(dome,glow,shade);room.lamp=[glow,shade];
 }
-{
+let envRT=null;function lightRoom(bounce){
   const es=new T.Scene();es.add(room);
   /* pale board and dark cloth bounce light upwards */
-  const b=new T.Mesh(new T.PlaneGeometry(70,70),new T.MeshBasicMaterial({color:new T.Color(.55,.38,.2),toneMapped:false}));b.rotation.x=-Math.PI/2;b.position.y=-14;es.add(b);
-  const pm=new T.PMREMGenerator(R);scene.environment=pm.fromScene(es,.015,1,900).texture;pm.dispose();es.remove(room);
+  const b=new T.Mesh(new T.PlaneGeometry(70,70),new T.MeshBasicMaterial({color:new T.Color(...bounce),toneMapped:false}));b.rotation.x=-Math.PI/2;b.position.y=-14;es.add(b);
+  const pm=new T.PMREMGenerator(R);const old=envRT;envRT=pm.fromScene(es,.015,1,900);scene.environment=envRT.texture;pm.dispose();old?.dispose();b.geometry.dispose();b.material.dispose();scene.add(room);
 }
+lightRoom([.55,.38,.2]);
 scene.environmentIntensity=.95;
 scene.add(room);
 const spot=new T.SpotLight(LAMPC,LAMPI,0,1.02,.7,2);spot.position.copy(LAMP);spot.target.position.set(LAMP.x,0,LAMP.z);scene.add(spot,spot.target);
-const flameL=new T.PointLight(new T.Color(1,.47,.15),0,0,2);scene.add(flameL);
+const lampSpot=spot;const flameL=new T.PointLight(new T.Color(1,.47,.15),0,0,2);scene.add(flameL);
 const wl=new T.DirectionalLight(WINC,WINI*Math.PI*.6);wl.position.copy(WIN).multiplyScalar(100);scene.add(wl);
 
 /* ---------- Playing surface ---------- */
@@ -529,6 +546,9 @@ const mirM={value:new T.Matrix4()};
 /* Some graphics chips produce an invalid number at a stray pixel. The lens would spread it into a black patch, so it is caught bit by bit, which no compiler shortcut can skip. */
 const SAFE='\n{uvec4 nb=floatBitsToUint(gl_FragColor)&0x7f800000u;if(any(equal(nb,uvec4(0x7f800000u))))gl_FragColor=vec4(0.,0.,0.,1.);gl_FragColor.rgb=min(gl_FragColor.rgb,vec3(1000.));}\n';
 T.ShaderChunk.opaque_fragment+=SAFE;
+/* the panes also shape the sunlight on everything made of three's own materials */
+T.ShaderLib.physical.uniforms.goboS={value:GOBO};T.ShaderChunk.lights_pars_begin+='\nuniform vec4 goboS;\n'+PANE('paneS','goboS');
+T.ShaderChunk.lights_fragment_begin=T.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );\nif(goboS.z>0.)directLight.color*=paneS((inverse(viewMatrix)*vec4(-vViewPosition,1.)).xyz);');
 const TAIL=SAFE+'\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 const WV='varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}';
 const board=new T.Mesh(new T.PlaneGeometry(74,74),new T.ShaderMaterial({uniforms:{...U,ply:{value:plyT},rf:{value:refl.texture},mm:mirM,seed,powder,worn,powderK},vertexShader:WV,fragmentShader:`
@@ -540,7 +560,7 @@ void main(){vec2 p=w.xz;float pd=length(abs(p)-${PC.toFixed(2)})-${RP.toFixed(2)
  s.y*=wall(p.x+37.,-win.x)*wall(p.y+37.,-win.z);
  vec2 e=37.-abs(p);vec2 wo=.5*(1.-e/sqrt(e*e+vec2(6.)));s.z*=(1.-1.1*wo.x)*(1.-1.1*wo.y);s.x*=(1.-.45*exp(-e.x*3.))*(1.-.45*exp(-e.y*3.));
  float rim=smoothstep(0.,.16,pd);a*=mix(.32,1.,rim);s.z*=1.-.35*exp(-pd*1.6);
- vec3 c=a*(flameE(w,vec3(0.,1.,0.))*s.z/3.14159+lampE(w)*s.x/3.14159+winC*winI*win.y*s.y+${AMB}*2.*s.z);
+ vec3 c=a*(flameE(w,vec3(0.,1.,0.))*s.z/3.14159+lampE(w)*s.x/3.14159+winC*winI*win.y*s.y*paneW(w)+amb*2.*s.z);
  vec3 v=normalize(cameraPosition-w);float nv=max(v.y,0.);float F=.055+.945*pow(1.-nv,5.);
  vec4 q=mm*vec4(w,1.);vec2 uv=q.xy/q.w+.010*(vec2(vn(p*.22),vn(p*.22+70.))-.5)+.0022*(vec2(vn(p*1.6),vn(p*1.6+20.))-.5);
  /* the grain has a faint relief under the lacquer: it bends and breaks up reflections */
@@ -550,7 +570,7 @@ void main(){vec2 p=w.xz;float pd=length(abs(p)-${PC.toFixed(2)})-${RP.toFixed(2)
  r=min(r/14.,vec3(6.));
  c+=r*F*mix(.22,1.9,gloss)*mix(.25,1.,s.z)*rim;
  vec3 l=normalize(lamp-w),h=normalize(l+v);h=normalize(h+vec3(gr.x,0.,-gr.y)*.10);c+=lampC*pow(max(h.y,0.),mix(35.,170.,gloss))*mix(.010,.11,gloss)*s.x*pool(w);
- if(!(c.r<1.6&&c.g<1.6&&c.b<1.6))c=vec3(c.r<1.6?c.r:.6,c.g<1.6?c.g:.5,c.b<1.6?c.b:.35);
+ if(!(c.r<6.&&c.g<6.&&c.b<6.))c=vec3(c.r<6.?c.r:.6,c.g<6.?c.g:.5,c.b<6.?c.b:.35);
  gl_FragColor=vec4(c,1.);${TAIL}}`}));
 board.rotation.x=-Math.PI/2;scene.add(board);
 
@@ -591,7 +611,7 @@ for(const sx of[-1,1])for(const sz of[-1,1]){
         vec2 gr=vec2(texture2D(rg,wU+vec2(.0012,0.)).g,texture2D(rg,wU+vec2(0.,.0012)).g)-texture2D(rg,wU).g;vec3 al=abs(wP.x)>abs(wP.z)?vec3(0.,0.,1.):vec3(1.,0.,0.),ac=abs(wP.x)>abs(wP.z)?vec3(1.,0.,0.):vec3(0.,0.,1.);clearcoatNormal=normalize(clearcoatNormal-(viewMatrix*vec4(al*gr.x+ac*gr.y,0.)).xyz*.08);}`)
      .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
        material.clearcoat*=mix(1.15,.30,ro)*(1.-.9*min(1.,pw*1.8));material.clearcoatRoughness=mix(.09,.42,ro);`)
-     .replace('#include <opaque_fragment>',`float sh=1.;if(wP.y>${(FH-.1).toFixed(2)}){vec3 q=discShade(wP.xz,${FH.toFixed(2)});sh=.62*q.x+.12*q.y+.26*q.z;
+     .replace('#include <opaque_fragment>',`float sh=1.;if(wP.y>${(FH-.1).toFixed(2)}){vec3 q=discShade(wP.xz,${FH.toFixed(2)});sh=dot(shw,q);
         /* the brush lying on the left rail */
         vec2 ba=vec2(-41.9,-14.6),bb=vec2(-41.1,-2.),bc=vec2(-42.2,-20.4);vec2 of=(vec2(-41.6,-9.)-lamp.xz)/lamp.y;
         float lb=max(sg(wP.xz,ba+of*1.2,bb+of*.6,.85,.35,.14),sg(wP.xz,bc+of*1.1,ba+of*1.2,1.45,.35,.30)),cb=max(sg(wP.xz,ba,bb,.5,1.1,.7),sg(wP.xz,bc,ba,1.1,.9,.9));sh*=mix(1.,(1.-.62*lb)*(1.-.45*cb),powderK);}
@@ -619,7 +639,7 @@ void main(){vec2 p=w.xz;if(length(abs(p)-${PC.toFixed(3)})<${(RP+.3).toFixed(3)}
  vec2 o=-lamp.xz/(lamp.y)*hh;float ls=bx(p,o*.5,H+1.2,2.);float ws=bx(p,-win.xz/win.y*hh*.6,H+hh*.45,3.);
  vec2 d=abs(p)-H;float dd=length(max(d,0.))+min(max(d.x,d.y),0.);float ao=1.-.8*exp(-max(dd,0.)*.33);
  {vec2 q=p/${EXT.toFixed(1)};float in1=1.-smoothstep(.96,1.,max(abs(q.x),abs(q.y)));vec3 h=texture2D(shd,q*.5+.5).rgb*in1;ls*=1.-.95*h.r;ws*=1.-.9*h.g;ao*=1.-.85*h.b;}
- vec3 r=c*(flameE(w,n)*ao/3.14159+lampE(w)*nl*ls*ao/3.14159+winC*winI*max(dot(n,win),0.)*ws*ao+${AMB}*1.4*ao);
+ vec3 r=c*(flameE(w,n)*ao/3.14159+lampE(w)*nl*ls*ao/3.14159+winC*winI*max(dot(n,win),0.)*ws*ao*paneW(w)+amb*1.4*ao);
  gl_FragColor=vec4(r,1.);${TAIL}}`}));
 cloth.rotation.x=-Math.PI/2;cloth.position.y=FLOOR;scene.add(cloth);
 under.push(board,cloth);
@@ -647,9 +667,9 @@ const TINT=[[.80,.55,.27],[.030,.021,.018],[.56,.028,.018],[1,1,1]];
 function pieceMesh(c,i){
   const st=c===3,m=new T.MeshPhysicalMaterial({roughness:st?.16:c===1?.36:.44,clearcoat:st?1:.45,clearcoatRoughness:st?.03:.2,ior:1.5});
   m.customProgramCacheKey=()=>'piece'+st;
-  m.onBeforeCompile=s=>{s.uniforms.wd={value:st?strT:coinT};s.uniforms.tn={value:new T.Color(...TINT[c])};s.uniforms.of={value:new T.Vector2(i*.137%1,i*.311%1)};s.uniforms.me={value:i};s.uniforms.disc=U.disc;
+  m.onBeforeCompile=s=>{s.uniforms.wd={value:st?strT:coinT};s.uniforms.tn={value:new T.Color(...TINT[c])};s.uniforms.of={value:new T.Vector2(i*.137%1,i*.311%1)};s.uniforms.me={value:i};s.uniforms.disc=U.disc;s.uniforms.bnc=U.bnc;
     s.vertexShader='varying vec3 oP,oN,wQ;varying float wY;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\noP=position;oN=normal;wQ=(modelMatrix*vec4(position,1.)).xyz;wY=wQ.y;');
-    s.fragmentShader='varying vec3 oP,oN,wQ;varying float wY;uniform sampler2D wd;uniform vec3 tn;uniform vec2 of;uniform int me;uniform vec4 disc[20];\n'+NOISE+s.fragmentShader
+    s.fragmentShader='varying vec3 oP,oN,wQ;varying float wY;uniform sampler2D wd;uniform vec3 tn;uniform vec2 of;uniform int me;uniform vec3 bnc;uniform vec4 disc[20];\n'+NOISE+s.fragmentShader
     .replace('#include <map_fragment>',st?`diffuseColor.rgb=oP.y>${(HS-.12).toFixed(2)}?texture2D(wd,vec2(oP.x,-oP.z)/4.2+.5).rgb:vec3(.88,.76,.55);`
       :`float g0=texture2D(wd,oP.xz*.055+of).r*1.06;float rr=length(oP.xz);float gr=exp(-pow((rr-1.16)/.055,2.))+exp(-pow((rr-.98)/.055,2.))+exp(-pow((rr-.42)/.055,2.));diffuseColor.rgb=tn*(.18+.95*g0*g0)*(1.-.55*gr*step(.6,oP.y));
        vec2 dp=oP.xz+of*40.;float dst=smoothstep(.42,.8,fbm(dp*1.1))*.055+.10*gr*step(.6,oP.y)*smoothstep(.3,.7,vn(dp*2.2));
@@ -659,7 +679,7 @@ function pieceMesh(c,i){
     .replace('#include <opaque_fragment>',`outgoingLight*=min(1.,3./max(1e-4,max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b))));float sd=1.-abs(oN.y),oc=1.;
       for(int i=0;i<20;i++){if(i==me)continue;vec4 d=disc[i];if(abs(d.w-wY)>1.2)continue;float g=max(length(wQ.xz-d.xy)-d.z,0.);if(g<4.)oc*=1.-.62*exp(-g*1.9)*sd;}
       outgoingLight*=mix(.42,1.,smoothstep(0.,.55,oP.y))*oc*(wY<0.?exp(wY*.72):1.);
-      if(wY>=0.)outgoingLight+=diffuseColor.rgb*vec3(.60,.41,.21)*.42*sd*oc*smoothstep(-.1,.35,oP.y);\n#include <opaque_fragment>`)};
+      if(wY>=0.)outgoingLight+=diffuseColor.rgb*bnc*.42*sd*oc*smoothstep(-.1,.35,oP.y);\n#include <opaque_fragment>`)};
   return new T.Mesh(st?strG:coinG,m)}
 
 /* ---------- On the table: a pocket watch that tells the time, and a glass of tea ---------- */
@@ -744,8 +764,14 @@ let lite=(navigator.deviceMemory||8)<4,objState=0,castKey='';try{lite=lite||loca
 const wantObjs=()=>opt.objs??!lite;
 function setProps(){era++;const tall=W<H*.8,at=(g,k)=>{const q=SPOTS[k];g.position.x=tall?q[3]:q[0];g.position.z=tall?q[4]:q[1];if(k!=='watch')g.rotation.y=q[2]};
   at(watch,'watch');at(tea,'tea');at(bottle,'bottle');for(const g of objs.children)at(g,g.name);propU[2].set(bottle.position.x,bottle.position.z,2.7,11.5);
-  const f=objs.children.find(g=>g.name==='lamp'),on=f&&objs.visible;if(on){U.flame.value.set(f.position.x,FLOOR+16.6,f.position.z,430);flameL.position.set(f.position.x,FLOOR+16.6,f.position.z)}else U.flame.value.w=0;flameL.intensity=on?430:0;
-  const key=tall+'|'+objs.visible;if(key!==castKey){castKey=key;castShadows()}dirty=true}
+  const f=objs.children.find(g=>g.name==='lamp'),on=f&&objs.visible;if(on){U.flame.value.set(f.position.x,FLOOR+16.6,f.position.z,FLAME.k);flameL.position.set(f.position.x,FLOOR+16.6,f.position.z)}else U.flame.value.w=0;flameL.intensity=on?FLAME.k:0;
+  const key=tall+'|'+objs.visible+'|'+mood;if(key!==castKey){castKey=key;castShadows()}dirty=true}
+/* changes the light of the whole scene */
+function setMood(k){const m=MOODS[k]||MOODS[k='club'];mood=k;
+  LAMP.set(...m.lamp);U.lampI.value=m.lampI;LAMPC.setRGB(...m.lampC);WIN.set(...m.win).normalize();U.winI.value=m.winI;WINC.setRGB(...m.winC);U.amb.value.set(...m.amb);U.poolW.value.set(...m.pool);U.shw.value.set(...m.shw);U.bnc.value.setRGB(...m.bnc);
+  GOBO.set([WIN.x/WIN.y,WIN.z/WIN.y,m.panes||0,0]);FLAME.k=m.flame;ROOM.a.value.set(...m.roomA);ROOM.b.value.set(...m.roomB);ROOM.g.value.set(...m.glow);
+  spot.position.copy(LAMP);spot.target.position.set(LAMP.x,0,LAMP.z);spot.color.copy(LAMPC);spot.intensity=m.lampI;spot.angle=Math.acos(m.pool[0]);spot.penumbra=1-Math.acos(Math.min(.999,m.pool[1]+.09))/spot.angle;wl.color.copy(WINC);wl.intensity=m.winI*Math.PI*.6;wl.position.copy(WIN).multiplyScalar(100);
+  room.lamp[0].position.copy(LAMP);room.lamp[1].position.copy(LAMP).y+=5;lightRoom(m.bounce);scene.environmentIntensity=m.env;R.toneMappingExposure=m.exp;$('vig').style.opacity=m.vig;setProps()}
 /* Shadows on the cloth, from the real shapes: each pass flattens everything onto the table as seen from one point of the lamp (red), of the window (green) and of the whole room (blue); together they give soft edges that sharpen towards the foot. */
 let castRT=null,castTmp=null,castMix=null;
 function castShadows(){era++;
@@ -841,11 +867,11 @@ function place(x){ /* nearest legal, unoccupied spot; screen right is the player
 function begin(msg){slip.x=slip.y=0;slip.bar=false;
   Object.assign(striker,{y:0,vx:0,vz:0,w:0,st:'on',tilt:0,tw:null});place(0);
   azTo=turned()?Math.PI:0;if(calm)az=azTo;
-  phase=net&&S.turn!==net.seat?'far':opt.cpu&&S.turn===1?'cpu':'aim';cpu=phase==='cpu'?{t:0,x:0}:null;if(cpu)cpu.g=think(cpu,opt.cpu);drag=null;aim=null;sunk=[];foul=false;if(phase==='far')netFar(msg);else{lookTo(phase==='cpu');say(msg);hud()}save();dirty=true;
+  phase=net&&S.turn!==net.seat?'far':opt.cpu&&S.turn===1?'cpu':'aim';cpu=phase==='cpu'?{t:0,x:0}:null;if(cpu)cpu.g=think(cpu,opt.cpu);drag=null;aim=null;sunk=[];foul=false;if(phase==='far')netFar(msg);else{const back=net&&eye.away;lookTo(phase==='cpu');say(msg);hud();if(back&&net.met)myTurn('');if(net)net.met=true}save();dirty=true;
 }
 const say=t=>{$('msg').textContent=t};
 let noSlide=null;
-function hud(){
+function hud(){$('bHey').hidden=!net||!net.here[1-net.seat]||!!train;if($('bHey').hidden)$('heys').hidden=true;
   $('tbar').hidden=!train;document.body.classList.toggle('train',!!train);if(train)trainHud();else
   for(const p of[0,1]){const e=$('p'+p),c=S.col[p];e.classList.toggle('on',S.turn===p);e.querySelector('h2').textContent=nm(p);e.querySelector('b').textContent=S.score[p];
     let h='';for(let i=0;i<9;i++)h+=`<i class="${i<S.left[c]?(c?'k':'w'):'gone'}"></i>`;if(S.queen===p||S.queen==='pending'&&S.turn===p)h+='<i class="q"></i>';
@@ -1497,12 +1523,18 @@ $('bView').onclick=()=>{if(turnedBy()){home={a:orb.a,e:orb.e,z:orb.z,t:0};return
 let glide=null;
 function lookTo(away){const v=away?eye.watch:eye.own;if(eye.away!==away){eye.away=away;if(turnedBy())home={a:orb.a,e:orb.e,z:orb.z,t:0}}if(view===v)return;const e=elev,d=fitS.d,o=fitS.o;view=v;fit();era++;dirty=true;glide=calm?null:{e,d,o,E:elev,D:fitS.d,O:fitS.o,t:0};if(glide)glideTo(0);hud()}
 function glideTo(k){const g=glide;elev=mixf(g.e,g.E,k);fitS={d:mixf(g.d,g.D,k),o:mixf(g.o,g.O,k)};dirty=true}
+/* the light can be changed at any time; the menu shows the effect behind it */
+const pickMood=k=>{if(k===mood)return;opt.mood=k;setMood(k);for(const e of $('moods').querySelectorAll('input'))e.checked=e.value===mood;keep()};
+$('bMenu').addEventListener('click',()=>heyOpen(false));
+$('moods').onchange=e=>pickMood(e.target.value);
+let dim=false;function nextMood(d){if(dim)return;const l=Object.keys(MOODS),k=l[(l.indexOf(mood)+d+l.length)%l.length];if(calm){pickMood(k);return}dim=true;$('veil').classList.add('on');setTimeout(()=>{pickMood(k);setTimeout(()=>{if(!swap)$('veil').classList.remove('on');dim=false},60)},240)}
 /* keys that work at any time while no page is open */
 addEventListener('keydown',e=>{if(rp||swap||splash.on||e.metaKey||e.ctrlKey||e.altKey||e.repeat||document.querySelector('dialog[open]:not(#app)')||e.target.closest('input[type=text]'))return;const k=e.key.toLowerCase(),flat=()=>Object.assign(orb,{a:0,e:0,z:1});
   if(k==='v'){flat();home=null;viewTo((view+(e.shiftKey?3:1))%4)}
   else if(k>='1'&&k<='4'&&k.length===1){flat();home=null;viewTo(+k-1)}
   else if(k==='0'){if(turnedBy())home={a:orb.a,e:orb.e,z:orb.z,t:0}}
   else if(k==='m')$('bSnd').click();
+  else if(k==='l')nextMood(e.shiftKey?-1:1);
   else if(k==='f'){if(!$('bFull').hidden)$('bFull').click()}
   else if(k==='h'||k==='?'){document.body.classList.add('kb');$('bMenu').click();$('keys').open=true;setTimeout(()=>$('keys').scrollIntoView({block:'center'}),60)}
   else return;e.preventDefault()});
@@ -1532,7 +1564,7 @@ for(const n of['touchstart','touchmove'])gl.addEventListener(n,e=>{if(e.cancelab
 fsMode();
 let wasOff=false;$('bSnd').addEventListener('pointerdown',()=>{wasOff=!opt.mute&&!live()});
 $('bSnd').onclick=()=>{if(wasOff){wasOff=false;audio();return}opt.mute=!opt.mute;audio();hud();keep()};
-$('bMenu').onclick=()=>{found=null;if(net?.here[net.seat])$('nn').value=names[net.seat]==='Player'?'':names[net.seat];const hm=net?.home,who=hm?hm.names:names,cp=hm?hm.cpu:opt.cpu;$('n0').value=who[0];$('n1').value=who[1];$('turnCam').checked=opt.turn;$('guide').checked=opt.guide;$('slide').checked=!!opt.slide;$('powder').checked=!!opt.powder;levels();$('objs').checked=wantObjs();$('who'+(net?3:train?2:opt.cpu?1:0)).checked=true;pick(train?train.key:TR.lv);$('cpu'+(cp||opt.level||2)).checked=true;rivals();$('menu').showModal()};
+$('bMenu').onclick=()=>{found=null;if(net?.here[net.seat])$('nn').value=names[net.seat]==='Player'?'':names[net.seat];const hm=net?.home,who=hm?hm.names:names,cp=hm?hm.cpu:opt.cpu;$('n0').value=who[0];$('n1').value=who[1];$('turnCam').checked=opt.turn;$('tellMe').checked=!!opt.tell&&canTell()&&Notification.permission==='granted';$('guide').checked=opt.guide;$('slide').checked=!!opt.slide;$('powder').checked=!!opt.powder;for(const e of $('moods').querySelectorAll('input'))e.checked=e.value===mood;levels();$('objs').checked=wantObjs();$('who'+(net?3:train?2:opt.cpu?1:0)).checked=true;pick(train?train.key:TR.lv);$('cpu'+(cp||opt.level||2)).checked=true;rivals();$('menu').showModal()};
 const rival=()=>$('who1').checked?+document.querySelector('[name=cpu]:checked').value:0;
 const rivals=()=>{const v=rival()>0,t=$('who2').checked,o=$('who3').checked;$('course').hidden=!t;$('online').hidden=!o;$('folk').hidden=$('bNew').hidden=t||o;$('bClose').textContent=t?'Start practice':'Play';if(t)levelsShown();$('lvl').hidden=!v;$('far').hidden=v;$('nl0').textContent=v?'Your name':'Near side';$('turnCam').disabled=v||t||o;if(o)online()};
 for(const i of['who0','who1','who2','who3'])$(i).onchange=rivals;
@@ -1826,7 +1858,7 @@ function seeAim(o,dt){const k=1-Math.exp(-dt*11),d=o.x-striker.x;if(Math.abs(d)>
   if(!o.a){if(aim){aim=null;dirty=true}return}const[x,z,p]=o.a;if(!aim)aim={x,z,p:.03};if(Math.abs(x-aim.x)+Math.abs(z-aim.z)+Math.abs(p-aim.p)>.0005){aim.x+=(x-aim.x)*k;aim.z+=(z-aim.z)*k;const l=Math.hypot(aim.x,aim.z)||1;aim.x/=l;aim.z/=l;aim.p+=(p-aim.p)*k;dirty=true}}
 /* what the message line says while the other player is at the table */
 function netSay(){if(!net)return;if(phase==='far'){const o=1-net.seat;say(net.lost?'No connection. The match goes on as soon as it is back.':net.stuck?'No connection. Your shot will be sent as soon as it is back.':!net.here[o]?'Send your friend the link from the menu. The match starts when they join.':net.line+(net.there?'':' '+nm(o)+' is not connected right now.'))}}
-function netFar(line){phase='far';lookTo(true);net.line=line;netSay();hud()}
+function netFar(line){phase='far';net.met=true;lookTo(true);net.line=line;netSay();hud()}
 const starter=()=>Math.max(...S.score)>=25?0:1-S.brk;
 function netNext(){if(starter()===net.seat&&!net.q.length){Math.max(...S.score)>=25?newMatch():newBoard(1-S.brk);netBoard()}else netFar(net.q.length?'':'Waiting for '+nm(starter())+' to start the next board.')}
 /* brings the board to a stored state at once */
@@ -1855,19 +1887,35 @@ function netTick(dt){const q=net.q,e=net.soon;if(phase==='aim'&&!rp&&!swap)tellA
   if(s.n===net.n+1&&s.s&&s.by===S.turn){q.shift();net.n=s.n;netPlay(JSON.parse(s.s),JSON.parse(s.d));return}
   const l=q[q.length-1];net.q=[];if(!l.s){net.n=l.n;netLoad(l)}else{net.n=0;netJoin()}}
 /* listening: the database pushes every change */
-function netHear(){const me=net;me.es?.close();me.ez?.close();
+function netHear(){const me=net;me.es?.close();me.ez?.close();me.ezOn=false;
   const ez=me.ez=new EventSource(dbu(me.id+'/tr/live'));ez.addEventListener('put',e=>{if(net!==me||me.ez!==ez)return;let d;try{d=JSON.parse(JSON.parse(e.data).data)}catch{return}
-    if(!d||me.soon&&d.n===me.soon.n&&d.q<=me.soon.q)return;me.soon=d;if(d.shot&&me.play&&!me.play.d&&me.play.q!==d.q&&d.n===me.n+1)me.wait=99});const m={},es=me.es=new EventSource(dbu(me.id+'/live')),put=(path,v)=>{const k=path.split('/').filter(Boolean);if(!k.length){for(const q in m)delete m[q];Object.assign(m,v||{});return}let o=m;while(k.length>1){const q=k.shift();o=o[q]=o[q]&&typeof o[q]==='object'?o[q]:{}}if(v===null)delete o[k[0]];else o[k[0]]=v};
+    const first=!me.ezOn;me.ezOn=true;if(d&&'hey'in d){if(!first&&d.by!==me.seat&&d.q!==me.heyQ){me.heyQ=d.q;hey(d.by,d.hey)}return}if(!d||me.soon&&d.n===me.soon.n&&d.q<=me.soon.q)return;me.soon=d;if(d.shot&&me.play&&!me.play.d&&me.play.q!==d.q&&d.n===me.n+1)me.wait=99});const m={},es=me.es=new EventSource(dbu(me.id+'/live')),put=(path,v)=>{const k=path.split('/').filter(Boolean);if(!k.length){for(const q in m)delete m[q];Object.assign(m,v||{});return}let o=m;while(k.length>1){const q=k.shift();o=o[q]=o[q]&&typeof o[q]==='object'?o[q]:{}}if(v===null)delete o[k[0]];else o[k[0]]=v};
   const on=kind=>e=>{if(net!==me||me.es!==es)return;me.heard=performance.now();if(me.lost){me.lost=false;netSay()}
     let d;try{d=JSON.parse(e.data)}catch{return}if(!d)return;if(kind==='put')put(d.path,d.data);else for(const k in d.data)put(d.path+'/'+k,d.data[k]);
     const was=names.join();for(const i of[0,1]){const n=m.names?.['ab'[i]];me.here[i]=typeof n==='string';names[i]=me.here[i]?n.slice(0,16):'Your friend'}
     const v=m.seen?.['ab'[1-me.seat]]||0,t=Date.now()-v<7e4;if(v)me.seen=v;if(t!==me.there||was!==names.join()){me.there=t;hud();netSay();online()}
-    const s=m.state;if(s&&s.n>Math.max(me.n,me.q.length?me.q[me.q.length-1].n:0)&&me.n)me.q.push(s)};
+    const s=m.state;if(s&&s.n>Math.max(me.n,me.q.length?me.q[me.q.length-1].n:0)&&me.n){me.q.push(s);heard(s)}};
   es.addEventListener('put',on('put'));es.addEventListener('patch',on('patch'));
   es.onerror=()=>{if(net!==me||me.es!==es)return;me.bad=me.bad||setTimeout(()=>{me.bad=0;if(net===me&&performance.now()-me.heard>5000){me.lost=true;netSay();netHear()}},6000)}}
 const beat2=()=>{if(net&&!document.hidden)patch(net.id,{['live/seen/'+'ab'[net.seat]]:{'.sv':'timestamp'}}).catch(()=>{})};
 setInterval(()=>{if(!net)return;beat2();if(net.there&&Date.now()-net.seen>7e4){net.there=false;netSay();online()}if(!document.hidden&&performance.now()-net.heard>7e4)netHear();flush()},25e3);
 document.addEventListener('visibilitychange',()=>{if(!net)return;if(document.hidden)patch(net.id,{['live/seen/'+'ab'[net.seat]]:0},{keepalive:true}).catch(()=>{});else{netHear();beat2();flush()}});
+/* ---- short remarks; the audience on both devices joins in ---- */
+const HEYS=[['Well played!',3],['Ouch!',-1],['So close!',-1],['Lucky!',1],['Good luck!',0],['Your turn!',0]];
+$('heys').innerHTML=HEYS.map(([t],i)=>`<button data-i="${i}">${t}</button>`).join('');
+const heyOpen=v=>{$('heys').hidden=!v;$('bHey').setAttribute('aria-expanded',v)};
+$('bHey').onclick=()=>heyOpen($('heys').hidden);$('gl').addEventListener('pointerdown',()=>heyOpen(false));
+let heyT=0;$('heys').onclick=e=>{const b=e.target.closest('button');if(!b||!net)return;heyOpen(false);if(performance.now()-heyT<1500)return;heyT=performance.now();const i=+b.dataset.i;hey(net.seat,i);patch(net.id,{'tr/live':JSON.stringify({hey:i,by:net.seat,q:Date.now()})}).catch(()=>{})};
+function hey(seat,i){const h=HEYS[i];if(!h)return;const p=$('p'+seat);p.querySelector('.hey')?.remove();const d=document.createElement('div');d.className='hey';d.setAttribute('role','status');d.textContent=h[0];p.append(d);setTimeout(()=>d.remove(),4500);if(h[1])ovate(h[1]);if(seat!==net?.seat&&i===5)chime()}
+/* ---- it is your turn: two soft notes, a mark on the tab and, where the browser allows it, a notification ---- */
+const TITLE=document.title,tabMark=t=>{document.title=t?'● '+t:TITLE};
+function chime(){if(!live()||!master||opt.mute)return;const t=AC.currentTime+.05;[[659.3,0],[987.8,.17]].forEach(([f,w])=>{for(const[k,v,d]of[[1,.085,1.3],[2.76,.022,.5],[5.4,.008,.2]]){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f*k;g.gain.setValueAtTime(0,t+w);g.gain.linearRampToValueAtTime(v,t+w+.006);g.gain.exponentialRampToValueAtTime(.0001,t+w+d);o.connect(g);g.connect(master);g.connect(wet);o.start(t+w);o.stop(t+w+d+.05)}})}
+const canTell=()=>'Notification'in window&&!touchApple&&matchMedia('(hover:hover)').matches,tells=()=>canTell()&&Notification.permission==='granted'&&opt.tell;
+let note2=null;function myTurn(who){chime();if(!document.hidden)return;tabMark('Your turn');if(tells())try{note2?.close();note2=new Notification('Your turn',{body:who+' has played. Now it’s you.',icon:'icon-180.png',tag:'carrom'});note2.onclick=()=>{window.focus();note2?.close()}}catch{}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tabMark('');note2?.close();note2=null}});
+$('tellL').hidden=!canTell();$('tellMe').onchange=async()=>{const e=$('tellMe');opt.tell=e.checked;if(e.checked&&Notification.permission!=='granted'){let r='denied';try{r=await Notification.requestPermission()}catch{}if(r!=='granted'){opt.tell=e.checked=false;oops('Your browser blocks notifications for this page. You can allow them in its settings.')}}keep()};
+/* while the page is in the background nothing is played back, so the stored board tells whose turn it is */
+function heard(s){if(!document.hidden||s.by===net.seat)return;try{const g=JSON.parse(s.d);if(g.S.turn===net.seat||g.S.over)myTurn(names[s.by])}catch{}}
 /* fetches the whole match and carries on from there */
 async function netJoin(){const me=net;try{await flush();if(net!==me)return;const g=await(await fetch(dbu(me.id))).json();if(net!==me)return;
     if(!g?.live?.state){leaveNet();NT=null;keepNT();say('That match no longer exists.');return}
@@ -1880,7 +1928,7 @@ function netEnter(){ /* the match on this device waits, untouched, in its last s
   net={id:NT.id,seat:NT.seat,n:0,q:[],here:[false,false],there:true,seen:0,heard:performance.now(),line:'',pw:!!opt.powder,home:{past:past.splice(0),names:[...names],cpu:opt.cpu}};
   opt.cpu=0;NT.on=true;keepNT();ending=cpu=aim=drag=rec=note=null;wantRep=false;nice=null;$('bRep').hidden=true;hallQuiet();prepStop();
   for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,tilt:0,ta:0,tw:null,f:null});phase='far'}
-function leaveNet(){const h=net.home;net.es?.close();net.ez?.close();patch(net.id,{['live/seen/'+'ab'[net.seat]]:0}).catch(()=>{});net=null;if(NT){NT.on=false;keepNT()}
+function leaveNet(){heyOpen(false);tabMark('');const h=net.home;net.es?.close();net.ez?.close();patch(net.id,{['live/seen/'+'ab'[net.seat]]:0}).catch(()=>{});net=null;if(NT){NT.on=false;keepNT()}
   ending=cpu=aim=drag=rec=null;wantRep=false;nice=null;$('bRep').hidden=true;$('again').classList.remove('on');hallQuiet();names.splice(0,2,...h.names);opt.cpu=h.cpu;
   for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,tilt:0,ta:0,tw:null,f:null});if(last)restore(last);past.push(...h.past);az=azTo;resize();hud()}
 /* ---- the page in the menu ---- */
@@ -1938,7 +1986,7 @@ function start(d){opt.mix=2;
   resize();
   if(g?.v===1&&g.S&&g.p?.length===19){
     names.splice(0,2,...g.names);Object.assign(opt,g.opt);if(g.opt?.mix!==2&&opt.fx!=null)opt.fx=Math.min(1.5,Math.round(opt.fx/.7*20)/20);opt.mix=2; /* saves from before 1.21 had game sounds mixed louder: 70% then is 100% now */
-    levels();dusted();view=eye.own=g.view||0;restore(g);
+    levels();if(opt.mood&&opt.mood!==mood)setMood(opt.mood);dusted();view=eye.own=g.view||0;restore(g);
     az=azTo;resize();
   }else{newMatch();fresh=true;say(HINT());splash.gone.then(()=>{if(!$('menu').open&&!net)$('bMenu').click()})}
   netStart();
