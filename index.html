@@ -134,7 +134,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.27</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.28</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready */
 {const el=document.getElementById('splash'),im=el.querySelector('img'),HOLD=3500,t0=performance.now();let shown=0,skip=false,done,tick=0;
@@ -471,7 +471,10 @@ const wl=new T.DirectionalLight(WINC,WINI*Math.PI*.6);wl.position.copy(WIN).mult
 const refl=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
 const seed={value:0};
 const mirM={value:new T.Matrix4()};
-const TAIL='\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
+/* Some graphics chips produce an invalid number at a stray pixel. The lens would spread it into a black patch, so it is caught bit by bit, which no compiler shortcut can skip. */
+const SAFE='\n{uvec4 nb=floatBitsToUint(gl_FragColor)&0x7f800000u;if(any(equal(nb,uvec4(0x7f800000u))))gl_FragColor=vec4(0.,0.,0.,1.);gl_FragColor.rgb=min(gl_FragColor.rgb,vec3(1000.));}\n';
+T.ShaderChunk.opaque_fragment+=SAFE;
+const TAIL=SAFE+'\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 const WV='varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}';
 const board=new T.Mesh(new T.PlaneGeometry(74,74),new T.ShaderMaterial({uniforms:{...U,ply:{value:plyT},rf:{value:refl.texture},mm:mirM,seed,powder,worn,powderK},vertexShader:WV,fragmentShader:`
 varying vec3 w;uniform sampler2D ply,rf;uniform mat4 mm;uniform float seed;${NOISE}${SHADE}${POWDER}
@@ -1268,17 +1271,18 @@ const full=bufs(devicePixelRatio>1.7?2:4),fast=bufs(4);
 const SW=6;/* fast pieces drawn with motion blur */
 const lens=new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,uniforms:{c:{value:null},d:{value:null},taps:{value:28},dz:{value:.115},sw:{value:Array.from({length:SW},()=>new T.Vector4())},sr:{value:new Float32Array(SW)},sc:{value:new Float32Array(SW)},sn:{value:0},sz:{value:new T.Vector2()},px:{value:new T.Vector2()},nf:{value:new T.Vector2(20,900)},fo:{value:200},ap:{value:0},k:{value:1},seed},vertexShader:FULL,fragmentShader:`
 varying vec2 u;uniform sampler2D c,d;uniform vec2 px,nf;uniform float fo,ap,k,seed,dz;uniform int taps,sn;uniform vec4 sw[${SW}];uniform float sr[${SW}],sc[${SW}];uniform vec2 sz;${NOISE}
+vec3 ok(vec3 v){uvec3 b=floatBitsToUint(v)&0x7f800000u;return any(equal(b,uvec3(0x7f800000u)))?vec3(0.):v;}
 float coc(vec2 q){float z=texture2D(d,q).r*2.-1.;z=2.*nf.x*nf.y/(nf.y+nf.x-z*(nf.y-nf.x));return max(0.,abs(z-fo)/z-dz)*ap;}
-void main(){float r0=coc(u);vec3 s=min(textureLod(c,u,0.).rgb,vec3(8.));float w=1.,R=ap*.36;
+void main(){float r0=coc(u);vec3 s=min(ok(textureLod(c,u,0.).rgb),vec3(8.));float w=1.,R=ap*.36;
  if(ap>0.){float a0=h1(gl_FragCoord.xy)*(dz<.1?1.2:6.283)+seed*2.39996;
   for(int i=0;i<28;i++){if(i>=taps)break;float fi=float(i),r=sqrt((fi+.5)/float(taps))*R,a=fi*2.39996+a0;vec2 q=u+vec2(cos(a),sin(a))*r*px;float m=min(coc(q),max(r0,0.)+R*.15);float kk=smoothstep(r-.6,r+.6,m);
-   s+=min(textureLod(c,q,dz<.1?clamp(log2(max(R,1.)/3.6),0.,3.)*smoothstep(0.,R*.6,m):0.).rgb,vec3(8.))*kk;w+=kk;}}
+   s+=min(ok(textureLod(c,q,dz<.1?clamp(log2(max(R,1.)/3.6),0.,3.)*smoothstep(0.,R*.6,m):0.).rgb),vec3(8.))*kk;w+=kk;}}
  s/=w;
  /* open shutter: smear each fast piece along the path it covered during this frame, seen through the same lens: sc is the blur its own distance gives it */
  vec2 P=vec2(u.x,1.-u.y)*sz;for(int i=0;i<${SW};i++){if(i>=sn)break;vec2 a=sw[i].xy,v=sw[i].zw-a;float t=clamp(dot(P-a,v)/dot(v,v),0.,1.),e=length(P-a-v*t);float cr=sc[i],cs=cr*px.y*sz.y,m=1.-smoothstep(sr[i]*1.02+cs*.6,sr[i]*1.3+cs*1.5,e);if(m<=0.)continue;
-  vec3 b=vec3(0.);float j=h1(gl_FragCoord.xy+seed);vec2 q=vec2(v.x,-v.y)/sz;for(int n=0;n<32;n++){float f=float(n),a=f*2.39996+j*.5;b+=min(textureLod(c,u+q*(fract(f*.61803+j*.06)-.5)+vec2(cos(a),sin(a))*sqrt((f+.5)/32.)*cr*px,clamp(log2(max(cr,1.)/2.2),0.,3.)).rgb,vec3(8.));}s=mix(s,b/32.,m);}
- vec3 g=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*.785+seed;vec2 o=vec2(cos(a),sin(a))*px;g+=textureLod(c,u+o*20.,4.).rgb*.6+textureLod(c,u+o*70.,6.).rgb*.4;}
- s=mix(s,g/8.,.032);gl_FragColor=vec4(s,k);}`});
+  vec3 b=vec3(0.);float j=h1(gl_FragCoord.xy+seed);vec2 q=vec2(v.x,-v.y)/sz;for(int n=0;n<32;n++){float f=float(n),a=f*2.39996+j*.5;b+=min(ok(textureLod(c,u+q*(fract(f*.61803+j*.06)-.5)+vec2(cos(a),sin(a))*sqrt((f+.5)/32.)*cr*px,clamp(log2(max(cr,1.)/2.2),0.,3.)).rgb),vec3(8.));}s=mix(s,b/32.,m);}
+ vec3 g=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*.785+seed;vec2 o=vec2(cos(a),sin(a))*px;g+=min(ok(textureLod(c,u+o*20.,4.).rgb),vec3(60.))*.6+min(ok(textureLod(c,u+o*70.,6.).rgb),vec3(60.))*.4;}
+ s=ok(mix(s,g/8.,.032));gl_FragColor=vec4(s,k);}`});
 const film=new T.ShaderMaterial({depthTest:false,uniforms:{c:{value:null}},vertexShader:FULL,fragmentShader:`varying vec2 u;uniform sampler2D c;${NOISE}
 void main(){vec2 e=(u-.5);vec2 o=e*dot(e,e)*.0022;vec3 s=vec3(texture2D(c,u-o).r,texture2D(c,u).g,texture2D(c,u+o).b);s*=1.-.42*dot(e,e);
  gl_FragColor=vec4(s,1.);${TAIL} float l=dot(gl_FragColor.rgb,vec3(.3,.6,.1));gl_FragColor.rgb+=(h1(gl_FragCoord.xy)+h1(gl_FragCoord.xy+91.)-1.)*mix(.030,.012,l);}`});
@@ -1309,9 +1313,12 @@ function fit(){
   const[,a,c]=ext(hi);o=(1-(a+c)/2)/2-(y0+y1)/2;cam.setViewOffset(W,H,0,o*H,W,H);fitS={d:hi,o:o*H};setProps();
 }
 /* A Home Screen app under a see-through status bar can be told a height that is too short by exactly that bar, which leaves an empty strip below. */
-const strip=document.createElement('i');strip.style.cssText='position:fixed;visibility:hidden;pointer-events:none;width:0;height:env(safe-area-inset-top)';document.body.append(strip);
-function tallest(h,bar,full,scr){const t=h+bar;return bar>0&&full&&(Math.abs(outerHeight-t)<=1||scr.some(v=>Math.abs(v-t)<=1))?t:h}
-function resize(){W=innerWidth;H=tallest(innerHeight,strip.offsetHeight,navigator.standalone===true,[screen.width,screen.height]);{const px=H>innerHeight?H+'px':'';for(const e of[document.documentElement,document.body,gl,$('over'),$('vig')])e.style.height=px}const pr=Math.min(devicePixelRatio||1,small?2:3,Math.max(1,Math.sqrt((small?4e6:6.2e6)/(W*H))));R.setPixelRatio(pr);R.setSize(W,H,false);fullW=Math.max(8,W*pr|0);fullH=Math.max(8,H*pr|0);
+const alone=navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches,strip=document.createElement('i');strip.style.cssText='position:fixed;visibility:hidden;pointer-events:none;width:0;height:env(safe-area-inset-top)';document.body.append(strip);
+function tallest(w,h,out,scr){for(const[a,b]of[scr,[scr[1],scr[0]]])if(Math.abs(w-a)<=1&&b>h&&b-h<=60)return b;return out>h&&out-h<=60?out:h}
+function resize(){
+  const all=[document.documentElement,document.body,gl,$('over'),$('vig')];for(const e of all)e.style.height='';
+  const page=document.documentElement.clientHeight;W=innerWidth;H=Math.max(innerHeight,page);if(alone&&strip.offsetHeight>0)H=tallest(W,H,outerHeight,[screen.width,screen.height]);
+  if(H>page)for(const e of all)e.style.height=H+'px';const pr=Math.min(devicePixelRatio||1,small?2:3,Math.max(1,Math.sqrt((small?4e6:6.2e6)/(W*H))));R.setPixelRatio(pr);R.setSize(W,H,false);fullW=Math.max(8,W*pr|0);fullH=Math.max(8,H*pr|0);
   const k=Math.min(1,1100/fullW);refl.setSize(Math.max(8,fullW*k|0),Math.max(8,fullH*k|0));sizeSet(full,1);sizeSet(fast,fastK());lens.uniforms.sz.value.set(W,H);
   $('over').width=fullW;$('over').height=fullH;ctx.setTransform(pr,0,0,pr,0,0);fit();dirty=true}
 const ctx=$('over').getContext('2d');
@@ -1369,7 +1376,7 @@ addEventListener('keydown',e=>{
   dirty=true});
 $('bView').onclick=()=>{if(turnedBy()){home={a:orb.a,e:orb.e,z:orb.z,t:0};return}view=(view+1)%4;resize();hud();dirty=true;keep()};
 /* In full screen the controls slip away; a tap along the top edge brings them back */
-let ctlT=0;const alone=navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
+let ctlT=0;
 function controls(on,ms=6000){clearTimeout(ctlT);document.body.classList.toggle('ctl',on);if(on)ctlT=setTimeout(()=>document.querySelector('dialog[open]')||document.querySelector('nav :focus-visible,#place :focus-visible')?controls(true):controls(false),ms)}
 function fsMode(){document.body.classList.toggle('fs',!!(alone||calmFs||fsOn()));controls(true,4500)}
 /* iPad browsers drop their full screen mode on any downward swipe, which this game is full of, so there the game never uses it: the page clears its own controls instead, and the Home Screen icon gives the true full screen */
