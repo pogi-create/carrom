@@ -90,7 +90,7 @@ input[type=text]{width:100%;height:44px;font:500 16px Montserrat,system-ui,sans-
 .ck input:checked{border-color:#ead296;background-color:var(--gold);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.6 7.4l3 3 5.8-6.6' fill='none' stroke='%232a120c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 #menu{width:min(720px,calc(100% - 32px))}.opts{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;margin-top:8px}
 #menu details{border-top:1px solid rgba(247,234,210,.18)}#menu .opts+details{margin-top:8px}#menu summary{min-height:44px;padding:11px 0;font-size:15px;font-weight:600;cursor:pointer}#menu details ul{padding-bottom:12px}
-#menu .acts{align-items:center}#ver{margin-left:auto;font-size:12px;font-weight:500;color:var(--dim);white-space:nowrap}@media(max-width:440px){#ver{white-space:normal;width:min-content;text-align:right}}
+#cred{margin:10px 0 0;font-size:12px;color:var(--dim)}#menu .acts{align-items:center}#ver{margin-left:auto;font-size:12px;font-weight:500;color:var(--dim);white-space:nowrap}@media(max-width:440px){#ver{white-space:normal;width:min-content;text-align:right}}
 #menu summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding-right:4px}#menu summary::-webkit-details-marker{display:none}
 #menu summary::after{content:"";width:7px;height:7px;border:solid var(--gold);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .25s}#menu [open]>summary::after{transform:translateY(2px) rotate(225deg)}
 @media(max-width:620px){.opts{grid-template-columns:1fr}#menu fieldset{grid-template-columns:1fr 1fr}}
@@ -132,7 +132,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.17</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.18</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready */
 {const el=document.getElementById('splash'),im=el.querySelector('img'),HOLD=3500,t0=performance.now();let shown=0,skip=false,done,tick=0;
@@ -187,6 +187,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl
   <li>The queen must be covered before either colour's last coin can go down.</li>
   <li>Clear your colour to win the board: one point per coin your opponent has left, plus 3 if you covered the queen and had fewer than 22 points. First to 25 wins.</li></ul>
   </details>
+  <p id="cred">Hall murmur made with elevenlabs.io</p>
   <div class="acts"><button class="go" id="bClose">Play</button><button id="bNew">Start a new match</button><small id="ver"></small></div>
 </dialog>
 <dialog id="app"><h1 tabindex="-1" autofocus>Full screen on iPad</h1>
@@ -1134,7 +1135,7 @@ function react(done){if(train)return;
   if(done)hall.run=!foul&&sunk.includes(m)?hall.run+1:0;
   if(l<0?hall.at>=0&&(l===-2||!hall.at):l>hall.at){hall.at=l;ovate(l)}}
 /* one file: the murmur loops, the rest are single takes, all levelled alike */
-const HALLS={"beds":[[0.5,83],[84.5,67],[152.5,53]],"1":[[0.22,4.0],[4.34,4.6],[9.06,4.2]],"2":[[13.38,4.6],[18.1,3.0],[21.22,4.4]],"3":[[25.74,8.5],[34.36,9.0],[43.48,11.0],[54.6,11.0]],"4":[[65.72,14.0],[79.84,12.0]],"5":[[91.96,16.3]],"ooh":[[108.38,3.6],[112.1,1.9],[114.12,2.1]],"oh":[[116.34,4.2],[120.66,4.2],[124.98,4.0]],"shake":[[129.1,1.72],[130.94,1.45]],"sweep":[[132.51,1.3],[133.93,1.35],[135.4,1.4],[136.92,1.35],[138.39,1.5],[140.01,1.4]]},HV={1:.27,2:.36,3:.6,4:.74,5:1.25,'-1':.42,'-2':.55};
+const HALLS={"beds":[[0.5,108],[109.5,101],[211.5,94]],"1":[[0.22,4.0],[4.34,4.6],[9.06,4.2]],"2":[[13.38,4.6],[18.1,3.0],[21.22,4.4]],"3":[[25.74,8.5],[34.36,9.0],[43.48,11.0],[54.6,11.0]],"4":[[65.72,14.0],[79.84,12.0]],"5":[[91.96,16.3]],"ooh":[[108.38,3.6],[112.1,1.9],[114.12,2.1]],"oh":[[116.34,4.2],[120.66,4.2],[124.98,4.0]],"shake":[[129.1,1.72],[130.94,1.45]],"sweep":[[132.51,1.3],[133.93,1.35],[135.4,1.4],[136.92,1.35],[138.39,1.5],[140.01,1.4]]},HV={1:.27,2:.36,3:.6,4:.74,5:1.25,'-1':.42,'-2':.55};
 let beds=[],hallBuf,hallOut,hallIn,bedG,bedF,cheers=[],lastTake={};
 /* how loud each side of the sound is, set in the menu; 1 is the balance the game was mixed at */
 const FX=()=>opt.fx??1,AUD=()=>opt.aud??(opt.crowd===false?0:1);
@@ -1145,9 +1146,9 @@ function hallOpen(){ /* called once, when the sound starts */
   const sr=ac.sampleRate,ir=ac.createBuffer(2,sr*1.3|0,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let a=0,b=0;for(let i=sr*.012|0;i<d.length;i++){const t=i/sr,k=.5*Math.exp(-t*1.7)+.05;a+=((Math.random()*2-1)-a)*k;b+=(a-b)*.012;d[i]=(a-b)/Math.sqrt(k)*Math.exp(-t*6.4)*Math.min(1,(t-.012)*60)}}
   const cv=ac.createConvolver(),dry=ac.createGain(),rv=ac.createGain();cv.buffer=ir;dry.gain.value=.9;rv.gain.value=HALLWET;hallIn=ac.createGain();hallIn.connect(dry).connect(hallOut);hallIn.connect(cv).connect(rv).connect(hallOut);
   bedF=ac.createBiquadFilter();bedF.type='lowpass';bedF.frequency.value=3200;bedG=ac.createGain();bedG.gain.value=0;bedF.connect(bedG).connect(hallIn);
-  /* the murmur is three audiences of different lengths, each drifting on its own, so the mixture does not come round again; kept at half the sampling rate to save memory */
-  fetch('assets/hall-16.mp3').then(q=>q.arrayBuffer()).then(b=>new Promise((ok,no)=>{let o=ac;try{o=new OfflineAudioContext(2,1,24000)}catch{}o.decodeAudioData(b,ok,no)})).then(b=>{
-    beds=HALLS.beds.map(([a,n])=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=a+n;g.gain.value=.6;s.connect(g).connect(bedF);s.start(0,a+Math.random()*n);return g})}).catch(()=>{});
+  /* the murmur is three audiences of different lengths, each drifting on its own, so the mixture does not come round again; kept at a lower sampling rate to save memory */
+  fetch('assets/hall-18.mp3').then(q=>q.arrayBuffer()).then(b=>new Promise((ok,no)=>{let o=ac;try{o=new OfflineAudioContext(2,1,16000)}catch{}o.decodeAudioData(b,ok,no)})).then(b=>{
+    beds=HALLS.beds.map(([a,n])=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=a+n;g.gain.value=.5;s.connect(g).connect(bedF);s.start(0,a+Math.random()*n);return g})}).catch(()=>{});
   fetch('assets/crowd-16.mp3').then(q=>q.arrayBuffer()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(b=>{hallBuf=b;}).catch(()=>{})}
 /* called every frame: the murmur sinks over about five seconds while a shot is lined up or running, and takes about twelve to come back; it swells after a good one */
 let excite=0,bedA=0,bedB=0;const HALLWET=.42;
@@ -1156,7 +1157,7 @@ function hallTick(dt){
   hallOut.gain.setTargetAtTime(crowded()?AUD():0,t,.12);
   /* smoothed twice, so every change starts as softly as it ends */
   const want=hush*(1+excite),k=1-Math.exp(-dt/(want<bedB?1.3:3));bedA+=(want-bedA)*k;bedB+=(bedA-bedB)*k;
-  bedG.gain.setTargetAtTime(.2*bedB,t,.06);beds.forEach((g,i)=>g.gain.setTargetAtTime(.6+.22*Math.sin(t/[17,23,31][i]+i*2.1),t,.5));bedF.frequency.setTargetAtTime(700+2500*Math.min(1,bedB),t,.06)}
+  bedG.gain.setTargetAtTime(.2*bedB,t,.06);beds.forEach((g,i)=>g.gain.setTargetAtTime([.62,.58,.5][i]+.2*Math.sin(t/[17,23,31][i]+i*2.1),t,.5));bedF.frequency.setTargetAtTime(700+2500*Math.min(1,bedB),t,.06)}
 function hallQuiet(d=.8){if(AC)for(const c of cheers){c.g.gain.cancelScheduledValues(AC.currentTime);c.g.gain.setTargetAtTime(0,AC.currentTime,d)}cheers=[]}
 function take(k,vol,when=0){
   const set=HALLS[k];let i=Math.random()*set.length|0;if(i===lastTake[k]&&set.length>1)i=(i+1)%set.length;lastTake[k]=i;
