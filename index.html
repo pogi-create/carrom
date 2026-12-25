@@ -145,7 +145,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.41</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.42</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -170,6 +170,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
    if(!splash.on&&!window.resting?.())return;sessionStorage.setItem('carromUp',v);location.reload()}catch{}};
  look();document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>60000)look()})}
 </script>
+<script>window.CARROM_DB="https://carrom-3b201-default-rtdb.asia-southeast1.firebasedatabase.app"</script>
 <canvas id="gl" tabindex="0" aria-label="Carrom board. Left and right arrows move the striker, A and D aim, up and down set power, space shoots."></canvas>
 <canvas id="over"></canvas><div id="vig"></div>
 <button id="undo">Undo shot</button><button id="again">Replay</button><div id="veil"></div><p id="rtag">Slow motion. Tap to skip.</p>
