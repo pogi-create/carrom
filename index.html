@@ -132,7 +132,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.23</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.24</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready */
 {const el=document.getElementById('splash'),im=el.querySelector('img'),HOLD=3500,t0=performance.now();let shown=0,skip=false,done,tick=0;
@@ -376,10 +376,46 @@ function drawPowder(){
    d*=.80+.30*fbm(p*4.);
    gl_FragColor=vec4(vec3(clamp(d,0.,1.)),1.);}`,{A:{value:A},C:{value:C},F:{value:F},E:{value:E},sd:{value:rr(0,60)}});
 }
-function dusted(){powderK.value=opt.powder?1:0;if(brushG)brushG.visible=!!opt.powder;MU=opt.powder?.045:.060;if(opt.powder&&dustDone!==dustSeed){drawPowder();dustDone=dustSeed}dirty=true}
+function dusted(){powderK.value=opt.powder?1:0;if(brushG)brushG.visible=!!opt.powder;MU=opt.powder?.045:.060;if(opt.powder&&dustDone!==dustSeed){drawPowder();dustDone=dustSeed}wearAll();dirty=true}
+/* ---- Trails: a piece that slides through the powder wipes a streaked lane and leaves a thin ridge on both sides. Every shot is kept as a list of straight runs, so a shot can be taken back, shown again and saved. */
+const worn={value:new T.DataTexture(new Uint8Array(4),1,1)};worn.value.needsUpdate=true;let trails=[],wornRT=null,wornQ=null;
+const WQ=256;
+function wear(list,fresh){
+  if(!wornRT){if(!list.length)return;const N=small?1024:2048;wornRT=new T.WebGLRenderTarget(N,N,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:aniso,depthBuffer:false});worn.value=wornRT.texture;fresh=true;
+    const g=new T.BufferGeometry(),ix=[];for(let i=0;i<WQ;i++)ix.push(i*4,i*4+1,i*4+2,i*4+2,i*4+1,i*4+3);g.setIndex(ix);g.setAttribute('position',new T.BufferAttribute(new Float32Array(WQ*12),3));g.setAttribute('sg',new T.BufferAttribute(new Float32Array(WQ*16),4));
+    const m=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,transparent:true,side:T.DoubleSide,blending:T.CustomBlending,blendEquation:T.MaxEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,
+      vertexShader:`attribute vec4 sg;varying vec3 q;varying vec4 s;void main(){q=position;s=sg;gl_Position=vec4(vec2(position.x,-position.y)/${PW/2}.,0.,1.);}`,
+      fragmentShader:`varying vec3 q;varying vec4 s;${NOISE}
+      void main(){vec2 p=q.xy,e=s.zw-s.xy;float L=max(length(e),1e-4);vec2 d=e/L,o=vec2(-d.y,d.x);float t=dot(p-s.xy,d),l=dot(p-s.xy,o),D=length(p-s.xy-d*clamp(t,0.,L)),r=q.z,w=dot(p,o),a=dot(p,d);
+       float in1=1.-smoothstep(r-.16,r+.02,D+.10*(vn(p*2.3)-.5));float k=vn(vec2(w*5.5,a*.10))*.6+vn(vec2(w*15.,a*.22+9.))*.4;
+       float lane=in1*(.34+.56*smoothstep(.28,.62,k));
+       float R=(abs(l)-r-.03)/.10;float ridge=exp(-R*R)*step(-.05,t)*step(t,L+.05)*(.35+.65*vn(vec2(a*.9,sign(l)*3.+w*.2)));
+       gl_FragColor=vec4(lane,ridge,0.,1.);}`});
+    wornQ=new T.Mesh(g,m);wornQ.frustumCulled=false;const c=new T.Scene();c.add(wornQ);wornQ.userData.sc=c}
+  const g=wornQ.geometry,P=g.attributes.position,Q=g.attributes.sg,ac=R.autoClear,cc=R.getClearColor(new T.Color()),ca=R.getClearAlpha();
+  R.autoClear=false;R.setRenderTarget(wornRT);if(fresh){R.setClearColor(0,1);R.clear();R.setClearColor(cc,ca)}
+  for(let i=0;i<list.length;){let n=0;
+    for(;n<WQ&&i<list.length;n++,i+=5){const x0=list[i],z0=list[i+1],x1=list[i+2],z1=list[i+3],r=list[i+4],b=r+.35,l=Math.hypot(x1-x0,z1-z0)||1,dx=(x1-x0)/l*b,dz=(z1-z0)/l*b;
+      [[x0-dx-dz,z0-dz+dx],[x0-dx+dz,z0-dz-dx],[x1+dx-dz,z1+dz+dx],[x1+dx+dz,z1+dz-dx]].forEach(([x,z],k)=>{P.setXYZ(n*4+k,x,z,r);Q.setXYZW(n*4+k,x0,z0,x1,z1)})}
+    P.needsUpdate=Q.needsUpdate=true;g.setDrawRange(0,n*6);R.render(wornQ.userData.sc,cam)}
+  R.setRenderTarget(null);R.autoClear=ac;dirty=true}
+const wearAll=(n=trails.length)=>{if(opt.powder)wear(trails.slice(0,n).flat(),true)};
+/* turns recorded frames i0 to i1 into straight runs; `st` carries each piece's present run from one call to the next */
+function runs(f,i0,i1,st){
+  const out=[],put=(q,r)=>{if(Math.hypot(q.x-q.X,q.z-q.Z)>.03)out.push(+q.X.toFixed(2),+q.Z.toFixed(2),+q.x.toFixed(2),+q.z.toFixed(2),r)};
+  for(let n=0;n<20;n++){const r=pcs[n].r;let q=st[n];
+    for(let i=i0;i<=i1;i++){const a=f[i],x=a[n*6],z=a[n*6+1],y=a[n*6+2];
+      if(y<0||y>.02){if(q)put(q,r);q=null;continue}
+      if(!q){q={X:x,Z:z,x,z};continue}
+      const ex=q.x-q.X,ez=q.z-q.Z,l=Math.hypot(ex,ez);if(l>.05){const c=((x-q.X)*ez-(z-q.Z)*ex)/l,b=(x-q.x)*ex+(z-q.z)*ez;if(Math.abs(c)>.04||b<0){put(q,r);q.X=q.x;q.Z=q.z}}
+      q.x=x;q.z=z}
+    if(q){put(q,r);q.X=q.x;q.Z=q.z}st[n]=q}
+  return out}
+let liveW=null;
+function wearLive(f,i){if(!opt.powder)return;if(!liveW||liveW.f!==f)liveW={f,i:0,st:[]};if(i<=liveW.i)return;const l=runs(f,liveW.i,i,liveW.st);liveW.i=i;if(l.length)wear(l)}
 /* fine grains break the smears up close; pd is thickness, 0 to 1 */
-const POWDER=`uniform sampler2D powder;uniform float powderK;
-float dust(vec2 p){if(powderK<.5)return 0.;float d=texture2D(powder,vec2(p.x,-p.y)/${PW}.+.5).r;float fine=vn(p*19.)*.5+vn(p*43.+7.)*.5;
+const POWDER=`uniform sampler2D powder,worn;uniform float powderK;
+float dust(vec2 p){if(powderK<.5)return 0.;vec2 pu=vec2(p.x,-p.y)/${PW}.+.5;float d=texture2D(powder,pu).r;vec2 wo=texture2D(worn,pu).rg;d=d*(1.-.86*wo.r)+wo.g*(.06+.95*d);float fine=vn(p*19.)*.5+vn(p*43.+7.)*.5;
  return clamp(d*(.72+.56*fine)+step(.965,vn(p*15.+90.))*smoothstep(.02,.3,d)*.25,0.,1.);}
 `;
 
@@ -432,7 +468,7 @@ const seed={value:0};
 const mirM={value:new T.Matrix4()};
 const TAIL='\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 const WV='varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}';
-const board=new T.Mesh(new T.PlaneGeometry(74,74),new T.ShaderMaterial({uniforms:{...U,ply:{value:plyT},rf:{value:refl.texture},mm:mirM,seed,powder,powderK},vertexShader:WV,fragmentShader:`
+const board=new T.Mesh(new T.PlaneGeometry(74,74),new T.ShaderMaterial({uniforms:{...U,ply:{value:plyT},rf:{value:refl.texture},mm:mirM,seed,powder,worn,powderK},vertexShader:WV,fragmentShader:`
 varying vec3 w;uniform sampler2D ply,rf;uniform mat4 mm;uniform float seed;${NOISE}${SHADE}${POWDER}
 float wall(float d,float s){if(s<=0.)return 1.;float t=d/s;float y=t*win.y;float pn=.12+t*.12;return smoothstep(${FH.toFixed(1)}-pn-.25,${FH.toFixed(1)}+pn-.25,y);}
 void main(){vec2 p=w.xz;float pd=length(abs(p)-${PC.toFixed(2)})-${RP.toFixed(2)};if(pd<0.)discard;
@@ -481,7 +517,7 @@ for(const sx of[-1,1])for(const sz of[-1,1]){
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(Nn,3));g.setAttribute('uv',new T.Float32BufferAttribute(V,2));g.setIndex(I);
   const m=new T.MeshPhysicalMaterial({roughness:.42,clearcoat:.75,clearcoatRoughness:.19});
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{wood:{value:roseT},wn:{value:roseN},rg:{value:photo('rough.jpg')},powder,powderK});
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{wood:{value:roseT},wn:{value:roseN},rg:{value:photo('rough.jpg')},powder,worn,powderK});
     s.vertexShader='varying vec3 wP;varying vec2 wU;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwP=position;wU=uv;');
     s.fragmentShader='varying vec3 wP;varying vec2 wU;uniform sampler2D wood,wn,rg;\n'+NOISE+SHADE+POWDER+s.fragmentShader
      .replace('#include <map_fragment>','vec3 wd=texture2D(wood,wU).rgb;float ro=texture2D(rg,wU).g,hz=fbm(wP.xz*.35+9.);ro=clamp(.5+(ro-.5)*.5+(hz-.5)*.18,0.,1.);float seam=smoothstep(.015,.07,abs(abs(wP.x)-abs(wP.z)));diffuseColor.rgb=wd*wd*(.82+.36*fbm(wP.xz*.09))*mix(.25,1.,seam);float pw=wP.y>.05?dust(wP.xz)*smoothstep(.2,1.7,wP.y):0.;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.77,.75),pw*.8);ro=mix(ro,1.,min(1.,pw*2.2));')
@@ -711,7 +747,7 @@ function rack(){
   const by=[pcs.slice(0,9),pcs.slice(9,18),[pcs[18]]],k=[0,0,0];
   for(const[x,z,c]of spots)Object.assign(by[c][k[c]++],{x,z,y:0,vx:0,vz:0,w:0,st:'on',tilt:0,tw:null});
 }
-function newBoard(breaker){wantRep=false;past.length=0;dustSeed=Math.random()*1e9|0;dusted();S.turn=breaker;S.brk=breaker;S.col=breaker?[1,0]:[0,1];S.left=[9,9];S.queen='board';S.due=[0,0];rack();powderUp();begin(nm(breaker)+' to break with white.')}
+function newBoard(breaker){wantRep=false;past.length=0;trails=[];dustSeed=Math.random()*1e9|0;dusted();S.turn=breaker;S.brk=breaker;S.col=breaker?[1,0]:[0,1];S.left=[9,9];S.queen='board';S.due=[0,0];rack();powderUp();begin(nm(breaker)+' to break with white.')}
 function newMatch(){S={turn:0,brk:0,col:[0,1],left:[9,9],queen:'board',due:[0,0],score:[0,0]};newBoard(0)}
 
 const free=(x,z,r,me)=>pcs.every(p=>p===me||p.st!=='on'||p===striker&&me!==striker||Math.hypot(p.tw?p.tw.x-x:p.x-x,p.tw?p.tw.z-z:p.z-z)>=p.r+r+.01);
@@ -788,6 +824,33 @@ $('over2').onclose=()=>{S.over=false;if(Math.max(...S.score)>=25)newMatch();else
 /* ---------- Physics ---------- */
 /*PHYS-START*/
 let DT=1/1200,MU=.060;const G=981,MAXV=500,CUSHION=.74,SINK=.15,NET=-6.1;
+/* Wooden cushions give back less of a hard blow than of a soft one; CUSHION is the middle of the range. */
+const bounce=u=>.80-.13*Math.min(1,u/MAXV);
+/* A finger never flicks through the exact middle, so the striker leaves with a little spin, always the same for the same shot. */
+const spinOf=(dx,dz,v)=>.07*v/RS*(1-.5*Math.sign(dz)*dx);
+function launch(dx,dz,v){for(const p of pcs){p.vy=p.tv=p.ut=0;p.up=null}striker.vx=dx*v;striker.vz=dz*v;striker.w=spinOf(dx,dz,v)}
+/* ---- Hops: a very hard blow, if it lands a little low, throws a piece off the wood. It may then come down on a neighbour, slide off and tip back onto the board ---- */
+const HOP=240,tall=p=>p.c===3?HS:HC,above=(p,o)=>p.up===o||p.y-o.y>=.4*tall(o);
+function toss2(p,vy,dx,dz){if(p.y>.02||p.up||vy<8)return;vy=Math.min(vy,46);p.vy=vy;p.tv=3+vy*.12;p.ta=Math.atan2(dz,dx)}
+function low(x,z,nx,nz){return Math.max(0,Math.sin(7*Math.atan2(nz,nx)+.9*(x+z))-.4)/.6} /* how low the blow lands depends on where and how the two meet, so a shot can be repeated exactly */
+function land(p){const v=-p.vy;p.vy=v>28?v*.26:0;if(v>12)snd('click',Math.min(.5,v/110),p.x)}
+function fly(p){
+  let o=null,S=0,D=0;p.vy-=G*DT;p.y+=p.vy*DT;
+  for(const q of pcs)if(q!==p&&q.st==='on'&&q.up!==p){const d=Math.hypot(p.x-q.x,p.z-q.z);if(d>=p.r+q.r-.001||!above(p,q))continue;
+    const h=tall(q),s=q.y+(d<=q.r?h:p.r*Math.sin(Math.atan(h/(d-q.r+p.r))));if(s>S){S=s;D=d;o=q}}
+  if(p.up!==o)p.ut=0;p.up=o;
+  if(o){
+    const nx=D>.01?(p.x-o.x)/D:1,nz=D>.01?(p.z-o.z)/D:0,k=o.m/(p.m+o.m);
+    if(p.y<S+.01){if(p.vy<0)land(p);p.y=Math.min(S,p.y+90*DT);p.ut+=DT;
+      /* wood rubs on wood, and nothing balances for long on a domed, polished face */
+      const rx=p.vx-o.vx,rz=p.vz-o.vz,l=Math.hypot(rx,rz)||1,f=Math.min(l,.15*G*DT)/l,g=300*DT;
+      p.vx+=(nx*g-rx*f)*k;p.vz+=(nz*g-rz*f)*k;o.vx-=(nx*g-rx*f)*(1-k);o.vz-=(nz*g-rz*f)*(1-k);
+      if(p.ut>.7){const e=25*DT;p.x+=nx*e*k;p.z+=nz*e*k;o.x-=nx*e*(1-k);o.z-=nz*e*(1-k)}}
+    const to=D<=o.r?0:Math.atan(tall(o)/(D-o.r+p.r)),a=Math.atan2(-nz,-nx),t=a-p.ta;
+    p.tilt+=Math.max(-18*DT,Math.min(18*DT,to-p.tilt));p.ta=p.tilt<.03?a:p.ta+Math.atan2(Math.sin(t),Math.cos(t))*Math.min(1,25*DT)}
+  else if(p.y<=0){land(p);p.y=0}
+  else p.tilt+=p.tv*DT;
+  p.tilt=Math.max(0,Math.min(p.tilt,Math.asin(Math.min(1,p.y/p.r))));if(!p.y&&!p.vy)p.tilt=p.tv=0}
 /* A disc at a round hole stays up while the lip still carries it on both sides, even with its centre over the edge. It tips once its centre comes within this distance of the hole's middle; the lip is worn by about a millimetre. */
 const tipAt=q=>Math.sqrt((RP+.09)**2-q*q);
 /* A disc that slides and spins at once shares its friction between the two: a spinning piece glides further, a sliding one keeps its spin longer.
@@ -837,7 +900,7 @@ function fallStep(p){
     bang=Math.max(bang,knock(p,x,y,z,m[0]*i+m[1]*o+m[2]*l,m[3]*i+m[4]*o+m[5]*l,m[6]*i+m[7]*o+m[8]*l,pen,.2,.16))}
   /* fast pieces can rattle across the hole and out again; once below the lip they stay down */
   if(!f.s&&c[1]<h/2-SINK){f.s=1;sink(p)}
-  ox=c[0]-hx;oz=c[2]-hz;D=Math.hypot(ox,oz)||1e-6;if(!f.s&&(D>RP||D>tipAt(p.r)+.06&&m[4]>.985&&v[0]*ox+v[2]*oz>0)){p.st='on';p.x=c[0];p.z=c[2];p.y=0;p.tilt=0;p.vx=v[0];p.vz=v[2];p.w=-w[1];p.f=null;return}if(D>RP){c[0]=hx+ox/D*RP;c[2]=hz+oz/D*RP;const o=(v[0]*ox+v[2]*oz)/D;if(o>0){v[0]-=o*1.15*ox/D;v[2]-=o*1.15*oz/D}}
+  ox=c[0]-hx;oz=c[2]-hz;D=Math.hypot(ox,oz)||1e-6;if(!f.s&&(D>RP||D>tipAt(p.r)+.06&&m[4]>.985&&v[0]*ox+v[2]*oz>0)){p.st='on';p.x=c[0];p.z=c[2];p.y=0;p.tilt=0;p.vx=v[0];p.vz=v[2];p.w=-w[1];p.vy=0;p.up=null;p.f=null;return}if(D>RP){c[0]=hx+ox/D*RP;c[2]=hz+oz/D*RP;const o=(v[0]*ox+v[2]*oz)/D;if(o>0){v[0]-=o*1.15*ox/D;v[2]-=o*1.15*oz/D}}
   if(c[1]>h/2+.12){c[1]=h/2+.12;if(v[1]>0)v[1]=0}if(v[1]>14)v[1]=14;
   /* wood on wood is dull: tumbling dies quickly */
   const sp=Math.hypot(...w),dr=(1-1.2*DT)*(sp>42?42/sp:1);for(let i=0;i<3;i++)w[i]*=dr;
@@ -878,7 +941,7 @@ function pocketHits(){
   for(let i=0;i<20;i++){const a=pcs[i];if(a.st!=='fall')continue;
     for(let k=0;k<20;k++){const b=pcs[k];if(k===i||!mates(a,b))continue;
       if(b.st==='fall'){if(k<i)continue;const v=Math.max(clash(a,b),clash(b,a));if(v>14&&a.f.t-(a.f.tap||-1)>.03){a.f.tap=a.f.t;snd(a===striker||b===striker?'hit':'click',Math.min(.6,v/330),a.f.c[0])}}
-      else if(b.st==='on'&&a.f.c[1]>a.f.h*-.1){
+      else if(b.st==='on'&&b.y<.6&&a.f.c[1]>a.f.h*-.1){
         /* one is still flat on the wood, the other is tipping over the edge beside it */
         const c=a.f.c,v=a.f.v,dx=b.x-c[0],dz=b.z-c[2],d=Math.hypot(dx,dz)||1e-6,o=a.r+b.r-d;if(o<=0)continue;
         const nx=dx/d,nz=dz/d,ia=1/a.m,ib=1/b.m,u=(v[0]-b.vx)*nx+(v[2]-b.vz)*nz;c[0]-=nx*o*ia/(ia+ib);c[2]-=nz*o*ia/(ia+ib);b.x+=nx*o*ib/(ia+ib);b.z+=nz*o*ib/(ia+ib);
@@ -890,26 +953,27 @@ function step(){
     if(p.st==='fall'){moving=true;fallStep(p);continue}
     if(p.st!=='on')continue;
     const v=Math.hypot(p.vx,p.vz),rim=p.r*Math.abs(p.w),all=v+rim;
-    if(all>0){moving=true;const k=64*v/all,i=Math.min(63,k|0),u=k-i,F=GRIP[i][0]*(1-u)+GRIP[i+1][0]*u,M=GRIP[i][1]*(1-u)+GRIP[i+1][1]*u,f=MU*G*DT;
+    if(p.y>0||p.vy>0||p.up){moving=true;fly(p);p.x+=p.vx*DT;p.z+=p.vz*DT;p.a+=p.w*DT}
+    else if(all>0){moving=true;const k=64*v/all,i=Math.min(63,k|0),u=k-i,F=GRIP[i][0]*(1-u)+GRIP[i+1][0]*u,M=GRIP[i][1]*(1-u)+GRIP[i+1][1]*u,f=MU*G*DT;
       if(all<=f*2)p.vx=p.vz=p.w=0;
       else{if(v>0){const g=Math.max(0,1-f*F/v);p.vx*=g;p.vz*=g}if(p.w)p.w-=Math.sign(p.w)*Math.min(Math.abs(p.w),f*M*4/3/p.r)}
       p.x+=p.vx*DT;p.z+=p.vz*DT;p.a+=p.w*DT}
     const dx=Math.abs(p.x)-PC,dz=Math.abs(p.z)-PC,d=Math.hypot(dx,dz);
     const brink=tipAt(p.r);
-    if(d<brink){
+    if(d<brink&&p.y<.03&&!p.up){
       if(!sim||exact){dropIn(p);moving=true;continue}
       /* the computer's silent rehearsals: very fast pieces rattle across the hole, the heavy striker more easily than a coin */
       moving=true;if(!p.air&&v>(p===striker?265:380))p.air=1;if(!p.air){p.st='in';p.y=-3;p.vx=p.vz=p.w=0;sink(p);continue}
     }else if(d>RP)p.air=0;
     const L=HALF-p.r;
-    for(const[q,vq,vt,s]of[['x','vx','vz',1],['z','vz','vx',-1]])if(Math.abs(p[q])>L){const n=Math.sign(p[q]);const u=p[vq]*n;p[q]=n*(L-(u>0?(Math.abs(p[q])-L)*CUSHION:0));
-      if(u>0){p[vq]=-n*u*CUSHION;const slip=p[vt]+s*n*p.w*p.r,j=Math.max(-.12*(1+CUSHION)*u,Math.min(.12*(1+CUSHION)*u,slip/3));p[vt]-=j;p.w-=s*n*2*j/p.r;if(!sim&&Math.min(Math.abs(p.x),Math.abs(p.z))<HALF-12)p.bk=1;snd('wall',u/320,p.x)}}
+    for(const[q,vq,vt,s]of[['x','vx','vz',1],['z','vz','vx',-1]])if(Math.abs(p[q])>L){const n=Math.sign(p[q]);const u=p[vq]*n;const e=bounce(u);p[q]=n*(L-(u>0?(Math.abs(p[q])-L)*e:0));
+      if(u>0){p[vq]=-n*u*e;if(u>HOP+60)toss2(p,(u-HOP-60)*.12*low(p.x,p.z,n,s),-n*(s>0),-n*(s<0));const slip=p[vt]+s*n*p.w*p.r,j=Math.max(-.12*(1+e)*u,Math.min(.12*(1+e)*u,slip/3));p[vt]-=j;p.w-=s*n*2*j/p.r;if(!sim&&Math.min(Math.abs(p.x),Math.abs(p.z))<HALF-12)p.bk=1;snd('wall',u/320,p.x)}}
   }
   /* a hard hit runs through a cluster within one tick, so the pairs are visited until everything has separated */
   for(let pass=0,again=true;again&&pass<6;pass++){again=false;
   for(let i=0;i<20;i++){const a=pcs[i];if(a.st!=='on')continue;
     for(let k=i+1;k<20;k++){const b=pcs[k];if(b.st!=='on')continue;
-      let dx=b.x-a.x,dz=b.z-a.z;const R2=a.r+b.r,d2=dx*dx+dz*dz;if(d2>=R2*R2||d2===0)continue;
+      let dx=b.x-a.x,dz=b.z-a.z;const R2=a.r+b.r,d2=dx*dx+dz*dz;if(d2>=R2*R2||d2===0||(a.y||b.y)&&(a.y>b.y?above(a,b):above(b,a)))continue;
       const ia=1/a.m,ib=1/b.m,rx=a.vx-b.vx,rz=a.vz-b.vz,vv=rx*rx+rz*rz;let u=rx*dx+rz*dz,back=0;
       /* go back to the exact moment of touch, so the angle of a fast hit is true */
       if(u>0&&vv>4){back=Math.min(DT,(-u+Math.sqrt(Math.max(0,u*u+vv*(R2*R2-d2))))/vv);if(back>0){a.x-=a.vx*back;a.z-=a.vz*back;b.x-=b.vx*back;b.z-=b.vz*back;dx=b.x-a.x;dz=b.z-a.z}else back=0}
@@ -919,6 +983,7 @@ function step(){
       if(u>0){
         /* hard wood gives back a little less the harder it is struck */
         const j=(1+(u>8?.93-.09*Math.min(1,u/MAXV):.2))*u/(ia+ib);a.vx-=j*ia*nx;a.vz-=j*ia*nz;b.vx+=j*ib*nx;b.vz+=j*ib*nz;
+        if(u>HOP){const v=(u-HOP)*.36*low(a.x+b.x,a.z+b.z,nx,nz);toss2(a,v*ia/(ia+ib),-nx,-nz);toss2(b,v*ib/(ia+ib),nx,nz)}
         /* rim friction gives the coins spin and throws them slightly off the line */
         const tx=-nz,tz=nx,sl=rx*tx+rz*tz+(a.w*a.r+b.w*b.r),jt=Math.max(-.07*j,Math.min(.07*j,sl/(3*(ia+ib))));
         a.vx-=jt*ia*tx;a.vz-=jt*ia*tz;b.vx+=jt*ib*tx;b.vz+=jt*ib*tz;a.w-=2*jt*ia/a.r;b.w-=2*jt*ib/b.r;
@@ -932,19 +997,19 @@ function step(){
    The table is remembered before every shot a person plays. Undo works while pieces are still moving, and against the computer it also takes back its reply. */
 const past=[];let undoT=0;
 function remember(){const q=x=>x.map(p=>{const t=p.tw||p;return[t.x,t.z,p.st==='rail'?FH:0,p.a,p.st]});
-  past.push({S:JSON.stringify(S),p:q(pcs.slice(0,19)),x:striker.x,nice});if(past.length>40)past.shift();
+  past.push({S:JSON.stringify(S),p:q(pcs.slice(0,19)),x:striker.x,nice,tn:trails.length});if(past.length>40)past.shift();
   $('undo').classList.add('on');clearTimeout(undoT);undoT=setTimeout(()=>$('undo').classList.remove('on'),12000)}
 function undo(){
   if(!past.length||rp||swap||document.querySelector('dialog[open]'))return;const q=past.pop();
   S=JSON.parse(q.S);ending=cpu=null;wantRep=false;for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,tilt:0,ta:0,tw:null,f:null});
   q.p.forEach(([x,z,y,a,st],i)=>Object.assign(pcs[i],{x,z,y,a,st}));
-  nice=q.nice;rec=null;$('bRep').hidden=!nice;$('again').classList.remove('on');$('undo').classList.remove('on');
+  nice=q.nice;rec=null;trails.length=Math.min(trails.length,q.tn??0);wearAll();$('bRep').hidden=!nice;$('again').classList.remove('on');$('undo').classList.remove('on');
   hallQuiet();hall.run=0;begin('Shot taken back. '+nm(S.turn)+' to shoot.');place(q.x);hud();save()}
 for(const n of['undo','bUndo'])$(n).onclick=()=>{undo()};
 function shoot(){
   if(phase!=='aim'&&phase!=='cpu'||!aim||aim.p<.03)return;
   if(train){train.search=null;train.x=train.demo?train.x:striker.x;train.won=false}else if(phase==='aim')remember();
-  const v=35+(MAXV-35)*aim.p**1.35;striker.vx=aim.x*v;striker.vz=aim.z*v;striker.w=0;
+  const v=35+(MAXV-35)*aim.p**1.35;launch(aim.x,aim.z,v);
   aim=null;phase='roll';hallShot();prepStop();newRec();say('');hud();snd('flick',v/MAXV,striker.x);
 }
 
@@ -953,13 +1018,13 @@ function shoot(){
    Lists shots by geometry, plays each one out in the real physics on the current board,
    then replays the best few with its own unsteadiness to prefer shots that forgive a miss. */
 const LEVEL=[null,{n:14,wild:5,top:0,aim:.021,pow:.10},{n:34,wild:10,top:4,aim:.0085,pow:.05},{n:80,wild:16,top:8,aim:.0022,pow:.02}];
-const KEEP=['x','y','z','vx','vy','vz','a','w','st','tilt','ta','air'];
+const KEEP=['x','y','z','vx','vy','vz','a','w','st','tilt','ta','air','up','ut','tv'];
 const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random());
 const speedOf=p=>35+(MAXV-35)*p**1.35, powerFor=v=>Math.min(1,Math.max(.08,(Math.max(0,v-35)/(MAXV-35))**(1/1.35)));
 function trial(q,da=0,dp=0){ /* plays a shot silently and returns what it is worth */
   const old=pcs.map(p=>KEEP.map(k=>p[k])),os=sunk,of=foul,od=DT;sim=true;DT=1/700;sunk=[];foul=false;
   const c=Math.cos(da),s=Math.sin(da),v=speedOf(Math.min(1,q.p*(1+dp)));
-  Object.assign(striker,{x:q.x,z:BASE*side(),y:0,w:0,vx:(q.dx*c-q.dz*s)*v,vz:(q.dx*s+q.dz*c)*v});
+  Object.assign(striker,{x:q.x,z:BASE*side(),y:0});launch(q.dx*c-q.dz*s,q.dx*s+q.dz*c,v);
   for(let i=0;i<4200&&step();i++);
   const t=JSON.parse(JSON.stringify(S)),me=S.turn,m=S.col[me],o=1-m,j=judge(t,sunk,foul);
   let g=(S.left[m]-t.left[m])*10-(S.left[o]-t.left[o])*8+(j.again?5:0)-(foul?12:0)+(t.queen===me&&S.queen!==me?16:t.queen==='pending'?5:0);
@@ -970,8 +1035,13 @@ function trial(q,da=0,dp=0){ /* plays a shot silently and returns what it is wor
 }
 function clear(ax,az,bx,bz,r,skip){const dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz;
   return pcs.every(p=>{if(p.st!=='on'||p===striker||p===skip)return true;const t=Math.max(0,Math.min(1,((p.x-ax)*dx+(p.z-az)*dz)/l));return Math.hypot(ax+dx*t-p.x,az+dz*t-p.z)>p.r+r})}
-/* where to aim on the far cushion: it returns part of the speed, and its grip straightens the rebound. Gives the slope on the way out and on the way back */
-function rebound(side,go,back){const g=.12*(1+CUSHION),a=Math.abs(side);let s=(a+g*back/CUSHION)/(go+back/CUSHION);if(s<3*g)s=a/(go+back*2/3/CUSHION);return[s*Math.sign(side),(s-Math.min(g,s/3))/CUSHION*Math.sign(side)]}
+/* where to aim on the far cushion: follows the striker there and back, with what the cushion returns, its grip and the striker's own spin.
+   Gives the slope on the way out and on the way back for a shot of speed v that has to come back `off` to the side */
+function rebound(off,go,back,sd,v){
+  let a=-8,b=8,s=0,r=0;const A=2*MU*G;
+  for(let i=0;i<22;i++){s=(a+b)/2;const n=Math.hypot(1,s),v1=Math.sqrt(Math.max(1600,v*v-A*go*n)),u=v1/n,e=bounce(u),t=u*s,slip=t+sd*spinOf(s/n,-sd/n,v)*RS*v1/v,g=.12*(1+e)*u;
+    r=(t-Math.max(-g,Math.min(g,slip/3)))/(e*u);if(s*go+r*back<off)a=s;else b=s}
+  return[s,r]}
 function* think(c,lv){
   const L=LEVEL[lv],sd=side(),z=BASE*sd,m=S.col[S.turn],A=2*MU*G,list=[],xs=[];
   for(let x=-BX;x<=BX+.01;x+=BX/9){const l=legal(x);if(!xs.includes(l)&&free(l,z,RS,striker))xs.push(l)}
@@ -980,14 +1050,14 @@ function* think(c,lv){
   for(const t of goals)for(const px of[-PC,PC])for(const pz of[-PC,PC]){
     const D=Math.hypot(px-t.x,pz-t.z)||1,ux=(px-t.x)/D,uz=(pz-t.z)/D,gx=t.x-ux*(RC+RS),gz=t.z-uz*(RC+RS);
     if(Math.max(Math.abs(gx),Math.abs(gz))>HALF-RS+.3||!clear(t.x,t.z,px,pz,RC-.1,t))continue;
-    for(const x of xs)for(const bank of[0,1]){ /* bank: off the far cushion, for coins behind the baseline */
-      const wz=-sd*(HALF-RS),go=Math.abs(wz-z),back=Math.abs(gz-wz),[so,sb]=bank?rebound(gx-x,go,back):[0,0],n=bank?Math.hypot(1,so):Math.hypot(gx-x,gz-z)||1,dx=bank?so/n:(gx-x)/n,dz=bank?-sd/n:(gz-z)/n,d=bank?go*n+back*Math.hypot(1,sb)*1.8:n;
+    for(const x of xs)for(const bank of[0,1])for(const k of[1.06,1.55])for(let V=260,go2=bank;go2>=0;go2--){ /* bank: off the far cushion, for coins behind the baseline; worked out twice, as the angle depends on the speed */
+      const wz=-sd*(HALF-RS),go=Math.abs(wz-z),back=Math.abs(gz-wz),[so,sb]=bank?rebound(gx-x,go,back,sd,V):[0,0],n=bank?Math.hypot(1,so):Math.hypot(gx-x,gz-z)||1,dx=bank?so/n:(gx-x)/n,dz=bank?-sd/n:(gz-z)/n,d=bank?go*n+back*Math.hypot(1,sb)*1.8:n;
       if(-dz*sd<.08)continue;
       let ix=dx,iz=dz;if(bank){ix=sb;iz=sd;const k=Math.hypot(ix,iz);ix/=k;iz/=k;const hx=x+dx*(wz-z)/dz;if(Math.abs(hx)>HALF-RS||!clear(x,z,hx,wz,RS,t)||!clear(hx,wz,gx,gz,RS,t))continue}
       else if(!clear(x,z,gx,gz,RS,t))continue;
       const cut=ix*ux+iz*uz;if(cut<.3)continue;
       const vs=Math.sqrt(A*(D+12))/(1.4*cut),v=Math.sqrt(vs*vs+A*d)*(bank?1.3:1),q=cut/(1+D*d/900)*(bank?.35:1);
-      for(const k of[1.06,1.55])list.push({x,dx,dz,p:powerFor(v*k),q:q*(k>1.2?.93:1)});
+      V=v*k;if(!go2)list.push({x,dx,dz,p:powerFor(V),q:q*(k>1.2?.93:1)});
     }}
   list.sort((a,b)=>b.q-a.q);list.length=Math.min(list.length,L.n);
   const on=pcs.filter(p=>p.st==='on'&&p.c===m); /* open play and the break */
@@ -1024,7 +1094,7 @@ function tryShot(list,q,da=0,dp=0,whole=false){
   const zero={y:0,vx:0,vz:0,vy:0,w:0,st:'on',tilt:0,ta:0,air:0,f:null};
   for(const[c,x,z]of list){const p=pcs[n[c]++];used.push(p);Object.assign(p,zero,{x,z})}
   const c=Math.cos(da),s=Math.sin(da),v=speedOf(Math.min(1,q.p*(1+dp)));
-  Object.assign(striker,zero,{x:q.x,z:BASE,vx:(q.dx*c-q.dz*s)*v,vz:(q.dx*s+q.dz*c)*v});
+  Object.assign(striker,zero,{x:q.x,z:BASE});launch(q.dx*c-q.dz*s,q.dx*s+q.dz*c,v);
   for(let i=0;i<9000&&step();i++);
   const r={w:sunk.filter(c=>c===0).length,q:sunk.includes(2),foul,end:used.filter(p=>p.st==='on').map(p=>[p.c,p.x,p.z])};
   pcs.forEach((p,i)=>K.forEach((k,m)=>p[k]=old[i][m]));sunk=os;foul=of;sim=exact=false;return r}
@@ -1036,13 +1106,13 @@ function ways(list,t,{bank=0,ks=[1.06,1.5],x0}={}){
   for(const px of[-PC,PC])for(const pz of[-PC,PC]){
     const D=Math.hypot(px-tx,pz-tz)||1,ux=(px-tx)/D,uz=(pz-tz)/D,gx=tx-ux*(RC+RS),gz=tz-uz*(RC+RS);
     if(Math.max(Math.abs(gx),Math.abs(gz))>HALF-RS+.2||!clr(tx,tz,px,pz,RC))continue;
-    for(const x of xs){const wz=-(HALF-RS),side=gx-x,go=BASE-wz,back=gz-wz;let ex=side,ez=gz-BASE;
+    for(const x of xs)for(const k of ks)for(let V=260,go2=bank;go2>=0;go2--){const wz=-(HALF-RS),side=gx-x,go=BASE-wz,back=gz-wz;let ex=side,ez=gz-BASE;
       /* the cushion returns part of the speed and its grip straightens the rebound */
-      let sr=0;if(bank){let o;[o,sr]=rebound(side,go,back);ex=o;ez=-1}
+      let sr=0;if(bank){let o;[o,sr]=rebound(side,go,back,1,V);ex=o;ez=-1}
       const n=Math.hypot(ex,ez)||1,dx=ex/n,dz=ez/n,d=bank?go*n+back*Math.hypot(1,sr)*1.8:n;if(dz>-.12)continue;
       let ix=dx,iz=dz;if(bank){ix=sr;iz=1;const k=Math.hypot(ix,iz);ix/=k;iz/=k;const hx=x+dx*(wz-BASE)/dz;if(Math.abs(hx)>HALF-RS||!clr(x,BASE,hx,wz,RS)||!clr(hx,wz,gx,gz,RS))continue}else if(!clr(x,BASE,gx,gz,RS))continue;
       const cut=ix*ux+iz*uz;if(cut<.34)continue;const vs=Math.sqrt(A*(D+12))/(1.4*cut),v=Math.sqrt(vs*vs+A*d)*(bank?1.3:1);
-      for(const k of ks)out.push({x,dx,dz,p:powerFor(v*k),q:cut/(1+D*d/900),cut,D})}}
+      V=v*k;if(!go2)out.push({x,dx,dz,p:powerFor(V),q:cut/(1+D*d/900),cut,D})}}
   return out.sort((a,b)=>b.q-a.q)}
 function* solve(list,shots,goal,most=16){
   const good=[];for(const q of shots.slice(0,most)){const r=tryShot(list,q);yield;if(goal(r)){good.push({q,r});if(good.length>=3)break}}
@@ -1351,7 +1421,7 @@ function enterTrain(key){
   if(!train){if(phase==='roll')past.pop();train={past:past.splice(0)}}
   Object.assign(train,{key,own,edit:false,search:null,won:false,lv:l,pos:null,tries:0,done:false,stage:0,demo:false,x:0,next:false});if(key!=='new')TR.lv=key;mark(l);keepTR();
   S={turn:0,brk:0,col:[0,1],left:[1,0],queen:'board',due:[0,0],score:[0,0]};
-  hallQuiet();prepStop();nice=null;$('bRep').hidden=true;for(const i of['undo','again'])$(i).classList.remove('on');
+  trails=[];wearAll();hallQuiet();prepStop();nice=null;$('bRep').hidden=true;for(const i of['undo','again'])$(i).classList.remove('on');
   $('veil').classList.add('on');train.veil=performance.now()+(calm?0:240);if(own){T0(own,key==='new')}else newPos();resize()}
 /* an own position opens as it was saved; a new one opens for setting up */
 function T0(o,edit){phase='wait';ending=cpu=aim=drag=null;o.was=JSON.stringify(o.l);train.toEdit=edit;finding=(function*(){return{l:o.l}})();say('');hud()}
@@ -1359,7 +1429,7 @@ function leaveTrain(back=true){
   const old=train.past;train=finding=ending=cpu=null;rateK=1;nice=null;wantRep=false;$('bRep').hidden=true;$('again').classList.remove('on');hallQuiet();
   for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,tilt:0,ta:0,tw:null,f:null,st:p.st==='off'?'on':p.st});
   if(back){restore(last);past.push(...old);az=azTo}resize();hud()}
-function newPos(){const T=train;T.pos=null;T.next=false;phase='wait';ending=cpu=aim=drag=null;T.search=null;finding=T.lv?makePos(T.lv,Math.min(2,mark(T.lv)[2])):vary(T.own.l);say('');hud()}
+function newPos(){const T=train;trails=[];wearAll();T.pos=null;T.next=false;phase='wait';ending=cpu=aim=drag=null;T.search=null;finding=T.lv?makePos(T.lv,Math.min(2,mark(T.lv)[2])):vary(T.own.l);say('');hud()}
 function trainTick(){
   if(train.search&&phase==='aim'){const T=train,e=performance.now()+9;let r;do r=T.search.next();while(!r.done&&performance.now()<e);
     if(r.done){T.search=null;if(r.value){T.pos.sol=r.value.q;T.demo=true;demoShot()}else{say('No sure shot found here. Moving a coin a little may open one.');hud()}}return}
@@ -1462,13 +1532,14 @@ function levelsShown(){for(const e of $('tlv').querySelectorAll('[name=tl]')){co
 $('course').onchange=levelsShown;
 
 /* ---------- Saved game ---------- */
-const snap=()=>({v:1,S,names,opt,view,sx:striker.x,p:pcs.slice(0,19).map(p=>{const q=p.tw||p;return[+q.x.toFixed(3),+q.z.toFixed(3),p.st==='rail'?1:0,+p.a.toFixed(2)]})});
+const snap=()=>({v:1,S,names,opt,view,dust:dustSeed,tr:trails.slice(-60),sx:striker.x,p:pcs.slice(0,19).map(p=>{const q=p.tw||p;return[+q.x.toFixed(3),+q.z.toFixed(3),p.st==='rail'?1:0,+p.a.toFixed(2)]})});
 let last=null;
 function save(){if(train){keep();return}last=JSON.parse(JSON.stringify(snap()));keep()}
 function keep(){if(!last)return;last.opt={...opt};last.view=view;last.names=[...names];try{localStorage.setItem('carrom2',JSON.stringify(last))}catch{}}
 window.claude?.hot?.snapshot(()=>last?{game:last}:{});
 const HINT=()=>names[0]+' breaks with white. Touch the striker, drag toward your target, let go to shoot.';
 function restore(g){
+  if(g.dust!=null)dustSeed=g.dust;trails=(g.tr||[]).map(a=>a.slice());dusted();
   S=JSON.parse(JSON.stringify(g.S));g.p.forEach(([x,z,r,a],i)=>Object.assign(pcs[i],{x,z,a,st:r?'rail':'on',y:r?FH:0}));
   if(S.over){S.over=false;Math.max(...S.score)>=25?newMatch():newBoard(1-S.brk)}
   else{begin(nm(S.turn)+' to shoot.');place(g.sx||0);hud()}}
@@ -1510,7 +1581,7 @@ function drawAim(){
   const n=4+p*12;ctx.lineWidth=6;ctx.strokeStyle=`hsl(${46-40*p} 88% 56%)`;seg(sx-x*2.9,sz-z*2.9,sx-x*n,sz-z*n);
   ctx.strokeStyle='#fff8e8';ctx.lineWidth=2;
   if(opt.guide){ctx.setLineDash([7,7]);seg(sx+x*RS,sz+z*RS,sx+x*t,sz+z*t);ctx.setLineDash([]);const gx=sx+x*t,gz=sz+z*t;circ(gx,gz,RS,.1);ctx.stroke();
-    if(hit){const dx=hit.x-gx,dz=hit.z-gz,l=Math.hypot(dx,dz);seg(hit.x+dx/l*RC,hit.z+dz/l*RC,hit.x+dx/l*7,hit.z+dz/l*7)}}
+    if(hit){let dx=hit.x-gx,dz=hit.z-gz,l=Math.hypot(dx,dz);{const v0=speedOf(p),v=Math.sqrt(Math.max(400,v0*v0-2*MU*G*t)),nx=dx/l,nz=dz/l,u=v*(x*nx+z*nz),j=1.88*u,sl=v*(z*nx-x*nz)+spinOf(x,z,v0)*RS*v/v0,jt=Math.max(-.07*j,Math.min(.07*j,sl/3)),q=Math.hypot(j,jt);dx=l*(nx*j-nz*jt)/q;dz=l*(nz*j+nx*jt)/q}seg(hit.x+dx/l*RC,hit.z+dz/l*RC,hit.x+dx/l*7,hit.z+dz/l*7)}}
   else seg(sx+x*RS,sz+z*RS,sx+x*8,sz+z*8);
   if(drag?.touch&&drag.mode!=='slide'){powerTag(sx,sz,x,z,p,t,hit);return}
   const[a,b]=scr(sx-x*(n+3),sz-z*(n+3));ctx.fillStyle='#fff8e8';ctx.font='600 15px Montserrat,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(Math.round(p*100)+'%',a,Math.min(H-14,b));ctx.shadowBlur=0;
@@ -1527,7 +1598,7 @@ function frame(now){
   hallTick(raw);if(rp){replayTick(dt);return}
   if(phase==='cpu'&&!swap&&!splash.on)cpuTick(dt);
   settleSlip(dt);if(train)trainTick();
-  if(phase==='roll'){dirty=true;const slow=train?.demo;if(slow)rateK=.7;acc+=slow?dt*.4:dt;let mv=true;while(acc>=DT&&mv){mv=step();acc-=DT;rec.t+=DT;if(++rec.n%REC===0)sample()}if(!mv){acc=0;sample();shotDone();settle()}}
+  if(phase==='roll'){dirty=true;const slow=train?.demo;if(slow)rateK=.7;acc+=slow?dt*.4:dt;let mv=true;while(acc>=DT&&mv){mv=step();acc-=DT;rec.t+=DT;if(++rec.n%REC===0)sample()}wearLive(rec.f,rec.f.length-1);if(!mv){acc=0;sample();shotDone();settle()}}
   if(slideG){let v=0,m=0;if(phase==='roll')for(const p of pcs)if(p.st==='on'){const q=Math.hypot(p.vx,p.vz);v+=q*q;m=Math.max(m,q)}v=Math.sqrt(v);slideG.gain.setTargetAtTime(opt.mute?0:Math.min(.17,v*.00042),AC.currentTime,.025);slideF.frequency.setTargetAtTime(700+m*9,AC.currentTime,.03);slideS.playbackRate.setTargetAtTime(.7+Math.min(.6,m*.0013),AC.currentTime,.03)}
   let tw=false;for(const p of pcs)if(p.tw){const w=p.tw;tw=dirty=true;w.t=Math.min(1,w.t+dt/.7);const e=ease(w.t);p.x=w.x0+(w.x-w.x0)*e;p.z=w.z0+(w.z-w.z0)*e;p.y=w.y0+(w.y-w.y0)*ease(Math.min(1,w.t*1.8))+Math.sin(Math.PI*w.t)*5;p.tilt=w.t0*(1-e);if(w.t>=1){p.x=w.x;p.z=w.z;p.y=w.y;p.tilt=0;p.tw=null;snd('set',.5,p.x)}}
   if(ending&&!tw&&!swap&&!wantRep){ending.t-=dt;if(ending.t<=0){const f=ending.f;ending=null;f()}}
@@ -1564,9 +1635,9 @@ function draw(n,b){
    Every shot is recorded as positions and sounds. A replay plays them back through the same renderer; the game itself waits untouched. */
 const REC=3,mixf=(a,b,t)=>a+(b-a)*t,sstep=(a,b,t)=>ease(Math.max(0,Math.min(1,(t-a)/(b-a))));
 function sample(){const f=new Float32Array(120);pcs.forEach((p,i)=>f.set([p.x,p.z,p.y,p.a,p.tilt||0,p.ta||0],i*6));rec.f.push(f)}
-function newRec(){rec={t:0,n:0,f:[],ev:[],az};sample();$('again').classList.remove('on')}
+function newRec(){rec={t:0,n:0,f:[],ev:[],az,tn:trails.length};sample();$('again').classList.remove('on')}
 function shotDone(){
-  const f=rec.f,last=f[f.length-1],dt=DT*REC;rec.falls=[];
+  const f=rec.f,last=f[f.length-1],dt=DT*REC;{const l=runs(f,0,f.length-1,[]);trails.push(l);if(opt.powder)wear(l)}rec.falls=[];
   for(let i=0;i<20;i++)if(last[i*6+2]<0&&f[0][i*6+2]>=0&&pcs[i]!==striker)rec.falls.push([f.findIndex(q=>q[i*6+2]<0)*dt,i]);
   rec.falls.sort((a,b)=>a[0]-b[0]);if(rec.falls.length||!nice||!nice.falls.length)nice=rec;
   $('bRep').hidden=false;
@@ -1575,19 +1646,20 @@ function shotDone(){
 function startReplay(){
   if(!nice||rp||swap)return;swap=true;$('veil').classList.add('on');$('again').classList.remove('on');aim=null;drag=null;
   setTimeout(()=>{swap=false;if(phase==='roll'){$('veil').classList.remove('on');return}
-    const g=nice,dt=DT*REC,falls=g.falls,hit=g.ev.find(e=>e[1]==='hit'),keys=[...(hit?[hit[0]]:[]),...falls.map(q=>q[0])];
+    wearAll(nice.tn);liveW=null;const g=nice,dt=DT*REC,falls=g.falls,hit=g.ev.find(e=>e[1]==='hit'),keys=[...(hit?[hit[0]]:[]),...falls.map(q=>q[0])];
     const hero=falls.length?falls[falls.length-1][1]:-1,sk=pcs.indexOf(striker);
     let wake=0;if(hero>=0){const a=g.f[0];wake=Math.max(0,g.f.findIndex(q=>Math.hypot(q[hero*6]-a[hero*6],q[hero*6+1]-a[hero*6+1])>.15))*dt}
     const len=(g.f.length-1)*dt,end=Math.min(len,falls.length?falls[falls.length-1][0]+.75:(hit?hit[0]:0)+1.7);
     aim=null;rp={g,t:0,c:0,sp:Math.max(.11,Math.min(.2,end/11)),e:0,keys,hero,sk,wake,end,x:0,z:0,A:0,E:0,Z:0,first:true,lead:.45};rateK=.52;document.body.classList.add('rep');$('veil').classList.remove('on')},calm?0:240)}
 function stopReplay(){if(!rp||rp.out)return;rp.out=true;$('veil').classList.add('on');
-  setTimeout(()=>{rp=null;rateK=1;$('rtag').textContent='Slow motion. '+SKIP;document.body.classList.remove('rep');$('veil').classList.remove('on');dirty=true;moving=0;hud()},calm?0:240)}
+  setTimeout(()=>{rp=null;wearAll();rateK=1;$('rtag').textContent='Slow motion. '+SKIP;document.body.classList.remove('rep');$('veil').classList.remove('on');dirty=true;moving=0;hud()},calm?0:240)}
 function replayTick(dt){
   const h=DT*REC,F=rp.g.f,sp=rp.sp;
   /* one unchanging speed from the first frame to the last, through the fade as well; only longer shots run a little quicker as a whole */
   if(!rp.first){rp.c+=dt*sp;rp.lead>0?rp.lead-=dt:rp.t+=dt*sp}
   while(rp.e<rp.g.ev.length&&rp.g.ev[rp.e][0]<=rp.t&&!rp.out){const e=rp.g.ev[rp.e++];if(rp.lead<=0)snd(e[1],e[2],e[3]);else{rp.e--;break}}
   const k=Math.min(F.length-1,rp.t/h),i=Math.min(F.length-2,k|0),u=k-i,a=F[Math.max(0,i)],b=F[Math.max(0,i)+1]||a,at=(n,j)=>mixf(a[n*6+j],b[n*6+j],u);
+  wearLive(F,Math.max(0,i));
   /* the camera follows the striker, then the coin it sends home */
   const w=rp.hero<0?0:sstep(rp.wake-.06,rp.wake+.12,rp.t),lim=v=>Math.max(-24,Math.min(24,v)),x=lim(mixf(at(rp.sk,0),rp.hero<0?0:at(rp.hero,0),w)),z=lim(mixf(at(rp.sk,1),rp.hero<0?0:at(rp.hero,1),w)),q=rp.first?1:1-Math.exp(-dt*2.6);
   const fq=rp.first?1:1-Math.exp(-dt*9),cx=mixf(at(rp.sk,0),rp.hero<0?0:at(rp.hero,0),w),cz=mixf(at(rp.sk,1),rp.hero<0?0:at(rp.hero,1),w);if(rp.first){rp.fx=cx;rp.fz=cz}rp.fx+=(cx-rp.fx)*fq;rp.fz+=(cz-rp.fz)*fq;
