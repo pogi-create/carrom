@@ -111,7 +111,7 @@ fieldset label{position:relative}fieldset input{position:absolute;inset:0;width:
 fieldset span{display:grid;place-items:center;text-align:center;min-height:44px;padding:4px 8px;border:1px solid var(--edge);border-radius:8px;font-size:14px;font-weight:600;line-height:1.2;color:var(--ink)}
 fieldset :checked+span{background:var(--red);border-color:var(--gold);color:#fdf3dd}fieldset :focus-visible+span{outline:3px solid #ffd58a;outline-offset:2px}
 input:disabled{opacity:.45}.ck:has(:disabled){opacity:.45}.ck:has(:disabled) input{opacity:1}
-#menu fieldset.who{grid-template-columns:repeat(3,1fr)}#menu #lvl{grid-template-columns:repeat(3,1fr);margin:0}#lvl legend{padding-bottom:4px;line-height:1.5}#lvl[hidden],#far[hidden]{display:none}#lvl :checked+span{background:rgba(210,162,90,.13);border-color:var(--gold);color:#f0cf8e}
+#menu fieldset.who{grid-template-columns:repeat(3,1fr)}.four #menu fieldset.who{grid-template-columns:repeat(4,1fr)}@media(max-width:620px){.four #menu fieldset.who{grid-template-columns:1fr 1fr}}#menu #online .acts{position:static;margin:14px 0 6px;padding:0;background:none;border:0}#online [hidden],#online[hidden]{display:none}#onT{font-size:15px;line-height:1.45}#onCode{font-size:18px;letter-spacing:.06em;color:#f0cf8e;margin-left:6px;user-select:text;-webkit-user-select:text}#menu #lvl{grid-template-columns:repeat(3,1fr);margin:0}#lvl legend{padding-bottom:4px;line-height:1.5}#lvl[hidden],#far[hidden]{display:none}#lvl :checked+span{background:rgba(210,162,90,.13);border-color:var(--gold);color:#f0cf8e}
 @media(max-width:620px){.f:has(#lvl:not([hidden])){grid-template-columns:1fr}}
 #menu .acts{position:sticky;bottom:-22px;margin:16px -22px -22px;padding:12px 22px;background:#21130f;border-top:1px solid rgba(247,234,210,.18)}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
@@ -145,7 +145,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.40</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.41</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -189,8 +189,13 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
     <label><input type="radio" name="who" id="who0" value="0" checked><span>Two players</span></label>
     <label><input type="radio" name="who" id="who1" value="1"><span>Against the computer</span></label>
     <label><input type="radio" name="who" id="who2" value="p"><span>Practice</span></label>
+    <label id="wo" hidden><input type="radio" name="who" id="who3" value="n"><span>Online</span></label>
   </fieldset>
   <div id="course" hidden><fieldset id="tlv"><legend>Training course</legend></fieldset><fieldset id="town"><legend>My positions</legend></fieldset><p id="tdesc" role="status"></p></div>
+  <div id="online" hidden><p id="onT" role="status"></p>
+    <div id="onForm"><div class="f"><label>Your name<input type="text" id="nn" maxlength="16" autocomplete="off"></label><label>Code or link<input type="text" id="nc" autocomplete="off" autocapitalize="characters" spellcheck="false"></label></div><div class="acts"><button id="onNew" class="go">Create a match</button><button id="onJoin">Join</button></div></div>
+    <div id="onWho" hidden><div class="acts"><button id="seat1"></button><button id="seat0"></button><button id="onBack">Back</button></div></div>
+    <div id="onHave" hidden><p>Code <b id="onCode"></b></p><div class="acts"><button id="onSend">Send the link</button><button id="onEnd">Leave this match</button></div></div></div>
   <div class="f" id="folk"><label><span id="nl0">Near side</span><input type="text" id="n0" maxlength="16" autocomplete="off"></label><label id="far">Far side<input type="text" id="n1" maxlength="16" autocomplete="off"></label>
   <fieldset id="lvl" hidden><legend>Level</legend>
     <label><input type="radio" name="cpu" id="cpu1" value="1"><span>Easy</span></label>
@@ -205,7 +210,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
   </div>
   <div class="f vol"><label for="vFx">Game sounds<output id="oFx" for="vFx"></output><input type="range" id="vFx" min="0" max="150" step="5"></label><label for="vAud">Audience<output id="oAud" for="vAud"></output><input type="range" id="vAud" min="0" max="150" step="5"></label></div>
   <details name="help"><summary>How to shoot</summary>
-  <ul><li>Slide the striker sideways with your finger, or tap the baseline. A slider can be switched on above.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. The first button switches the view; Table steps back to show everything around it. Pinch or scroll to zoom.</li><li>In full screen the buttons hide. Tap along the top edge to bring them back.</li><li>Let go by accident? Undo takes your last shot back, even while the pieces are moving. Against the computer, its reply is taken back too.</li><li>Replay shows the last shot that pocketed a coin, in slow motion. The strike that wins a board is replayed by itself.</li><li>When a board is won, Assessment shows what went well, what to work on and an open shot you missed.</li><li>Practice sets up positions that can always be solved. Shoot as often as you like; the coins go back each time. Show me plays a solution. Under My positions you can place the coins yourself and save them; Variation changes the position slightly. Your match waits where you left it.</li><li>Keyboard: arrows move and set power, A and D aim, space shoots, Q and E turn the board, R replays, U takes a shot back.</li></ul>
+  <ul><li>Slide the striker sideways with your finger, or tap the baseline. A slider can be switched on above.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. The first button switches the view; Table steps back to show everything around it. Pinch or scroll to zoom.</li><li>In full screen the buttons hide. Tap along the top edge to bring them back.</li><li>Let go by accident? Undo takes your last shot back, even while the pieces are moving. Against the computer, its reply is taken back too.</li><li>Replay shows the last shot that pocketed a coin, in slow motion. The strike that wins a board is replayed by itself.</li><li>When a board is won, Assessment shows what went well, what to work on and an open shot you missed.</li><li>Practice sets up positions that can always be solved. Shoot as often as you like; the coins go back each time. Show me plays a solution. Under My positions you can place the coins yourself and save them; Variation changes the position slightly. Your match waits where you left it.</li><li>Online, each player uses their own device and sees the board from their own side. Every shot is stored, so both can leave and carry on later. Shots can’t be taken back there.</li><li>Keyboard: arrows move and set power, A and D aim, space shoots, Q and E turn the board, R replays, U takes a shot back.</li></ul>
   </details><details name="help"><summary>Rules</summary>
   <ul><li>Whoever breaks plays white. Pocket one of your coins and you shoot again.</li>
   <li>The red queen can be taken once you have a coin down, and must be covered by pocketing one of yours in the same or next shot. Otherwise she goes back to the centre.</li>
@@ -402,7 +407,7 @@ function drawPowder(){
    d*=.80+.30*fbm(p*4.);
    gl_FragColor=vec4(vec3(clamp(d,0.,1.)),1.);}`,{A:{value:A},C:{value:C},F:{value:F},E:{value:E},sd:{value:rr(0,60)}});
 }
-function dusted(){era++;powderK.value=opt.powder?1:0;if(brushG)brushG.visible=!!opt.powder;MU=opt.powder?.045:.060;if(opt.powder&&dustDone!==dustSeed){drawPowder();dustDone=dustSeed;heaps()}wearAll();dirty=true}
+function dusted(){era++;powderK.value=opt.powder?1:0;if(brushG)brushG.visible=!!opt.powder;MU=(net?net.pw:opt.powder)?.045:.060;if(opt.powder&&dustDone!==dustSeed){drawPowder();dustDone=dustSeed;heaps()}wearAll();dirty=true}
 /* ---- Trails: a piece that slides through the powder thins it unevenly along its way: soft at the sides, patchy where the face barely touches, and drags soft smears along. One pass leaves a soft streak; it takes many to wear the powder down. Every shot is kept as a list of straight runs, so a shot can be taken back, shown again and saved. */
 const worn={value:new T.DataTexture(new Uint8Array(4),1,1)};worn.value.needsUpdate=true;let trails=[],wornRT=null,wornQ=null;
 const WQ=256;
@@ -793,7 +798,7 @@ let era=0; /* counts changes that touch the whole picture */
 let S, phase='wait', aim=null, sunk=[], foul=false, dirty=true, az=0, azTo=0, view=0, ending=null, cpu=null, sim=false, exact=false, orb={a:0,e:0,z:1}, fresh=false, drag=null;
 const names=['Player 1','Player 2'];
 const opt={turn:true,guide:true,mute:false,cpu:0};
-const nm=i=>i&&opt.cpu?'Computer':names[i], turned=()=>opt.turn&&!opt.cpu&&S.turn===1;
+const nm=i=>i&&opt.cpu?'Computer':names[i], turned=()=>net?net.seat===1:opt.turn&&!opt.cpu&&S.turn===1;
 const side=()=>S.turn?-1:1;
 
 function rack(){
@@ -831,7 +836,7 @@ function place(x){ /* nearest legal, unoccupied spot; screen right is the player
 function begin(msg){slip.x=slip.y=0;slip.bar=false;
   Object.assign(striker,{y:0,vx:0,vz:0,w:0,st:'on',tilt:0,tw:null});place(0);
   azTo=turned()?Math.PI:0;if(calm)az=azTo;
-  phase=opt.cpu&&S.turn===1?'cpu':'aim';cpu=phase==='cpu'?{t:0,x:0}:null;if(cpu)cpu.g=think(cpu,opt.cpu);drag=null;aim=null;sunk=[];foul=false;say(msg);hud();save();dirty=true;
+  phase=net&&S.turn!==net.seat?'far':opt.cpu&&S.turn===1?'cpu':'aim';cpu=phase==='cpu'?{t:0,x:0}:null;if(cpu)cpu.g=think(cpu,opt.cpu);drag=null;aim=null;sunk=[];foul=false;if(phase==='far')netFar(msg);else{say(msg);hud()}save();dirty=true;
 }
 const say=t=>{$('msg').textContent=t};
 let noSlide=null;
@@ -878,7 +883,7 @@ function finish(j){
 $('bNext').onclick=()=>$('over2').close();
 $('bAss').onclick=()=>{$('rep2').hidden=false;$('bAss').hidden=true;$('over2').classList.add('wide');$('over2').scrollTop=0;$('wT').focus()};
 $('over2').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName!=='BUTTON'&&!e.repeat){e.preventDefault();$('over2').close()}};
-$('over2').onclose=()=>{study++;S.over=false;if(Math.max(...S.score)>=25)newMatch();else newBoard(1-S.brk)};
+$('over2').onclose=()=>{study++;S.over=false;if(net)netNext();else if(Math.max(...S.score)>=25)newMatch();else newBoard(1-S.brk)};
 
 /* ---------- Physics ---------- */
 /*PHYS-START*/
@@ -1055,7 +1060,7 @@ function step(){
 /* ---------- Taking a shot back ----------
    The table is remembered before every shot a person plays. Undo works while pieces are still moving, and against the computer it also takes back its reply. */
 const past=[];let undoT=0;
-function remember(){const q=x=>x.map(p=>{const t=p.tw||p;return[t.x,t.z,p.st==='rail'?FH:0,p.a,p.st]});
+function remember(){if(net)return;const q=x=>x.map(p=>{const t=p.tw||p;return[t.x,t.z,p.st==='rail'?FH:0,p.a,p.st]});
   past.push({S:JSON.stringify(S),p:q(pcs.slice(0,19)),x:striker.x,nice,tn:trails.length,ln:log.length});if(past.length>40)past.shift();
   $('undo').classList.add('on');clearTimeout(undoT);undoT=setTimeout(()=>$('undo').classList.remove('on'),12000)}
 function undo(){
@@ -1068,8 +1073,9 @@ for(const n of['undo','bUndo'])$(n).onclick=()=>{undo()};
 function shoot(){
   if(phase!=='aim'&&phase!=='cpu'||!aim||aim.p<.03)return;
   if(train){train.search=null;train.x=train.demo?train.x:striker.x;train.won=false}else if(phase==='aim')remember();
+  if(net&&!net.play)net.aim={x:+aim.x.toFixed(5),z:+aim.z.toFixed(5),p:+aim.p.toFixed(4),sx:+striker.x.toFixed(3)};
   const v=35+(MAXV-35)*aim.p**1.35;launch(aim.x,aim.z,v);
-  if(!train)noteShot();aim=null;phase='roll';hallShot();prepStop();newRec();say('');hud();snd('flick',v/MAXV,striker.x);
+  if(!train)noteShot();aim=null;phase='roll';hallShot();prepStop();newRec();say('');hud();snd('flick',v/MAXV,striker.x);if(net?.play)netRoll();
 }
 
 /*CPU-START*/
@@ -1506,12 +1512,13 @@ for(const n of['touchstart','touchmove'])gl.addEventListener(n,e=>{if(e.cancelab
 fsMode();
 let wasOff=false;$('bSnd').addEventListener('pointerdown',()=>{wasOff=!opt.mute&&!live()});
 $('bSnd').onclick=()=>{if(wasOff){wasOff=false;audio();return}opt.mute=!opt.mute;audio();hud();keep()};
-$('bMenu').onclick=()=>{$('n0').value=names[0];$('n1').value=names[1];$('turnCam').checked=opt.turn;$('guide').checked=opt.guide;$('slide').checked=!!opt.slide;$('powder').checked=!!opt.powder;levels();$('objs').checked=wantObjs();$('who'+(train?2:opt.cpu?1:0)).checked=true;pick(train?train.key:TR.lv);$('cpu'+(opt.cpu||opt.level||2)).checked=true;rivals();$('menu').showModal()};
+$('bMenu').onclick=()=>{found=null;const hm=net?.home,who=hm?hm.names:names,cp=hm?hm.cpu:opt.cpu;$('n0').value=who[0];$('n1').value=who[1];$('turnCam').checked=opt.turn;$('guide').checked=opt.guide;$('slide').checked=!!opt.slide;$('powder').checked=!!opt.powder;levels();$('objs').checked=wantObjs();$('who'+(net?3:train?2:opt.cpu?1:0)).checked=true;pick(train?train.key:TR.lv);$('cpu'+(cp||opt.level||2)).checked=true;rivals();$('menu').showModal()};
 const rival=()=>$('who1').checked?+document.querySelector('[name=cpu]:checked').value:0;
-const rivals=()=>{const v=rival()>0,t=$('who2').checked;$('course').hidden=!t;$('folk').hidden=$('bNew').hidden=t;$('bClose').textContent=t?'Start practice':'Play';if(t)levelsShown();$('lvl').hidden=!v;$('far').hidden=v;$('nl0').textContent=v?'Your name':'Near side';$('turnCam').disabled=v||t};
-for(const i of['who0','who1','who2'])$(i).onchange=rivals;
+const rivals=()=>{const v=rival()>0,t=$('who2').checked,o=$('who3').checked;$('course').hidden=!t;$('online').hidden=!o;$('folk').hidden=$('bNew').hidden=t||o;$('bClose').textContent=t?'Start practice':'Play';if(t)levelsShown();$('lvl').hidden=!v;$('far').hidden=v;$('nl0').textContent=v?'Your name':'Near side';$('turnCam').disabled=v||t||o;if(o)online()};
+for(const i of['who0','who1','who2','who3'])$(i).onchange=rivals;
 $('bClose').onclick=()=>$('menu').close();
-$('menu').onclose=()=>{const was=opt.cpu,pr=$('who2').checked;if(!pr){opt.cpu=rival();if(opt.cpu)opt.level=opt.cpu}for(const i of pr?[]:opt.cpu?[0]:[0,1])names[i]=$('n'+i).value.trim()||'Player '+(i+1);opt.turn=$('turnCam').checked;opt.guide=$('guide').checked;opt.slide=$('slide').checked;opt.powder=$('powder').checked;dusted();if(!opt.powder)prepStop();if($('objs').checked!==wantObjs()){opt.objs=$('objs').checked;showObjs()}azTo=turned()?Math.PI:0;
+$('menu').onclose=()=>{const on=$('who3').checked;if(net&&(!on||!NT||NT.id!==net.id))leaveNet();const was=opt.cpu,pr=$('who2').checked;if(!pr&&!on){opt.cpu=rival();if(opt.cpu)opt.level=opt.cpu}for(const i of pr||on?[]:opt.cpu?[0]:[0,1])names[i]=$('n'+i).value.trim()||'Player '+(i+1);opt.turn=$('turnCam').checked;opt.guide=$('guide').checked;opt.slide=$('slide').checked;opt.powder=$('powder').checked;dusted();if(!opt.powder)prepStop();if($('objs').checked!==wantObjs()){opt.objs=$('objs').checked;showObjs()}azTo=turned()?Math.PI:0;
+  if(on&&NT){fresh=false;keep();if(!net){netEnter();say('Connecting…');netJoin()}else netSay();hud();dirty=true;return}
   if(pr){fresh=false;keep();enterTrain(picked());hud();dirty=true;return}
   if(train){fresh=false;leaveTrain();dirty=true;return}
   if(was!==opt.cpu&&S.turn===1&&(phase==='aim'||phase==='cpu'))begin(nm(1)+' to shoot.');
@@ -1747,18 +1754,142 @@ function assess(win,match){
         (k?`<figure>${moment(k)}<figcaption>${verdict(k,match?'On the last board, this':'This')}</figcaption></figure>`:done?'':'<figure class="wait"><figcaption>Looking through the misses…</figcaption></figure>')+'</section>'}).join('')};
   show(false);studyBoard(bd,()=>show(true))}
 
+/* ---------- Two devices ----------
+   Each player sees the board from their own side. The device that shoots decides the shot and stores its recording together with the board after it;
+   the other one plays the recording and lets the same rules speak. The match lives in a small online database under a secret code, so either side may leave and come back.
+   Only the copy on the web page has a database address; without one the choice stays hidden. Undo rests during these matches. */
+const [DB,DBQ='']=(window.CARROM_DB||'').split('?'),dbu=(p,q='')=>`${DB}/carrom/${p}.json?${[DBQ,q].filter(Boolean).join('&')}`;
+let net=null,NT=null;try{NT=JSON.parse(localStorage.getItem('carromNet'))}catch{}if(!DB||!NT?.id)NT=null;
+const keepNT=()=>{try{NT?localStorage.setItem('carromNet',JSON.stringify(NT)):localStorage.removeItem('carromNet')}catch{}};
+const ABC='23456789ABCDEFGHJKLMNPQRSTUVWXYZ',newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>ABC[b&31]).join('');
+const readCode=t=>{const c=t.trim().replace(/^[^]*play=/i,'').toUpperCase().replace(/[^0-9A-Z]/g,'');return c.length===10&&[...c].every(q=>ABC.includes(q))?c:''},showCode=c=>c.slice(0,3)+'-'+c.slice(3,6)+'-'+c.slice(6);
+const patch=(id,body,o={})=>fetch(dbu(id,'print=silent'),{method:'PATCH',body:JSON.stringify(body),...o});
+/* a recorded track becomes a few key points with straight lines between them, never further off than `tol` */
+function thin(v,tol){const o=[v[0]];let s=0,lo=-1e9,hi=1e9;
+  for(let i=1;i<v.length;i++){const d=i-s,k=(v[i]-v[s])/d;if(k<lo||k>hi){o.push(i-1-s,v[i-1]-v[s]);s=i-1;lo=v[i]-v[s]-tol;hi=v[i]-v[s]+tol}else{lo=Math.max(lo,(v[i]-tol-v[s])/d);hi=Math.min(hi,(v[i]+tol-v[s])/d)}}
+  const n=v.length-1;if(o.length>1||v.some(q=>q!==v[0]))o.push(n-s,v[n]-v[s]);return o}
+const CH=[[100,1.5],[100,1.5],[100,2.5],[100,3],[100,3],[100,4]]; /* x, z, height, turn, tilt and its direction */
+function packShot(){const f=rec.f,t={};
+  for(let i=0;i<20;i++){const ch=CH.map(([k,tol],c)=>{let w=0,o=0;return thin(f.map((q,n)=>{let v=q[i*6+c];if(c===5){if(q[i*6+4]<.004)v=n?o:0;else if(n){w=o+Math.atan2(Math.sin(v-o),Math.cos(v-o));v=w}o=v}return Math.round(v*k)}),tol)});if(ch.some(q=>q.length>1))t[i]=ch}
+  return{n:f.length,t,ev:rec.ev.map(([a,k,v,x])=>[Math.round(a*1e3),k,Math.round(v*100),Math.round(x)]),aim:net.aim,inn:net.inn,sunk:[...sunk],foul}}
+function unpackShot(s,first){const n=Math.min(s.n|0,12000),F=Array.from({length:n},()=>first.slice());
+  for(const i in s.t)s.t[i].forEach((o,c)=>{const k=CH[c][0],j=i*6+c;let at=0,v=o[0];const put=(q,x)=>{if(q<n)F[q][j]=x/k};put(0,v);
+    for(let q=1;q<o.length;q+=2){const d=o[q],e=o[q+1];for(let u=1;u<=d;u++)put(at+u,v+e*u/d);at+=d;v+=e}
+    if(o.length===1)for(let q=0;q<n;q++)put(q,v)});
+  return F}
+const netState=()=>{const g=snap();return JSON.stringify({S:{...S,over:!S.left[0]||!S.left[1]},dust:dustSeed,nb:log.nb||0,pw:net.pw?1:0,p:g.p})};
+/* whatever could not be sent yet is kept, also if the game is closed, and goes out in order */
+let sending=false,sendT=0;
+async function flush(){
+  if(sending||!NT?.out?.length)return;sending=true;clearTimeout(sendT);const job=NT,late=setTimeout(()=>{if(net){net.stuck=true;netSay()}},5000);let ok=true;
+  try{while(job.out.length){const o=job.out[0],r=await patch(job.id,o.body);
+      if(!r.ok){const s=await(await fetch(dbu(job.id+'/live/state'))).json();
+        if(s&&s.n>=o.n){if(s.n===o.n&&s.by===job.seat&&s.d===o.body['live/state'].d){}else{job.out=[];keepNT();if(net?.id===job.id){net.n=0;net.q=[];netJoin()}break}}
+        else throw Error('refused '+r.status)}
+      job.out.shift();keepNT()}}
+  catch(e){ok=false;job.wait=Math.min(15,(job.wait||1)*2);sendT=setTimeout(flush,job.wait*1e3)}
+  clearTimeout(late);sending=false;if(ok){delete job.wait;if(net?.stuck){net.stuck=false;netSay()}}return ok}
+function sendState(extra,s){net.n++;const st={n:net.n,by:net.seat,d:netState()};if(s)st.s=JSON.stringify(s);NT.out.push({n:net.n,body:{'live/state':st,...extra}});keepNT();return flush()}
+const netShot=()=>sendState({['tr/'+(trails.length-1)]:JSON.stringify([trails[trails.length-1],log[log.length-1]])},packShot());
+const netBoard=(x={})=>sendState({tr:null,...x});
+/* what the message line says while the other player is at the table */
+function netSay(){if(!net)return;if(phase==='far'){const o=1-net.seat;say(net.lost?'No connection. The match goes on as soon as it is back.':net.stuck?'No connection. Your shot will be sent as soon as it is back.':!net.here[o]?'Send your friend the link from the menu. The match starts when they join.':net.line+(net.there?'':' '+nm(o)+' is not connected right now.'))}}
+function netFar(line){phase='far';net.line=line;netSay();hud()}
+const starter=()=>Math.max(...S.score)>=25?0:1-S.brk;
+function netNext(){if(starter()===net.seat&&!net.q.length){Math.max(...S.score)>=25?newMatch():newBoard(1-S.brk);netBoard()}else netFar(net.q.length?'':'Waiting for '+nm(starter())+' to start the next board.')}
+/* brings the board to a stored state at once */
+function netLoad(st,tr){const g=JSON.parse(st.d),t=tr?Object.keys(tr).sort((a,b)=>a-b).map(k=>JSON.parse(tr[k])):[],old=g.nb?log.filter(e=>e.b<g.nb):[];for(const e of old)delete e.l;
+  net.pw=!!g.pw;nice=null;wantRep=false;ending=cpu=null;rec=null;for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,tilt:0,ta:0,tw:null,f:null});
+  const fresh=!t.length&&g.S.left[0]+g.S.left[1]===18&&g.S.queen==='board'&&!g.S.over;
+  restore({...g,tr:t.map(q=>q[0]),log:[...old,...t.map(q=>q[1]).filter(Boolean)]});$('bRep').hidden=true;$('again').classList.remove('on');
+  if(fresh){powderUp();const m=nm(S.brk)+' to break with white.';if(phase==='far'){net.line=m;netSay()}else say(m)}}
+/* the other player's shot: the striker slides into place and aims, then the recording runs */
+function netPlay(st){const s=JSON.parse(st.s);net.play={...s,d:JSON.parse(st.d)};cpu={t:0,x:striker.x,shot:{x:s.aim.sx,dx:s.aim.x,dz:s.aim.z,p:s.aim.p}};phase='cpu';drag=aim=null;say('');hud()}
+function netRoll(){net.run={F:unpackShot(net.play,rec.f[0]),e:0};acc=0;for(const p of pcs)p.vx=p.vz=p.vy=p.w=0}
+function netRun(dt){const q=net.run,s=net.play,F=q.F,h=DT*REC;dirty=true;rec.t+=dt;const k=Math.min(F.length-1,rec.t/h|0);while(rec.f.length<=k)rec.f.push(F[rec.f.length]);
+  while(q.e<s.ev.length&&s.ev[q.e][0]<=rec.t*1e3){const e=s.ev[q.e++];snd(e[1],e[2]/100,e[3])}
+  const a=F[k],b=F[Math.min(k+4,F.length-1)],o=Math.max(1,Math.min(4,F.length-1-k))*h;
+  pcs.forEach((p,n)=>{if(p.st!=='on'&&p.st!=='fall')return;[p.x,p.z,p.y,p.a,p.tilt,p.ta]=a.subarray(n*6,n*6+6);p.vx=(b[n*6]-a[n*6])/o;p.vz=(b[n*6+1]-a[n*6+1])/o;if(p.y<0&&p.st==='on'){p.st='fall';sink(p)}});
+  wearLive(rec.f,rec.f.length-1);if(k<F.length-1)return;
+  pcs.forEach((p,n)=>{p.vx=p.vz=0;if(p.st==='on'||p.st==='fall')p.st=s.inn.includes(n)?'in':'on'});sunk=s.sunk;foul=!!s.foul;net.run=net.play=null;shotDone();settle();
+  /* both boards are the same to the last digit from here on */
+  const over=s.d.S.over;S={...s.d.S};delete S.over;if(over)S.over=true;s.d.p.forEach(([x,z],i)=>{const p=pcs[i],w=p.tw||p;w.x=x;w.z=z});hud()}
+function netTick(){const q=net.q;if(!q.length||phase!=='far'&&(phase!=='aim'||drag||q[0].by!==net.seat)||rp||swap||ending||wantRep||splash.on||az!==azTo||pcs.some(p=>p.tw)||document.querySelector('dialog[open]'))return;
+  const s=q[0];if(s.n<=net.n){q.shift();return}
+  if(s.n===net.n+1&&s.s&&s.by===S.turn){q.shift();net.n=s.n;netPlay(s);return}
+  const l=q[q.length-1];net.q=[];if(!l.s){net.n=l.n;netLoad(l)}else{net.n=0;netJoin()}}
+/* listening: the database pushes every change */
+function netHear(){const me=net;me.es?.close();const m={},es=me.es=new EventSource(dbu(me.id+'/live')),put=(path,v)=>{const k=path.split('/').filter(Boolean);if(!k.length){for(const q in m)delete m[q];Object.assign(m,v||{});return}let o=m;while(k.length>1){const q=k.shift();o=o[q]=o[q]&&typeof o[q]==='object'?o[q]:{}}if(v===null)delete o[k[0]];else o[k[0]]=v};
+  const on=kind=>e=>{if(net!==me||me.es!==es)return;me.heard=performance.now();if(me.lost){me.lost=false;netSay()}
+    let d;try{d=JSON.parse(e.data)}catch{return}if(!d)return;if(kind==='put')put(d.path,d.data);else for(const k in d.data)put(d.path+'/'+k,d.data[k]);
+    const was=names.join();for(const i of[0,1]){const n=m.names?.['ab'[i]];me.here[i]=typeof n==='string';names[i]=me.here[i]?n.slice(0,16):'Your friend'}
+    const v=m.seen?.['ab'[1-me.seat]]||0,t=Date.now()-v<7e4;if(v)me.seen=v;if(t!==me.there||was!==names.join()){me.there=t;hud();netSay();online()}
+    const s=m.state;if(s&&s.n>Math.max(me.n,me.q.length?me.q[me.q.length-1].n:0)&&me.n)me.q.push(s)};
+  es.addEventListener('put',on('put'));es.addEventListener('patch',on('patch'));
+  es.onerror=()=>{if(net!==me||me.es!==es)return;me.bad=me.bad||setTimeout(()=>{me.bad=0;if(net===me&&performance.now()-me.heard>5000){me.lost=true;netSay();netHear()}},6000)}}
+const beat2=()=>{if(net&&!document.hidden)patch(net.id,{['live/seen/'+'ab'[net.seat]]:{'.sv':'timestamp'}}).catch(()=>{})};
+setInterval(()=>{if(!net)return;beat2();if(net.there&&Date.now()-net.seen>7e4){net.there=false;netSay();online()}if(!document.hidden&&performance.now()-net.heard>7e4)netHear();flush()},25e3);
+document.addEventListener('visibilitychange',()=>{if(!net)return;if(document.hidden)patch(net.id,{['live/seen/'+'ab'[net.seat]]:0},{keepalive:true}).catch(()=>{});else{netHear();beat2();flush()}});
+/* fetches the whole match and carries on from there */
+async function netJoin(){const me=net;try{await flush();if(net!==me)return;const g=await(await fetch(dbu(me.id))).json();if(net!==me)return;
+    if(!g?.live?.state){leaveNet();NT=null;keepNT();say('That match no longer exists.');return}
+    if(NT.out.length)throw Error('unsent');
+    for(const i of[0,1]){const n=g.live.names?.['ab'[i]];me.here[i]=typeof n==='string';names[i]=me.here[i]?n.slice(0,16):'Your friend'}
+    me.q=[];me.n=g.live.state.n;netLoad(g.live.state,g.tr);az=azTo;resize();netHear();beat2();online()}
+  catch(e){if(net!==me)return;me.lost=true;netSay();setTimeout(()=>{if(net===me)netJoin()},4000)}}
+function netEnter(){ /* the match on this device waits, untouched, in its last saved state */
+  if(train)leaveTrain();if(phase==='roll')past.pop();
+  net={id:NT.id,seat:NT.seat,n:0,q:[],here:[false,false],there:true,seen:0,heard:performance.now(),line:'',pw:!!opt.powder,home:{past:past.splice(0),names:[...names],cpu:opt.cpu}};
+  opt.cpu=0;NT.on=true;keepNT();ending=cpu=aim=drag=rec=note=null;wantRep=false;nice=null;$('bRep').hidden=true;hallQuiet();prepStop();
+  for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,tilt:0,ta:0,tw:null,f:null});phase='far'}
+function leaveNet(){const h=net.home;net.es?.close();patch(net.id,{['live/seen/'+'ab'[net.seat]]:0}).catch(()=>{});net=null;if(NT){NT.on=false;keepNT()}
+  ending=cpu=aim=drag=rec=null;wantRep=false;nice=null;$('bRep').hidden=true;$('again').classList.remove('on');hallQuiet();names.splice(0,2,...h.names);opt.cpu=h.cpu;
+  for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,tilt:0,ta:0,tw:null,f:null});if(last)restore(last);past.push(...h.past);az=azTo;resize();hud()}
+/* ---- the page in the menu ---- */
+let found=null;const myName=()=>$('nn').value.trim().slice(0,16)||'Player';
+function online(){const on=!!NT;if($('who3').checked)$('bClose').textContent=on?'Play':'Close';$('onForm').hidden=on||!!found;$('onWho').hidden=on||!found;$('onHave').hidden=!on;
+  if(on){const o=1-NT.seat,h=net?.here[o];$('onCode').textContent=showCode(NT.id);$('onT').textContent=!net?'Your online match is waiting. Play takes you there.':h?`You are playing ${names[o]}, who is ${net.there?'connected':'not connected right now'}.`:'Your match is ready. Send your friend the link. You can start as soon as you like.'}
+  else if(!found)$('onT').textContent='Play with someone on another device. Create a match and send them the link, or enter the code you were sent.'}
+const oops=t=>{$('onT').textContent=t},busy=b=>{for(const i of['onNew','onJoin'])$(i).disabled=b};
+$('onNew').onclick=async()=>{busy(true);NT={id:newCode(),seat:0,out:[]};const mine=NT;try{localStorage.carromName=myName()}catch{}
+  netEnter();net.here[0]=true;names.splice(0,2,myName(),'Your friend');newMatch();const ok=await netBoard({'live/names/a':myName()});busy(false);if(NT!==mine)return;
+  if(!ok){leaveNet();NT=null;keepNT();online();oops('The match could not be created. Please check the connection and try again.');return}
+  netHear();beat2();az=azTo;online();$('onSend').focus()};
+async function look(){const c=readCode($('nc').value);if(!c){oops('That does not look like a code. It has ten letters and digits.');return}busy(true);
+  try{const n=await(await fetch(dbu(c+'/live/names'))).json();busy(false);if(!n?.a){oops('No match was found for this code.');return}
+    found={id:c,n:[n.a,n.b]};$('onT').textContent=n.b?`This is the match of ${n.a} and ${n.b}. Who are you?`:`${n.a} invites you to a match.`;
+    $('seat0').textContent='I am '+n.a;$('seat1').textContent=n.b?'I am '+n.b:'Join as '+myName();$('seat1').className=n.b?'':'go';online()}
+  catch{busy(false);oops('No connection. Please try again.')}}
+$('onJoin').onclick=look;$('nc').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();look()}};
+$('nn').oninput=()=>{if(found&&!found.n[1])$('seat1').textContent='Join as '+myName()};
+for(const s of[0,1])$('seat'+s).onclick=async()=>{const f=found;if(!f)return;try{localStorage.carromName=myName()}catch{}
+  if(s&&!f.n[1]){let ok=false;try{ok=(await patch(f.id,{'live/names/b':myName()})).ok}catch{}if(!ok){oops('No connection. Please try again.');return}}
+  found=null;NT={id:f.id,seat:s,out:[]};keepNT();$('menu').close()};
+$('onBack').onclick=()=>{found=null;online()};
+$('onSend').onclick=async()=>{const url=location.origin+location.pathname+'#play='+NT.id,text='Play Carrom with me! Code: '+showCode(NT.id);
+  try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'Carrom',text,url});return}}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text+'\n'+url);$('onSend').textContent='Link copied'}catch{$('onSend').textContent=url}setTimeout(()=>{$('onSend').textContent='Send the link'},4000)};
+let sure=0;$('onEnd').onclick=()=>{if(performance.now()-sure>4000){sure=performance.now();$('onEnd').textContent='Tap again to leave';setTimeout(()=>{$('onEnd').textContent='Leave this match'},4000);return}
+  sure=0;$('onEnd').textContent='Leave this match';if(net)leaveNet();NT=null;keepNT();online()};
+$('wo').hidden=!DB;document.body.classList.toggle('four',!!DB);try{$('nn').value=localStorage.carromName||''}catch{}
+/* an invitation opens the page with the code after the address */
+function netStart(){if(!DB)return;const c=/play=/i.test(location.hash)?readCode(location.hash):'';if(c)history.replaceState(null,'',location.pathname+location.search);
+  if(NT&&(NT.on||c===NT.id)){netEnter();netJoin();return}
+  if(c){fresh=true;splash.gone.then(()=>{if(!$('menu').open)$('bMenu').click();NT=null;found=null;$('who3').checked=true;rivals();$('nc').value=c;look()})}}
+if(DB)addEventListener('hashchange',()=>{if(/play=/i.test(location.hash))location.reload()});
+
 /* ---------- Saved game ---------- */
 const snap=()=>({v:1,S,names,opt,view,dust:dustSeed,tr:trails.slice(-60),log,nb:log.nb||0,sx:striker.x,p:pcs.slice(0,19).map(p=>{const q=p.tw||p;return[+q.x.toFixed(3),+q.z.toFixed(3),p.st==='rail'?1:0,+p.a.toFixed(2)]})});
 let last=null;
-function save(){if(train){keep();return}last=JSON.parse(JSON.stringify(snap()));keep()}
-function keep(){if(!last)return;last.opt={...opt};last.view=view;last.names=[...names];try{localStorage.setItem('carrom2',JSON.stringify(last))}catch{}}
+function save(){if(train||net){keep();return}last=JSON.parse(JSON.stringify(snap()));keep()}
+function keep(){if(!last)return;last.opt={...opt};last.view=view;if(net)last.opt.cpu=net.home.cpu;else last.names=[...names];try{localStorage.setItem('carrom2',JSON.stringify(last))}catch{}}
 window.claude?.hot?.snapshot(()=>last?{game:last}:{});
 const HINT=()=>names[0]+' breaks with white. Touch the striker, drag toward your target, let go to shoot.';
 function restore(g){
   log=JSON.parse(JSON.stringify(g.log||[]));log.nb=g.nb||0;note=null;
   if(g.dust!=null)dustSeed=g.dust;trails=(g.tr||[]).map(a=>a.slice());dusted();
   S=JSON.parse(JSON.stringify(g.S));g.p.forEach(([x,z,r,a],i)=>Object.assign(pcs[i],{x,z,a,st:r?'rail':'on',y:r?FH:0}));
-  if(S.over){S.over=false;Math.max(...S.score)>=25?newMatch():newBoard(1-S.brk)}
+  if(S.over){S.over=false;if(net){netNext();return}Math.max(...S.score)>=25?newMatch():newBoard(1-S.brk)}
   else{begin(nm(S.turn)+' to shoot.');place(g.sx||0);hud()}}
 function start(d){opt.mix=2;
   let g=d?.game;if(!g)try{g=JSON.parse(localStorage.getItem('carrom2'))}catch{}
@@ -1767,12 +1898,13 @@ function start(d){opt.mix=2;
     names.splice(0,2,...g.names);Object.assign(opt,g.opt);if(g.opt?.mix!==2&&opt.fx!=null)opt.fx=Math.min(1.5,Math.round(opt.fx/.7*20)/20);opt.mix=2; /* saves from before 1.21 had game sounds mixed louder: 70% then is 100% now */
     levels();dusted();view=g.view||0;restore(g);
     az=azTo;resize();
-  }else{newMatch();fresh=true;say(HINT());splash.gone.then(()=>$('bMenu').click())}
+  }else{newMatch();fresh=true;say(HINT());splash.gone.then(()=>{if(!$('menu').open&&!net)$('bMenu').click()})}
+  netStart();
   requestAnimationFrame(frame);setTimeout(()=>{window.ready=true},250);setTimeout(()=>showObjs().finally(()=>setTimeout(()=>{window.tableSet=true},350)),300);
 }
 
 /* a moment when the page may be loaded again without anyone losing anything: the match is saved before every shot */
-window.resting=()=>phase==='aim'&&!train&&!rp&&!swap&&!drag&&!aim&&!document.querySelector('dialog[open]');
+window.resting=()=>(phase==='aim'||phase==='far'&&!net?.q.length)&&!NT?.out?.length&&!train&&!rp&&!swap&&!drag&&!aim&&!document.querySelector('dialog[open]');
 /* ---------- Aiming guide ---------- */
 const scr=(x,z,y=.1)=>{tmp.set(x,y,z).project(cam);return[(tmp.x+1)/2*W,(1-tmp.y)/2*H]};
 function circ(x,z,r,y){ctx.beginPath();for(let i=0;i<=40;i++){const a=i/40*6.2832,q=scr(x+r*Math.cos(a),z+r*Math.sin(a),y);i?ctx.lineTo(...q):ctx.moveTo(...q)}}
@@ -1817,7 +1949,7 @@ function frame(now){
   hallTick(raw);if(rp){replayTick(dt);return}
   if(phase==='cpu'&&!swap&&!splash.on)cpuTick(dt);
   settleSlip(dt);if(train)trainTick();
-  if(phase==='roll'){dirty=true;const slow=train?.demo;if(slow)rateK=.7;acc+=slow?dt*.4:dt;let mv=true;while(acc>=DT&&mv){mv=step();acc-=DT;rec.t+=DT;if(++rec.n%REC===0)sample()}wearLive(rec.f,rec.f.length-1);if(!mv){acc=0;sample();shotDone();settle()}}
+  if(net)netTick();if(phase==='roll'&&net?.run)netRun(dt);else if(phase==='roll'){dirty=true;const slow=train?.demo;if(slow)rateK=.7;acc+=slow?dt*.4:dt;let mv=true;while(acc>=DT&&mv){mv=step();acc-=DT;rec.t+=DT;if(++rec.n%REC===0)sample()}wearLive(rec.f,rec.f.length-1);if(!mv){acc=0;sample();shotDone();if(net)net.inn=pcs.flatMap((p,i)=>p.st==='in'?[i]:[]);settle();if(net)netShot()}}
   if(slideG&&live()){let v=0,m=0;if(phase==='roll')for(const p of pcs)if(p.st==='on'){const q=Math.hypot(p.vx,p.vz);v+=q*q;m=Math.max(m,q)}v=Math.sqrt(v);slideG.gain.setTargetAtTime(opt.mute?0:Math.min(.17,v*.00042),AC.currentTime,.025);slideF.frequency.setTargetAtTime(700+m*9,AC.currentTime,.03);slideS.playbackRate.setTargetAtTime(.7+Math.min(.6,m*.0013),AC.currentTime,.03)}
   let tw=false;for(const p of pcs)if(p.tw){const w=p.tw;tw=dirty=true;w.t=Math.min(1,w.t+dt/.7);const e=ease(w.t);p.x=w.x0+(w.x-w.x0)*e;p.z=w.z0+(w.z-w.z0)*e;p.y=w.y0+(w.y-w.y0)*ease(Math.min(1,w.t*1.8))+Math.sin(Math.PI*w.t)*5;p.tilt=w.t0*(1-e);if(w.t>=1){p.x=w.x;p.z=w.z;p.y=w.y;p.tilt=0;p.tw=null;snd('set',.5,p.x)}}
   if(ending&&!tw&&!swap&&!wantRep){ending.t-=dt;if(ending.t<=0){const f=ending.f;ending=null;f()}}
