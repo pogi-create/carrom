@@ -144,7 +144,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.36</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.37</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready */
 {const el=document.getElementById('splash'),im=el.querySelector('img'),HOLD=3500,t0=performance.now();let shown=0,skip=false,done,tick=0;
@@ -820,7 +820,7 @@ function hud(){
     const q=e.querySelector('.pips');q.innerHTML=h;q.title=S.left[c]+(c?' black':' white')+' left'}
   $('place').classList.toggle('off',phase!=='aim');$('pos').disabled=phase!=='aim';$('pos').value=striker.x*flip();
   if($('place').classList.toggle('none',!opt.slide)!==noSlide){noSlide=!opt.slide;resize()}
-  $('bView').textContent=turnedBy()?'Reset view':['Whole board','Top view','Close-up','Table'][view];$('bSnd').textContent=opt.mute?'Unmute':'Mute';$('bUndo').hidden=!past.length;
+  $('bView').textContent=turnedBy()?'Reset view':['Whole board','Top view','Close-up','Table'][view];$('bSnd').textContent=opt.mute?'Unmute':live()?'Mute':'Turn on sound';$('bUndo').hidden=!past.length;
 }
 const flip=()=>(turned()?-1:1)*(Math.cos(orb.a)<0?-1:1);
 
@@ -1181,12 +1181,15 @@ function* makePos(lv,k){
 /* ---------- Sound: recorded wood, chips and card, mixed by impact ---------- */
 const SPR={"click":[[0,4851],[5251,4851],[10502,3969],[14871,4410]],"tick":[[19681,1984],[22065,1984],[24449,1984],[26833,1984]],"body":[[29217,7056],[36673,6615],[43688,5733]],"wall":[[49821,7497],[57718,7497],[65615,7938],[73953,9702]],"net":[[84055,11466],[95921,13230],[109551,11466]],"rattle":[[121417,18522],[140339,14994]],"slide":[[155733,220500]]};
 let rateK=1,AC,master,wet,slideG,slideF,slideS,lastS={},lastN={};
+/* Is sound really coming out? Tablets hold it back until a finished tap, and after a call or a pause. Nothing may be played meanwhile: it would queue up and burst out all at once. */
+let out,stall=0,lastT=-1,powderDue=0;const live=()=>!!AC&&AC.state==='running'&&stall<.7;
+function woke(){const t=AC.currentTime,g=out.gain;g.cancelScheduledValues(t);g.setValueAtTime(0,t);if(AC.state==='running')g.linearRampToValueAtTime(1,t+.12);hud()}
 function audio(){
-  if(AC){if(AC.state!=='running')AC.resume?.();return}
+  if(AC){if(stall>=.7&&AC.state==='running'){stall=0;AC.suspend().then(()=>AC.resume()).catch(()=>{})}else if(AC.state!=='running')AC.resume?.()?.catch?.(()=>{});return}
   try{AC=new(window.AudioContext||webkitAudioContext)()}catch{return}
-  const ac=AC;AC.resume?.();
+  const ac=AC;out=ac.createGain();out.gain.value=0;out.connect(ac.destination);ac.addEventListener('statechange',woke);AC.resume?.()?.catch?.(()=>{});if(ac.state==='running')woke();
   const lim=AC.createDynamicsCompressor();lim.threshold.value=-9;lim.ratio.value=5;lim.attack.value=.002;lim.release.value=.09;
-  master=AC.createGain();master.gain.value=.504*FX();{const hi=AC.createBiquadFilter(),lo=AC.createBiquadFilter();hi.type='highshelf';hi.frequency.value=2300;hi.gain.value=6;lo.type='lowshelf';lo.frequency.value=190;lo.gain.value=-5;master.connect(lo).connect(hi).connect(lim).connect(AC.destination)}
+  master=AC.createGain();master.gain.value=.504*FX();{const hi=AC.createBiquadFilter(),lo=AC.createBiquadFilter();hi.type='highshelf';hi.frequency.value=2300;hi.gain.value=6;lo.type='lowshelf';lo.frequency.value=190;lo.gain.value=-5;master.connect(lo).connect(hi).connect(lim).connect(out)}
   /* the room: a few early reflections, then a short soft tail */
   const sr=AC.sampleRate,ir=AC.createBuffer(2,sr*.5|0,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<d.length;i++){const t=i/sr;lp+=((Math.random()*2-1)-lp)*(.55*Math.exp(-t*5)+.06);d[i]=lp*Math.exp(-t*11)*(t<.012?0:.5)}for(const[t,g]of[[.0071,.5],[.0113,.38],[.0167,.33],[.0241,.24],[.0352,.17]])d[(t*(c?1.09:1)*sr)|0]+=g*(c?.9:1)}
   const cv=AC.createConvolver();cv.normalize=false;cv.buffer=ir;wet=AC.createGain();wet.gain.value=.13;wet.connect(cv).connect(master);
@@ -1206,7 +1209,7 @@ function play(n,vol,rate,bright,pan,when=0){
   let o=g;if(AC.createStereoPanner){o=AC.createStereoPanner();o.pan.value=Math.max(-.7,Math.min(.7,pan));g.connect(o)}o.connect(master);o.connect(wet);s.start(t)}
 function snd(k,v,x=0){
   if(!sim&&phase==='roll'&&rec&&v>.02)rec.ev.push([rec.t,k,v,x]);
-  if(sim||!AC||!master||opt.mute||v<.006)return;const now=AC.currentTime,gap=k==='click'||k==='hit'?.009:.02;if(now-(lastS[k]||-1)<gap)return;lastS[k]=now;
+  if(sim||!live()||!master||opt.mute||v<.006)return;const now=AC.currentTime,gap=k==='click'||k==='hit'?.009:.02;if(now-(lastS[k]||-1)<gap)return;lastS[k]=now;
   v=Math.min(1,v);const p=x/HALF*.55*flip(),a=v**.72,b=1400+15000*v**.6;
   if(k==='hit'){play('click',a*.75,.92,b,p);play('tick',a*a*.26,.62,b,p);play('body',a*.34,.95,2600,p)}
   else if(k==='click'){play('click',a*.55,1.28,b,p);play('tick',a*a*.22,.72,b,p);play('body',a*.13,1.3,2400,p)}
@@ -1248,7 +1251,7 @@ let beds=[],hallBuf,hallOut,hallIn,bedG,bedF,cheers=[],lastTake={};
 const FX=()=>opt.fx??1,AUD=()=>opt.aud??(opt.crowd===false?0:1);
 const crowded=()=>AUD()>0&&!opt.mute&&!document.hidden;
 function hallOpen(){ /* called once, when the sound starts */
-  const ac=AC;hallOut=ac.createGain();hallOut.gain.value=0;hallOut.connect(ac.destination);
+  const ac=AC;hallOut=ac.createGain();hallOut.gain.value=0;hallOut.connect(out);
   /* a medium-sized hall with the crowd close by: a short, quiet echo that loses its brightness first */
   const sr=ac.sampleRate,ir=ac.createBuffer(2,sr*1.3|0,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let a=0,b=0;for(let i=sr*.012|0;i<d.length;i++){const t=i/sr,k=.5*Math.exp(-t*1.7)+.05;a+=((Math.random()*2-1)-a)*k;b+=(a-b)*.012;d[i]=(a-b)/Math.sqrt(k)*Math.exp(-t*6.4)*Math.min(1,(t-.012)*60)}}
   const cv=ac.createConvolver(),dry=ac.createGain(),rv=ac.createGain();cv.buffer=ir;dry.gain.value=.9;rv.gain.value=HALLWET;hallIn=ac.createGain();hallIn.connect(dry).connect(hallOut);hallIn.connect(cv).connect(rv).connect(hallOut);
@@ -1260,7 +1263,10 @@ function hallOpen(){ /* called once, when the sound starts */
 /* called every frame: the murmur sinks over about five seconds while a shot is lined up or running, and takes about twelve to come back; it swells after a good one */
 let excite=0,bedA=0,bedB=0;const HALLWET=.42;
 function hallTick(dt){
-  excite=Math.max(0,excite-dt*.09);if(!bedG)return;const t=AC.currentTime,hush=train?.12:rp?.35:S.queen==='pending'?.2:drag&&drag.mode!=='slide'||phase==='roll'?.42:1;
+  excite=Math.max(0,excite-dt*.09);if(!bedG)return;const t=AC.currentTime,was=live();
+  stall=AC.state==='running'&&t===lastT&&!document.hidden?stall+Math.min(dt,.1):0;lastT=t;if(was!==live())hud();if(!live())return;
+  if(powderDue&&hallBuf){const ok=performance.now()-powderDue<6000;powderDue=0;if(ok)powderUp()}
+  const hush=train?.12:rp?.35:S.queen==='pending'?.2:drag&&drag.mode!=='slide'||phase==='roll'?.42:1;
   hallOut.gain.setTargetAtTime(crowded()?AUD():0,t,.12);
   /* smoothed twice, so every change starts as softly as it ends */
   const want=hush*(1+excite),k=1-Math.exp(-dt/(want<bedB?1.3:3));bedA+=(want-bedA)*k;bedB+=(bedA-bedB)*k;
@@ -1275,7 +1281,7 @@ let prep=[];
 /* each gesture lists strokes as [length in seconds, speed of the hand, strength, rest afterwards]; the numbers are loosened further every time */
 const PHRASE=[[[1.5,.76,1,.35]],[[1.15,.95,.9,.5]],[[.5,1.2,.75,-.05],[.6,1.12,.85,.55]],[[.42,1.28,.6,0],[.45,1.2,.7,.02],[1.3,.84,.95,.3]],[[.85,1.04,.85,.12],[1.55,.72,.8,.6]]];
 function powderUp(){
-  if(!hallBuf||opt.mute||!opt.powder)return;prepStop();const R=(a,b)=>a+Math.random()*(b-a),mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+  if(opt.mute||!opt.powder)return;if(!hallBuf||!live()){powderDue=performance.now();return}powderDue=0;prepStop();const R=(a,b)=>a+Math.random()*(b-a),mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
   const one=(k,i,at,len,rate,v,pan)=>{const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter(),[a,n]=HALLS[k][i%HALLS[k].length],t=AC.currentTime+at,d=Math.min(len||9,n/rate),up=k==='shake'?.01:d*R(.18,.4);
     s.buffer=hallBuf;s.playbackRate.value=rate;f.type='lowpass';f.frequency.value=k==='shake'?4200:3000+1500*(rate-.7);f.Q.value=.3;
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+up);g.gain.setValueAtTime(v,t+d*.55);g.gain.linearRampToValueAtTime(0,t+d);
@@ -1285,7 +1291,7 @@ function powderUp(){
   for(const p of mix(PHRASE).slice(0,2+(Math.random()<.4)))for(const[l,rate,v,rest]of p){if(n>5)break;const d=l*R(.85,1.15);one('sweep',takes[n++],t,d,rate*R(.95,1.05),.165*v*R(.85,1.1),hand*R(.12,.4));hand=-hand;t+=d+Math.max(-.08,rest*R(.6,1.5))}}
 function prepStop(){for(const g of prep){g.gain.cancelScheduledValues(AC.currentTime);g.gain.setTargetAtTime(0,AC.currentTime,.08)}prep=[]}
 function ovate(l){
-  if(l>0)excite=Math.max(excite,l*.16);if(!hallBuf||!crowded())return;const v=HV[l],w=.12+Math.random()*.14;
+  if(l>0)excite=Math.max(excite,l*.16);if(!hallBuf||!live()||!crowded())return;const v=HV[l],w=.12+Math.random()*.14;
   if(l<0){hallQuiet(.6);take(l===-1?'ooh':'oh',v,w*.5);return}
   hallQuiet(1.3);if(l===1&&Math.random()<.35)return;const i=take(l,v,w);if(l===5&&!i)take(4,.75,w+.3)} /* the first ovation is a thinner recording and gets a cheer underneath */
 
@@ -1424,7 +1430,7 @@ const lift=e=>{touch.delete(e.pointerId);if(spin&&!touch.size){spin=false;const 
 gl.addEventListener('pointerup',lift,true);gl.addEventListener('pointercancel',lift,true);
 gl.addEventListener('contextmenu',e=>e.preventDefault());for(const g of['gesturestart','gesturechange'])addEventListener(g,e=>e.preventDefault(),{passive:false});
 gl.addEventListener('wheel',e=>{e.preventDefault();orbit(0,0,Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.0022));orbitEnd()},{passive:false});
-gl.addEventListener('pointerdown',e=>{audio();if(spin)return;if(phase!=='aim'||drag||Math.abs(az-azTo)>.02||e.button)return;const p=pt(e);if(!p)return;aim=null;drag={id:e.pointerId,touch:e.pointerType!=='mouse',l:0,...p,off:striker.x+slip.x-p.x};gl.setPointerCapture(e.pointerId)});
+gl.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')audio();if(spin)return;if(phase!=='aim'||drag||Math.abs(az-azTo)>.02||e.button)return;const p=pt(e);if(!p)return;aim=null;drag={id:e.pointerId,touch:e.pointerType!=='mouse',l:0,...p,off:striker.x+slip.x-p.x};gl.setPointerCapture(e.pointerId)});
 gl.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const p=pt(e);if(!p)return;const x=drag.x-p.x,z=drag.z-p.z;
   /* the first movement decides: along the baseline slides, toward the target pushes, away from it pulls back */
   if(!drag.mode&&Math.hypot(x,z)>1)drag.mode=Math.abs(x)>1.9*Math.abs(z)?'slide':-z*side()>0?'pull':'push';
@@ -1432,7 +1438,9 @@ gl.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;con
   else if(drag.mode==='pull')setAim(x,z,Math.hypot(x,z)/24);
   else if(drag.mode==='push'){const u=p.x-striker.x,v=p.z-striker.z,l=Math.hypot(u,v);drag.l=l;if(l<RS+.8){aim=null;aimD=true}else setAim(u,v,(l-RS)/34)}});
 function setAim(x,z,pw){const l=Math.hypot(x,z);if(l<1.2){aim=null;aimD=true;return}x/=l;z/=l;const s=side();if(-z*s<.05){if(-z*s<-.3){aim=null;aimD=true;return}z=-s*.05;const k=Math.hypot(x,z);x/=k;z/=k}aim={x,z,p:Math.min(1,pw)};aimD=true}
-addEventListener('pointerup',()=>{if(AC)audio()},true);
+/* any finished tap, anywhere, starts the sound or wakes it up again */
+for(const n of['touchend','pointerup','click','keydown'])addEventListener(n,()=>audio(),true);
+document.addEventListener('visibilitychange',()=>{if(AC&&!document.hidden)audio()});
 const up=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(d.mode==='slide'){save();return}if(e.type==='pointercancel'){aim=null;aimD=true;return}
   if(aim)shoot()};
 gl.addEventListener('pointerup',up);gl.addEventListener('pointercancel',up);
@@ -1473,9 +1481,9 @@ $('bFull').onclick=async()=>{
 for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{$('bFull').textContent=fsOn()?'Exit full screen':'Full screen';fsMode();resize();setTimeout(resize,350)});
 /* keep the browser's own gestures away from the board */
 for(const n of['touchstart','touchmove'])gl.addEventListener(n,e=>e.cancelable&&e.preventDefault(),{passive:false});
-gl.addEventListener('touchend',()=>audio());
 fsMode();
-$('bSnd').onclick=()=>{opt.mute=!opt.mute;audio();hud();keep()};
+let wasOff=false;$('bSnd').addEventListener('pointerdown',()=>{wasOff=!opt.mute&&!live()});
+$('bSnd').onclick=()=>{if(wasOff){wasOff=false;audio();return}opt.mute=!opt.mute;audio();hud();keep()};
 $('bMenu').onclick=()=>{$('n0').value=names[0];$('n1').value=names[1];$('turnCam').checked=opt.turn;$('guide').checked=opt.guide;$('slide').checked=!!opt.slide;$('powder').checked=!!opt.powder;levels();$('objs').checked=wantObjs();$('who'+(train?2:opt.cpu?1:0)).checked=true;pick(train?train.key:TR.lv);$('cpu'+(opt.cpu||opt.level||2)).checked=true;rivals();$('menu').showModal()};
 const rival=()=>$('who1').checked?+document.querySelector('[name=cpu]:checked').value:0;
 const rivals=()=>{const v=rival()>0,t=$('who2').checked;$('course').hidden=!t;$('folk').hidden=$('bNew').hidden=t;$('bClose').textContent=t?'Start practice':'Play';if(t)levelsShown();$('lvl').hidden=!v;$('far').hidden=v;$('nl0').textContent=v?'Your name':'Near side';$('turnCam').disabled=v||t};
@@ -1780,7 +1788,7 @@ function frame(now){
   if(phase==='cpu'&&!swap&&!splash.on)cpuTick(dt);
   settleSlip(dt);if(train)trainTick();
   if(phase==='roll'){dirty=true;const slow=train?.demo;if(slow)rateK=.7;acc+=slow?dt*.4:dt;let mv=true;while(acc>=DT&&mv){mv=step();acc-=DT;rec.t+=DT;if(++rec.n%REC===0)sample()}wearLive(rec.f,rec.f.length-1);if(!mv){acc=0;sample();shotDone();settle()}}
-  if(slideG){let v=0,m=0;if(phase==='roll')for(const p of pcs)if(p.st==='on'){const q=Math.hypot(p.vx,p.vz);v+=q*q;m=Math.max(m,q)}v=Math.sqrt(v);slideG.gain.setTargetAtTime(opt.mute?0:Math.min(.17,v*.00042),AC.currentTime,.025);slideF.frequency.setTargetAtTime(700+m*9,AC.currentTime,.03);slideS.playbackRate.setTargetAtTime(.7+Math.min(.6,m*.0013),AC.currentTime,.03)}
+  if(slideG&&live()){let v=0,m=0;if(phase==='roll')for(const p of pcs)if(p.st==='on'){const q=Math.hypot(p.vx,p.vz);v+=q*q;m=Math.max(m,q)}v=Math.sqrt(v);slideG.gain.setTargetAtTime(opt.mute?0:Math.min(.17,v*.00042),AC.currentTime,.025);slideF.frequency.setTargetAtTime(700+m*9,AC.currentTime,.03);slideS.playbackRate.setTargetAtTime(.7+Math.min(.6,m*.0013),AC.currentTime,.03)}
   let tw=false;for(const p of pcs)if(p.tw){const w=p.tw;tw=dirty=true;w.t=Math.min(1,w.t+dt/.7);const e=ease(w.t);p.x=w.x0+(w.x-w.x0)*e;p.z=w.z0+(w.z-w.z0)*e;p.y=w.y0+(w.y-w.y0)*ease(Math.min(1,w.t*1.8))+Math.sin(Math.PI*w.t)*5;p.tilt=w.t0*(1-e);if(w.t>=1){p.x=w.x;p.z=w.z;p.y=w.y;p.tilt=0;p.tw=null;snd('set',.5,p.x)}}
   if(ending&&!tw&&!swap&&!wantRep){ending.t-=dt;if(ending.t<=0){const f=ending.f;ending=null;f()}}
   if(home){home.t=Math.min(1,home.t+dt/.6);const k=1-ease(calm?1:home.t);orb.a=home.a*k;orb.e=home.e*k;orb.z=1+(home.z-1)*k;dirty=true;if(calm||home.t>=1){Object.assign(orb,{a:0,e:0,z:1});home=null;hud()}}
