@@ -145,7 +145,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.43</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.44</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -212,7 +212,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
   </div>
   <div class="f vol"><label for="vFx">Game sounds<output id="oFx" for="vFx"></output><input type="range" id="vFx" min="0" max="150" step="5"></label><label for="vAud">Audience<output id="oAud" for="vAud"></output><input type="range" id="vAud" min="0" max="150" step="5"></label></div>
   <details name="help"><summary>How to shoot</summary>
-  <ul><li>Slide the striker sideways with your finger, or tap the baseline. A slider can be switched on above.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. The first button switches the view; Table steps back to show everything around it. Pinch or scroll to zoom.</li><li>In full screen the buttons hide. Tap along the top edge to bring them back.</li><li>Let go by accident? Undo takes your last shot back, even while the pieces are moving. Against the computer, its reply is taken back too.</li><li>Replay shows the last strike in slow motion, whoever played it. The strike that wins a board is replayed by itself.</li><li>When a board is won, Assessment shows what went well, what to work on and an open shot you missed.</li><li>Practice sets up positions that can always be solved. Shoot as often as you like; the coins go back each time. Show me plays a solution. Under My positions you can place the coins yourself and save them; Variation changes the position slightly. Your match waits where you left it.</li><li>Online, each player uses their own device and sees the board from their own side. Every shot is stored, so both can leave and carry on later. While the other player is at the table, you see the whole board; your own view returns for your turn. Shots can’t be taken back there.</li></ul>
+  <ul><li>Slide the striker sideways with your finger, or tap the baseline. A slider can be switched on above.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. The first button switches the view; Table steps back to show everything around it. Pinch or scroll to zoom.</li><li>In full screen the buttons hide. Tap along the top edge to bring them back.</li><li>Let go by accident? Undo takes your last shot back, even while the pieces are moving. Against the computer, its reply is taken back too.</li><li>Replay shows the last strike in slow motion, whoever played it. The strike that wins a board is replayed by itself.</li><li>When a board is won, Assessment shows what went well, what to work on and an open shot you missed.</li><li>Practice sets up positions that can always be solved. Shoot as often as you like; the coins go back each time. Show me plays a solution. Under My positions you can place the coins yourself and save them; Variation changes the position slightly. Your match waits where you left it.</li><li>While the computer or an online opponent is at the table, you see the whole board. Your own view returns for your turn.</li><li>Online, each player uses their own device and sees the board from their own side. Every shot is stored, so both can leave and carry on later. Shots can’t be taken back there.</li></ul>
   </details><details name="help" id="keys"><summary>Keyboard shortcuts</summary>
   <dl><dt>← →</dt><dd>Move the striker</dd><dt>A D</dt><dd>Aim left and right (with Shift: finely)</dd><dt>↑ ↓</dt><dd>More or less power</dd><dt>Space</dt><dd>Shoot</dd><dt>R</dt><dd>Replay</dd><dt>U</dt><dd>Undo</dd><dt>V</dt><dd>Next view (with Shift: previous)</dd><dt>1 – 4</dt><dd>Close-up, whole board, top view, table</dd><dt>Q E</dt><dd>Turn the board</dd><dt>0</dt><dd>Reset the view</dd><dt>M</dt><dd>Mute</dd><dt>F</dt><dd>Full screen</dd><dt>H</dt><dd>Show these shortcuts</dd></dl>
   </details><details name="help"><summary>Rules</summary>
@@ -799,6 +799,7 @@ const pcs=[];
 for(let i=0;i<20;i++){const c=i<9?0:i<18?1:i===18?2:3;const p={i,c,r:c===3?RS:RC,m:c===3?15:5.4,x:0,z:0,y:0,vx:0,vz:0,a:i*1.7,w:0,st:'on',vy:0,tilt:0,ta:0,tw:null,mesh:pieceMesh(c,i)};pcs.push(p);scene.add(p.mesh)}
 const striker=pcs[19];
 let era=0; /* counts changes that touch the whole picture */
+let eye={own:0,watch:1,away:false}; /* the view for the own turn and the one for watching the opponent */
 let S, phase='wait', aim=null, sunk=[], foul=false, dirty=true, az=0, azTo=0, view=0, ending=null, cpu=null, sim=false, exact=false, orb={a:0,e:0,z:1}, fresh=false, drag=null;
 const names=['Player 1','Player 2'];
 const opt={turn:true,guide:true,mute:false,cpu:0};
@@ -840,7 +841,7 @@ function place(x){ /* nearest legal, unoccupied spot; screen right is the player
 function begin(msg){slip.x=slip.y=0;slip.bar=false;
   Object.assign(striker,{y:0,vx:0,vz:0,w:0,st:'on',tilt:0,tw:null});place(0);
   azTo=turned()?Math.PI:0;if(calm)az=azTo;
-  phase=net&&S.turn!==net.seat?'far':opt.cpu&&S.turn===1?'cpu':'aim';cpu=phase==='cpu'?{t:0,x:0}:null;if(cpu)cpu.g=think(cpu,opt.cpu);drag=null;aim=null;sunk=[];foul=false;if(phase==='far')netFar(msg);else{if(net)lookTo(net.own);say(msg);hud()}save();dirty=true;
+  phase=net&&S.turn!==net.seat?'far':opt.cpu&&S.turn===1?'cpu':'aim';cpu=phase==='cpu'?{t:0,x:0}:null;if(cpu)cpu.g=think(cpu,opt.cpu);drag=null;aim=null;sunk=[];foul=false;if(phase==='far')netFar(msg);else{lookTo(phase==='cpu');say(msg);hud()}save();dirty=true;
 }
 const say=t=>{$('msg').textContent=t};
 let noSlide=null;
@@ -1489,12 +1490,12 @@ addEventListener('keydown',e=>{
   if(k==='arrowup')aim.p=Math.min(1,aim.p+.03);else if(k==='arrowdown')aim.p=Math.max(.05,aim.p-.03);
   else{const r=(k==='a'?-1:1)*(e.shiftKey?.004:.02)*1,c=Math.cos(r),s=Math.sin(r),x=aim.x*c-aim.z*s,z=aim.x*s+aim.z*c;setAim(x*9,z*9,aim.p)}
   dirty=true});
-const chosen=()=>{if(net){if(phase==='aim'||phase==='wait'&&S.turn===net.seat)net.own=view;else net.watch=view}};
+const watching=()=>phase==='far'||!train&&(net?S.turn!==net.seat:opt.cpu>0&&S.turn===1),chosen=()=>{eye[watching()?'watch':'own']=view};
 const viewTo=v=>{view=v;glide=null;resize();chosen();hud();dirty=true;keep()};
 $('bView').onclick=()=>{if(turnedBy()){home={a:orb.a,e:orb.e,z:orb.z,t:0};return}viewTo((view+1)%4)};
-/* online, the camera steps back to the whole board while the other player is at the table and returns for the next own turn */
+/* against the computer and online, the camera steps back to the whole board while the opponent is at the table and returns for the next own turn */
 let glide=null;
-function lookTo(v){if(turnedBy()&&v!==net?.own)home={a:orb.a,e:orb.e,z:orb.z,t:0};if(view===v)return;const e=elev,d=fitS.d,o=fitS.o;view=v;fit();era++;dirty=true;glide=calm?null:{e,d,o,E:elev,D:fitS.d,O:fitS.o,t:0};if(glide)glideTo(0);hud()}
+function lookTo(away){const v=away?eye.watch:eye.own;if(eye.away!==away){eye.away=away;if(turnedBy())home={a:orb.a,e:orb.e,z:orb.z,t:0}}if(view===v)return;const e=elev,d=fitS.d,o=fitS.o;view=v;fit();era++;dirty=true;glide=calm?null:{e,d,o,E:elev,D:fitS.d,O:fitS.o,t:0};if(glide)glideTo(0);hud()}
 function glideTo(k){const g=glide;elev=mixf(g.e,g.E,k);fitS={d:mixf(g.d,g.D,k),o:mixf(g.o,g.O,k)};dirty=true}
 /* keys that work at any time while no page is open */
 addEventListener('keydown',e=>{if(rp||swap||splash.on||e.metaKey||e.ctrlKey||e.altKey||e.repeat||document.querySelector('dialog[open]:not(#app)')||e.target.closest('input[type=text]'))return;const k=e.key.toLowerCase(),flat=()=>Object.assign(orb,{a:0,e:0,z:1});
@@ -1825,7 +1826,7 @@ function seeAim(o,dt){const k=1-Math.exp(-dt*11),d=o.x-striker.x;if(Math.abs(d)>
   if(!o.a){if(aim){aim=null;dirty=true}return}const[x,z,p]=o.a;if(!aim)aim={x,z,p:.03};if(Math.abs(x-aim.x)+Math.abs(z-aim.z)+Math.abs(p-aim.p)>.0005){aim.x+=(x-aim.x)*k;aim.z+=(z-aim.z)*k;const l=Math.hypot(aim.x,aim.z)||1;aim.x/=l;aim.z/=l;aim.p+=(p-aim.p)*k;dirty=true}}
 /* what the message line says while the other player is at the table */
 function netSay(){if(!net)return;if(phase==='far'){const o=1-net.seat;say(net.lost?'No connection. The match goes on as soon as it is back.':net.stuck?'No connection. Your shot will be sent as soon as it is back.':!net.here[o]?'Send your friend the link from the menu. The match starts when they join.':net.line+(net.there?'':' '+nm(o)+' is not connected right now.'))}}
-function netFar(line){phase='far';lookTo(net.watch);net.line=line;netSay();hud()}
+function netFar(line){phase='far';lookTo(true);net.line=line;netSay();hud()}
 const starter=()=>Math.max(...S.score)>=25?0:1-S.brk;
 function netNext(){if(starter()===net.seat&&!net.q.length){Math.max(...S.score)>=25?newMatch():newBoard(1-S.brk);netBoard()}else netFar(net.q.length?'':'Waiting for '+nm(starter())+' to start the next board.')}
 /* brings the board to a stored state at once */
@@ -1876,10 +1877,10 @@ async function netJoin(){const me=net;try{await flush();if(net!==me)return;const
   catch(e){if(net!==me)return;me.lost=true;netSay();setTimeout(()=>{if(net===me)netJoin()},4000)}}
 function netEnter(){ /* the match on this device waits, untouched, in its last saved state */
   if(train)leaveTrain();if(phase==='roll')past.pop();
-  net={id:NT.id,seat:NT.seat,n:0,q:[],here:[false,false],there:true,seen:0,heard:performance.now(),line:'',own:view,watch:1,pw:!!opt.powder,home:{past:past.splice(0),names:[...names],cpu:opt.cpu}};
+  net={id:NT.id,seat:NT.seat,n:0,q:[],here:[false,false],there:true,seen:0,heard:performance.now(),line:'',pw:!!opt.powder,home:{past:past.splice(0),names:[...names],cpu:opt.cpu}};
   opt.cpu=0;NT.on=true;keepNT();ending=cpu=aim=drag=rec=note=null;wantRep=false;nice=null;$('bRep').hidden=true;hallQuiet();prepStop();
   for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,tilt:0,ta:0,tw:null,f:null});phase='far'}
-function leaveNet(){view=net.own;const h=net.home;net.es?.close();net.ez?.close();patch(net.id,{['live/seen/'+'ab'[net.seat]]:0}).catch(()=>{});net=null;if(NT){NT.on=false;keepNT()}
+function leaveNet(){const h=net.home;net.es?.close();net.ez?.close();patch(net.id,{['live/seen/'+'ab'[net.seat]]:0}).catch(()=>{});net=null;if(NT){NT.on=false;keepNT()}
   ending=cpu=aim=drag=rec=null;wantRep=false;nice=null;$('bRep').hidden=true;$('again').classList.remove('on');hallQuiet();names.splice(0,2,...h.names);opt.cpu=h.cpu;
   for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,tilt:0,ta:0,tw:null,f:null});if(last)restore(last);past.push(...h.past);az=azTo;resize();hud()}
 /* ---- the page in the menu ---- */
@@ -1923,7 +1924,7 @@ if(DB)addEventListener('hashchange',()=>{if(/play=/i.test(location.hash))locatio
 const snap=()=>({v:1,S,names,opt,view,dust:dustSeed,tr:trails.slice(-60),log,nb:log.nb||0,sx:striker.x,p:pcs.slice(0,19).map(p=>{const q=p.tw||p;return[+q.x.toFixed(3),+q.z.toFixed(3),p.st==='rail'?1:0,+p.a.toFixed(2)]})});
 let last=null;
 function save(){if(train||net){keep();return}last=JSON.parse(JSON.stringify(snap()));keep()}
-function keep(){if(!last)return;last.opt={...opt};last.view=net?net.own:view;if(net)last.opt.cpu=net.home.cpu;else last.names=[...names];try{localStorage.setItem('carrom2',JSON.stringify(last))}catch{}}
+function keep(){if(!last)return;last.opt={...opt};last.view=eye.own;if(net)last.opt.cpu=net.home.cpu;else last.names=[...names];try{localStorage.setItem('carrom2',JSON.stringify(last))}catch{}}
 window.claude?.hot?.snapshot(()=>last?{game:last}:{});
 const HINT=()=>names[0]+' breaks with white. Touch the striker, drag toward your target, let go to shoot.';
 function restore(g){
@@ -1937,7 +1938,7 @@ function start(d){opt.mix=2;
   resize();
   if(g?.v===1&&g.S&&g.p?.length===19){
     names.splice(0,2,...g.names);Object.assign(opt,g.opt);if(g.opt?.mix!==2&&opt.fx!=null)opt.fx=Math.min(1.5,Math.round(opt.fx/.7*20)/20);opt.mix=2; /* saves from before 1.21 had game sounds mixed louder: 70% then is 100% now */
-    levels();dusted();view=g.view||0;restore(g);
+    levels();dusted();view=eye.own=g.view||0;restore(g);
     az=azTo;resize();
   }else{newMatch();fresh=true;say(HINT());splash.gone.then(()=>{if(!$('menu').open&&!net)$('bMenu').click()})}
   netStart();
