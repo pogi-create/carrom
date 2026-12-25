@@ -132,7 +132,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.20</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.21</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready */
 {const el=document.getElementById('splash'),im=el.querySelector('img'),HOLD=3500,t0=performance.now();let shown=0,skip=false,done,tick=0;
@@ -1079,10 +1079,10 @@ function audio(){
   try{AC=new(window.AudioContext||webkitAudioContext)()}catch{return}
   const ac=AC;AC.resume?.();
   const lim=AC.createDynamicsCompressor();lim.threshold.value=-9;lim.ratio.value=5;lim.attack.value=.002;lim.release.value=.09;
-  master=AC.createGain();master.gain.value=.72*FX();{const hi=AC.createBiquadFilter(),lo=AC.createBiquadFilter();hi.type='highshelf';hi.frequency.value=2300;hi.gain.value=6;lo.type='lowshelf';lo.frequency.value=190;lo.gain.value=-5;master.connect(lo).connect(hi).connect(lim).connect(AC.destination)}
+  master=AC.createGain();master.gain.value=.504*FX();{const hi=AC.createBiquadFilter(),lo=AC.createBiquadFilter();hi.type='highshelf';hi.frequency.value=2300;hi.gain.value=6;lo.type='lowshelf';lo.frequency.value=190;lo.gain.value=-5;master.connect(lo).connect(hi).connect(lim).connect(AC.destination)}
   /* the room: a few early reflections, then a short soft tail */
   const sr=AC.sampleRate,ir=AC.createBuffer(2,sr*.5|0,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<d.length;i++){const t=i/sr;lp+=((Math.random()*2-1)-lp)*(.55*Math.exp(-t*5)+.06);d[i]=lp*Math.exp(-t*11)*(t<.012?0:.5)}for(const[t,g]of[[.0071,.5],[.0113,.38],[.0167,.33],[.0241,.24],[.0352,.17]])d[(t*(c?1.09:1)*sr)|0]+=g*(c?.9:1)}
-  const cv=AC.createConvolver();cv.normalize=false;cv.buffer=ir;wet=AC.createGain();wet.gain.value=.20;wet.connect(cv).connect(master);
+  const cv=AC.createConvolver();cv.normalize=false;cv.buffer=ir;wet=AC.createGain();wet.gain.value=.13;wet.connect(cv).connect(master);
   fetch('assets/sounds.wav').then(q=>q.arrayBuffer()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(buf=>{
     const k=buf.sampleRate/44100,src=buf.getChannelData(0),clip=([a,n])=>{const L=n*k|0,o=ac.createBuffer(1,L,buf.sampleRate);o.getChannelData(0).set(src.subarray(a*k|0,(a*k|0)+L));return o};
     for(const n in SPR)SPR[n]=SPR[n].map(clip);
@@ -1170,12 +1170,12 @@ const PHRASE=[[[1.5,.76,1,.35]],[[1.15,.95,.9,.5]],[[.5,1.2,.75,-.05],[.6,1.12,.
 function powderUp(){
   if(!hallBuf||opt.mute)return;prepStop();const R=(a,b)=>a+Math.random()*(b-a),mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
   const one=(k,i,at,len,rate,v,pan)=>{const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter(),[a,n]=HALLS[k][i%HALLS[k].length],t=AC.currentTime+at,d=Math.min(len||9,n/rate),up=k==='shake'?.01:d*R(.18,.4);
-    s.buffer=hallBuf;s.playbackRate.value=rate;f.type='lowpass';f.frequency.value=k==='shake'?4200:2600+1500*(rate-.7);f.Q.value=.3;
+    s.buffer=hallBuf;s.playbackRate.value=rate;f.type='lowpass';f.frequency.value=k==='shake'?4200:3000+1500*(rate-.7);f.Q.value=.3;
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+up);g.gain.setValueAtTime(v,t+d*.55);g.gain.linearRampToValueAtTime(0,t+d);
     let o=g;s.connect(f).connect(g);if(AC.createStereoPanner){o=AC.createStereoPanner();o.pan.setValueAtTime(pan,t);if(k==='sweep')o.pan.linearRampToValueAtTime(-pan*.6,t+d);g.connect(o)}o.connect(master);o.connect(wet);s.start(t,a,n);prep.push(g)};
-  let t=R(.25,.6);one('shake',Math.random()*2|0,t,0,R(.92,1.08),.08,R(-.35,.35));t+=R(1.7,2.3);
+  let t=R(.25,.6);one('shake',Math.random()*2|0,t,0,R(.92,1.08),.1,R(-.35,.35));t+=R(1.7,2.3);
   const takes=mix([0,1,2,3,4,5]);let n=0,hand=Math.random()<.5?1:-1;
-  for(const p of mix(PHRASE).slice(0,2+(Math.random()<.4)))for(const[l,rate,v,rest]of p){if(n>5)break;const d=l*R(.85,1.15);one('sweep',takes[n++],t,d,rate*R(.95,1.05),.07*v*R(.85,1.1),hand*R(.12,.4));hand=-hand;t+=d+Math.max(-.08,rest*R(.6,1.5))}}
+  for(const p of mix(PHRASE).slice(0,2+(Math.random()<.4)))for(const[l,rate,v,rest]of p){if(n>5)break;const d=l*R(.85,1.15);one('sweep',takes[n++],t,d,rate*R(.95,1.05),.165*v*R(.85,1.1),hand*R(.12,.4));hand=-hand;t+=d+Math.max(-.08,rest*R(.6,1.5))}}
 function prepStop(){for(const g of prep){g.gain.cancelScheduledValues(AC.currentTime);g.gain.setTargetAtTime(0,AC.currentTime,.08)}prep=[]}
 function ovate(l){
   if(l>0)excite=Math.max(excite,l*.16);if(!hallBuf||!crowded())return;const v=HV[l],w=.12+Math.random()*.14;
@@ -1330,7 +1330,7 @@ $('menu').onclose=()=>{const was=opt.cpu,pr=$('who2').checked;if(!pr){opt.cpu=ri
 function levels(){for(const[k,v]of[['Fx',FX()],['Aud',AUD()]]){const e=$('v'+k),n=Math.round(v*100);e.value=n;e.style.setProperty('--v',n/1.5+'%');$('o'+k).textContent=n?n+'%':'Off'}}
 let sampleT;
 for(const[k,o]of[['vFx','fx'],['vAud','aud']]){
-  $(k).oninput=()=>{opt[o]=$(k).value/100;if(o==='aud')delete opt.crowd;if(opt.mute){opt.mute=false;hud()}audio();levels();if(master)master.gain.setTargetAtTime(.72*FX(),AC.currentTime,.03)};
+  $(k).oninput=()=>{opt[o]=$(k).value/100;if(o==='aud')delete opt.crowd;if(opt.mute){opt.mute=false;hud()}audio();levels();if(master)master.gain.setTargetAtTime(.504*FX(),AC.currentTime,.03)};
   $(k).onchange=()=>{keep();clearTimeout(sampleT);if(o==='fx'){snd('hit',.55,0);sampleT=setTimeout(()=>snd('net',.4,.0),420)}else if(hallBuf&&AUD()){hallQuiet(.15);take(3,HV[3],.1);sampleT=setTimeout(()=>hallQuiet(.7),2600)}}}
 levels();
 $('ver').textContent=document.querySelector('.ver').textContent;
@@ -1469,11 +1469,12 @@ function restore(g){
   S=JSON.parse(JSON.stringify(g.S));g.p.forEach(([x,z,r,a],i)=>Object.assign(pcs[i],{x,z,a,st:r?'rail':'on',y:r?FH:0}));
   if(S.over){S.over=false;Math.max(...S.score)>=25?newMatch():newBoard(1-S.brk)}
   else{begin(nm(S.turn)+' to shoot.');place(g.sx||0);hud()}}
-function start(d){
+function start(d){opt.mix=2;
   let g=d?.game;if(!g)try{g=JSON.parse(localStorage.getItem('carrom2'))}catch{}
   resize();
   if(g?.v===1&&g.S&&g.p?.length===19){
-    names.splice(0,2,...g.names);Object.assign(opt,g.opt);dusted();view=g.view||0;restore(g);
+    names.splice(0,2,...g.names);Object.assign(opt,g.opt);if(g.opt?.mix!==2&&opt.fx!=null)opt.fx=Math.min(1.5,Math.round(opt.fx/.7*20)/20);opt.mix=2; /* saves from before 1.21 had game sounds mixed louder: 70% then is 100% now */
+    levels();dusted();view=g.view||0;restore(g);
     az=azTo;resize();
   }else{newMatch();fresh=true;say(HINT());splash.gone.then(()=>$('bMenu').click())}
   requestAnimationFrame(frame);setTimeout(()=>{window.ready=true},250);setTimeout(()=>showObjs().finally(()=>setTimeout(()=>{window.tableSet=true},350)),300);
