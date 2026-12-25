@@ -66,6 +66,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;border:0;background:radial-gradient(circle at 42% 36%,#fffaf0,#e9dcc2 70%,#cdbb98);box-shadow:0 2px 6px rgba(0,0,0,.55)}
 #tbar{display:flex;pointer-events:auto;background:rgba(38,18,11,.64);border:1px solid rgba(247,234,210,.13);border-radius:22px;padding:0 8px;box-shadow:0 6px 24px rgba(0,0,0,.28)}#tbar[hidden]{display:none}
 #tbar button{background:none;border:0;border-radius:18px;font-weight:500;font-size:14px;color:rgba(247,234,210,.88);padding:0 13px;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.6);transition:color .2s,opacity .2s}#tbar button:hover{color:#fff}#tbar button:disabled{opacity:.4}#tbar button.go{color:#f3cf86;font-weight:700}
+#tbar button[hidden],#nmD button[hidden]{display:none}#tbar i{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:1px solid rgba(0,0,0,.5);box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}#eW i{background:#ecd3a2}#eB i{background:#2b201b;border-color:rgba(247,234,210,.45)}#eQ i{background:#cf3326}
+@media(min-width:901px){body.train #p0 h2{max-width:195px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}.pips small{font-size:13px;font-weight:500;color:var(--dim)}
+#menu #town{grid-template-columns:repeat(4,1fr);margin:0 0 8px}#town span{display:flex;justify-content:flex-start;align-items:center;text-align:left;gap:8px;padding:5px 8px 5px 6px;font-size:13px}#town b{font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}#town svg{flex:none;width:34px;height:34px}#town :checked+span{background:rgba(210,162,90,.13);border-color:var(--gold);color:#f0cf8e}
+#town .add i{flex:none;width:34px;height:34px;border:1px dashed rgba(210,162,90,.6);border-radius:5px;background:linear-gradient(var(--gold),var(--gold)) center/12px 1.5px no-repeat,linear-gradient(var(--gold),var(--gold)) center/1.5px 12px no-repeat}
+@media(max-width:620px){#menu #town{grid-template-columns:1fr 1fr}}@media(max-width:440px){#tbar{padding:0 3px}#tbar button{padding:0 8px;font-size:12.5px}#tbar i{margin-right:5px}}
 body.train #again,body.train #undo{display:none}body.rep #tbar{visibility:hidden}
 @media(min-width:901px) and (min-aspect-ratio:1/1){#tbar{position:fixed;left:calc(14px + env(safe-area-inset-left));top:43%;flex-direction:column;padding:6px 0}}
 #menu #tlv{grid-template-columns:repeat(7,1fr);margin:0 0 8px}#tlv span{padding:7px 2px 8px;font-size:13px;gap:5px}#tlv em{display:flex;gap:4px}#tlv i{width:6px;height:6px;border-radius:50%;border:1px solid rgba(210,162,90,.6)}#tlv i.w{background:#f0cf8e;border-color:#f0cf8e}#tlv :checked+span{background:rgba(210,162,90,.13);border-color:var(--gold);color:#f0cf8e}
@@ -127,7 +132,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.16</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.17</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready */
 {const el=document.getElementById('splash'),im=el.querySelector('img'),HOLD=3500,t0=performance.now();let shown=0,skip=false,done,tick=0;
@@ -149,7 +154,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl
 </header>
 <footer>
   <p id="msg" role="status">Setting up the board…</p>
-  <div id="tbar" hidden><button id="tAgain">Try again</button><button id="tShow">Show me</button><button id="tNew">New position</button></div>
+  <div id="tbar" hidden><button id="tAgain">Try again</button><button id="tShow">Show me</button><button id="tNew">New position</button><button id="tEdit" hidden>Edit</button><button id="eW" hidden><i></i>White</button><button id="eB" hidden><i></i>Black</button><button id="eQ" hidden><i></i>Queen</button><button id="eClear" hidden>Clear</button><button id="eDone" class="go" hidden>Done</button></div>
   <div id="place" class="off"><input id="pos" type="range" min="-21.9" max="21.9" step="0.1" value="0" aria-label="Striker position on the baseline"></div>
 </footer>
 <dialog id="menu">
@@ -159,7 +164,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl
     <label><input type="radio" name="who" id="who1" value="1"><span>Against the computer</span></label>
     <label><input type="radio" name="who" id="who2" value="p"><span>Practice</span></label>
   </fieldset>
-  <div id="course" hidden><fieldset id="tlv"><legend>Training course</legend></fieldset><p id="tdesc" role="status"></p></div>
+  <div id="course" hidden><fieldset id="tlv"><legend>Training course</legend></fieldset><fieldset id="town"><legend>My positions</legend></fieldset><p id="tdesc" role="status"></p></div>
   <div class="f" id="folk"><label><span id="nl0">Near side</span><input type="text" id="n0" maxlength="16" autocomplete="off"></label><label id="far">Far side<input type="text" id="n1" maxlength="16" autocomplete="off"></label>
   <fieldset id="lvl" hidden><legend>Level</legend>
     <label><input type="radio" name="cpu" id="cpu1" value="1"><span>Easy</span></label>
@@ -174,7 +179,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl
   </div>
   <div class="f vol"><label for="vFx">Game sounds<output id="oFx" for="vFx"></output><input type="range" id="vFx" min="0" max="150" step="5"></label><label for="vAud">Audience<output id="oAud" for="vAud"></output><input type="range" id="vAud" min="0" max="150" step="5"></label></div>
   <details name="help"><summary>How to shoot</summary>
-  <ul><li>Slide the striker sideways with your finger, or tap the baseline. A slider can be switched on above.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. The first button switches the view; Table steps back to show everything around it. Pinch or scroll to zoom.</li><li>In full screen the buttons hide. Tap along the top edge to bring them back.</li><li>Let go by accident? Undo takes your last shot back, even while the pieces are moving. Against the computer, its reply is taken back too.</li><li>Replay shows the last shot that pocketed a coin, in slow motion. The strike that wins a board is replayed by itself.</li><li>Practice sets up positions that can always be solved. Shoot as often as you like; the coins go back each time. Show me plays a solution. Your match waits where you left it.</li><li>Keyboard: arrows move and set power, A and D aim, space shoots, Q and E turn the board, R replays, U takes a shot back.</li></ul>
+  <ul><li>Slide the striker sideways with your finger, or tap the baseline. A slider can be switched on above.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. The first button switches the view; Table steps back to show everything around it. Pinch or scroll to zoom.</li><li>In full screen the buttons hide. Tap along the top edge to bring them back.</li><li>Let go by accident? Undo takes your last shot back, even while the pieces are moving. Against the computer, its reply is taken back too.</li><li>Replay shows the last shot that pocketed a coin, in slow motion. The strike that wins a board is replayed by itself.</li><li>Practice sets up positions that can always be solved. Shoot as often as you like; the coins go back each time. Show me plays a solution. Under My positions you can place the coins yourself and save them; Variation changes the position slightly. Your match waits where you left it.</li><li>Keyboard: arrows move and set power, A and D aim, space shoots, Q and E turn the board, R replays, U takes a shot back.</li></ul>
   </details><details name="help"><summary>Rules</summary>
   <ul><li>Whoever breaks plays white. Pocket one of your coins and you shoot again.</li>
   <li>The red queen can be taken once you have a coin down, and must be covered by pocketing one of yours in the same or next shot. Otherwise she goes back to the centre.</li>
@@ -189,6 +194,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.ctl
   <p id="appHow">Safari closes its own full screen whenever you swipe down, and a web page can’t stop that. The game fills the whole screen, for good, when it runs from its own icon:</p>
   <ol id="appDo"><li>In Safari, tap Share, then Add to Home Screen. It may be under More.</li><li>Leave “Open as Web App” switched on, then tap Add.</li><li>Open Carrom from the new icon. If you had an older icon that opens Safari, delete that one.</li></ol>
   <div class="acts"><button class="go" id="appOk">Play</button></div></dialog>
+<dialog id="nmD"><h1 tabindex="-1" autofocus>Name this position</h1><label>Name<input type="text" id="nmIn" maxlength="28" autocomplete="off"></label><div class="acts"><button class="go" id="nmGo">Save and practise</button><button id="nmNo">Practise without saving</button><button id="nmDel">Delete</button></div></dialog>
 <dialog id="over2"><h1 id="wT" tabindex="-1" autofocus></h1><p id="wP"></p><div class="acts"><button class="go" id="bNext">Next board</button></div></dialog>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
@@ -936,7 +942,7 @@ function undo(){
 for(const n of['undo','bUndo'])$(n).onclick=()=>{undo()};
 function shoot(){
   if(phase!=='aim'&&phase!=='cpu'||!aim||aim.p<.03)return;
-  if(train){train.x=train.demo?train.x:striker.x;train.won=false}else if(phase==='aim')remember();
+  if(train){train.search=null;train.x=train.demo?train.x:striker.x;train.won=false}else if(phase==='aim')remember();
   const v=35+(MAXV-35)*aim.p**1.35;striker.vx=aim.x*v;striker.vz=aim.z*v;striker.w=0;
   aim=null;phase='roll';hallShot();prepStop();newRec();say('');hud();snd('flick',v/MAXV,striker.x);
 }
@@ -963,6 +969,8 @@ function trial(q,da=0,dp=0){ /* plays a shot silently and returns what it is wor
 }
 function clear(ax,az,bx,bz,r,skip){const dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz;
   return pcs.every(p=>{if(p.st!=='on'||p===striker||p===skip)return true;const t=Math.max(0,Math.min(1,((p.x-ax)*dx+(p.z-az)*dz)/l));return Math.hypot(ax+dx*t-p.x,az+dz*t-p.z)>p.r+r})}
+/* where to aim on the far cushion: it returns part of the speed, and its grip straightens the rebound. Gives the slope on the way out and on the way back */
+function rebound(side,go,back){const g=.12*(1+CUSHION),a=Math.abs(side);let s=(a+g*back/CUSHION)/(go+back/CUSHION);if(s<3*g)s=a/(go+back*2/3/CUSHION);return[s*Math.sign(side),(s-Math.min(g,s/3))/CUSHION*Math.sign(side)]}
 function* think(c,lv){
   const L=LEVEL[lv],sd=side(),z=BASE*sd,m=S.col[S.turn],A=2*MU*G,list=[],xs=[];
   for(let x=-BX;x<=BX+.01;x+=BX/9){const l=legal(x);if(!xs.includes(l)&&free(l,z,RS,striker))xs.push(l)}
@@ -972,9 +980,9 @@ function* think(c,lv){
     const D=Math.hypot(px-t.x,pz-t.z)||1,ux=(px-t.x)/D,uz=(pz-t.z)/D,gx=t.x-ux*(RC+RS),gz=t.z-uz*(RC+RS);
     if(Math.max(Math.abs(gx),Math.abs(gz))>HALF-RS+.3||!clear(t.x,t.z,px,pz,RC-.1,t))continue;
     for(const x of xs)for(const bank of[0,1]){ /* bank: off the far cushion, for coins behind the baseline */
-      const wz=-sd*(HALF-RS),tz=bank?wz+(wz-gz)/CUSHION:gz,d=Math.hypot(gx-x,tz-z)||1,dx=(gx-x)/d,dz=(tz-z)/d;
+      const wz=-sd*(HALF-RS),go=Math.abs(wz-z),back=Math.abs(gz-wz),[so,sb]=bank?rebound(gx-x,go,back):[0,0],n=bank?Math.hypot(1,so):Math.hypot(gx-x,gz-z)||1,dx=bank?so/n:(gx-x)/n,dz=bank?-sd/n:(gz-z)/n,d=bank?go*n+back*Math.hypot(1,sb)*1.8:n;
       if(-dz*sd<.08)continue;
-      let ix=dx,iz=dz;if(bank){ix=dx;iz=-dz*CUSHION;const k=Math.hypot(ix,iz);ix/=k;iz/=k;const hx=x+dx*(wz-z)/dz;if(Math.abs(hx)>HALF-RS||!clear(x,z,hx,wz,RS,t)||!clear(hx,wz,gx,gz,RS,t))continue}
+      let ix=dx,iz=dz;if(bank){ix=sb;iz=sd;const k=Math.hypot(ix,iz);ix/=k;iz/=k;const hx=x+dx*(wz-z)/dz;if(Math.abs(hx)>HALF-RS||!clear(x,z,hx,wz,RS,t)||!clear(hx,wz,gx,gz,RS,t))continue}
       else if(!clear(x,z,gx,gz,RS,t))continue;
       const cut=ix*ux+iz*uz;if(cut<.3)continue;
       const vs=Math.sqrt(A*(D+12))/(1.4*cut),v=Math.sqrt(vs*vs+A*d)*(bank?1.3:1),q=cut/(1+D*d/900)*(bank?.35:1);
@@ -1029,9 +1037,9 @@ function ways(list,t,{bank=0,ks=[1.06,1.5],x0}={}){
     if(Math.max(Math.abs(gx),Math.abs(gz))>HALF-RS+.2||!clr(tx,tz,px,pz,RC))continue;
     for(const x of xs){const wz=-(HALF-RS),side=gx-x,go=BASE-wz,back=gz-wz;let ex=side,ez=gz-BASE;
       /* the cushion returns part of the speed and its grip straightens the rebound */
-      let sl=0,sr=0;if(bank){const g=.12*(1+CUSHION),a=Math.abs(side);sl=(a+g*back/CUSHION)/(go+back/CUSHION);if(sl<3*g)sl=a/(go+back*2/3/CUSHION);sr=(sl-Math.min(g,sl/3))/CUSHION;ex=Math.sign(side)*sl;ez=-1}
-      const n=Math.hypot(ex,ez)||1,dx=ex/n,dz=ez/n,d=bank?go*Math.hypot(1,sl)+back*Math.hypot(1,sr)*1.8:n;if(dz>-.12)continue;
-      let ix=dx,iz=dz;if(bank){ix=Math.sign(side)*sr;iz=1;const k=Math.hypot(ix,iz);ix/=k;iz/=k;const hx=x+dx*(wz-BASE)/dz;if(Math.abs(hx)>HALF-RS||!clr(x,BASE,hx,wz,RS)||!clr(hx,wz,gx,gz,RS))continue}else if(!clr(x,BASE,gx,gz,RS))continue;
+      let sr=0;if(bank){let o;[o,sr]=rebound(side,go,back);ex=o;ez=-1}
+      const n=Math.hypot(ex,ez)||1,dx=ex/n,dz=ez/n,d=bank?go*n+back*Math.hypot(1,sr)*1.8:n;if(dz>-.12)continue;
+      let ix=dx,iz=dz;if(bank){ix=sr;iz=1;const k=Math.hypot(ix,iz);ix/=k;iz/=k;const hx=x+dx*(wz-BASE)/dz;if(Math.abs(hx)>HALF-RS||!clr(x,BASE,hx,wz,RS)||!clr(hx,wz,gx,gz,RS))continue}else if(!clr(x,BASE,gx,gz,RS))continue;
       const cut=ix*ux+iz*uz;if(cut<.34)continue;const vs=Math.sqrt(A*(D+12))/(1.4*cut),v=Math.sqrt(vs*vs+A*d)*(bank?1.3:1);
       for(const k of ks)out.push({x,dx,dz,p:powerFor(v*k),q:cut/(1+D*d/900),cut,D})}}
   return out.sort((a,b)=>b.q-a.q)}
@@ -1306,7 +1314,7 @@ for(const n of['touchstart','touchmove'])gl.addEventListener(n,e=>e.cancelable&&
 gl.addEventListener('touchend',()=>audio());
 fsMode();
 $('bSnd').onclick=()=>{opt.mute=!opt.mute;audio();hud();keep()};
-$('bMenu').onclick=()=>{$('n0').value=names[0];$('n1').value=names[1];$('turnCam').checked=opt.turn;$('guide').checked=opt.guide;$('slide').checked=!!opt.slide;$('powder').checked=!!opt.powder;levels();$('objs').checked=wantObjs();$('who'+(train?2:opt.cpu?1:0)).checked=true;document.querySelectorAll('[name=tl]')[(train?train.lv:TR.lv)-1].checked=true;$('cpu'+(opt.cpu||opt.level||2)).checked=true;rivals();$('menu').showModal()};
+$('bMenu').onclick=()=>{$('n0').value=names[0];$('n1').value=names[1];$('turnCam').checked=opt.turn;$('guide').checked=opt.guide;$('slide').checked=!!opt.slide;$('powder').checked=!!opt.powder;levels();$('objs').checked=wantObjs();$('who'+(train?2:opt.cpu?1:0)).checked=true;pick(train?train.key:TR.lv);$('cpu'+(opt.cpu||opt.level||2)).checked=true;rivals();$('menu').showModal()};
 const rival=()=>$('who1').checked?+document.querySelector('[name=cpu]:checked').value:0;
 const rivals=()=>{const v=rival()>0,t=$('who2').checked;$('course').hidden=!t;$('folk').hidden=$('bNew').hidden=t;$('bClose').textContent=t?'Start practice':'Play';if(t)levelsShown();$('lvl').hidden=!v;$('far').hidden=v;$('nl0').textContent=v?'Your name':'Near side';$('turnCam').disabled=v||t};
 for(const i of['who0','who1','who2'])$(i).onchange=rivals;
@@ -1329,24 +1337,30 @@ $('bNew').onclick=()=>{if(train)leaveTrain(false);$('menu').close();ending=null;
 
 /* ---------- Training: the course ----------
    Borrows the board while the match waits, untouched, in its last saved state. */
-let train=null,finding=null,TR={lv:1,r:{}};try{TR=Object.assign(TR,JSON.parse(localStorage.getItem('carromTraining')))}catch{}
-const mark=l=>TR.r[l]??=[0,0,0]; /* tries, successes, different positions solved */
+let train=null,finding=null,TR={lv:'1',r:{},own:[]};try{TR=Object.assign(TR,JSON.parse(localStorage.getItem('carromTraining')))}catch{}
+if(!Array.isArray(TR.own))TR.own=[];TR.lv=String(TR.lv);
+const mark=l=>l?TR.r[l]??=[0,0,0]:train.own.r; /* tries, successes, different positions solved */
 const keepTR=()=>{try{localStorage.setItem('carromTraining',JSON.stringify(TR))}catch{}};
-function enterTrain(l){
-  if(train&&train.lv===l)return;
+function enterTrain(key){
+  key=String(key);if(train&&train.key===key)return;
+  const own=key==='new'?{n:'',l:[[0,0,0]],r:[0,0,0]}:key[0]==='o'?TR.own.find(o=>'o'+o.id===key):null,l=own?0:+key||1;grab=null;
   if(!train){if(phase==='roll')past.pop();train={past:past.splice(0)}}
-  Object.assign(train,{lv:l,pos:null,tries:0,done:false,stage:0,demo:false,x:0,next:false});TR.lv=l;mark(l);keepTR();
+  Object.assign(train,{key,own,edit:false,search:null,won:false,lv:l,pos:null,tries:0,done:false,stage:0,demo:false,x:0,next:false});if(key!=='new')TR.lv=key;mark(l);keepTR();
   S={turn:0,brk:0,col:[0,1],left:[1,0],queen:'board',due:[0,0],score:[0,0]};
   hallQuiet();prepStop();nice=null;$('bRep').hidden=true;for(const i of['undo','again'])$(i).classList.remove('on');
-  $('veil').classList.add('on');train.veil=performance.now()+(calm?0:240);newPos();resize()}
+  $('veil').classList.add('on');train.veil=performance.now()+(calm?0:240);if(own){T0(own,key==='new')}else newPos();resize()}
+/* an own position opens as it was saved; a new one opens for setting up */
+function T0(o,edit){phase='wait';ending=cpu=aim=drag=null;o.was=JSON.stringify(o.l);train.toEdit=edit;finding=(function*(){return{l:o.l}})();say('');hud()}
 function leaveTrain(back=true){
   const old=train.past;train=finding=ending=cpu=null;rateK=1;nice=null;wantRep=false;$('bRep').hidden=true;$('again').classList.remove('on');hallQuiet();
   for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,tilt:0,ta:0,tw:null,f:null,st:p.st==='off'?'on':p.st});
   if(back){restore(last);past.push(...old);az=azTo}resize();hud()}
-function newPos(){const T=train;T.pos=null;T.next=false;phase='wait';ending=cpu=aim=drag=null;finding=makePos(T.lv,Math.min(2,mark(T.lv)[2]));say('');hud()}
+function newPos(){const T=train;T.pos=null;T.next=false;phase='wait';ending=cpu=aim=drag=null;T.search=null;finding=T.lv?makePos(T.lv,Math.min(2,mark(T.lv)[2])):vary(T.own.l);say('');hud()}
 function trainTick(){
+  if(train.search&&phase==='aim'){const T=train,e=performance.now()+9;let r;do r=T.search.next();while(!r.done&&performance.now()<e);
+    if(r.done){T.search=null;if(r.value){T.pos.sol=r.value.q;T.demo=true;demoShot()}else{say('No sure shot found here. Moving a coin a little may open one.');hud()}}return}
   if(!finding||performance.now()<(train.veil||0))return;const e=performance.now()+9;let r;do r=finding.next();while(!r.done&&performance.now()<e);
-  if(!r.done)return;finding=null;Object.assign(train,{pos:r.value,tries:0,done:false,demo:false,x:0});nice=null;$('bRep').hidden=true;lay(()=>begin(LV[train.lv][1]));
+  if(!r.done)return;finding=null;Object.assign(train,{pos:r.value,tries:0,done:false,demo:false,x:0});nice=null;$('bRep').hidden=true;lay(()=>{if(train.toEdit){train.toEdit=false;startEdit()}else begin(goalText())});
   if(train.veil){train.veil=0;for(const p of pcs)if(p.tw){Object.assign(p,p.tw,{tw:null,tilt:0})}$('veil').classList.remove('on')}}
 /* puts the coins of the current position in their places; the others leave the board */
 function lay(then){
@@ -1355,17 +1369,17 @@ function lay(then){
     if(Math.hypot(p.x-x,p.z-z)>.001||p.y||p.st!=='on')send(p,{x,z,y:0},'on')}
   for(const p of pcs)if(p!==striker&&!used.has(p)&&p.st!=='off'){p.f=null;send(p,{x:(Math.sign(p.x)||1)*62,z:p.z,y:0},'off')}
   phase='wait';aim=drag=null;ending={t:0,f:then};hud();dirty=true}
-const again=msg=>lay(()=>{begin(msg||LV[train.lv][1]);place(train.x);hud()});
+const again=msg=>lay(()=>{begin(msg||goalText());place(train.x);hud()});
 function trainSettle(){
   const T=train,w=sunk.filter(c=>c===0).length,q=sunk.includes(2),R=mark(T.lv),f=foul;rateK=1;phase='wait';
   const half=T.lv===7&&!T.stage&&q&&!w&&!f;
-  const ok=!f&&(T.lv===7&&!T.stage?q&&w>0:w>(T.lv===6?1:0));
+  const ok=!f&&(!T.lv?w>0||q:T.lv===7&&!T.stage?q&&w>0:w>(T.lv===6?1:0));
   if(T.demo){hud();if(half){T.stage=1;say('Queen down. Now the cover.');ending={t:.7,f:demoShot}}else{T.demo=false;say(ok?'Now you try.':'Not this time. Now you try.');ending={t:1.3,f:()=>again()}}return}
   if(!T.stage){T.tries++;R[0]++}
   if(half){T.stage=1;say('Queen down. Now cover her.');ending={t:.5,f:()=>begin('Queen down. Now cover her with the white coin.')}}
   else if(ok){
     R[1]++;let m=T.tries===1?'In at the first try!':'Well done! That took '+T.tries+' tries.';
-    if(!T.done){T.done=true;if(++R[2]===3){T.next=T.lv<7;ovate(3);m='Level '+T.lv+' passed! '+(T.next?'Level '+(T.lv+1)+' is '+LV[T.lv+1][0]+'.':'You have completed the course.')}}
+    if(!T.done){T.done=true;if(++R[2]===3&&T.lv){T.next=T.lv<7;ovate(3);m='Level '+T.lv+' passed! '+(T.next?'Level '+(T.lv+1)+' is '+LV[T.lv+1][0]+'.':'You have completed the course.')}}
     T.won=true;say(m)}
   else{say((f?'Striker pocketed.':T.stage?'Queen not covered.':T.lv===6&&w?'One of the two.':T.lv===7&&w?'The queen must go first.':'Missed.')+' The coins go back.');ending={t:1,f:()=>again()}}
   keepTR();hud()}
@@ -1375,21 +1389,73 @@ function demoShot(){
   if(train.stage){const l=pcs.filter(p=>p!==striker&&p.st==='on').map(p=>[p.c,p.x,p.z]),i=l.findIndex(p=>p[0]===0),g=solve(l,ways(l,i),WHITE,30);let r;do r=g.next();while(!r.done);q=r.value?.q;
     if(!q){train.demo=false;begin('No clear shot from here. Try again puts the queen back.');return}}
   begin('Watch the shot.');phase='cpu';cpu={t:0,x:striker.x,shot:q};hud()}
-$('tAgain').onclick=()=>{const T=train;if(!T?.pos||rp||swap)return;if(phase==='roll'){for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,ta:0});rec=null;hallQuiet()}cpu=null;T.demo=false;rateK=1;again()};
-$('tShow').onclick=()=>{const T=train;if(!T?.pos||rp||swap||T.demo||phase==='roll')return;audio();T.demo=true;if(phase==='aim')demoShot();else lay(demoShot)};
+$('tAgain').onclick=()=>{const T=train;if(!T?.pos||rp||swap)return;if(phase==='roll'){for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,ta:0});rec=null;hallQuiet()}cpu=null;T.search=null;T.demo=false;rateK=1;again()};
+$('tShow').onclick=()=>{const T=train;if(!T?.pos||rp||swap||T.demo||T.search||phase==='roll')return;audio();if(!T.lv&&!T.pos.sol){const go=()=>{say('Looking for a shot…');T.search=seek(T.pos.l);aim=drag=null;hud()};if(phase==='aim')go();else lay(()=>{begin('');go()});return}T.demo=true;if(phase==='aim')demoShot();else lay(demoShot)};
 $('tNew').onclick=()=>{const T=train;if(!T||rp||swap||finding)return;if(T.next)enterTrain(T.lv+1);else{if(phase==='roll')for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0});rec=null;rateK=1;T.demo=false;newPos()}};
 function trainHud(){
   const T=train,R=mark(T.lv),a=$('p0'),b=$('p1');a.classList.add('on');b.classList.remove('on');
+  for(const e of $('tbar').children)e.hidden=e.id[0]==='e'?!T.edit:T.edit||e.id==='tEdit'&&!!T.lv;
+  if(!T.lv){a.querySelector('h2').textContent=T.own.n||'New position';a.querySelector('b').textContent=T.edit?'':R[1];a.querySelector('.pips').innerHTML=T.edit?'':`<small>of ${R[0]} ${R[0]===1?'try':'tries'}</small>`;b.querySelector('h2').textContent=b.querySelector('b').textContent='';b.querySelector('.pips').innerHTML='';
+    if(T.edit){const n=c=>pcs.filter(p=>p.c===c&&p.st==='on').length;$('eW').disabled=n(0)>8;$('eB').disabled=n(1)>8;$('eQ').disabled=n(2)>0;return}}
+  else{
   a.querySelector('h2').textContent='Level '+T.lv+'. '+LV[T.lv][0];a.querySelector('b').textContent=Math.min(R[2],99);a.querySelector('.pips').innerHTML=[0,1,2].map(i=>`<i class="${i<R[2]?'w':'gone'}"></i>`).join('');a.querySelector('.pips').title=R[2]+' positions solved';
-  b.querySelector('h2').textContent='Tries';b.querySelector('b').textContent=T.tries;b.querySelector('.pips').innerHTML='';b.querySelector('.pips').title='';
-  const won=phase==='wait'&&T.won&&!finding&&!ending;$('tNew').textContent=T.next?'Next level':'New position';$('tNew').classList.toggle('go',won);
-  $('tShow').disabled=T.demo||phase==='roll'||!!finding;$('tAgain').disabled=!T.pos||phase==='aim'&&!T.stage}
+  b.querySelector('h2').textContent='Tries';b.querySelector('b').textContent=T.tries;b.querySelector('.pips').innerHTML='';b.querySelector('.pips').title=''}
+  const won=phase==='wait'&&T.won&&!finding&&!ending;$('tNew').textContent=T.next?'Next level':T.lv?'New position':'Variation';$('tNew').classList.toggle('go',won);
+  $('tShow').disabled=T.demo||!!T.search||phase==='roll'||!!finding;$('tAgain').disabled=!T.pos||phase==='aim'&&!T.stage}
+/* ---------- Training: the player's own positions ---------- */
+const OWN=r=>!r.foul&&(r.w>0||r.q),HELPE='Drag the coins into place. Drag one off the board to remove it.';
+const goalText=()=>train.lv?LV[train.lv][1]:train.pos.l.some(q=>q[0]===2)?'Pocket a white coin or the queen.':'Pocket a white coin.';
+const onBoard=()=>pcs.filter(p=>p.st==='on'&&p!==striker).map(p=>{const q=p.tw||p;return[p.c,+q.x.toFixed(2),+q.z.toFixed(2)]});
+function seek(list){const s=[];list.forEach(([c],i)=>{if(c!==1)s.push(...ways(list,i),...ways(list,i,{bank:1,ks:[1,1.2]}).map(q=>({...q,q:q.q*.35})))});return solve(list,s.sort((a,b)=>b.q-a.q),OWN,48)}
+const fits=(list,i,x,z)=>Math.max(Math.abs(x),Math.abs(z))<=HALF-RC-.02&&Math.hypot(PC-Math.abs(x),PC-Math.abs(z))>RP+.35&&list.every(([,a,b],k)=>k===i||Math.hypot(a-x,b-z)>=2*RC+.01);
+/* a small change of the position: every coin moves a little, and coins that lie together move together */
+function* vary(l){
+  let last=null;for(let n=0;n<60;n++){
+    const g=l.map((_,i)=>i);l.forEach((a,i)=>l.forEach((b,k)=>{if(k<i&&Math.hypot(a[1]-b[1],a[2]-b[2])<2*RC+.6){const o=g[i],t=g[k];g.forEach((v,j)=>{if(v===o)g[j]=t})}}));
+    const m=l.map(()=>{const a=rnd(0,6.283),d=rnd(.7,2.6);return[d*Math.cos(a),d*Math.sin(a)]}),v=l.map(([c,x,z],i)=>[c,x+m[g[i]][0],z+m[g[i]][1]]);
+    if(!v.every((q,i)=>fits(v,i,q[1],q[2])))continue;last={l:v};const s=yield*seek(v);if(s)return{l:v,sol:s.q};if(n>14)break}
+  return last||{l}}
+function startEdit(){const T=train;T.edit=true;T.demo=false;T.search=null;phase='wait';ending=cpu=aim=drag=null;Object.assign(striker,{st:'off',x:62,y:0,tw:null,vx:0,vz:0});nice=null;$('bRep').hidden=true;say(HELPE);hud();dirty=true}
+function addCoin(c){const a=[0,9,18][c],p=pcs.slice(a,a+[9,9,1][c]).find(p=>p.st==='off');if(!p)return;const s=spotFree(p);Object.assign(p,{x:(c===1?1:-1)*62,z:s.z,y:0,tilt:0,f:null});send(p,s,'on');say(HELPE);hud()}
+const toss=p=>{p.f=null;send(p,{x:(Math.sign(p.x)||1)*62,z:p.z,y:0},'off')};
+$('eW').onclick=()=>addCoin(0);$('eB').onclick=()=>addCoin(1);$('eQ').onclick=()=>addCoin(2);
+$('eClear').onclick=()=>{for(const p of pcs)if(p!==striker&&p.st==='on')toss(p);hud();dirty=true};
+$('tEdit').onclick=()=>{const T=train;if(!T||T.lv||rp||swap||finding)return;if(phase==='roll')for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,ta:0});rec=null;rateK=1;T.demo=false;T.search=null;T.pos={l:T.own.l};lay(startEdit)};
+/* moving coins by hand: the coin is lifted, and set down on the nearest free spot */
+let grab=null;
+const over=p=>Math.max(Math.abs(p.x),Math.abs(p.z))>HALF+.6;
+addEventListener('pointerdown',e=>{
+  if(!train?.edit||grab||e.button||e.target!==gl||rp||swap||touch.size)return;const q=pt(e);if(!q)return;const reach=e.pointerType==='mouse'?RC+.5:RC+2.2;
+  const p=pcs.filter(p=>p!==striker&&p.st==='on'&&!p.tw).sort((a,b)=>Math.hypot(a.x-q.x,a.z-q.z)-Math.hypot(b.x-q.x,b.z-q.z))[0];if(!p||Math.hypot(p.x-q.x,p.z-q.z)>reach)return;
+  e.stopPropagation();e.preventDefault();audio();grab={p,id:e.pointerId,x:p.x-q.x,z:p.z-q.z,x0:p.x,z0:p.z};try{gl.setPointerCapture(e.pointerId)}catch{}p.y=.7;dirty=aimD=true},true);
+addEventListener('pointermove',e=>{if(!grab||e.pointerId!==grab.id)return;e.stopPropagation();const q=pt(e);if(!q)return;const m=HALF+FW;grab.p.x=Math.max(-m,Math.min(m,q.x+grab.x));grab.p.z=Math.max(-m,Math.min(m,q.z+grab.z));grab.p.y=over(grab.p)?FH+.7:.7;dirty=aimD=true},true);
+const drop=e=>{if(!grab||e.pointerId!==grab.id)return;e.stopPropagation();const{p,x0,z0}=grab;grab=null;dirty=aimD=true;
+  if(e.type==='pointercancel'){p.x=x0;p.z=z0;p.y=0;return}
+  if(over(p)){toss(p);hud();return}
+  const l=pcs.filter(o=>o!==p&&o!==striker&&o.st==='on').map(o=>[o.c,(o.tw||o).x,(o.tw||o).z]),L=HALF-RC-.02,cx=Math.max(-L,Math.min(L,p.x)),cz=Math.max(-L,Math.min(L,p.z));let x=x0,z=z0;
+  find:for(let r=0;r<26;r+=.12){const n=r?Math.ceil(r*24):1;for(let i=0;i<n;i++){const a=i/n*6.2832,u=cx+r*Math.cos(a),v=cz+r*Math.sin(a);if(fits(l,-1,u,v)){x=u;z=v;break find}}}
+  p.x=x;p.z=z;p.y=0;snd('set',.45,x);hud()};
+for(const n of['pointerup','pointercancel'])addEventListener(n,drop,true);
+/* naming, saving and deleting */
+const freeName=()=>{for(let i=1;;i++){const n='My position '+i;if(!TR.own.some(o=>o.n===n))return n}};
+$('eDone').onclick=()=>{if(!onBoard().some(q=>q[0]!==1)){say('Add a white coin or the queen first.');return}const saved=TR.own.includes(train.own);$('nmIn').value=train.own.n||freeName();$('nmDel').hidden=!saved;$('nmNo').hidden=saved;$('nmDel').textContent='Delete';$('nmD').showModal();if(matchMedia('(pointer:fine)').matches)$('nmIn').select()};
+function useOwn(){const T=train;T.edit=false;T.own.l=onBoard();if(T.own.was!==JSON.stringify(T.own.l)){T.own.r=[0,0,0];T.own.was=JSON.stringify(T.own.l)}Object.assign(T,{pos:{l:T.own.l},tries:0,done:false,won:false,x:0});$('nmD').close();begin(goalText());hud()}
+$('nmGo').onclick=()=>{const T=train,o=T.own;o.n=$('nmIn').value.trim()||freeName();if(!TR.own.includes(o)){TR.own.push(o);o.id=Date.now().toString(36)}T.key=TR.lv='o'+o.id;useOwn();keepTR()};
+$('nmNo').onclick=()=>useOwn();
+$('nmIn').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('nmGo').click()}};
+$('nmDel').onclick=()=>{const b=$('nmDel');if(b.textContent==='Delete'){b.textContent='Really delete?';return}TR.own=TR.own.filter(o=>o!==train.own);TR.lv='1';keepTR();$('nmD').close();train.key='';enterTrain('new')};
+/* a little picture of the position for the menu */
+const COL=['#ecd3a2','#2b201b','#cf3326'],mini=l=>`<svg viewBox="-40 -40 80 80" aria-hidden="true"><rect x="-39" y="-39" width="78" height="78" rx="7" fill="#7a3a24"/><rect x="-33" y="-33" width="66" height="66" rx="2" fill="#dcbd86"/>${[-1,1].map(a=>[-1,1].map(b=>`<circle cx="${a*30}" cy="${b*30}" r="4" fill="#2a1710"/>`).join('')).join('')}${l.map(([c,x,z])=>`<circle cx="${(x*.88).toFixed(1)}" cy="${(z*.88).toFixed(1)}" r="4.6" fill="${COL[c]}" stroke="#4a2c18" stroke-width="1.2"/>`).join('')}</svg>`;
+function ownShown(){const s=$('town');for(const e of[...s.querySelectorAll('label')])e.remove();
+  for(const o of TR.own){const e=document.createElement('label');e.innerHTML=`<input type="radio" name="tl" value="o${o.id}"><span>${mini(o.l)}<b></b></span>`;e.querySelector('b').textContent=o.n;s.append(e)}
+  s.insertAdjacentHTML('beforeend','<label><input type="radio" name="tl" value="new"><span class="add"><i></i><b>New position</b></span></label>')}
 /* level picker in the menu */
 $('tlv').insertAdjacentHTML('beforeend',LV.slice(1).map((l,i)=>`<label><input type="radio" name="tl" value="${i+1}"><span>${l[0]}<em></em></span></label>`).join(''));
-const picked=()=>+document.querySelector('[name=tl]:checked')?.value||1;
-function levelsShown(){for(const e of document.querySelectorAll('[name=tl]')){const n=TR.r[e.value]?.[2]||0;e.nextSibling.querySelector('em').innerHTML=[0,1,2].map(i=>`<i class="${i<n?'w':''}"></i>`).join('')}
-  const l=picked(),r=TR.r[l];$('tdesc').textContent=LV[l][1]+' '+(r?.[0]?r[1]+' of '+r[0]+(r[0]===1?' try':' tries')+' successful so far.':'Solve three positions to pass.')}
-$('tlv').onchange=levelsShown;
+const picked=()=>document.querySelector('[name=tl]:checked')?.value||'1';
+function pick(k){ownShown();const e=[...document.querySelectorAll('[name=tl]')];(e.find(q=>q.value===String(k))||e[0]).checked=true}
+function levelsShown(){for(const e of $('tlv').querySelectorAll('[name=tl]')){const n=TR.r[e.value]?.[2]||0;e.nextSibling.querySelector('em').innerHTML=[0,1,2].map(i=>`<i class="${i<n?'w':''}"></i>`).join('')}
+  const k=picked(),own=TR.own.find(o=>'o'+o.id===k),r=own?own.r:TR.r[k];$('tdesc').textContent=k==='new'?'Place the coins yourself and practise what you find difficult.':(own?own.n+'.':LV[k][1])+' '+(r?.[0]?r[1]+' of '+r[0]+(r[0]===1?' try':' tries')+' successful so far.':own?'Not tried yet.':'Solve three positions to pass.')}
+$('course').onchange=levelsShown;
 
 /* ---------- Saved game ---------- */
 const snap=()=>({v:1,S,names,opt,view,sx:striker.x,p:pcs.slice(0,19).map(p=>{const q=p.tw||p;return[+q.x.toFixed(3),+q.z.toFixed(3),p.st==='rail'?1:0,+p.a.toFixed(2)]})});
@@ -1429,7 +1495,7 @@ function powerTag(sx,sz,x,z,p,t,hit){
   ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=10;ctx.fillStyle='rgba(33,19,15,.88)';ctx.beginPath();ctx.roundRect(a-w/2,b-h/2,w,h,h/2);ctx.fill();ctx.shadowBlur=0;ctx.lineWidth=1;ctx.strokeStyle='rgba(210,162,90,.6)';ctx.stroke();
   ctx.fillStyle='#fff8e8';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,a,b+1)}
 function drawAim(){
-  ctx.clearRect(0,0,W,H);if(!rp&&!swap&&phase==='aim'&&block&&block.st==='on'){ctx.lineWidth=2.5;ctx.strokeStyle='#ffd58a';ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=4;circ(block.x,block.z,block.r+.45,.1);ctx.stroke();ctx.shadowBlur=0}
+  ctx.clearRect(0,0,W,H);if(grab){const o=over(grab.p);ctx.lineWidth=2.5;ctx.strokeStyle=o?'#ff7a62':'#ffd58a';ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=4;circ(grab.p.x,grab.p.z,RC+2.4,grab.p.y);ctx.stroke();ctx.shadowBlur=0;return}if(!rp&&!swap&&phase==='aim'&&block&&block.st==='on'){ctx.lineWidth=2.5;ctx.strokeStyle='#ffd58a';ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=4;circ(block.x,block.z,block.r+.45,.1);ctx.stroke();ctx.shadowBlur=0}
   if(!aim||!drag)tagD=0;
   if(rp||swap||phase!=='aim'&&phase!=='cpu'||!aim)return;const{x,z,p}=aim,sx=striker.x,sz=striker.z;
   let t=1e9,hit=null;for(const q of pcs){if(q.st!=='on'||q===striker)continue;const dx=q.x-sx,dz=q.z-sz,b=dx*x+dz*z,c=dx*dx+dz*dz-(q.r+RS)**2,D=b*b-c;if(b>0&&D>0){const u=b-Math.sqrt(D);if(u<t){t=u;hit=q}}}
