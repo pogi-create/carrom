@@ -144,7 +144,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.34</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.35</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready */
 {const el=document.getElementById('splash'),im=el.querySelector('img'),HOLD=3500,t0=performance.now();let shown=0,skip=false,done,tick=0;
@@ -388,7 +388,7 @@ function drawPowder(){
    d*=.80+.30*fbm(p*4.);
    gl_FragColor=vec4(vec3(clamp(d,0.,1.)),1.);}`,{A:{value:A},C:{value:C},F:{value:F},E:{value:E},sd:{value:rr(0,60)}});
 }
-function dusted(){powderK.value=opt.powder?1:0;if(brushG)brushG.visible=!!opt.powder;MU=opt.powder?.045:.060;if(opt.powder&&dustDone!==dustSeed){drawPowder();dustDone=dustSeed}wearAll();dirty=true}
+function dusted(){era++;powderK.value=opt.powder?1:0;if(brushG)brushG.visible=!!opt.powder;MU=opt.powder?.045:.060;if(opt.powder&&dustDone!==dustSeed){drawPowder();dustDone=dustSeed}wearAll();dirty=true}
 /* ---- Trails: a piece that slides through the powder thins it unevenly along its way: soft at the sides, patchy where the face barely touches, and drags soft smears along. One pass leaves a soft streak; it takes many to wear the powder down. Every shot is kept as a list of straight runs, so a shot can be taken back, shown again and saved. */
 const worn={value:new T.DataTexture(new Uint8Array(4),1,1)};worn.value.needsUpdate=true;let trails=[],wornRT=null,wornQ=null;
 const WQ=256;
@@ -419,7 +419,7 @@ function wear(list,fresh){
       [[x0-dx-dz,z0-dz+dx],[x0-dx+dz,z0-dz-dx],[x1+dx-dz,z1+dz+dx],[x1+dx+dz,z1+dz-dx]].forEach(([x,z],k)=>{P.setXYZ(n*4+k,x,z,r);Q.setXYZW(n*4+k,x0,z0,x1,z1)})}
     P.needsUpdate=Q.needsUpdate=true;g.setDrawRange(0,n*6);R.render(wornQ.userData.sc,cam)}
   R.setRenderTarget(null);R.autoClear=ac;dirty=true}
-const wearAll=(n=trails.length)=>{if(opt.powder)wear(trails.slice(0,n).flat(),true)};
+const wearAll=(n=trails.length)=>{era++;if(opt.powder)wear(trails.slice(0,n).flat(),true)};
 /* turns recorded frames i0 to i1 into straight runs; `st` carries each piece's present run from one call to the next */
 function runs(f,i0,i1,st){
   const out=[],put=(q,r)=>{if(Math.hypot(q.x-q.X,q.z-q.Z)>.03)out.push(+q.X.toFixed(2),+q.Z.toFixed(2),+q.x.toFixed(2),+q.z.toFixed(2),r)};
@@ -702,13 +702,13 @@ const SPOTS={watch:[50,-14,-.38,-37,-51.5],tea:[-51.5,-24,0,22,52],bottle:[50.6,
 const SIZE={lamp:.33,pot:.34,vase:.92,camera:1,elephant:1.12,glasses:.92,lighter:1.1},LIFT={glasses:2.32,lighter:2.92,elephant:.1};
 let lite=(navigator.deviceMemory||8)<4,objState=0,castKey='';try{lite=lite||localStorage.getItem('carromLite')==='1'}catch{}
 const wantObjs=()=>opt.objs??!lite;
-function setProps(){const tall=W<H*.8,at=(g,k)=>{const q=SPOTS[k];g.position.x=tall?q[3]:q[0];g.position.z=tall?q[4]:q[1];if(k!=='watch')g.rotation.y=q[2]};
+function setProps(){era++;const tall=W<H*.8,at=(g,k)=>{const q=SPOTS[k];g.position.x=tall?q[3]:q[0];g.position.z=tall?q[4]:q[1];if(k!=='watch')g.rotation.y=q[2]};
   at(watch,'watch');at(tea,'tea');at(bottle,'bottle');for(const g of objs.children)at(g,g.name);propU[2].set(bottle.position.x,bottle.position.z,2.7,11.5);
   const f=objs.children.find(g=>g.name==='lamp'),on=f&&objs.visible;if(on){U.flame.value.set(f.position.x,FLOOR+16.6,f.position.z,430);flameL.position.set(f.position.x,FLOOR+16.6,f.position.z)}else U.flame.value.w=0;flameL.intensity=on?430:0;
   const key=tall+'|'+objs.visible;if(key!==castKey){castKey=key;castShadows()}dirty=true}
 /* Shadows on the cloth, from the real shapes: each pass flattens everything onto the table as seen from one point of the lamp (red), of the window (green) and of the whole room (blue); together they give soft edges that sharpen towards the foot. */
 let castRT=null,castTmp=null,castMix=null;
-function castShadows(){
+function castShadows(){era++;
   const N=small?1024:1536,n=32,opt3={depthBuffer:false};
   if(!castRT){castRT=new T.WebGLRenderTarget(N,N,{...opt3,type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});castTmp=new T.WebGLRenderTarget(N,N,opt3);
     castMix=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{t:{value:castTmp.texture}},depthTest:false,depthWrite:false,transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,toneMapped:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 u;uniform sampler2D t;void main(){gl_FragColor=vec4(texture2D(t,u).rgb/${n}.,1.);}`}));castMix.frustumCulled=false}
@@ -742,14 +742,14 @@ async function loadObjs(){
     fragmentShader:'varying vec2 u;void main(){float y=u.y*.5+.5,w=.40*sqrt(max(y-.12,0.))*pow(max(.92-y,0.),.75)*1.9;float b=1.-smoothstep(w*.35,w+.02,abs(u.x));float body=b*step(.12,y);vec3 c=mix(vec3(1.,.30,.05),vec3(1.,.72,.34),smoothstep(.0,.8,b))*5.*body*smoothstep(.10,.34,y);c+=vec3(.05,.12,.5)*body*(1.-smoothstep(.12,.32,y))*1.6;float d=length(u*vec2(1.,.8)-vec2(0.,-.1));c+=vec3(1.,.42,.12)*.22*exp(-d*d*6.);gl_FragColor=vec4(c,1.);}'}));f.position.y=50.2;f.renderOrder=1;G.lamp.add(f)}
   for(const k in G){G[k].scale.setScalar(SIZE[k]);G[k].position.y=FLOOR+(LIFT[k]||0)*SIZE[k];objs.add(G[k])}
   objState=2}
-async function showObjs(){
+async function showObjs(){era++;
   const on=wantObjs();if(on){try{if(opt.objs)localStorage.removeItem('carromLite')}catch{}}
   if(on&&objState===0){try{await loadObjs()}catch(e){objState=0;while(objs.children.length)objs.remove(objs.children[0]);return}}
   if(objState===1)return;const v=wantObjs()&&objState===2;
   if(v&&!objs.visible&&R.compileAsync){for(const g of objs.children)g.visible=true;objs.visible=true;try{await R.compileAsync(objs,cam,scene)}catch{}}
   objs.visible=v;setProps()}
 /* a device that cannot keep up puts them away again, unless they were asked for by hand */
-function dropObjs(){if(!objs.visible||opt.objs)return false;lite=true;try{localStorage.setItem('carromLite','1')}catch{}objs.visible=false;setProps();return true}
+function dropObjs(){era++;if(!objs.visible||opt.objs)return false;lite=true;try{localStorage.setItem('carromLite','1')}catch{}objs.visible=false;setProps();return true}
 
 let minute=-1;
 function setTime(){const d=new Date(),m=d.getHours()*60+d.getMinutes();if(m===minute)return;minute=m;for(const h of hands)h.m.rotation.z=h.an-(h.h?m/720:m/60)*Math.PI*2;dirty=true}
@@ -758,6 +758,7 @@ function setTime(){const d=new Date(),m=d.getHours()*60+d.getMinutes();if(m===mi
 const pcs=[];
 for(let i=0;i<20;i++){const c=i<9?0:i<18?1:i===18?2:3;const p={i,c,r:c===3?RS:RC,m:c===3?15:5.4,x:0,z:0,y:0,vx:0,vz:0,a:i*1.7,w:0,st:'on',vy:0,tilt:0,ta:0,tw:null,mesh:pieceMesh(c,i)};pcs.push(p);scene.add(p.mesh)}
 const striker=pcs[19];
+let era=0; /* counts changes that touch the whole picture */
 let S, phase='wait', aim=null, sunk=[], foul=false, dirty=true, az=0, azTo=0, view=0, ending=null, cpu=null, sim=false, exact=false, orb={a:0,e:0,z:1}, fresh=false, drag=null;
 const names=['Player 1','Player 2'];
 const opt={turn:true,guide:true,mute:false,cpu:0};
@@ -1302,22 +1303,68 @@ void main(){float r0=coc(u);vec3 s=min(ok(textureLod(c,u,0.).rgb),vec3(8.));floa
   vec3 b=vec3(0.);float j=h1(gl_FragCoord.xy+seed);vec2 q=vec2(v.x,-v.y)/sz;for(int n=0;n<32;n++){float f=float(n),a=f*2.39996+j*.5;b+=min(ok(textureLod(c,u+q*(fract(f*.61803+j*.06)-.5)+vec2(cos(a),sin(a))*sqrt((f+.5)/32.)*cr*px,clamp(log2(max(cr,1.)/2.2),0.,3.)).rgb),vec3(8.));}s=mix(s,b/32.,m);}
  vec3 g=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*.785+seed;vec2 o=vec2(cos(a),sin(a))*px;g+=min(ok(textureLod(c,u+o*20.,4.).rgb),vec3(60.))*.6+min(ok(textureLod(c,u+o*70.,6.).rgb),vec3(60.))*.4;}
  s=ok(mix(s,g/8.,.032));gl_FragColor=vec4(s,k);}`});
-const film=new T.ShaderMaterial({depthTest:false,uniforms:{c:{value:null}},vertexShader:FULL,fragmentShader:`varying vec2 u;uniform sampler2D c;${NOISE}
-void main(){vec2 e=(u-.5);vec2 o=e*dot(e,e)*.0022;vec3 s=vec3(texture2D(c,u-o).r,texture2D(c,u).g,texture2D(c,u+o).b);s*=1.-.42*dot(e,e);
- gl_FragColor=vec4(s,1.);${TAIL} float l=dot(gl_FragColor.rgb,vec3(.3,.6,.1));gl_FragColor.rgb+=(h1(gl_FragCoord.xy)+h1(gl_FragCoord.xy+91.)-1.)*mix(.030,.012,l);}`});
+const film=new T.ShaderMaterial({depthTest:false,uniforms:{c:{value:null},base:{value:null},now:{value:null},path:{value:null},on:{value:0},iv:{value:new T.Matrix4()},powder,powderK},vertexShader:'varying vec2 u;varying vec4 n,f;uniform mat4 iv;void main(){u=uv;n=iv*vec4(position.xy,-1.,1.);f=iv*vec4(position.xy,1.,1.);gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 u;varying vec4 n,f;uniform sampler2D c,base,now,path,powder;uniform float on,powderK;${NOISE}
+void main(){vec2 e=(u-.5);vec2 o=e*dot(e,e)*.0022;float m=1.;
+ if(on>.5){m=0.;vec3 a=n.xyz/n.w,d=f.xyz/f.w-a;if(d.y<0.){vec2 p=a.xz-d.xz*(a.y/d.y),q=vec2(p.x,p.y)/MW.+.5;if(max(abs(q.x-.5),abs(q.y-.5))<.5){m=texture2D(now,q).r;
+   if(powderK>.5&&max(abs(p.x),abs(p.y))<37.)m=max(m,texture2D(path,q).r*smoothstep(.03,.12,textureLod(powder,vec2(p.x,-p.y)/PW.+.5,5.).r));}}}
+ vec3 s=vec3(0.);if(m>0.)s=vec3(texture2D(c,u-o).r,texture2D(c,u).g,texture2D(c,u+o).b);
+ if(m<1.)s=mix(vec3(texture2D(base,u-o).r,texture2D(base,u).g,texture2D(base,u+o).b),s,m);
+ s*=1.-.42*dot(e,e);
+ gl_FragColor=vec4(s,1.);${TAIL} float l=dot(gl_FragColor.rgb,vec3(.3,.6,.1));gl_FragColor.rgb+=(h1(gl_FragCoord.xy)+h1(gl_FragCoord.xy+91.)-1.)*mix(.030,.012,l);}`.replace('MW.','124.').replace('PW.',PW+'.')});
 const pass=(m,t)=>{quad.material=m;R.setRenderTarget(t);R.autoClear=false;R.render(qs,cam);R.autoClear=true;R.setRenderTarget(null)};
+/* ---------- The still part of the picture ----------
+   While the camera rests, only the surroundings of moving pieces change. The finished picture is kept at full sharpness and
+   just those surroundings are drawn again and blended in softly, so a shot costs less and the board never loses its detail.
+   soft.now marks where pieces are and were, soft.path the tracks they leave in thick powder. */
+const HELD={type:T.HalfFloatType,depthBuffer:false},base={rt:new T.WebGLRenderTarget(8,8,HELD),key:'',pose:null,any:false};
+const MW=124,soft={now:new T.WebGLRenderTarget(512,512,{depthBuffer:false}),path:new T.WebGLRenderTarget(512,512,{depthBuffer:false}),last:null};
+const SQ=90,spotG=new T.BufferGeometry(),spotM=new T.Mesh(spotG,new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,transparent:true,side:T.DoubleSide,blending:T.CustomBlending,blendEquation:T.MaxEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,
+  uniforms:{r:{value:new T.Vector2()}},vertexShader:`attribute vec4 sg;varying vec2 q;varying vec4 s;void main(){q=position.xy;s=sg;gl_Position=vec4(q/${MW/2}.,0.,1.);}`,
+  fragmentShader:'varying vec2 q;varying vec4 s;uniform vec2 r;void main(){vec2 d=s.zw-s.xy;float t=clamp(dot(q-s.xy,d)/max(dot(d,d),1e-6),0.,1.);gl_FragColor=vec4(vec3(1.-smoothstep(r.x,r.y,length(q-s.xy-d*t))),1.);}'})),spotS=new T.Scene();
+{const ix=[];for(let i=0;i<SQ;i++)ix.push(i*4,i*4+1,i*4+2,i*4+2,i*4+1,i*4+3);spotG.setIndex(ix);spotG.setAttribute('position',new T.BufferAttribute(new Float32Array(SQ*12),3));spotG.setAttribute('sg',new T.BufferAttribute(new Float32Array(SQ*16),4));spotM.frustumCulled=false;spotS.add(spotM)}
+function spots(rt,list,r0,r1,wipe){const P=spotG.attributes.position,Q=spotG.attributes.sg,cc=R.getClearColor(new T.Color()),ca=R.getClearAlpha(),ac=R.autoClear;
+  R.autoClear=false;R.setRenderTarget(rt);if(wipe){R.setClearColor(0,1);R.clear();R.setClearColor(cc,ca)}
+  spotM.material.uniforms.r.value.set(r0,r1);
+  for(let i=0;i<list.length;){let n=0;for(;n<SQ&&i<list.length;n++,i++){const[a,b,c,d]=list[i],x0=Math.min(a,c)-r1,x1=Math.max(a,c)+r1,z0=Math.min(b,d)-r1,z1=Math.max(b,d)+r1;[[x0,z0],[x0,z1],[x1,z0],[x1,z1]].forEach(([x,z],k)=>{P.setXYZ(n*4+k,x,z,0);Q.setXYZW(n*4+k,a,b,c,d)})}
+    P.needsUpdate=Q.needsUpdate=true;spotG.setDrawRange(0,n*6);R.render(spotS,cam)}
+  R.setRenderTarget(null);R.autoClear=ac}
+/* where a piece touches the picture: on the board below it, and, when it is off the board, behind it as the camera sees it; f stretches it along its way for the motion blur */
+function marksOf(q,f,out){const c=cam.position;for(const y of Math.abs(q.y)>.3?[0,q.y+.8,...(q.y>0?[-q.y]:[])]:[0]){const k=c.y/(c.y-y),x=y?c.x+(q.x-c.x)*k:q.x,z=y?c.z+(q.z-c.z)*k:q.z;out.push([x-q.vx*f,z-q.vz*f,x+q.vx*f,z+q.vz*f])}return out}
+const poseOf=()=>pcs.map(p=>{const m=p.mesh,on=p.st==='on'&&(p.vx||p.vz);return{x:m.position.x,y:m.position.y,z:m.position.z,a:p.a,t:p.tilt||0,v:m.visible,vx:on?p.vx:0,vz:on?p.vz:0}});
+const moved=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z)+Math.abs(a.y-b.y)>.002||Math.abs(a.a-b.a)>.002||a.t!==b.t||a.v!==b.v;
+/* does this device really leave the rest alone when only a part is drawn? If not, everything is drawn each time */
+const partial=(()=>{let t;try{t=new T.WebGLRenderTarget(16,16,{type:T.HalfFloatType,samples:4,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,depthTexture:new T.DepthTexture(16,16)});const s=new T.Scene(),cc=R.getClearColor(new T.Color()),ca=R.getClearAlpha(),b=new Uint16Array(1024),fill=c=>{R.setClearColor(c,1);R.setRenderTarget(t);R.render(s,cam);R.setRenderTarget(null)};
+  fill(0xff0000);t.scissorTest=true;t.scissor.set(8,0,8,16);fill(0x00ff00);R.setClearColor(cc,ca);R.readRenderTargetPixels(t,0,0,16,16,b);const at=(x,y)=>(y*16+x)*4,one=v=>v>15000;
+  return one(b[at(2,8)])&&!one(b[at(2,8)+1])&&one(b[at(13,8)+1])&&!one(b[at(13,8)])}catch{return false}finally{t?.dispose();R.setRenderTarget(null)}})();
+/* prepares the marks for this frame and says which part of buffer b has to be drawn again: null for all of it */
+function touched(b,key){
+  const now=poseOf(),f=beat*.36;let box=null;
+  const held=!rp&&base.any&&base.key===key;film.uniforms.on.value=held?1:0;
+  if(held){const l=[];now.forEach((q,i)=>{const o=base.pose[i];if(!moved(q,o))return;if(o.v)marksOf(o,0,l);if(q.v)marksOf(q,f,l)});spots(soft.now,l,4.6,7.6,true);
+    if(opt.powder){const w=[];if(soft.last)now.forEach((q,i)=>{const o=soft.last[i];if(q.v&&o.v&&Math.abs(q.y)<.3&&Math.hypot(q.x-o.x,q.z-o.z)>.002)w.push([o.x,o.z,q.x,q.z])});if(w.length||soft.wipe)spots(soft.path,w,2.5,3.6,soft.wipe);soft.wipe=false}
+    soft.last=now;
+    const u=film.uniforms;u.iv.value.copy(cam.matrixWorld).multiply(cam.projectionMatrixInverse);
+    if(partial&&b===fast&&b.pose&&b.key===key){box=[1e9,1e9,-1e9,-1e9];
+      const add=l=>{for(const[a,c,d,e]of l)for(const[x,z]of[[a,c],[d,e]])for(const i of[-8.6,8.6])for(const k of[-8.6,8.6]){const[sx,sy]=scr(x+i,z+k,0);box[0]=Math.min(box[0],sx);box[1]=Math.min(box[1],sy);box[2]=Math.max(box[2],sx);box[3]=Math.max(box[3],sy)}};
+      now.forEach((q,i)=>{const o=b.pose[i];if(moved(q,o)||o.vx||o.vz){add(marksOf(o,f,[]));add(marksOf(q,f,[]))}})}}
+  b.pose=now;b.key=key;return box}
+/* the finished picture becomes the one to keep */
+function keepBase(){if(rp||pcs.some(p=>p.tw))return;if(base.rt.width!==full.w||base.rt.height!==full.h)base.rt.setSize(full.w,full.h);
+  const m=film.uniforms;copyM.uniforms.c.value=full.acc.texture;pass(copyM,base.rt);base.key=full.key;base.pose=poseOf();base.any=true;soft.last=null;soft.wipe=true;m.base.value=base.rt.texture}
+const copyM=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{c:{value:null}},vertexShader:FULL,fragmentShader:'varying vec2 u;uniform sampler2D c;void main(){gl_FragColor=texture2D(c,u);}'});
+film.uniforms.now.value=soft.now.texture;film.uniforms.path.value=soft.path.texture;
 const halton=(i,b)=>{let f=1,r=0;while(i){f/=b;r+=f*(i%b);i=i/b|0}return r};
 let still=99,aimD=false,rec=null,nice=null,rp=null,swap=false,wantRep=false,againT=0;
 /* Resolution in motion, as a share of full. It adapts between movements, never during one, and is remembered.
    If lowering it does not help, the limit lies elsewhere (such as Low Power Mode), so sharpness is restored. */
 let mq=1,moving=0,sum=0,cnt=0,tried=null,locked=false,resizeFast=false;
-try{const v=+localStorage.getItem('carromSpeed');if(v>=.45&&v<=1)mq=v}catch{}
+try{const v=+localStorage.getItem('carromSpeed2');if(v>=.45&&v<=1)mq=v}catch{}
 function judgeSpeed(){const avg=sum/cnt,n=cnt;sum=cnt=0;if(n<24)return;
   if(tried){if(avg>tried.avg*.93){mq=tried.mq;locked=true}tried=null;resizeFast=true}
   if(!locked&&avg>.0195&&mq<.75&&dropObjs()){tried=null;return}
-  if(!locked&&avg>.0195&&mq>.5){tried={avg,mq};mq=Math.max(.5,mq*(avg>.028?.7:.85));resizeFast=true}
-  try{localStorage.setItem('carromSpeed',mq.toFixed(3))}catch{}}
-function sizeSet(b,k){const w=Math.max(8,fullW*k|0),h=Math.max(8,fullH*k|0);if(w===b.w&&h===b.h)return;b.w=w;b.h=h;b.hdr.setSize(w,h);b.acc.setSize(w,h)}
+  if(!locked&&avg>.0195&&mq>.6){tried={avg,mq};mq=Math.max(.6,mq*(avg>.028?.7:.85));resizeFast=true}
+  try{localStorage.setItem('carromSpeed2',mq.toFixed(3))}catch{}}
+function sizeSet(b,k){const w=Math.max(8,fullW*k|0),h=Math.max(8,fullH*k|0);if(w===b.w&&h===b.h)return;b.w=w;b.h=h;b.key='';b.hdr.setSize(w,h);b.acc.setSize(w,h)}
 let fullW=8,fullH=8;
 /* screens beyond 3.6 megapixels start motion slightly reduced */
 const fastK=()=>Math.min(1,Math.sqrt(3.6e6/(fullW*fullH)))*mq;
@@ -1334,7 +1381,7 @@ function fit(){
 /* A Home Screen app under a see-through status bar can be told a height that is too short by exactly that bar, which leaves an empty strip below. */
 const alone=navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches,strip=document.createElement('i');strip.style.cssText='position:fixed;visibility:hidden;pointer-events:none;width:0;height:env(safe-area-inset-top)';document.body.append(strip);
 function tallest(w,h,out,scr){for(const[a,b]of[scr,[scr[1],scr[0]]])if(Math.abs(w-a)<=1&&b>h&&b-h<=60)return b;return out>h&&out-h<=60?out:h}
-function resize(){
+function resize(){era++;
   const all=[document.documentElement,document.body,gl,$('over'),$('vig')];for(const e of all)e.style.height='';
   const page=document.documentElement.clientHeight;W=innerWidth;H=Math.max(innerHeight,page);if(alone&&strip.offsetHeight>0)H=tallest(W,H,outerHeight,[screen.width,screen.height]);
   if(H>page)for(const e of all)e.style.height=H+'px';const pr=Math.min(devicePixelRatio||1,small?2:3,Math.max(1,Math.sqrt((small?4e6:6.2e6)/(W*H))));R.setPixelRatio(pr);R.setSize(W,H,false);fullW=Math.max(8,W*pr|0);fullH=Math.max(8,H*pr|0);
@@ -1729,9 +1776,9 @@ function frame(now){
   if(azTo!==azGoal){azGoal=azTo;azFrom=az;camT=0}
   if(az!==azTo){dirty=true;camT=Math.min(1,camT+dt/1.5);az=camT>=1?azTo:azFrom+(azTo-azFrom)*ease(camT)}
   /* a lone change is drawn sharp at once; continuous motion uses the fast buffers */
-  if(dirty){dirty=false;still=0;if(++moving>1){if(moving>4){sum+=raw;cnt++}draw(0,fast);return}}
+  if(dirty){dirty=false;still=0;if(++moving>1||phase==='roll'&&film.uniforms.on.value){if(moving>4){sum+=raw;cnt++}draw(0,fast);return}}
   else{if(moving>1)judgeSpeed();moving=0;if(resizeFast){resizeFast=false;sizeSet(fast,fastK())}}
-  if(still<20)draw(still++,full);
+  if(still<20){draw(still++,full);if(still===20)keepBase()}
   if(aimD){aimD=false;drawAim()}
 }
 function draw(n,b){
@@ -1751,7 +1798,12 @@ function draw(n,b){
   let ns=0;if(phase==='roll'||rp)for(const p of pcs){if(p.st!=='on'&&!(p.st==='fall'&&p.y>-.6)||ns>=SW)continue;const f=beat*(train?.demo&&!rp?.14:.36),x=p.x+p.vx*go,z=p.z+p.vz*go,a=scr(x-p.vx*f,z-p.vz*f,.4),q=scr(x+p.vx*f,z+p.vz*f,.4);if(Math.hypot(a[0]-q[0],a[1]-q[1])<2.5)continue;
     const o=scr(x,z,.4),e=scr(x+Math.cos(A)*p.r,z-Math.sin(A)*p.r,.4);lu.sw.value[ns].set(a[0],a[1],q[0],q[1]);{const zz=z;{const m=cam.matrixWorld.elements,c=cam.position,z=-((x-c.x)*m[8]+(.4-c.y)*m[9]+(zz-c.z)*m[10]),ap=lu.ap.value;lu.sc.value[ns]=Math.min(ap*.36,Math.max(0,Math.abs(z-lu.fo.value)/z-lu.dz.value)*ap)}}lu.sr.value[ns++]=Math.hypot(o[0]-e[0],o[1]-e[1])}
   lu.sn.value=ns;
-  R.setRenderTarget(b.hdr);R.render(scene,cam);R.setRenderTarget(null);pass(lens,b.acc);pass(film,null);if(!n)drawAim();
+  const key=[A,E,Z,fitS.o,W,H,view,era,b===fast?'':0].slice(0,8).join(),box=touched(b,key);
+  let cut=null;if(box){const k=pr,m=4+Math.ceil(lu.ap.value*.36),x0=Math.max(0,Math.floor(box[0]*k)-m),y0=Math.max(0,Math.floor((H-box[3])*k)-m),x1=Math.min(b.w,Math.ceil(box[2]*k)+m),y1=Math.min(b.h,Math.ceil((H-box[1])*k)+m);cut=[x0,y0,Math.max(0,x1-x0),Math.max(0,y1-y0)]}
+  if(!cut||cut[2]&&cut[3]){for(const t of[b.hdr,b.acc]){t.scissorTest=!!cut;if(cut)t.scissor.set(...cut)}
+    R.setRenderTarget(b.hdr);R.render(scene,cam);R.setRenderTarget(null);pass(lens,b.acc)}
+  window.CUT=cut?cut[2]*cut[3]/b.w/b.h:1;
+  pass(film,null);if(!n)drawAim();
 }
 
 /* ---------- Slow-motion replay ----------
