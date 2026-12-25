@@ -134,7 +134,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.26</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="ver">Version 1.27</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready */
 {const el=document.getElementById('splash'),im=el.querySelector('img'),HOLD=3500,t0=performance.now();let shown=0,skip=false,done,tick=0;
@@ -379,22 +379,23 @@ function drawPowder(){
    gl_FragColor=vec4(vec3(clamp(d,0.,1.)),1.);}`,{A:{value:A},C:{value:C},F:{value:F},E:{value:E},sd:{value:rr(0,60)}});
 }
 function dusted(){powderK.value=opt.powder?1:0;if(brushG)brushG.visible=!!opt.powder;MU=opt.powder?.045:.060;if(opt.powder&&dustDone!==dustSeed){drawPowder();dustDone=dustSeed}wearAll();dirty=true}
-/* ---- Trails: a piece that slides through the powder thins it unevenly along its way: soft at the sides, patchy where the face barely touches, and drags soft smears along. Every shot is kept as a list of straight runs, so a shot can be taken back, shown again and saved. */
+/* ---- Trails: a piece that slides through the powder thins it unevenly along its way: soft at the sides, patchy where the face barely touches, and drags soft smears along. One pass hardly shows; it takes many to wear the powder down. Every shot is kept as a list of straight runs, so a shot can be taken back, shown again and saved. */
 const worn={value:new T.DataTexture(new Uint8Array(4),1,1)};worn.value.needsUpdate=true;let trails=[],wornRT=null,wornQ=null;
 const WQ=256;
 function wear(list,fresh){
   if(!wornRT){if(!list.length)return;const N=small?1024:2048;wornRT=new T.WebGLRenderTarget(N,N,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:aniso,depthBuffer:false});worn.value=wornRT.texture;fresh=true;
     const g=new T.BufferGeometry(),ix=[];for(let i=0;i<WQ;i++)ix.push(i*4,i*4+1,i*4+2,i*4+2,i*4+1,i*4+3);g.setIndex(ix);g.setAttribute('position',new T.BufferAttribute(new Float32Array(WQ*12),3));g.setAttribute('sg',new T.BufferAttribute(new Float32Array(WQ*16),4));
-    const m=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,transparent:true,side:T.DoubleSide,blending:T.CustomBlending,blendEquation:T.MaxEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,
+    const m=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,transparent:true,side:T.DoubleSide,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,
       vertexShader:`attribute vec4 sg;varying vec3 q;varying vec4 s;void main(){q=position;s=sg;gl_Position=vec4(vec2(position.x,-position.y)/${PW/2}.,0.,1.);}`,
       fragmentShader:`varying vec3 q;varying vec4 s;${NOISE}
-      void main(){vec2 p=q.xy,e=s.zw-s.xy;float L=max(length(e),1e-4);vec2 d=e/L,o=vec2(-d.y,d.x);float t=dot(p-s.xy,d),l=dot(p-s.xy,o),D=length(p-s.xy-d*clamp(t,0.,L)),r=q.z,w=dot(p,o),a=dot(p,d);
+      void main(){vec2 p=q.xy,e=s.zw-s.xy;float L=max(length(e),1e-4);vec2 d=e/L,o=vec2(-d.y,d.x);float t=dot(p-s.xy,d);if(t<0.||t>=L)discard; /* runs join end to end without counting twice */
+       float l=dot(p-s.xy,o),D=abs(l),r=q.z,w=dot(p,o),a=dot(p,d);
        float in1=1.-smoothstep(r*.70,r+.05,D+.5*(vn(p*.7)-.5)+.25*(vn(p*3.1+20.)-.5));float k=vn(vec2(w*5.5,a*.10))*.6+vn(vec2(w*15.,a*.22+9.))*.4;
        float lane=in1*(.52+.45*smoothstep(.30,.70,k))*(.62+.38*smoothstep(.30,.68,vn(p*.33+50.)*.65+vn(p*1.1+7.)*.35));
        /* powder caught under the piece is dragged along in soft smears that come and go */
        float h=vn(vec2(w*2.1+31.,a*.055))*.62+vn(vec2(w*6.5,a*.10+5.))*.38;
        float ridge=(1.-smoothstep(r*.55,r,D))*smoothstep(.50,.80,h)*(.25+.75*smoothstep(.38,.70,vn(vec2(a*.13+w*.2,w*.35+13.))));
-       gl_FragColor=vec4(lane,ridge,0.,1.);}`});
+       gl_FragColor=vec4(lane*.17,ridge*.48,0.,1.);}`});
     wornQ=new T.Mesh(g,m);wornQ.frustumCulled=false;const c=new T.Scene();c.add(wornQ);wornQ.userData.sc=c}
   const g=wornQ.geometry,P=g.attributes.position,Q=g.attributes.sg,ac=R.autoClear,cc=R.getClearColor(new T.Color()),ca=R.getClearAlpha();
   R.autoClear=false;R.setRenderTarget(wornRT);if(fresh){R.setClearColor(0,1);R.clear();R.setClearColor(cc,ca)}
@@ -419,7 +420,7 @@ let liveW=null;
 function wearLive(f,i){if(!opt.powder)return;if(!liveW||liveW.f!==f)liveW={f,i:0,st:[]};if(i<=liveW.i)return;const l=runs(f,liveW.i,i,liveW.st);liveW.i=i;if(l.length)wear(l)}
 /* fine grains break the smears up close; pd is thickness, 0 to 1 */
 const POWDER=`uniform sampler2D powder,worn;uniform float powderK;
-float dust(vec2 p){if(powderK<.5)return 0.;vec2 pu=vec2(p.x,-p.y)/${PW}.+.5;float d=texture2D(powder,pu).r;vec2 wo=texture2D(worn,pu).rg;d=d*(1.-.88*wo.r)+wo.g*(.13+.35*d);float fine=vn(p*19.)*.5+vn(p*43.+7.)*.5;
+float dust(vec2 p){if(powderK<.5)return 0.;vec2 pu=vec2(p.x,-p.y)/${PW}.+.5;float d=texture2D(powder,pu).r;vec2 wo=texture2D(worn,pu).rg;d=d*(1.-.8*(1.-exp(-1.1*wo.r)))+wo.g/(1.+.9*wo.g)*(.10+.30*d);float fine=vn(p*19.)*.5+vn(p*43.+7.)*.5;
  return clamp(d*(.72+.56*fine)+step(.965,vn(p*15.+90.))*smoothstep(.02,.3,d)*.25,0.,1.);}
 `;
 
@@ -1642,7 +1643,7 @@ const REC=3,mixf=(a,b,t)=>a+(b-a)*t,sstep=(a,b,t)=>ease(Math.max(0,Math.min(1,(t
 function sample(){const f=new Float32Array(120);pcs.forEach((p,i)=>f.set([p.x,p.z,p.y,p.a,p.tilt||0,p.ta||0],i*6));rec.f.push(f)}
 function newRec(){rec={t:0,n:0,f:[],ev:[],az,tn:trails.length};sample();$('again').classList.remove('on')}
 function shotDone(){
-  const f=rec.f,last=f[f.length-1],dt=DT*REC;{const l=runs(f,0,f.length-1,[]);trails.push(l);if(opt.powder)wear(l)}rec.falls=[];
+  const f=rec.f,last=f[f.length-1],dt=DT*REC;{const l=runs(f,0,f.length-1,[]);trails.push(l);wearLive(f,f.length-1)}rec.falls=[];
   for(let i=0;i<20;i++)if(last[i*6+2]<0&&f[0][i*6+2]>=0&&pcs[i]!==striker)rec.falls.push([f.findIndex(q=>q[i*6+2]<0)*dt,i]);
   rec.falls.sort((a,b)=>a[0]-b[0]);if(rec.falls.length||!nice||!nice.falls.length)nice=rec;
   $('bRep').hidden=false;
