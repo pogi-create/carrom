@@ -55,7 +55,7 @@ footer{position:absolute;inset:auto 0 0;padding:0 16px 46px;display:grid;justify
 #msg{margin:0;text-align:center;font-size:16px;font-weight:600;text-shadow:0 1px 6px #000,0 0 2px #000;min-height:24px;text-wrap:balance}
 #place{display:grid;justify-items:center;width:min(300px,100%);pointer-events:auto;font-size:14px;color:var(--dim)}
 #place.off{opacity:.25;pointer-events:none}
-.vol{margin-top:8px}.vol output{float:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.f.vol{margin-top:8px;grid-template-columns:repeat(3,1fr)}@media(max-width:620px){.f.vol{grid-template-columns:1fr 1fr}}.vol output{float:right;color:var(--ink);font-variant-numeric:tabular-nums}
 .vol input[type=range]{display:block;height:40px}
 .vol input::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,var(--gold) var(--v),rgba(210,162,90,.25) var(--v))!important}
 .vol input::-moz-range-track{height:3px;background:linear-gradient(90deg,var(--gold) var(--v),rgba(210,162,90,.25) var(--v))!important}
@@ -111,7 +111,7 @@ fieldset label{position:relative}fieldset input{position:absolute;inset:0;width:
 fieldset span{display:grid;place-items:center;text-align:center;min-height:44px;padding:4px 8px;border:1px solid var(--edge);border-radius:8px;font-size:14px;font-weight:600;line-height:1.2;color:var(--ink)}
 fieldset :checked+span{background:var(--red);border-color:var(--gold);color:#fdf3dd}fieldset :focus-visible+span{outline:3px solid #ffd58a;outline-offset:2px}
 input:disabled{opacity:.45}.ck:has(:disabled){opacity:.45}.ck:has(:disabled) input{opacity:1}
-#menu fieldset.who{grid-template-columns:repeat(3,1fr)}.four #menu fieldset.who{grid-template-columns:repeat(4,1fr)}@media(max-width:620px){.four #menu fieldset.who{grid-template-columns:1fr 1fr}}#menu #online .acts{position:static;margin:14px 0 6px;padding:0;background:none;border:0}#online [hidden],#online[hidden]{display:none}#onHave p{margin:14px 0 0}#online .ln{display:block;margin-top:12px}#online .cd{display:flex;gap:10px;align-items:flex-end;margin:16px 0 8px}#online .cd label{flex:1;min-width:0}#menu #moods{grid-template-columns:repeat(4,1fr);margin-top:14px}@media(max-width:620px){#menu #moods{grid-template-columns:1fr 1fr}}#onT{font-size:15px;line-height:1.45}#onCode{font-size:18px;letter-spacing:.06em;color:#f0cf8e;margin-left:6px;user-select:text;-webkit-user-select:text}#menu #lvl{grid-template-columns:repeat(3,1fr);margin:0}#lvl legend{padding-bottom:4px;line-height:1.5}#lvl[hidden],#far[hidden]{display:none}#lvl :checked+span{background:rgba(210,162,90,.13);border-color:var(--gold);color:#f0cf8e}
+#menu fieldset.who{grid-template-columns:repeat(3,1fr)}.four #menu fieldset.who{grid-template-columns:repeat(4,1fr)}@media(max-width:620px){.four #menu fieldset.who{grid-template-columns:1fr 1fr}}#menu #online .acts{position:static;margin:14px 0 6px;padding:0;background:none;border:0}#online [hidden],#online[hidden]{display:none}#onHave p{margin:14px 0 0}#online .ln{display:block;margin-top:12px}#online .cd{display:flex;gap:10px;align-items:flex-end;margin:16px 0 8px}#online .cd label{flex:1;min-width:0}#menu #moods{grid-template-columns:repeat(4,1fr);margin-top:14px}@media(max-width:620px){#menu #moods{grid-template-columns:1fr 1fr}}#wo[hidden]{display:none!important}#onT{font-size:15px;line-height:1.45}#onCode{font-size:18px;letter-spacing:.06em;color:#f0cf8e;margin-left:6px;user-select:text;-webkit-user-select:text}#menu #lvl{grid-template-columns:repeat(3,1fr);margin:0}#lvl legend{padding-bottom:4px;line-height:1.5}#lvl[hidden],#far[hidden]{display:none}#lvl :checked+span{background:rgba(210,162,90,.13);border-color:var(--gold);color:#f0cf8e}
 @media(max-width:620px){.f:has(#lvl:not([hidden])){grid-template-columns:1fr}}
 #menu .acts{position:sticky;bottom:-22px;margin:16px -22px -22px;padding:12px 22px;background:#21130f;border-top:1px solid rgba(247,234,210,.18)}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
@@ -149,7 +149,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.45</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.46</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -215,7 +215,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
   <label class="ck"><input type="checkbox" id="objs"> More objects (faster devices)</label>
   <label class="ck"><input type="checkbox" id="slide"> Show a slider for the striker</label>
   </div>
-  <div class="f vol"><label for="vFx">Game sounds<output id="oFx" for="vFx"></output><input type="range" id="vFx" min="0" max="150" step="5"></label><label for="vAud">Audience<output id="oAud" for="vAud"></output><input type="range" id="vAud" min="0" max="150" step="5"></label></div>
+  <div class="f vol"><label for="vFx">Game sounds<output id="oFx" for="vFx"></output><input type="range" id="vFx" min="0" max="150" step="5"></label><label for="vAud">Audience<output id="oAud" for="vAud"></output><input type="range" id="vAud" min="0" max="150" step="5"></label><label for="vVoi">Commentary<output id="oVoi" for="vVoi"></output><input type="range" id="vVoi" min="0" max="150" step="5"></label></div>
   <details name="help"><summary>How to shoot</summary>
   <ul><li>Slide the striker sideways with your finger, or tap the baseline. A slider can be switched on above.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. The first button switches the view; Table steps back to show everything around it. Pinch or scroll to zoom.</li><li>In full screen the buttons hide. Tap along the top edge to bring them back.</li><li>Let go by accident? Undo takes your last shot back, even while the pieces are moving. Against the computer, its reply is taken back too.</li><li>Replay shows the last strike in slow motion, whoever played it. The strike that wins a board is replayed by itself.</li><li>When a board is won, Assessment shows what went well, what to work on and an open shot you missed.</li><li>Practice sets up positions that can always be solved. Shoot as often as you like; the coins go back each time. Show me plays a solution. Under My positions you can place the coins yourself and save them; Variation changes the position slightly. Your match waits where you left it.</li><li>While the computer or an online opponent is at the table, you see the whole board. Your own view returns for your turn.</li><li>Online, each player uses their own device and sees the board from their own side. Every shot is stored, so both can leave and carry on later. Shots can’t be taken back there.</li></ul>
   </details><details name="help" id="keys"><summary>Keyboard shortcuts</summary>
@@ -227,7 +227,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
   <li>The queen must be covered before either colour's last coin can go down.</li>
   <li>Clear your colour to win the board: one point per coin your opponent has left, plus 3 if you covered the queen and had fewer than 22 points. First to 25 wins.</li></ul>
   </details>
-  <p id="cred">Audience made with elevenlabs.io</p>
+  <p id="cred">Audience and commentary made with elevenlabs.io</p>
   <div class="acts"><button class="go" id="bClose">Play</button><button id="bNew">Start a new match</button><small id="ver"></small></div>
 </dialog>
 <dialog id="app"><h1 tabindex="-1" autofocus>Full screen on iPad</h1>
@@ -838,7 +838,7 @@ function rack(){
   const by=[pcs.slice(0,9),pcs.slice(9,18),[pcs[18]]],k=[0,0,0];
   for(const[x,z,c]of spots)Object.assign(by[c][k[c]++],{x,z,y:0,vx:0,vz:0,w:0,st:'on',tilt:0,tw:null});
 }
-function newBoard(breaker){newNotes(false);wantRep=false;past.length=0;trails=[];dustSeed=Math.random()*1e9|0;dusted();S.turn=breaker;S.brk=breaker;S.col=breaker?[1,0]:[0,1];S.left=[9,9];S.queen='board';S.due=[0,0];rack();powderUp();begin(nm(breaker)+' to break with white.')}
+function newBoard(breaker){newNotes(false);wantRep=false;past.length=0;trails=[];dustSeed=Math.random()*1e9|0;dusted();S.turn=breaker;S.brk=breaker;S.col=breaker?[1,0]:[0,1];S.left=[9,9];S.queen='board';S.due=[0,0];rack();powderUp();begin(nm(breaker)+' to break with white.');opening()}
 function newMatch(){newNotes(true);S={turn:0,brk:0,col:[0,1],left:[9,9],queen:'board',due:[0,0],score:[0,0]};newBoard(0)}
 
 const free=(x,z,r,me)=>pcs.every(p=>p===me||p.st!=='on'||p===striker&&me!==striker||Math.hypot(p.tw?p.tw.x-x:p.x-x,p.tw?p.tw.z-z:p.z-z)>=p.r+r+.01);
@@ -892,7 +892,7 @@ const SKIP=matchMedia('(pointer:coarse)').matches?'Tap to skip.':'Click to skip.
 function settle(){
   if(train){trainSettle();return}
   react(true);
-  const before=S.turn,queen=S.queen,j=judge(S,sunk,foul);noteEnd(queen);
+  const before=S.turn,queen=S.queen,m=S.col[before],own=foul?0:sunk.filter(c=>c===m).length,j=judge(S,sunk,foul);noteEnd(queen);comment({me:before,queen,j,own,foul,near:hall.near,banked:hall.banked,far:hall.far,run:hall.run,name:nm(before)});
   for(let c=0;c<3;c++)for(let n=j.back[c];n>0;n--){const p=pcs.find(q=>q.c===c&&q.st==='in')||pcs.find(q=>q.c===c&&q.st==='rail');if(p)send(p,spotFree(p),'on')}
   for(const p of pcs)if(p.st==='in'&&p!==striker)p.st='rail';
   for(const p of pcs)if(p.st==='rail'){const t=railSlot(p);if(Math.hypot(t.x-p.x,t.z-p.z)>.01||p.y!==FH)send(p,t,'rail')}
@@ -1095,7 +1095,7 @@ function remember(){if(net)return;const q=x=>x.map(p=>{const t=p.tw||p;return[t.
   past.push({S:JSON.stringify(S),p:q(pcs.slice(0,19)),x:striker.x,nice,tn:trails.length,ln:log.length});if(past.length>40)past.shift();
   $('undo').classList.add('on');clearTimeout(undoT);undoT=setTimeout(()=>$('undo').classList.remove('on'),12000)}
 function undo(){
-  if(!past.length||rp||swap||document.querySelector('dialog[open]'))return;const q=past.pop();
+  if(!past.length||rp||swap||document.querySelector('dialog[open]'))return;voStop();vo.once={};const q=past.pop();
   S=JSON.parse(q.S);ending=cpu=null;wantRep=false;for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,tilt:0,ta:0,tw:null,f:null});
   q.p.forEach(([x,z,y,a,st],i)=>Object.assign(pcs[i],{x,z,y,a,st}));
   nice=q.nice;rec=null;note=null;log.length=Math.min(log.length,q.ln??0);trails.length=Math.min(trails.length,q.tn??0);wearAll();$('bRep').hidden=!nice;$('again').classList.remove('on');$('undo').classList.remove('on');
@@ -1106,7 +1106,7 @@ function shoot(){
   if(train){train.search=null;train.x=train.demo?train.x:striker.x;train.won=false}else if(phase==='aim')remember();
   if(net&&!net.play)net.aim={x:+aim.x.toFixed(5),z:+aim.z.toFixed(5),p:+aim.p.toFixed(4),sx:+striker.x.toFixed(3)};
   const v=35+(MAXV-35)*aim.p**1.35;launch(aim.x,aim.z,v);
-  if(!train)noteShot();aim=null;phase='roll';hallShot();prepStop();newRec();say('');hud();snd('flick',v/MAXV,striker.x);if(net?.play)netRoll();else if(net?.there)tell({shot:foresee()});
+  if(!train)noteShot();aim=null;phase='roll';hallShot();prepStop();vo.q=[];newRec();say('');hud();snd('flick',v/MAXV,striker.x);if(net?.play)netRoll();else if(net?.there)tell({shot:foresee()});
 }
 
 /*CPU-START*/
@@ -1301,7 +1301,7 @@ function hallSink(p){const i=pcs.indexOf(p),f=hall.from[i];if(p!==striker&&f&&p.
 function react(done){if(train)return;
   const m=S.col[S.turn],near=done&&pcs.some((p,i)=>p.st==='on'&&(p.c===m||p.c===2&&S.left[m]<9)&&corner(p)<8&&Math.hypot(p.x-hall.from[i][0],p.z-hall.from[i][1])>8);
   const l=worth(S,sunk,foul,{banked:hall.banked,far:hall.far,run:hall.run,near,done});
-  if(done)hall.run=!foul&&sunk.includes(m)?hall.run+1:0;
+  hall.near=near;if(done)hall.run=!foul&&sunk.includes(m)?hall.run+1:0;
   if(l<0?hall.at>=0&&(l===-2||!hall.at):l>hall.at){hall.at=l;ovate(l)}}
 /* one file: the murmur loops, the rest are single takes, all levelled alike */
 const HALLS={"beds":[[0.5,108],[109.5,101],[211.5,94]],"1":[[0.1,4.0],[4.22,4.6],[8.94,4.2]],"2":[[13.26,4.6],[17.98,2.059],[20.159,2.499],[22.777,3.919],[26.816,5.199],[32.134,4.119],[36.373,4.159]],"3":[[40.651,11.599],[52.37,11.819],[64.308,11.399],[75.827,11.239]],"4":[[87.185,12.0],[99.305,11.819],[111.244,11.779],[123.143,11.819],[135.081,11.319],[146.52,11.779]],"5":[[158.418,16.3],[174.838,14.809],[189.768,14.639],[204.527,14.899],[219.547,14.819]],"ooh":[[234.486,3.379],[237.985,3.879],[241.983,2.589],[244.692,3.979],[248.79,3.779]],"oh":[[252.689,5.519],[258.327,5.179],[263.626,4.979],[268.725,4.899],[273.743,2.799],[276.662,3.259],[280.04,2.959],[283.119,2.259],[285.497,2.159]],"shake":[[287.776,1.72],[289.616,1.45]],"sweep":[[291.186,1.3],[292.606,1.35],[294.076,1.4],[295.596,1.35],[297.066,1.5],[298.686,1.4]]},HV={1:.27,2:.5,3:.78,4:1,5:1.08,'-1':.42,'-2':.55};
@@ -1322,11 +1322,11 @@ function hallOpen(){ /* called once, when the sound starts */
 /* called every frame: the murmur sinks over about five seconds while a shot is lined up or running, and takes about twelve to come back; it swells after a good one */
 let excite=0,bedA=0,bedB=0;const HALLWET=.42;
 function hallTick(dt){
-  excite=Math.max(0,excite-dt*.09);if(!bedG)return;const t=AC.currentTime,was=live();
+  excite=Math.max(0,excite-dt*.09);voTick(dt);if(!bedG)return;const t=AC.currentTime,was=live();
   stall=AC.state==='running'&&t===lastT&&!document.hidden?stall+Math.min(dt,.1):0;lastT=t;if(was!==live())hud();if(!live())return;
   if(powderDue&&hallBuf){const ok=performance.now()-powderDue<6000;powderDue=0;if(ok)powderUp()}
   const hush=train?.12:rp?.35:S.queen==='pending'?.2:drag&&drag.mode!=='slide'||phase==='roll'?.42:1;
-  hallOut.gain.setTargetAtTime(crowded()?AUD():0,t,.12);
+  hallOut.gain.setTargetAtTime(crowded()?AUD()*(voNow?.62:1):0,t,voNow?.18:.35); /* the audience steps back a little while he speaks */
   /* smoothed twice, so every change starts as softly as it ends */
   const want=hush*(1+excite),k=1-Math.exp(-dt/(want<bedB?1.3:3));bedA+=(want-bedA)*k;bedB+=(bedA-bedB)*k;
   bedG.gain.setTargetAtTime(.2*bedB,t,.06);beds.forEach((g,i)=>g.gain.setTargetAtTime([.62,.58,.5][i]+.2*Math.sin(t/[17,23,31][i]+i*2.1),t,.5));bedF.frequency.setTargetAtTime(700+2500*Math.min(1,bedB),t,.06)}
@@ -1353,6 +1353,59 @@ function ovate(l){
   if(l>0)excite=Math.max(excite,l*.16);if(!hallBuf||!live()||!crowded())return;const v=HV[l],w=.12+Math.random()*.14;
   if(l<0){hallQuiet(.6);take(l===-1?'ooh':'oh',v,w*.5);return}
   hallQuiet(1.3);if(l===1&&Math.random()<.35)return;const i=take(l,v,w);if(l===5&&!i)take(4,.75,w+.3)} /* the first ovation is a thinner recording and gets a cheer underneath */
+
+/* ---------- The commentator ----------
+   One calm voice beside the table. The game knows what has happened and how much is at stake; he picks a line that fits, keeps quiet while someone aims,
+   leaves out more shots than he mentions and does not repeat himself soon. As the last coins go he drops to a whisper, and the finish carries him away. */
+const VO={"hello":[0.0,2.4],"white":[2.65,2.97],"names":[5.87,2.55],"nice":[8.67,2.29],"straight":[11.21,2.28],"drop":[13.74,1.75],"angle":[15.74,1.92],"foul":[17.91,2.75],"cost":[20.91,1.85],"plenty":[23.01,2.4],"beautiful":[25.66,2.68],"bank":[28.59,3.29],"far":[32.13,3.15],"two":[35.53,3.15],"build":[38.93,2.22],"queen":[41.4,3.93],"covered":[45.58,3.12],"nocover":[48.95,2.89],"pin":[52.089,2.18],"one":[54.519,2.51],"oneR":[57.279,2.06],"oneZ":[59.589,2.13],"level":[61.969,2.08],"close":[64.299,4.38],"shot":[68.929,3.76],"pressure":[72.939,3.07],"board":[76.259,2.04],"over":[78.549,2.62],"winZ":[81.419,3.27],"winR":[84.939,3.25]};
+let voBuf=null,voG=null,voNow=null,voAsk=0;const VOI=()=>opt.voi??1,speaks=()=>VOI()>0&&!opt.mute&&!document.hidden;
+const vo={q:[],n:0,said:{},last:-9,once:{},dry:0,end:0};
+function voLoad(){if(voAsk||!AC||!VOI())return;voAsk=1;fetch('assets/voice-1.mp3').then(q=>q.arrayBuffer()).then(b=>new Promise((ok,no)=>{let o=AC;try{o=new OfflineAudioContext(1,1,32000)}catch{}o.decodeAudioData(b,ok,no)})).then(b=>{voBuf=b}).catch(()=>{voAsk=0})}
+/* lines wait here for a good moment: from `t` on, and only for a few seconds, unless they open a match */
+function line(k,wait=.35,o={}){vo.q.push({k,t:clockV+wait,till:clockV+wait+(o.open?60:3.5),...o});vo.said[k]=vo.n;vo.last=vo.n}
+let clockV=0;
+function voTick(dt){
+  clockV+=dt;if(!AC)return;voLoad();if(voG)voG.gain.setTargetAtTime(speaks()?VOI():0,AC.currentTime,.05);
+  if(!vo.q.length||!live()||clockV<vo.end)return;const c=vo.q[0],busy=drag&&drag.mode!=='slide'||phase==='roll'||splash.on||document.querySelector('dialog[open]:not(#app)');
+  if(clockV<c.t)return;if(c.open&&(!voBuf||busy)){if(clockV>c.till)vo.q.shift();return}if(clockV>c.till&&!c.must){vo.q.shift();return}if(busy&&!c.must)return;
+  vo.q.shift();utter(c.k)}
+function utter(k){const l=VO[k];if(!l||!voBuf||!speaks())return;if(!voG){voG=AC.createGain();voG.gain.value=VOI();voG.connect(out)}
+  const s=AC.createBufferSource();s.buffer=voBuf;s.connect(voG);s.start(AC.currentTime+.02,l[0],l[1]+.1);voNow=s;vo.end=clockV+l[1]+.25;s.onended=()=>{if(voNow===s)voNow=null}}
+function voStop(){vo.q=[];if(voNow){try{voG.gain.cancelScheduledValues(AC.currentTime);voG.gain.setTargetAtTime(0,AC.currentTime,.04);voNow.stop(AC.currentTime+.2)}catch{}voNow=null}vo.end=clockV+.25}
+/*VOICE-START*/
+const ZOLI=/^(zoli|zolt[aá]n)$/i,RICH=/^rich?ell?e?$/i;
+/* one of several lines, the one not heard for longest; `p` is the chance that he speaks at all */
+function choose(l,p=1){if(vo.last===vo.n-1)p*=p<1?.45:1;if(Math.random()>=p)return'';const c=l.filter(k=>vo.n-(vo.said[k]??-99)>5);if(!c.length)return'';const o=Math.min(...c.map(k=>vo.said[k]??-99)),b=c.filter(k=>(vo.said[k]??-99)===o);return b[Math.random()*b.length|0]}
+function once(k){if(vo.once[k])return false;return vo.once[k]=true}
+/* called when a shot has been judged; returns the lines, first things first */
+function remark(s,x){ /* x: me, queen (before), j, own, foul, near, banked, far, run, name */
+  vo.n++;const{me,j}=x,m=s.col[me],left=s.left[m],late=Math.min(...s.left)<=3||Math.max(...s.score)>=20&&left<=4,l=[],put=(k,o)=>{if(k)l.push(k)};
+  if(j.win>=0){const w=j.win,match=s.score[w]>=25;if(w!==me)return[];return[match?ZOLI.test(x.name)?'winZ':RICH.test(x.name)?'winR':'over':'board']}
+  const good=x.own>0&&!x.foul;vo.dry=good?0:vo.dry+1;
+  if(s.queen==='pending'&&x.queen!=='pending')put('queen');
+  else if(s.queen===me&&x.queen!==me)put('covered');
+  else if(x.queen==='pending'&&s.queen==='board')put('nocover');
+  else if(x.foul){const f=choose(['foul'],.8);put(f);if(f&&j.back.some(n=>n>0)&&Math.random()<.5&&vo.n-(vo.said.cost??-99)>8)put('cost')}
+  else if(good){const hard=x.banked||x.far||x.own>1;
+    if(late&&hard)put(choose(['shot','pressure'],.9));
+    else if(x.own>1)put(choose(['two'],.9));
+    else if(x.banked)put(choose(['bank','beautiful'],.85));
+    else if(x.far)put(choose(['far','beautiful'],.7));
+    else if(x.run===3||x.run===5)put(choose(['build'],.8));
+    else put(choose(['nice','straight'],late?.2:.32))}
+  else if(x.near)put(late?choose(['close'],.85)||choose(['drop'],.4):choose(['drop'],.6));
+  else if(vo.dry>=4&&!late&&once('plenty'))put('plenty');
+  else put(choose(['angle'],.16));
+  /* how things stand, once per player and board */
+  const settled=s.queen===0||s.queen===1;
+  if(good&&left===1&&once('one'+me)){const n=settled&&Math.random()<.7?ZOLI.test(x.name)?'oneZ':RICH.test(x.name)?'oneR':'one':'one';put(n)}
+  else if(!l.length&&s.left[0]===s.left[1]&&s.left[0]<=3&&Math.abs(s.score[0]-s.score[1])<=4&&once('level'))put('level');
+  else if(!l.length&&Math.max(...s.left)<=3&&once('pin'))put('pin');
+  return l}
+/*VOICE-END*/
+function comment(x){if(!speaks()||!voBuf){vo.n++;return}remark(S,x).forEach((k,i)=>line(k,(x.j.win>=0?.9:.4)+i*.2,{must:x.j.win>=0}));}
+function opening(){vo.q=[];hall.run=0;vo.once={};vo.dry=0;if(!VOI()||train)return;const first=!S.score[0]&&!S.score[1];
+  if(first){const z=names.some(n=>ZOLI.test(n)),r=names.some(n=>RICH.test(n));line(z&&r?'names':'hello',1.6,{open:true});line('white',2.6,{open:true})}else if(Math.random()<.6)line('white',1.6,{open:true})}
 
 /* ---------- Camera ---------- */
 /* ---------- Camera lens ----------
@@ -1577,11 +1630,11 @@ $('menu').onclose=()=>{const on=$('who3').checked;if(net&&on)rename();if(net&&(!
   else if(fresh)say(HINT());else if(phase==='aim')say(nm(S.turn)+' to shoot.');
   fresh=false;hud();if(phase==='aim'||phase==='cpu')save();else keep();dirty=true};
 /* the two volume sliders act at once, and let you hear a sample when released */
-function levels(){for(const[k,v]of[['Fx',FX()],['Aud',AUD()]]){const e=$('v'+k),n=Math.round(v*100);e.value=n;e.style.setProperty('--v',n/1.5+'%');$('o'+k).textContent=n?n+'%':'Off'}}
+function levels(){for(const[k,v]of[['Fx',FX()],['Aud',AUD()],['Voi',VOI()]]){const e=$('v'+k),n=Math.round(v*100);e.value=n;e.style.setProperty('--v',n/1.5+'%');$('o'+k).textContent=n?n+'%':'Off'}}
 let sampleT;
-for(const[k,o]of[['vFx','fx'],['vAud','aud']]){
+for(const[k,o]of[['vFx','fx'],['vAud','aud'],['vVoi','voi']]){
   $(k).oninput=()=>{opt[o]=$(k).value/100;if(o==='aud')delete opt.crowd;if(opt.mute){opt.mute=false;hud()}audio();levels();if(master)master.gain.setTargetAtTime(.504*FX(),AC.currentTime,.03)};
-  $(k).onchange=()=>{keep();clearTimeout(sampleT);if(o==='fx'){snd('hit',.55,0);sampleT=setTimeout(()=>snd('net',.4,.0),420)}else if(hallBuf&&AUD()){hallQuiet(.15);take(3,HV[3],.1);sampleT=setTimeout(()=>hallQuiet(.7),2600)}}}
+  $(k).onchange=()=>{keep();clearTimeout(sampleT);if(o==='fx'){snd('hit',.55,0);sampleT=setTimeout(()=>snd('net',.4,.0),420)}else if(o==='voi'){if(voBuf){voStop();sampleT=setTimeout(()=>utter('straight'),260)}}else if(hallBuf&&AUD()){hallQuiet(.15);take(3,HV[3],.1);sampleT=setTimeout(()=>hallQuiet(.7),2600)}}}
 levels();
 $('ver').textContent=document.querySelector('.ver').textContent;
 $('bNew').onclick=()=>{if(train)leaveTrain(false);$('menu').close();ending=null;newMatch()};
@@ -1866,14 +1919,14 @@ function netLoad(st,tr){const g=JSON.parse(st.d),t=tr?Object.keys(tr).filter(k=>
   net.pw=!!g.pw;net.run=net.play=null;nice=null;wantRep=false;ending=cpu=null;rec=null;for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,tilt:0,ta:0,tw:null,f:null});
   const fresh=!t.length&&g.S.left[0]+g.S.left[1]===18&&g.S.queen==='board'&&!g.S.over;
   restore({...g,tr:t.map(q=>q[0]),log:[...old,...t.map(q=>q[1]).filter(Boolean)]});$('bRep').hidden=true;$('again').classList.remove('on');
-  if(fresh){powderUp();const m=nm(S.brk)+' to break with white.';if(phase==='far'){net.line=m;netSay()}else say(m)}}
+  if(fresh){powderUp();opening();const m=nm(S.brk)+' to break with white.';if(phase==='far'){net.line=m;netSay()}else say(m)}}
 /* the other player's shot: the striker slides into place and aims, then the recording runs */
 function netPlay(s,d,q){net.play={...s,d,q};net.wait=0;cpu={t:aim&&Math.abs(striker.x-s.aim.sx)<.8?1.6:0,x:striker.x,shot:{x:s.aim.sx,dx:s.aim.x,dz:s.aim.z,p:s.aim.p}};phase='cpu';drag=aim=null;say('');hud()}
 function netRoll(){net.run={F:unpackShot(net.play,rec.f[0]),e:0};acc=0;for(const p of pcs)p.vx=p.vz=p.vy=p.w=0}
 function netRun(dt){const q=net.run,s=net.play,F=q.F,h=DT*REC;dirty=true;rec.t+=dt;const k=Math.min(F.length-1,rec.t/h|0);while(rec.f.length<=k)rec.f.push(F[rec.f.length]);
   while(q.e<s.ev.length&&s.ev[q.e][0]<=rec.t*1e3){const e=s.ev[q.e++];snd(e[1],e[2]/100,e[3])}
   const a=F[k],b=F[Math.min(k+4,F.length-1)],o=Math.max(1,Math.min(4,F.length-1-k))*h;
-  pcs.forEach((p,n)=>{if(p.st!=='on'&&p.st!=='fall')return;[p.x,p.z,p.y,p.a,p.tilt,p.ta]=a.subarray(n*6,n*6+6);p.vx=(b[n*6]-a[n*6])/o;p.vz=(b[n*6+1]-a[n*6+1])/o;if(p.y<0&&p.st==='on'){p.st='fall';sink(p)}});
+  pcs.forEach((p,n)=>{if(p.st!=='on'&&p.st!=='fall')return;[p.x,p.z,p.y,p.a,p.tilt,p.ta]=a.subarray(n*6,n*6+6);p.vx=(b[n*6]-a[n*6])/o;p.vz=(b[n*6+1]-a[n*6+1])/o;if(Math.max(Math.abs(p.x),Math.abs(p.z))>HALF-p.r-.12&&Math.min(Math.abs(p.x),Math.abs(p.z))<HALF-12)p.bk=1;if(p.y<0&&p.st==='on'){p.st='fall';sink(p)}});
   wearLive(rec.f,rec.f.length-1);if(k<F.length-1)return;
   /* a shot that was sent ahead is complete once the board after it has arrived */
   if(!s.d){const st=net.q[0];if(st&&st.n===net.n+1&&st.by===S.turn&&st.s){net.q.shift();net.n=st.n;s.d=JSON.parse(st.d)}
