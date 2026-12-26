@@ -149,7 +149,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.64</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.65</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -500,16 +500,16 @@ const MOODS={
 let mood='club';const FLAME={k:430},ROOM={a:{value:new T.Vector3(1,1,1)},b:{value:new T.Vector3(1,1,1)},g:{value:new T.Vector3(1,1,1)}},GOBO=new Float32Array(4);
 /* sunlight on its way to the table: how much of it reaches a point; g is the slope of the light and the strength. All shaders share the one painted texture, so it must not be cloned. */
 const GW=1024,GE=150,goC=document.createElement('canvas');goC.width=goC.height=GW;const GOT=new T.CanvasTexture(goC);GOT.clone=()=>GOT;GOT.generateMipmaps=true;GOT.minFilter=T.LinearMipmapLinearFilter;
-/* Drops that run down the window pane, up to six at once: where each is across and along the fall of the light, how long its trail is and how strong; then the shape of its path and its size.
-   A drop is a small soft shadow, and behind it runs a thin wet trail with a few beads, along the path it has taken. The painted picture lies mirrored on the table, so the drops run mirrored too, parallel to its streaks. */
-const ND=6,DROPS=new Float32Array(ND*8);
+/* Drops that run down the window pane, up to eight at once: where each is across and along the fall of the light, how long its trail is and how strong; then the shape of its path and its size.
+   A drop is a small soft shadow, and behind it runs a thin wet trail with a few beads, along the path it has taken. The painted picture lies mirrored on the table, so the drops run mirrored too, parallel to its streaks and a touch steeper, which looks right to the eye. */
+const ND=8,DROPS=new Float32Array(ND*8);
 const PANE=(f,g)=>`uniform sampler2D ${g}T;uniform vec4 ${g}D[${ND*2}];float ${f}(vec3 p){if(${g}.z<=0.)return 1.;vec2 q=p.xz-${g}.xy*p.y;float l=texture2D(${g}T,q/${(GE*2).toFixed(1)}+.5).r;
- if(${g}.w>.5){vec2 e=normalize(${g}.xy*vec2(1.,-1.));float s=dot(q,e),u=dot(q,vec2(-e.y,e.x)),k=0.;
+ if(${g}.w>.5){vec2 e=normalize(${g}.xy*vec2(1.,-1.25));float s=dot(q,e),u=dot(q,vec2(-e.y,e.x)),k=0.;
   for(int i=0;i<${ND};i++){vec4 a=${g}D[i*2],b=${g}D[i*2+1];float t=a.y-s;if(a.w<=0.||t<-4.||t>a.z+1.||abs(u-a.x)>5.)continue;
-   float c=u-a.x-b.z*(sin(s*b.y+b.x)+.45*sin(s*b.y*2.7+b.x*1.9)),m=length(vec2(c,t*(t>0.?.46:.85)))/b.w,w=b.w*.55;
+   float c=u-a.x-b.z*(sin(s*b.y+b.x)+.45*sin(s*b.y*2.7+b.x*1.9)),m=length(vec2(c,t*(t>0.?.46:.85)))/b.w,w=b.w*.8;
    float y=s*1.5+b.x*7.,cell=floor(y),rn=fract(sin(cell*12.9898+b.x*78.2)*43758.5),bw=b.w*(.22+.34*rn*rn),fade=smoothstep(.3,1.2,t)*pow(max(0.,1.-t/max(a.z,.1)),.45);
-   float bead=1.-smoothstep(.55,1.25,length(vec2(c+(rn-.5)*b.w*.35,(fract(y)-.5)/1.5))/bw);
-   k+=a.w*(1.0*(1.-smoothstep(.45,1.45,m))+fade*(.55*bead*step(.45,rn)+.30*exp(-c*c/(w*w))));}
+   float bead=1.-smoothstep(.25,1.6,length(vec2(c+(rn-.5)*b.w*.35,(fract(y)-.5)/1.5))/bw);
+   k+=a.w*(1.05*exp(-m*m*1.15)+fade*(.55*bead*step(.45,rn)+.30*exp(-c*c/(w*w))));}
   l*=1.-clamp(k,-.85,.96);}
  return mix(1.,.03+.97*l,${g}.z);}`;
 /* the three colours of the cloth, and how wide the sun or sky is: SOFT for the coins, SUN for the things around the board */
@@ -1430,13 +1430,16 @@ function airHit(near=Math.random(),wait=0){const ac=AC,a=AIR[air.k],storm=air.k=
 const thunder=(near=Math.random()**1.6,wait=0)=>airHit(near,wait);
 /* The drops themselves: each starts somewhere on the pane, hesitates, runs, sticks and runs on, big ones faster than small ones. Some come in pairs, and at times none comes for a while. */
 const drip={l:[],t:0,next:3,off:false,sum:0,n:0};let flow=0;
-function newDrop(){const k=Math.random(),s=-58+Math.random()*68;drip.l.push({u:(Math.random()-.5)*96,s,s0:s,end:Math.min(64,s+28+Math.random()*74),max:12+Math.random()*24,a:0,on:.75+Math.random()*.25,ph:Math.random()*6.3,f:.05+Math.random()*.06,w:.15+Math.random()*.45,r:.30+k*.26,b:4+k*k*17+Math.random()*7,v:0,to:0,hold:.2+Math.random()*.5})}
+function newDrop(){
+  /* each is aimed at a point of the board it will pass, a little more often in the far half, where the lamp and the distance hide them; there they are a little larger too */
+  const k=Math.random(),far=Math.random()<.58,x=(Math.random()-.5)*66,z=(far?-1:1)*(1+Math.random()*33),l=Math.hypot(GOBO[0],GOBO[1]*1.25),ex=GOBO[0]/l,ez=-GOBO[1]*1.25/l,at=x*ex+z*ez,s=at-6-Math.random()*24;
+  drip.l.push({u:z*ex-x*ez,s,s0:s,end:at+8+Math.random()*40,max:12+Math.random()*24,a:0,on:.8+Math.random()*.2,ph:Math.random()*6.3,f:.05+Math.random()*.06,w:.06+Math.random()*.16,r:(.32+k*.26)*(far?1.3:1),b:4+k*k*17+Math.random()*7,v:0,to:0,hold:.2+Math.random()*.5})}
 function dripTick(dt){
   if(mood!=='rain'||calm||drip.off){if(drip.l.length||GOBO[3]){drip.l=[];GOBO[3]=0;era++}return}
   /* they cling to the glass while coins or the striker move, so the kept sharp picture stays valid */
   if(!rp&&(phase==='roll'||moving||dirty||splash.on))return;
   if(rp)dt*=.4;drip.t+=dt;
-  if(drip.t>drip.next&&!splash.on&&phase!=='roll'&&!rp&&!document.hidden&&drip.l.length<ND){newDrop();const q=Math.random();drip.next=drip.t+(q<.3?.15+Math.random()*.7:q<.86?1.2+Math.random()**2*6:6+Math.random()*7)}
+  if(drip.t>drip.next&&!splash.on&&phase!=='roll'&&!rp&&!document.hidden&&drip.l.length<ND){newDrop();const q=Math.random();drip.next=drip.t+(q<.3?.15+Math.random()*.7:q<.88?1.3+Math.random()**2*6.5:5+Math.random()*6)}
   for(const d of drip.l){d.hold-=dt;if(d.hold<=0){d.hold=.25+Math.random()*1.1;d.to=d.b*(Math.random()<.28?.05:.5+Math.random()*1.1)}d.v+=(d.to-d.v)*(1-Math.exp(-dt*6));d.s+=d.v*dt;d.a=d.s>d.end?d.a-dt/1.3*d.on:Math.min(d.on,d.a+dt*1.6)}
   drip.l=drip.l.filter(d=>d.a>0||d.s<d.end);const n=drip.l.length;if(!n&&!GOBO[3])return;
   for(let i=0;i<ND;i++){const d=drip.l[i],o=i*8;if(!d){DROPS[o+3]=0;continue}DROPS.set([d.u,d.s,Math.min(d.max,d.s-d.s0+.1),d.a,d.ph,d.f,d.w,d.r],o)}
