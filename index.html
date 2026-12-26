@@ -149,7 +149,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.74</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.75</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -503,7 +503,15 @@ const GW=1024,GE=150,goC=document.createElement('canvas');goC.width=goC.height=G
 /* Drops that run down the window pane, up to eight at once: where each is across and along the fall of the light, how long its trail is and how strong; then the shape of its path and its size.
    A drop is a small soft shadow, and behind it runs a thin wet trail with a few beads, along the path it has taken. The painted picture lies mirrored on the table, so the drops run mirrored too, parallel to its streaks and a touch steeper, which looks right to the eye. Each drop has its own sharpness (sh), from very soft to fairly clear. */
 const ND=8,DROPS=new Float32Array(ND*8+4),ZAP=ND*8; /* the last four: how far a flash of lightning has taken over the window. Lightning is a point of light, so everything it lights has a hard shadow; the painted picture keeps a soft version in red and a crisp one in green. */
-const PANE=(f,g)=>`uniform sampler2D ${g}T;uniform vec4 ${g}D[${ND*2+1}];float ${f}(vec3 p){if(${g}.z<=0.)return 1.;vec2 q=p.xz-${g}.xy*p.y;vec2 l2=texture2D(${g}T,q/${(GE*2).toFixed(1)}+.5).rg;float zp=${g}D[${ND*2}].x,l=mix(l2.r,l2.g,zp);
+/* The bird on the windowsill: its shadow is a small picture of its own, laid into the light. BIRD: where it is and which way is up; then one over its width and height, how dark, and whether it is there. */
+const BN=128,BIRD=new Float32Array(8),BT=new T.DataTexture(new Uint8Array(BN*BN*4),BN,BN);BT.clone=()=>BT;BT.magFilter=BT.minFilter=T.LinearFilter;BT.needsUpdate=true;
+/* who comes to which scene. size in cm, tall: how much the slanting light draws the shadow out, blur of the edge in cm, stay and gap in seconds, room: how far it hops */
+const BIRDS={
+  day:{size:23,tall:1.5,blur:.5,dark:1,stay:[22,45],gap:[60,130],room:12},
+  rain:{size:23,tall:1.45,blur:.7,dark:1,stay:[30,60],gap:[75,150],room:12,puff:.75},
+  palace:{size:24,tall:1,blur:.7,dark:.95,over:.75,gap:[35,85]},
+  golden:{size:25,tall:1,blur:1,dark:.85,over:.4,gap:[35,90]}};
+const PANE=(f,g)=>`uniform sampler2D ${g}Q;uniform vec4 ${g}B[2];uniform sampler2D ${g}T;uniform vec4 ${g}D[${ND*2+1}];float ${f}(vec3 p){if(${g}.z<=0.)return 1.;vec2 q=p.xz-${g}.xy*p.y;vec2 l2=texture2D(${g}T,q/${(GE*2).toFixed(1)}+.5).rg;float zp=${g}D[${ND*2}].x,l=mix(l2.r,l2.g,zp);
  if(${g}.w>.5){vec2 e=normalize(${g}.xy*vec2(1.,-1.25));float s=dot(q,e),u=dot(q,vec2(-e.y,e.x)),k=0.;
   for(int i=0;i<${ND};i++){vec4 a=${g}D[i*2],b=${g}D[i*2+1];float t=a.y-s;if(a.w<=0.||t<-4.||t>a.z+1.||abs(u-a.x)>5.)continue;
    float c=u-a.x-b.z*(sin(s*b.y+b.x)+.45*sin(s*b.y*2.7+b.x*1.9)),m=length(vec2(c,t*(t>0.?.46:.85)))/b.w,sh=mix(fract(b.x*7.31),1.,zp),w=b.w*mix(.95,.55,sh);
@@ -511,10 +519,11 @@ const PANE=(f,g)=>`uniform sampler2D ${g}T;uniform vec4 ${g}D[${ND*2+1}];float $
    float bead=1.-smoothstep(mix(.25,.55,sh),mix(1.8,1.25,sh),length(vec2(c+(rn-.5)*b.w*.35,(fract(y)-.5)/1.5))/bw);
    k+=a.w*(mix(exp(-m*m*.8),1.-smoothstep(.45,1.45,m),sh)+fade*(.55*bead*step(.45,rn)+.30*exp(-c*c/(w*w))));}
   l*=1.-clamp(k,-.85,.96);}
+ if(${g}B[1].w>.5){vec2 d=q-${g}B[0].xy,b=vec2(dot(d,vec2(-${g}B[0].w,${g}B[0].z)),dot(d,${g}B[0].zw))*${g}B[1].xy+.5;if(b.x>0.&&b.x<1.&&b.y>0.&&b.y<1.){vec2 t=texture2D(${g}Q,b).rg;l*=1.-${g}B[1].z*mix(t.r,t.g,zp);}}
  return mix(1.,.03+.97*l,${g}.z);}`;
 /* the three colours of the cloth, and how wide the sun or sky is: SOFT for the coins, SUN for the things around the board */
 const CLO=['cA','cB','cC'].map(()=>({value:new T.Vector3()})),SOFT={value:1},SUN={k:.16};
-const U={goboT:{value:GOT},goboD:{value:DROPS},cA:CLO[0],cB:CLO[1],cC:CLO[2],soft:SOFT,disc:{value:discs},amb:{value:new T.Vector3(.150,.128,.104)},poolW:{value:new T.Vector2(.52,.86)},gobo:{value:GOBO},shw:{value:new T.Vector3(.62,.12,.26)},bnc:{value:new T.Color(.60,.41,.21)},lamp:{value:LAMP},lampI:{value:LAMPI},lampC:{value:LAMPC},win:{value:WIN},winI:{value:WINI},winC:{value:WINC},flame:{value:new T.Vector4(0,30,-60,0)}};
+const U={goboT:{value:GOT},goboD:{value:DROPS},goboQ:{value:BT},goboB:{value:BIRD},cA:CLO[0],cB:CLO[1],cC:CLO[2],soft:SOFT,disc:{value:discs},amb:{value:new T.Vector3(.150,.128,.104)},poolW:{value:new T.Vector2(.52,.86)},gobo:{value:GOBO},shw:{value:new T.Vector3(.62,.12,.26)},bnc:{value:new T.Color(.60,.41,.21)},lamp:{value:LAMP},lampI:{value:LAMPI},lampC:{value:LAMPC},win:{value:WIN},winI:{value:WINI},winC:{value:WINC},flame:{value:new T.Vector4(0,30,-60,0)}};
 /* Analytic area-light shadows and contact occlusion for every disc. x lamp, y window, z ambient */
 const SHADE=`uniform vec4 disc[20];uniform vec3 lamp,lampC,win,winC;uniform float lampI,winI;uniform vec4 flame,gobo;uniform vec3 amb,shw;uniform vec2 poolW;uniform float soft;
 ${PANE('paneW','gobo')}
@@ -573,7 +582,7 @@ const mirM={value:new T.Matrix4()};
 const SAFE='\n{uvec4 nb=floatBitsToUint(gl_FragColor)&0x7f800000u;if(any(equal(nb,uvec4(0x7f800000u))))gl_FragColor=vec4(0.,0.,0.,1.);gl_FragColor.rgb=min(gl_FragColor.rgb,vec3(1000.));}\n';
 T.ShaderChunk.opaque_fragment+=SAFE;
 /* the panes also shape the sunlight on everything made of three's own materials */
-T.ShaderLib.physical.uniforms.goboS={value:GOBO};T.ShaderLib.physical.uniforms.goboST={value:GOT};T.ShaderLib.physical.uniforms.goboSD={value:DROPS};T.ShaderChunk.lights_pars_begin+='\nuniform vec4 goboS;\n'+PANE('paneS','goboS');
+T.ShaderLib.physical.uniforms.goboS={value:GOBO};T.ShaderLib.physical.uniforms.goboST={value:GOT};T.ShaderLib.physical.uniforms.goboSD={value:DROPS};T.ShaderLib.physical.uniforms.goboSQ={value:BT};T.ShaderLib.physical.uniforms.goboSB={value:BIRD};T.ShaderChunk.lights_pars_begin+='\nuniform vec4 goboS;\n'+PANE('paneS','goboS');
 T.ShaderChunk.lights_fragment_begin=T.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );\nif(goboS.z>0.)directLight.color*=paneS((inverse(viewMatrix)*vec4(-vViewPosition,1.)).xyz);');
 const TAIL=SAFE+'\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 const WV='varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}';
@@ -1011,7 +1020,7 @@ const tipAt=q=>Math.sqrt((RP+.09)**2-q*q);
 const GRIP=Array.from({length:65},(_,i)=>{const v=i/64,w=1-v;let F=0,M=0,n=0;for(let a=0;a<48;a++)for(let k=0;k<24;k++){const q=(k+.5)/24,c=Math.cos((a+.5)/48*6.2832)*q,d=Math.sin((a+.5)/48*6.2832)*q,x=v-w*d,y=w*c,l=Math.hypot(x,y)||1;F+=x/l*q;M+=(c*y-d*x)/l*q;n+=q}return[F/n,M/n*1.5]});
 /* ---- A piece in a pocket is a true rigid disc: it teeters on the lip, tips, knocks against the wall and is caught by the net ---- */
 const RIM=Array.from({length:24},(_,i)=>[Math.cos(i*Math.PI/12),Math.sin(i*Math.PI/12)]),LIP=Array.from({length:72},(_,i)=>[Math.cos(i*Math.PI/36)*(RP+.04),Math.sin(i*Math.PI/36)*(RP+.04)]);
-function sink(p){if(p===striker)foul=true;else sunk.push(p.c);if(!sim)hallSink(p)}
+function sink(p){if(p===striker)foul=true;else sunk.push(p.c);if(!sim){hallSink(p);birdFright(.9)}}
 const mates=(a,b)=>a.x*b.x>0&&a.z*b.z>0;
 function dropIn(p){const h=p.c===3?HS:HC;
   p.f={h,hx:Math.sign(p.x)*PC,hz:Math.sign(p.z)*PC,c:[p.x,h/2,p.z],v:[p.vx,0,p.vz],w:[0,-p.w,0],q:[0,Math.sin(-p.a/2),0,Math.cos(p.a/2)],t:0,calm:0,snd:0,net:0,m:[1,0,0,0,1,0,0,0,1]};
@@ -1439,6 +1448,87 @@ function airHit(near=Math.random(),wait=0){const ac=AC,a=AIR[air.k],storm=air.k=
   const[p,n]=a.hit[i],s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=air.buf;s.playbackRate.value=storm?.86+near*.14+Math.random()*.06:.97+Math.random()*.06;f.type='lowpass';f.Q.value=.2;f.frequency.value=storm?260+near*near*4200:a.far[0]+(a.far[1]-a.far[0])*near;
   g.gain.value=storm?.46+near*.88:a.hv/a.vol*(.55+.45*near);s.connect(f).connect(g);let o=g;if(ac.createStereoPanner){o=ac.createStereoPanner();o.pan.value=air.k==='fire'?.25+Math.random()*.2:Math.random()*1.1-.55;g.connect(o)}o.connect(air.g);s.start(ac.currentTime+.02+wait,p,n);air.hits.push(s);s.onended=()=>{air.hits=air.hits.filter(q=>q!==s)}}
 const thunder=(near=Math.random()**1.6,wait=0)=>airHit(near,wait);
+/* ---------- A visitor on the windowsill ----------
+   Now and then the shadow of a small bird lands on the frame of the window, looks about, hops, and leaves in a hurry when a coin drops. At golden hour and in the palace they only fly past, sometimes two or three together.
+   Its picture is a small texture of its own, drawn afresh only when the bird moves: circles joined along the body, so that head, tail and wings can turn. Red is the soft shadow, green the hard one for lightning. */
+const bcv=document.createElement('canvas');bcv.width=bcv.height=BN;const bcx=bcv.getContext('2d',{willReadFrequently:true});
+function birdShape(g,p){
+  const hull=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1e-6,t=Math.atan2(dy,dx),q=Math.acos(Math.max(-1,Math.min(1,(a[2]-b[2])/d)));g.beginPath();g.arc(a[0],a[1],a[2],t+q,t-q+Math.PI*2);g.arc(b[0],b[1],b[2],t-q,t+q);g.fill()},
+    chain=l=>{for(let i=1;i<l.length;i++)hull(l[i-1],l[i])},mix=(a,b,k)=>a+(b-a)*k,F=p.puff||0;
+  g.save();
+  if(p.top){ /* seen from below in full flight, the beak along +y: k is how far the wings are spread, w how far they are swept back */
+    const k=p.spread,w=p.sweep;chain([[0,.36,.035],[0,.27,.085],[0,.10,.115],[0,-.12,.075],[0,-.22,.045]]);
+    g.beginPath();g.moveTo(-.04,-.16);g.lineTo(-.10,-.50);g.lineTo(0,-.45);g.lineTo(.10,-.50);g.lineTo(.04,-.16);g.fill();
+    for(const s of[-1,1]){g.beginPath();g.moveTo(s*.05,.24);g.bezierCurveTo(s*.22*k,.36,s*.42*k,.30-w*.3,s*.74*k,.12-w);g.bezierCurveTo(s*.60*k,.02-w*.9,s*.45*k,-.02-w*.4,s*.36*k,-.04-w*.2);g.bezierCurveTo(s*.24*k,-.10,s*.12,-.10,s*.05,-.08);g.fill()}
+    g.restore();return}
+  g.scale(p.f<0?-1:1,1);const a=p.fly||0,bend=p.bend||0,tilt=mix(0,-.75,a);
+  /* the whole body leans forward in flight, turning about the hips */
+  g.translate(0,.30);g.rotate(tilt-bend*.55);g.translate(0,-.30);
+  const T0=mix(-.42,-.62,a)+(p.tail||0),tl=p.long||.36,tx=-.19,ty=.25,tip=[tx-Math.cos(T0)*tl,ty+Math.sin(T0)*tl];
+  chain([[.115,.47,.150+F*.02],[.035,.375,.172+F*.035],[-.10,.30,.125+F*.025],[tx,ty,.062]]);
+  hull([tx,ty,.055],[mix(tx,tip[0],.6),mix(ty,tip[1],.6),.040]);hull([mix(tx,tip[0],.6),mix(ty,tip[1],.6),.040],[tip[0],tip[1],p.long>.5?.014:.034]);
+  /* head: yaw 1 looks ahead, 0 at us, -1 over its shoulder */
+  const hx=.185-F*.03+(p.yaw<0?-.025:0)+a*.05,hy=.70-F*.05-a*.03+(p.bob||0),R=.112;hull([.115,.49,.128+F*.03],[hx,hy,R]);
+  const by=hy-.005+(p.nod||0)*.03,ya=p.yaw,s=ya<0?-1:1,L=R+.105*Math.abs(ya)*(p.beak||1);if(Math.abs(ya)>.15){g.beginPath();g.moveTo(hx+s*R*.80,by+.052);g.quadraticCurveTo(hx+s*(R+.03),by+.035,hx+s*L,by-.012-(p.hook||0));g.quadraticCurveTo(hx+s*(R+.02),by-.032,hx+s*R*.80,by-.052);g.fill()}
+  if(a<.5){ /* folded wing: its tip shows over the root of the tail; then the legs, which stay on the bar */
+    hull([-.06,.36,.075],[-.27,.235,.018]);g.restore();g.save();g.scale(p.f<0?-1:1,1);g.lineCap='round';g.lineWidth=.024;g.strokeStyle='#000';g.beginPath();for(const x of[-.01,.075]){g.moveTo(x-.02,.24);g.lineTo(x+.005,.10);g.lineTo(x+.03,.0);g.moveTo(x-.03,.004);g.lineTo(x+.085,.004)}g.stroke()}
+  if(a>.02){ /* beating wings: v runs from -1, low, to 1, high */
+    for(const[o,k]of[[0,1],[.07,.86]]){const v=p.wing,sx=.03+o,sy=.47,l=.74*k*(.55+.45*a),tX=sx-.20-.16*(1-Math.abs(v)),tY=sy+v*l;g.beginPath();g.moveTo(sx+.10,sy-.02);g.bezierCurveTo(sx+.17,sy+v*l*.42,sx+.02,sy+v*l*.86,tX,tY);g.bezierCurveTo(tX-.05,sy+v*l*.72,sx-.26,sy+v*l*.40,sx-.20,sy-.06);g.fill()}}
+  g.restore()}
+const bA=new Float32Array(BN*BN),bB=new Float32Array(BN*BN);
+function birdBlur(a,cm){const r=cm*BN/bird.box/2;if(r<.4)return;const n=Math.max(1,Math.round(r));for(let k=0;k<2;k++)for(const[u,v]of[[1,BN],[BN,1]]){for(let y=0;y<BN;y++){const o=y*v;let q=0;for(let x=0;x<n;x++)q+=a[o+x*u];for(let x=0;x<BN;x++){if(x+n<BN)q+=a[o+(x+n)*u];if(x-n-1>=0)q-=a[o+(x-n-1)*u];bB[o+x*u]=q/(2*n+1)}}a.set(bB)}}
+function birdDraw(){
+  const b=bird,p=b.p,g=bcx,m=BIRDS[b.k];const fl=p.top&&p.flock>1;b.box=m.size*2.1*(fl?1.9:1);g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';g.fillRect(0,0,BN,BN);const K=BN/2.1;g.setTransform(K,0,0,K,BN/2,p.top?BN/2:BN*.30);g.fillStyle='#000';if(fl)for(const[x,y,k,t]of[[-.28,.22,.50,0],[.34,-.05,.46,.21],[-.42,-.52,.48,.37]].slice(0,p.flock)){const c=((p.c||0)+t)%.9,w=c<.55?Math.abs(Math.cos(c*62)):.95;g.save();g.translate(x,y);g.scale(k,k);birdShape(g,{top:1,spread:.62+.38*w,sweep:.08+.16*(1-w)});g.restore()}else birdShape(g,p);
+  const d=g.getImageData(0,0,BN,BN).data,o=BT.image.data;
+  for(const[c,r]of[[0,m.blur],[1,Math.min(m.blur,.5)]]){for(let i=0;i<bA.length;i++)bA[i]=255-d[i*4];birdBlur(bA,r);for(let i=0;i<bA.length;i++)o[i*4+c]=bA[i]}BT.needsUpdate=true;
+  /* where it falls on the table: along the bar and up from it */
+  const ux=b.up[0],uz=b.up[1],h=b.y+(p.top?0:.20*b.box*m.tall),x=b.x;BIRD.set([b.at[0]-uz*x+ux*h,b.at[1]+ux*x+uz*h,ux,uz, 1/b.box,1/(b.box*(p.top?1:m.tall)),m.dark,1])}
+/* Its life. st: '' away, in, sit, out, over (flying past). Everything it does is short and sudden, with stillness between, so most of the time nothing needs drawing. */
+const bird={st:'',k:'',t:0,next:1e9,mood:'',p:{f:1,yaw:1},at:[0,0],up:[1,0],x:0,y:0,act:null,left:0,box:1,scare:0,seen:0};
+/* a bar to sit on, so that the whole bird falls on the playing surface. The painted window lies mirrored on the table. */
+function birdPerch(){const m=MOODS[mood],q=m.pane,b=BIRDS[mood],s=Math.atan2(m.win[2],m.win[0]),c=Math.cos(s),n=Math.sin(s),h=b.size*b.tall*.41;
+  for(let i=0;i<300;i++){const X=(Math.random()-.5)*110,Y=(q.y||0)+(Math.floor(Math.random()*(q.m+1))-q.m/2)*(q.h+q.b)-q.b*.40;let near=99;for(let j=0;j<=q.n;j++)near=Math.min(near,Math.abs(X-(q.x||0)-(j-q.n/2)*(q.w+q.b)));if(near<b.size*.28+q.b/2)continue;
+    const x=X*c-Y*n,z=-(X*n+Y*c),mx=x+n*h,mz=z+c*h;if(Math.abs(mx)<26&&Math.abs(mx)>8&&Math.abs(mz)<24&&z<34){bird.at=[x,z];bird.up=[n,c];bird.lim=Math.max(0,near-b.size*.2-q.b/2);return true}}return false}
+function birdGone(){if(BIRD[7]){BIRD[7]=0;era++;flow=Math.max(flow,.8)}bird.st='';bird.next=clockV+(BIRDS[mood]?.gap||[70,150]).reduce((a,b)=>a+Math.random()*b)}
+/* something loud: k from 0 to 1. It flinches, or it is off. */
+function birdFright(k){if(bird.st==='sit'&&!bird.scare&&Math.random()<k*1.15)bird.scare=.05+Math.random()*.12}
+function birdCome(kind){const b=bird,m=BIRDS[mood];if(!m)return false;b.k=mood;b.t=0;b.scare=0;b.act=null;b.dir=Math.random()<.5?-1:1;b.p={f:-b.dir,yaw:1,fly:1,wing:0,puff:m.puff||0,long:m.long,hook:m.hook,beak:m.beak};
+  if((kind||(m.over?'over':'in'))==='over'){const a=Math.random()*6.283,o=(Math.random()-.5)*34,v=95+Math.random()*50;b.st='over';b.up=[Math.cos(a),Math.sin(a)];b.v=v;b.org=[-Math.sin(a)*o-Math.cos(a)*82,Math.cos(a)*o-Math.sin(a)*82];b.p={top:1,spread:1,sweep:.1,flock:Math.random()<m.over?2+(Math.random()*2|0):1};b.bend=(Math.random()-.5)*.5;return true}
+  if(!birdPerch())return false;b.st='in';b.stay=m.stay[0]+Math.random()*m.stay[1];flutter(.5);return true}
+/* wing beats: soft puffs of air, made here */
+function flutter(v,n=7){if(!AC||!air.g||!airy())return;const t0=AC.currentTime+.02,len=AC.sampleRate*.7|0,u=AC.createBuffer(1,len,AC.sampleRate),d=u.getChannelData(0);let l=0;for(let i=0;i<len;i++){const t=i/AC.sampleRate,q=t*(15.5-t*3),e=Math.pow(Math.max(0,Math.sin(q*6.283)),3)*Math.exp(-t*3.2)*Math.min(1,t/.02)*Math.min(1,(.7-t)/.1);l+=(Math.random()*2-1-l)*.35;d[i]=l*e}
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=u;f.type='bandpass';f.frequency.value=950;f.Q.value=.6;g.gain.value=v*1.5;s.connect(f).connect(g).connect(air.g);s.start(t0);s.onended=()=>g.disconnect()}
+function birdTick(dt){
+  const b=bird,m=BIRDS[mood];
+  if(b.mood!==mood){b.mood=mood;b.st='';BIRD[7]=0;b.next=clockV+22+Math.random()*38}
+  if(!m||calm||drip.off){if(BIRD[7])birdGone();return}
+  const quiet=phase==='aim'&&!drag&&!moving&&!dirty&&!rp&&!splash.on&&!document.hidden&&still>5;
+  if(!b.st){if(quiet&&clockV>b.next&&!$('menu').open){if(!birdCome())b.next=clockV+20}return}
+  dt=Math.min(dt,.05)*(rp?.4:1);const p=b.p;
+  /* while a shot is lined up it keeps still, and so does the kept sharp picture; only flight goes on */
+  if(b.st==='sit'&&!b.scare&&(phase==='roll'||moving||dirty||splash.on))return;
+  b.t+=dt;let go=0;
+  if(b.scare){b.scare-=dt;if(b.scare<=0){b.scare=0;b.st='out';b.t=0;b.away=Math.random()<.75?p.f:-p.f;p.f=b.away;p.yaw=1;p.bend=0;p.tail=0;b.x0=b.x;flutter(1);if(!b.quietly)birdWord('gone')}else{p.nod=0;p.bob=-.05;p.yaw=.3;go=.5}}
+  if(b.st==='in'){const T=.62,k=Math.min(1,b.t/T),e=1-(1-k)**2.2;b.x=b.dir*(1-e)*62;b.y=(1-e)**1.4*30+Math.sin(k*3.14)*3;p.fly=k<.8?1-.45*k:(1-k)*3.2;p.wing=Math.sin(b.t*78)*(1-k*.25);go=.85;
+    if(k>=1){b.st='sit';b.t=0;b.x=b.y=0;p.fly=0;b.left=.35;b.acts=0;birdWord('here')}}
+  else if(b.st==='out'){const k=b.t/.62;b.x=b.x0+b.away*(k*k*85+k*12);b.y=k*46-k*k*8;p.fly=Math.min(1,.5+k*3);p.wing=Math.sin(b.t*88+1.2);go=.85;if(k>=1.05){birdGone();return}}
+  else if(b.st==='over'){const k=b.t*b.v,a=b.bend*b.t;b.at=[b.org[0]+b.up[0]*k-b.up[1]*a*18,b.org[1]+b.up[1]*k+b.up[0]*a*18];b.x=b.y=0;const c=b.t%.9;/* a few beats, then a short glide */const w=c<.55?Math.cos(c*62):.95;p.c=c;p.spread=.62+.38*Math.abs(w);p.sweep=.08+.16*(1-Math.abs(w));go=.85;
+    if(k>165){birdGone();return}}
+  else if(!b.scare){const a=b.act;
+    if(a){a.t+=dt;const k=Math.min(1,a.t/a.n),s=k*k*(3-2*k);go=.45;
+      if(a.w==='look')p.yaw=a.a+(a.b-a.a)*s;else if(a.w==='hop'){b.x=a.a+(a.b-a.a)*k;b.y=Math.sin(k*3.1416)*2.4;go=.7;if(k>=1)b.y=0}else if(a.w==='tail')p.tail=Math.abs(Math.sin(k*Math.PI*2))*.5;
+      else if(a.w==='peck')p.bend=Math.min(1,Math.sin(k*Math.PI)*1.5)*(.86+.14*Math.cos(k*38));else if(a.w==='bob')p.bob=-Math.sin(k*Math.PI)*.07;else if(a.w==='ruffle'){const q=Math.sin(k*Math.PI);p.puff=(m.puff||0)+q*1.1;b.x=a.a+Math.sin(a.t*75)*q*.45;go=.7}
+      if(k>=1){b.act=null;b.left=a.w==='look'?.25+Math.random()**2*2.6:.3+Math.random()*1.6}}
+    else{b.left-=dt;if(b.left>0)return;const r=Math.random();
+      if(b.t>b.stay){b.scare=.01;b.quietly=true;return}b.quietly=false;
+      if(r<.52){const L=[1,.55,0,-.9].filter(v=>Math.abs(v-p.yaw)>.3);b.act={w:'look',t:0,n:.07+Math.random()*.06,a:p.yaw,b:L[Math.random()*L.length|0]}}
+      else if(r<.66){const d=(Math.random()<.65?p.f:-p.f),to=b.x+d*(2.5+Math.random()*2.5);if(Math.abs(to)<Math.min(m.room,b.lim)){p.f=d;p.yaw=1;b.act={w:'hop',t:0,n:.15,a:b.x,b:to}}else{p.f=-p.f;go=.6}}
+      else if(r<.78)b.act={w:'tail',t:0,n:.26};else if(r<.88)b.act={w:'bob',t:0,n:.2};else if(r<.95||m.long)b.act={w:'peck',t:0,n:.7+Math.random()*.5};else b.act={w:'ruffle',t:0,n:.6,a:b.x};if(!go)return}}
+  if(go){birdDraw();flow=Math.max(flow,go);if(phase==='roll'||rp||moving||dirty)era++,dirty=true}}
+/* He has seen it too: three old lines fit, one of them word for word. */
+function birdWord(w){if(!speaks()||train||rp||net&&phase!=='aim'||vo.tale||voNow||vo.q.length)return;const at=vo.b.shots;
+  if(w==='gone'){if(rawOf('zs6')&&Math.random()<.5&&choose(['zs6'],0,40))line('zs6',2.2,{till:clockV+9,when:()=>!bird.st&&phase!=='roll'})}
+  else if(phase==='aim'&&Math.random()<.55){const both=pair(),k=[ZOLI.test(nm(S.turn))&&!(opt.cpu&&S.turn)&&'zolt1',both&&'duo1',both&&'duo3'].filter(k=>k&&TALK[k]&&vo.seq-said(k)>60)[0];if(k)setTimeout(()=>{if(bird.st==='sit'&&phase==='aim'&&!drag&&!voNow&&!vo.tale&&!vo.q.length&&vo.b.shots===at)tellTale(k)},2600)}}
 /* The drops themselves: each starts somewhere on the pane, hesitates, runs, sticks and runs on, big ones faster than small ones. Some come in pairs, and at times none comes for a while. */
 const drip={l:[],t:0,next:3,off:false,sum:0,n:0};let flow=0;
 function newDrop(){
@@ -1458,7 +1548,7 @@ function dripTick(dt){
 /* Lightning: the sky behind the window flares up two or three times within a third of a second and dies away. It is the light of the window itself, so panes, raindrops and coins throw their shadows by it.
    Then comes the thunder, the later the further away. Far thunder has no lightning, and whoever asked the device for less motion sees one slow glow. */
 let bolt=null;const SKY=[.73,.87,1.07];
-function strike(near){const n=calm?1:1+(Math.random()*3|0),p=[];let t=0;for(let i=0;i<n;i++){p.push([t,i===n-1?1:.45+Math.random()*.3]);t+=.06+Math.random()**2*.3}bolt={t:0,p,a:(calm?.35:1)*(.3+.7*near)*(.85+Math.random()*.15),e:p[n-1][0]}}
+function strike(near){const n=calm?1:1+(Math.random()*3|0),p=[];let t=0;for(let i=0;i<n;i++){p.push([t,i===n-1?1:.45+Math.random()*.3]);t+=.06+Math.random()**2*.3}if(near>.6)birdFright(near*.8);bolt={t:0,p,a:(calm?.35:1)*(.3+.7*near)*(.85+Math.random()*.15),e:p[n-1][0]}}
 function glare(v){const m=MOODS.rain,k=Math.min(1,v*.8),z=Math.min(1,v*3.2);DROPS[ZAP]=z;SOFT.value=(m.soft||1)*(1-.93*z);U.shw.value.set(m.shw[0]-.12*k,m.shw[1]+.22*k,m.shw[2]-.10*k);
   U.winI.value=m.winI*(1+1.85*v);WINC.setRGB(...m.winC.map((c,i)=>c+(SKY[i]-c)*k));U.amb.value.set(...m.amb.map((c,i)=>c*(1+.16*v*SKY[i])));wl.color.copy(WINC);wl.intensity=U.winI.value*Math.PI*.6;scene.environmentIntensity=m.env*(1+.14*v);R.toneMappingExposure=m.exp*(1-.16*k);era++;flow=.8}
 function boltTick(dt){if(!bolt)return;if(mood!=='rain'){bolt=null;DROPS[ZAP]=0;return}const b=bolt;b.t+=Math.min(dt,.05);let v=0;const up=calm?.35:.022,down=calm?.5:.085;
@@ -2575,7 +2665,7 @@ function frame(now){
   /* timestamps wobble by a millisecond or so; follow the display's steady beat instead */
   const raw=Math.min(.05,(now-prev)/1000||0);prev=now;beat+=(Math.min(raw,.034)-beat)*.08;clock+=raw;let dt=beat+(clock-beat)*.15;if(Math.abs(raw-beat)>beat*.6)dt=clock;dt=Math.max(0,Math.min(.05,dt));clock-=dt;
   if(wantRep&&phase!=='roll'&&!pcs.some(p=>p.tw)&&!document.querySelector('dialog[open]')){wantRep=false;startReplay()}
-  sizeTick(now);flow=0;hallTick(raw);boltTick(raw);dripTick(raw);if(rp){replayTick(dt);return}
+  sizeTick(now);flow=0;hallTick(raw);boltTick(raw);dripTick(raw);birdTick(raw);if(rp){replayTick(dt);return}
   if(phase==='cpu'&&!swap&&!splash.on)cpuTick(dt);
   settleSlip(dt);if(train)trainTick();
   if(net)netTick(dt);if(phase==='roll'&&net?.run)netRun(dt);else if(phase==='roll'){dirty=true;const slow=train?.demo;if(slow)rateK=.7;acc+=slow?dt*.4:dt;let mv=true;while(acc>=DT&&mv){mv=step();acc-=DT;rec.t+=DT;if(++rec.n%REC===0)sample()}wearLive(rec.f,rec.f.length-1);if(!mv){acc=0;sample();shotDone();if(net)net.inn=pcs.flatMap((p,i)=>p.st==='in'?[i]:[]);settle();if(net)netShot()}}
