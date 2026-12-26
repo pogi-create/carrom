@@ -55,7 +55,7 @@ footer{position:absolute;inset:auto 0 0;padding:0 16px 46px;display:grid;justify
 #msg{margin:0;text-align:center;font-size:16px;font-weight:600;text-shadow:0 1px 6px #000,0 0 2px #000;min-height:24px;text-wrap:balance}
 #place{display:grid;justify-items:center;width:min(300px,100%);pointer-events:auto;font-size:14px;color:var(--dim)}
 #place.off{opacity:.25;pointer-events:none}
-.f.vol{margin-top:8px;grid-template-columns:repeat(3,1fr)}@media(max-width:620px){.f.vol{grid-template-columns:1fr 1fr}}.vol output{float:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.f.vol{margin-top:8px;grid-template-columns:repeat(4,1fr)}@media(max-width:700px){.f.vol{grid-template-columns:1fr 1fr}}.vol output{float:right;color:var(--ink);font-variant-numeric:tabular-nums}
 .vol input[type=range]{display:block;height:40px}
 .vol input::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,var(--gold) var(--v),rgba(210,162,90,.25) var(--v))!important}
 .vol input::-moz-range-track{height:3px;background:linear-gradient(90deg,var(--gold) var(--v),rgba(210,162,90,.25) var(--v))!important}
@@ -149,7 +149,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.66</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.67</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -215,7 +215,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
   <label class="ck"><input type="checkbox" id="objs"> More objects (faster devices)</label>
   <label class="ck"><input type="checkbox" id="slide"> Show a slider for the striker</label>
   </div>
-  <div class="f vol"><label for="vFx">Game sounds<output id="oFx" for="vFx"></output><input type="range" id="vFx" min="0" max="150" step="5"></label><label for="vAud">Audience<output id="oAud" for="vAud"></output><input type="range" id="vAud" min="0" max="150" step="5"></label><label for="vVoi">Commentary<output id="oVoi" for="vVoi"></output><input type="range" id="vVoi" min="0" max="150" step="5"></label></div>
+  <div class="f vol"><label for="vFx">Game sounds<output id="oFx" for="vFx"></output><input type="range" id="vFx" min="0" max="150" step="5"></label><label for="vEnv">Surroundings<output id="oEnv" for="vEnv"></output><input type="range" id="vEnv" min="0" max="150" step="5"></label><label for="vAud">Audience<output id="oAud" for="vAud"></output><input type="range" id="vAud" min="0" max="150" step="5"></label><label for="vVoi">Commentary<output id="oVoi" for="vVoi"></output><input type="range" id="vVoi" min="0" max="150" step="5"></label></div>
   <details name="help"><summary>How to shoot</summary>
   <ul><li>Slide the striker sideways with your finger, or tap the baseline. A slider can be switched on above.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. The first button switches the view; Table steps back to show everything around it. Pinch or scroll to zoom.</li><li>In full screen the buttons hide. Tap along the top edge to bring them back.</li><li>Let go by accident? Undo takes your last shot back, even while the pieces are moving. Against the computer, its reply is taken back too.</li><li>Replay shows the last strike in slow motion, whoever played it. The strike that wins a board is replayed by itself.</li><li>When a board is won, Assessment shows what went well, what to work on and an open shot you missed.</li><li>Practice sets up positions that can always be solved. Shoot as often as you like; the coins go back each time. Show me plays a solution. Under My positions you can place the coins yourself and save them; Variation changes the position slightly. Your match waits where you left it.</li><li>While the computer or an online opponent is at the table, you see the whole board. Your own view returns for your turn.</li><li>Online, each player uses their own device and sees the board from their own side. Every shot is stored, so both can leave and carry on later. Shots can’t be taken back there.</li></ul>
   </details><details name="help" id="keys"><summary>Keyboard shortcuts</summary>
@@ -227,7 +227,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
   <li>The queen must be covered before either colour's last coin can go down.</li>
   <li>Clear your colour to win the board: one point per coin your opponent has left, plus 3 if you covered the queen and had fewer than 22 points. First to 25 wins.</li></ul>
   </details>
-  <p id="cred">Audience and commentary made with elevenlabs.io</p>
+  <p id="cred">Audience, commentary and surroundings made with elevenlabs.io</p>
   <div class="acts"><button class="go" id="bClose">Play</button><button id="bNew">Start a new match</button><small id="ver"></small></div>
 </dialog>
 <dialog id="app"><h1 tabindex="-1" autofocus>Full screen on iPad</h1>
@@ -1357,7 +1357,8 @@ function react(done){if(train)return;
 const HALLS={"beds":[[0.5,108],[109.5,101],[211.5,94]],"1":[[0.1,4.0],[4.22,4.6],[8.94,4.2]],"2":[[13.26,4.6],[17.98,2.059],[20.159,2.499],[22.777,3.919],[26.816,5.199],[32.134,4.119],[36.373,4.159]],"3":[[40.651,11.599],[52.37,11.819],[64.308,11.399],[75.827,11.239]],"4":[[87.185,12.0],[99.305,11.819],[111.244,11.779],[123.143,11.819],[135.081,11.319],[146.52,11.779]],"5":[[158.418,16.3],[174.838,14.809],[189.768,14.639],[204.527,14.899],[219.547,14.819]],"ooh":[[234.486,3.379],[237.985,3.879],[241.983,2.589],[244.692,3.979],[248.79,3.779]],"oh":[[252.689,5.519],[258.327,5.179],[263.626,4.979],[268.725,4.899],[273.743,2.799],[276.662,3.259],[280.04,2.959],[283.119,2.259],[285.497,2.159]],"shake":[[287.776,1.72],[289.616,1.45]],"sweep":[[291.186,1.3],[292.606,1.35],[294.076,1.4],[295.596,1.35],[297.066,1.5],[298.686,1.4]]},HV={1:.27,2:.5,3:.78,4:1,5:1.08,'-1':.42,'-2':.55};
 let beds=[],hallBuf,hallOut,hallIn,bedG,bedF,cheers=[],lastTake={};
 /* how loud each side of the sound is, set in the menu; 1 is the balance the game was mixed at */
-const FX=()=>opt.fx??1,AUD=()=>opt.aud??(opt.crowd===false?0:1);
+/* the surroundings kept to the slider of the game sounds before they had their own (1.67), so an older saving starts where it was */
+const FX=()=>opt.fx??1,ENV=()=>opt.env??FX(),AUD=()=>opt.aud??(opt.crowd===false?0:1);
 const crowded=()=>AUD()>0&&!opt.mute&&!document.hidden;
 function hallOpen(){ /* called once, when the sound starts */
   const ac=AC;hallOut=ac.createGain();hallOut.gain.value=0;hallOut.connect(out);
@@ -1413,10 +1414,10 @@ function ovate(l){
 /* ---------- The air of each scene ----------
    Every scene but the club and the championship has its own surroundings: rain, birds, cicadas and palm, a fountain, crickets, the fire. Three loops of different lengths drift against each other, and now and then something happens by itself:
    a blackbird, a gust, a peacock, an owl, a log that settles, thunder. Never at regular times, and never while somebody lines up a shot or he is speaking.
-   It follows the slider for the game sounds. A file is loaded when its scene is chosen and let go some seconds after it is left. */
+   It has its own slider, Surroundings. A file is loaded when its scene is chosen and let go some seconds after it is left. */
 const AIR={"rain":{"f":"rain-1.mp3","vol":0.38,"room":0.6,"beds":[[0.75,27.8],[29.75,27.5],[58.45,28.1]],"hit":[[87.25,15.1],[102.55,12.9],[115.65,7.8],[123.65,13.9],[137.75,14.1]]},"day":{"f":"air-morning-1.mp3","vol":0.3,"hv":0.28,"room":0.7,"gap":[16,34],"far":[2600,9000],"beds":[[0.75,27.8],[29.75,27.5],[58.45,28.1]],"hit":[[87.25,5.2],[92.65,3.3],[96.15,2.8],[99.15,2.9],[102.25,3.2],[105.65,2.8],[108.65,4.9]]},"golden":{"f":"air-golden-1.mp3","vol":0.34,"hv":0.62,"room":0.7,"gap":[24,50],"far":[3000,9000],"beds":[[0.75,27.8],[29.75,27.5],[58.45,28.1]],"hit":[[87.25,10.0],[97.45,8.8],[106.45,12.5],[119.15,8.3],[127.65,12.2]]},"palace":{"f":"air-palace-1.mp3","vol":0.24,"hv":0.34,"room":0.65,"gap":[55,95],"far":[1100,3600],"beds":[[0.75,27.8],[29.75,27.5],[58.45,28.1]],"hit":[[87.25,4.4],[91.85,3.1],[95.15,3.75],[99.1,3.8],[103.1,5.15],[108.45,2.3]]},"evening":{"f":"air-moon-1.mp3","vol":0.24,"hv":0.33,"room":0.45,"gap":[40,75],"far":[900,3500],"beds":[[0.75,27.8],[29.75,27.5],[58.45,28.1]],"hit":[[87.25,5.2],[92.65,5.7],[98.55,5.4],[104.15,3.9],[108.25,5.4]]},"fire":{"f":"air-fire-1.mp3","vol":0.36,"hv":0.44,"room":0.5,"gap":[28,60],"far":[1800,7000],"beds":[[0.75,27.8],[29.75,27.5],[58.45,28.1]],"hit":[[87.25,5.8],[93.25,3.3],[96.75,3.1],[100.05,4.7]]}};
 const air={k:'',g:null,f:null,beds:[],buf:null,ask:0,next:0,last:[],hits:[],up:false};
-const airy=()=>FX()>0&&!opt.mute&&!document.hidden;
+const airy=()=>ENV()>0&&!opt.mute&&!document.hidden;
 function airLoad(k){if(air.ask===k||clockV<(air.wait||0))return;air.ask=k;
   fetch('assets/'+AIR[k].f).then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).then(b=>new Promise((ok,no)=>{let o=AC;try{o=new OfflineAudioContext(2,1,32000)}catch{}o.decodeAudioData(b,ok,no)})).then(b=>{if(air.ask===k)air.ask=0;if(mood===k&&air.k===k)air.buf=b}).catch(()=>{if(air.ask===k)air.ask=0;air.wait=clockV+20})}
 function airStart(){const ac=AC,a=AIR[air.k];air.g=ac.createGain();air.g.gain.value=0;air.f=ac.createBiquadFilter();air.f.type='lowpass';air.f.frequency.value=air.k==='rain'?5200:9500;air.f.Q.value=.2;air.f.connect(air.g).connect(out);air.up=false;air.t=clockV;
@@ -1464,7 +1465,7 @@ function airTick(){
   const k=AIR[mood]?mood:'';if(air.k!==k){airStop();air.k=k}if(!k)return;const a=AIR[k];
   if(!air.buf){airLoad(k);return}if(!air.g)airStart();const t=AC.currentTime,on=!splash.on;
   if(!on)air.t=clockV;else if(clockV>air.t+4)air.up=true;
-  air.g.gain.setTargetAtTime(airy()&&on?a.vol*FX()*(voNow?.72:1):0,t,air.up?.35:1.1);
+  air.g.gain.setTargetAtTime(airy()&&on?a.vol*ENV()*(voNow?.72:1):0,t,air.up?.35:1.1);
   air.beds.forEach((b,i)=>b.g.gain.setTargetAtTime(.5+.26*Math.sin(t/[19,29,37][i]+i*2.1),t,.6));
   const m=air.omen;if(m){if(clockV>m.n+12||k!=='rain')air.omen=null;else if(phase==='roll'&&rec.t>=m.at){air.omen=null;strike(.95);thunder(.95,.03);air.clap=clockV+.5;air.next=clockV+45+Math.random()*95}}
   if(clockV>air.next){if(!airy()||!on||voNow||drag&&drag.mode!=='slide'||phase==='roll')return;
@@ -2077,12 +2078,12 @@ $('menu').onclose=()=>{const on=$('who3').checked;if(net&&on)rename();if(net&&(!
   if(was!==opt.cpu&&S.turn===1&&(phase==='aim'||phase==='cpu'))begin(nm(1)+' to shoot.');
   else if(fresh)say(HINT());else if(phase==='aim')say(nm(S.turn)+' to shoot.');
   fresh=false;hud();if(phase==='aim'||phase==='cpu')save();else keep();dirty=true};
-/* the two volume sliders act at once, and let you hear a sample when released */
-function levels(){for(const[k,v]of[['Fx',FX()],['Aud',AUD()],['Voi',VOI()]]){const e=$('v'+k),n=Math.round(v*100);e.value=n;e.style.setProperty('--v',n/1.5+'%');$('o'+k).textContent=n?n+'%':'Off'}}
+/* the volume sliders act at once, and let you hear a sample when released */
+function levels(){for(const[k,v]of[['Fx',FX()],['Env',ENV()],['Aud',AUD()],['Voi',VOI()]]){const e=$('v'+k),n=Math.round(v*100);e.value=n;e.style.setProperty('--v',n/1.5+'%');$('o'+k).textContent=n?n+'%':'Off'}}
 let sampleT;
-for(const[k,o]of[['vFx','fx'],['vAud','aud'],['vVoi','voi']]){
-  $(k).oninput=()=>{opt[o]=$(k).value/100;if(o==='aud')delete opt.crowd;if(opt.mute){opt.mute=false;hud()}audio();levels();if(master)master.gain.setTargetAtTime(.504*FX(),AC.currentTime,.03)};
-  $(k).onchange=()=>{keep();clearTimeout(sampleT);if(o==='fx'){snd('hit',.55,0);sampleT=setTimeout(()=>snd('net',.4,.0),420)}else if(o==='voi'){if(voRaw){voStop();sampleT=setTimeout(()=>utter('straight'),260)}}else if(hallBuf&&AUD()){hallQuiet(.15);take(3,HV[3],.1);sampleT=setTimeout(()=>hallQuiet(.7),2600)}}}
+for(const[k,o]of[['vFx','fx'],['vEnv','env'],['vAud','aud'],['vVoi','voi']]){
+  $(k).oninput=()=>{opt.env??=ENV();opt[o]=$(k).value/100;if(o==='aud')delete opt.crowd;if(opt.mute){opt.mute=false;hud()}audio();levels();if(master)master.gain.setTargetAtTime(.504*FX(),AC.currentTime,.03)};
+  $(k).onchange=()=>{keep();clearTimeout(sampleT);if(o==='fx'){snd('hit',.55,0);sampleT=setTimeout(()=>snd('net',.4,.0),420)}else if(o==='env'){if(airy()&&AIR[mood]&&mood!=='rain'&&!air.hits.length)airHit(.8)}else if(o==='voi'){if(voRaw){voStop();sampleT=setTimeout(()=>utter('straight'),260)}}else if(hallBuf&&AUD()){hallQuiet(.15);take(3,HV[3],.1);sampleT=setTimeout(()=>hallQuiet(.7),2600)}}}
 levels();
 $('ver').textContent=document.querySelector('.ver').textContent;
 $('bNew').onclick=()=>{if(train)leaveTrain(false);$('menu').close();ending=null;newMatch()};
