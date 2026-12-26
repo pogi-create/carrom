@@ -149,17 +149,17 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.55</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.56</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
 {const el=document.getElementById('splash'),im=el.querySelector('img'),HOLD=3500,t0=performance.now();let shown=0,skip=false,done,tick=0,down=null,quiet=false;const go=el.querySelector('.go');
  window.splash={on:true,seen:0,gone:new Promise(f=>done=f)};
  try{quiet=!!JSON.parse(localStorage.getItem('carrom2')).opt.mute}catch{}
- try{splash.ctx=new(window.AudioContext||webkitAudioContext)()}catch{}
+ try{splash.ctx=new(window.AudioContext||webkitAudioContext)();splash.hall=fetch('assets/hall-18.mp3',{priority:'low'}).then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()});splash.hall.catch(()=>{})}catch{}
  const wake=()=>{const c=splash.ctx;if(c&&c.state!=='running')c.resume?.()?.catch?.(()=>{})},heard=()=>quiet||!splash.ctx||splash.ctx.state==='running',tap=()=>{wake();skip=true};
  const show=()=>{shown=shown||performance.now()};splash.seen=(im.decode?im.decode():Promise.reject()).then(show,show);
- const end=()=>{if(!splash.on)return;splash.on=false;clearInterval(tick);removeEventListener('keydown',key,true);el.classList.add('out');setTimeout(done,900);setTimeout(()=>el.remove(),2000)};
+ const end=()=>{if(!splash.on)return;splash.on=false;clearInterval(tick);removeEventListener('keydown',key,true);el.classList.add('out');splash.off?.();setTimeout(done,900);setTimeout(()=>el.remove(),2000)};
  const key=e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();tap()};addEventListener('keydown',key,true);
  el.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});el.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<12)tap()});el.addEventListener('touchend',wake);el.addEventListener('click',tap);
  splash.end=end;
@@ -1242,7 +1242,9 @@ const SPR={"click":[[0,4851],[5251,4851],[10502,3969],[14871,4410]],"tick":[[196
 let rateK=1,AC,master,wet,slideG,slideF,slideS,lastS={},lastN={};
 /* Is sound really coming out? Tablets hold it back until a finished tap, and after a call or a pause. Nothing may be played meanwhile: it would queue up and burst out all at once. */
 let out,stall=0,lastT=-1,powderDue=0;const live=()=>!!AC&&AC.state==='running'&&stall<.7;
-function woke(){const t=AC.currentTime,g=out.gain;g.cancelScheduledValues(t);g.setValueAtTime(0,t);if(AC.state==='running'){g.linearRampToValueAtTime(1,t+.12);bedA=1;bedB=Math.max(bedB,.4)}hud()}
+/* Everything is loaded behind the opening picture. The room fades in as the picture fades out; after an interruption it is back at once. */
+let greeted=false;splash.off=()=>{audio();if(AC?.state==='running')woke()};
+function woke(){const t=AC.currentTime,g=out.gain;g.cancelScheduledValues(t);g.setValueAtTime(0,t);if(AC.state==='running'&&!splash.on){g.linearRampToValueAtTime(1,t+(greeted?.12:1.4));bedA=1;bedB=Math.max(bedB,greeted?.4:.85);greeted=true}hud()}
 function audio(){
   if(AC){if(stall>=.7&&AC.state==='running'){stall=0;AC.suspend().catch(()=>{});AC.resume().catch(()=>{})}else if(AC.state!=='running')AC.resume?.()?.catch?.(()=>{});return}
   try{AC=splash.ctx||new(window.AudioContext||webkitAudioContext)()}catch{return}
@@ -1316,8 +1318,8 @@ function hallOpen(){ /* called once, when the sound starts */
   const cv=ac.createConvolver(),dry=ac.createGain(),rv=ac.createGain();cv.buffer=ir;dry.gain.value=.9;rv.gain.value=HALLWET;hallIn=ac.createGain();hallIn.connect(dry).connect(hallOut);hallIn.connect(cv).connect(rv).connect(hallOut);
   bedF=ac.createBiquadFilter();bedF.type='lowpass';bedF.frequency.value=3200;bedG=ac.createGain();bedG.gain.value=0;bedF.connect(bedG).connect(hallIn);
   /* the murmur is three audiences of different lengths, each drifting on its own, so the mixture does not come round again; kept at a lower sampling rate to save memory */
-  fetch('assets/hall-18.mp3').then(q=>q.arrayBuffer()).then(b=>new Promise((ok,no)=>{let o=ac;try{o=new OfflineAudioContext(2,1,16000)}catch{}o.decodeAudioData(b,ok,no)})).then(b=>{
-    beds=HALLS.beds.map(([a,n])=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=a+n;g.gain.value=.5;s.connect(g).connect(bedF);s.start(0,a+Math.random()*n);return g})}).catch(()=>{});
+  (splash.hall||Promise.reject()).catch(()=>fetch('assets/hall-18.mp3').then(q=>q.arrayBuffer())).then(b=>new Promise((ok,no)=>{let o=ac;try{o=new OfflineAudioContext(2,1,16000)}catch{}o.decodeAudioData(b,ok,no)})).then(b=>{
+    beds=HALLS.beds.map(([a,n])=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=a+n;g.gain.value=0;s.connect(g).connect(bedF);s.start(0,a+Math.random()*n);return g})}).catch(()=>{});
   fetch('assets/crowd-20.mp3').then(q=>q.arrayBuffer()).then(b=>new Promise((ok,no)=>{let o=ac;try{o=new OfflineAudioContext(2,1,32000)}catch{}o.decodeAudioData(b,ok,no)})).then(b=>{hallBuf=b;}).catch(()=>{})}
 /* called every frame: the murmur sinks over about five seconds while a shot is lined up or running, and takes about twelve to come back; it swells after a good one */
 let excite=0,bedA=0,bedB=0;const HALLWET=.42;
@@ -1373,7 +1375,7 @@ function voLoad(){if(voAsk||!AC||!VOI())return;voAsk=1;fetch('assets/voice-2.mp3
 function line(k,wait=.35,o={}){if(!k)return;vo.q.push({k,t:clockV+wait,till:clockV+wait+(o.open?60:3.5),...o});spoke(k)}
 function spoke(k){vo.heard[k]=++vo.seq}
 function voTick(dt){
-  clockV+=dt;vo.hot=Math.max(1,vo.hot-dt*.11,voNow?vo.now||1:1);if(!AC)return;voLoad();if(voG)voG.gain.setTargetAtTime(speaks()?VOI():0,AC.currentTime,.05);
+  clockV+=dt;vo.hot=Math.max(1,vo.hot-dt*.11,voNow?vo.now||1:1);if(!AC)return;if(!splash.on||beds.length)voLoad();if(voG)voG.gain.setTargetAtTime(speaks()?VOI():0,AC.currentTime,.05);
   /* he was still talking when the shot was struck: he breaks off only now, because now he has something to say */
   if(vo.mid&&vo.q[0]?.at!==undefined&&(phase!=='roll'||rec.t>=vo.q[0].at-.12)){const q=vo.q;voCut();vo.q=q;vo.mid=false}
   if(!live()||clockV<vo.end||voWait)return;const c=vo.q[0],busy=drag&&drag.mode!=='slide'||phase==='roll'||splash.on||rp&&!c?.must||document.querySelector('dialog[open]:not(#app)');
@@ -2358,7 +2360,7 @@ function start(d){opt.mix=2;
     az=azTo;resize();
   }else{newMatch();fresh=true;say(HINT());splash.gone.then(()=>{if(!$('menu').open&&!net)$('bMenu').click()})}
   netStart();
-  requestAnimationFrame(frame);setTimeout(()=>{window.ready=true},250);setTimeout(()=>showObjs().finally(()=>setTimeout(()=>{window.tableSet=true},350)),300);
+  requestAnimationFrame(frame);setTimeout(()=>{window.ready=true;audio()},250);setTimeout(()=>showObjs().finally(()=>setTimeout(()=>{window.tableSet=true},350)),300);
 }
 
 /* a moment when the page may be loaded again without anyone losing anything: the match is saved before every shot */
