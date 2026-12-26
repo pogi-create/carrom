@@ -149,7 +149,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.62</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.63</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -500,10 +500,21 @@ const MOODS={
 let mood='club';const FLAME={k:430},ROOM={a:{value:new T.Vector3(1,1,1)},b:{value:new T.Vector3(1,1,1)},g:{value:new T.Vector3(1,1,1)}},GOBO=new Float32Array(4);
 /* sunlight on its way to the table: how much of it reaches a point; g is the slope of the light and the strength. All shaders share the one painted texture, so it must not be cloned. */
 const GW=1024,GE=150,goC=document.createElement('canvas');goC.width=goC.height=GW;const GOT=new T.CanvasTexture(goC);GOT.clone=()=>GOT;GOT.generateMipmaps=true;GOT.minFilter=T.LinearMipmapLinearFilter;
-const PANE=(f,g)=>`uniform sampler2D ${g}T;float ${f}(vec3 p){if(${g}.z<=0.)return 1.;vec2 q=p.xz-${g}.xy*p.y;return mix(1.,.03+.97*texture2D(${g}T,q/${(GE*2).toFixed(1)}+.5).r,${g}.z);}`;
+/* Drops that run down the window pane, up to six at once: where each is across and along the fall of the light, how long its trail is and how strong; then the shape of its path and its size.
+   A drop is a small soft shadow, and behind it runs a thin wet trail with a few beads, along the path it has taken. The painted picture lies mirrored on the table, so the drops run mirrored too, parallel to its streaks. */
+const ND=6,DROPS=new Float32Array(ND*8);
+const PANE=(f,g)=>`uniform sampler2D ${g}T;uniform vec4 ${g}D[${ND*2}];float ${f}(vec3 p){if(${g}.z<=0.)return 1.;vec2 q=p.xz-${g}.xy*p.y;float l=texture2D(${g}T,q/${(GE*2).toFixed(1)}+.5).r;
+ if(${g}.w>.5){vec2 e=normalize(${g}.xy*vec2(1.,-1.));float s=dot(q,e),u=dot(q,vec2(-e.y,e.x)),k=0.;
+  for(int i=0;i<${ND};i++){vec4 a=${g}D[i*2],b=${g}D[i*2+1];float t=a.y-s;if(a.w<=0.||t<-4.||t>a.z+1.||abs(u-a.x)>5.)continue;
+   float c=u-a.x-b.z*(sin(s*b.y+b.x)+.45*sin(s*b.y*2.7+b.x*1.9)),m=length(vec2(c,t*(t>0.?.46:.85)))/b.w,w=b.w*.55;
+   float y=s*1.5+b.x*7.,cell=floor(y),rn=fract(sin(cell*12.9898+b.x*78.2)*43758.5),bw=b.w*(.22+.34*rn*rn),fade=smoothstep(.3,1.2,t)*pow(max(0.,1.-t/max(a.z,.1)),.45);
+   float bead=1.-smoothstep(.55,1.25,length(vec2(c+(rn-.5)*b.w*.35,(fract(y)-.5)/1.5))/bw);
+   k+=a.w*(1.0*(1.-smoothstep(.45,1.45,m))+fade*(.55*bead*step(.45,rn)+.30*exp(-c*c/(w*w))));}
+  l*=1.-clamp(k,-.85,.96);}
+ return mix(1.,.03+.97*l,${g}.z);}`;
 /* the three colours of the cloth, and how wide the sun or sky is: SOFT for the coins, SUN for the things around the board */
 const CLO=['cA','cB','cC'].map(()=>({value:new T.Vector3()})),SOFT={value:1},SUN={k:.16};
-const U={goboT:{value:GOT},cA:CLO[0],cB:CLO[1],cC:CLO[2],soft:SOFT,disc:{value:discs},amb:{value:new T.Vector3(.150,.128,.104)},poolW:{value:new T.Vector2(.52,.86)},gobo:{value:GOBO},shw:{value:new T.Vector3(.62,.12,.26)},bnc:{value:new T.Color(.60,.41,.21)},lamp:{value:LAMP},lampI:{value:LAMPI},lampC:{value:LAMPC},win:{value:WIN},winI:{value:WINI},winC:{value:WINC},flame:{value:new T.Vector4(0,30,-60,0)}};
+const U={goboT:{value:GOT},goboD:{value:DROPS},cA:CLO[0],cB:CLO[1],cC:CLO[2],soft:SOFT,disc:{value:discs},amb:{value:new T.Vector3(.150,.128,.104)},poolW:{value:new T.Vector2(.52,.86)},gobo:{value:GOBO},shw:{value:new T.Vector3(.62,.12,.26)},bnc:{value:new T.Color(.60,.41,.21)},lamp:{value:LAMP},lampI:{value:LAMPI},lampC:{value:LAMPC},win:{value:WIN},winI:{value:WINI},winC:{value:WINC},flame:{value:new T.Vector4(0,30,-60,0)}};
 /* Analytic area-light shadows and contact occlusion for every disc. x lamp, y window, z ambient */
 const SHADE=`uniform vec4 disc[20];uniform vec3 lamp,lampC,win,winC;uniform float lampI,winI;uniform vec4 flame,gobo;uniform vec3 amb,shw;uniform vec2 poolW;uniform float soft;
 ${PANE('paneW','gobo')}
@@ -553,7 +564,7 @@ const mirM={value:new T.Matrix4()};
 const SAFE='\n{uvec4 nb=floatBitsToUint(gl_FragColor)&0x7f800000u;if(any(equal(nb,uvec4(0x7f800000u))))gl_FragColor=vec4(0.,0.,0.,1.);gl_FragColor.rgb=min(gl_FragColor.rgb,vec3(1000.));}\n';
 T.ShaderChunk.opaque_fragment+=SAFE;
 /* the panes also shape the sunlight on everything made of three's own materials */
-T.ShaderLib.physical.uniforms.goboS={value:GOBO};T.ShaderLib.physical.uniforms.goboST={value:GOT};T.ShaderChunk.lights_pars_begin+='\nuniform vec4 goboS;\n'+PANE('paneS','goboS');
+T.ShaderLib.physical.uniforms.goboS={value:GOBO};T.ShaderLib.physical.uniforms.goboST={value:GOT};T.ShaderLib.physical.uniforms.goboSD={value:DROPS};T.ShaderChunk.lights_pars_begin+='\nuniform vec4 goboS;\n'+PANE('paneS','goboS');
 T.ShaderChunk.lights_fragment_begin=T.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );\nif(goboS.z>0.)directLight.color*=paneS((inverse(viewMatrix)*vec4(-vViewPosition,1.)).xyz);');
 const TAIL=SAFE+'\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 const WV='varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}';
@@ -1411,11 +1422,24 @@ function airHit(near=Math.random(),wait=0){const ac=AC,a=AIR[air.k],storm=air.k=
   const[p,n]=a.hit[i],s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=air.buf;s.playbackRate.value=storm?.86+near*.14+Math.random()*.06:.97+Math.random()*.06;f.type='lowpass';f.Q.value=.2;f.frequency.value=storm?260+near*near*4200:a.far[0]+(a.far[1]-a.far[0])*near;
   g.gain.value=storm?.46+near*.88:a.hv/a.vol*(.55+.45*near);s.connect(f).connect(g);let o=g;if(ac.createStereoPanner){o=ac.createStereoPanner();o.pan.value=air.k==='fire'?.25+Math.random()*.2:Math.random()*1.1-.55;g.connect(o)}o.connect(air.g);s.start(ac.currentTime+.02+wait,p,n);air.hits.push(s);s.onended=()=>{air.hits=air.hits.filter(q=>q!==s)}}
 const thunder=(near=Math.random()**1.6,wait=0)=>airHit(near,wait);
+/* The drops themselves: each starts somewhere on the pane, hesitates, runs, sticks and runs on, big ones faster than small ones. Some come in pairs, and at times none comes for a while. */
+const drip={l:[],t:0,next:3,off:false,sum:0,n:0};let flow=0;
+function newDrop(){const k=Math.random(),s=-58+Math.random()*68;drip.l.push({u:(Math.random()-.5)*96,s,s0:s,end:Math.min(64,s+28+Math.random()*74),max:12+Math.random()*24,a:0,on:.75+Math.random()*.25,ph:Math.random()*6.3,f:.05+Math.random()*.06,w:.15+Math.random()*.45,r:.30+k*.26,b:4+k*k*17+Math.random()*7,v:0,to:0,hold:.2+Math.random()*.5})}
+function dripTick(dt){
+  if(mood!=='rain'||calm||drip.off){if(drip.l.length||GOBO[3]){drip.l=[];GOBO[3]=0;era++}return}
+  /* they cling to the glass while coins or the striker move, so the kept sharp picture stays valid */
+  if(!rp&&(phase==='roll'||moving||dirty||splash.on))return;
+  if(rp)dt*=.4;drip.t+=dt;
+  if(drip.t>drip.next&&!splash.on&&phase!=='roll'&&!rp&&!document.hidden&&drip.l.length<ND){newDrop();const q=Math.random();drip.next=drip.t+(q<.3?.15+Math.random()*.7:q<.86?1.2+Math.random()**2*6:6+Math.random()*7)}
+  for(const d of drip.l){d.hold-=dt;if(d.hold<=0){d.hold=.25+Math.random()*1.1;d.to=d.b*(Math.random()<.28?.05:.5+Math.random()*1.1)}d.v+=(d.to-d.v)*(1-Math.exp(-dt*6));d.s+=d.v*dt;d.a=d.s>d.end?d.a-dt/1.3*d.on:Math.min(d.on,d.a+dt*1.6)}
+  drip.l=drip.l.filter(d=>d.a>0||d.s<d.end);const n=drip.l.length;if(!n&&!GOBO[3])return;
+  for(let i=0;i<ND;i++){const d=drip.l[i],o=i*8;if(!d){DROPS[o+3]=0;continue}DROPS.set([d.u,d.s,Math.min(d.max,d.s-d.s0+.1),d.a,d.ph,d.f,d.w,d.r],o)}
+  GOBO[3]=n?1:0;flow=Math.max(flow,.24)}
 /* Lightning: the sky behind the window flares up two or three times within a third of a second and dies away. It is the light of the window itself, so panes, raindrops and coins throw their shadows by it.
    Then comes the thunder, the later the further away. Far thunder has no lightning, and whoever asked the device for less motion sees one slow glow. */
 let bolt=null;const SKY=[.80,.89,1];
 function strike(near){const n=calm?1:2+(Math.random()<.45),p=[];let t=0;for(let i=0;i<n;i++){p.push([t,i===n-1?1:.45+Math.random()*.3]);t+=.07+Math.random()*.11}bolt={t:0,p,a:(calm?.35:1)*(.55+.45*near),e:p[n-1][0]}}
-function glare(v){const m=MOODS.rain,k=Math.min(1,v*.8);U.winI.value=m.winI*(1+1.15*v);WINC.setRGB(...m.winC.map((c,i)=>c+(SKY[i]-c)*k));U.amb.value.set(...m.amb.map((c,i)=>c*(1+.32*v*SKY[i])));wl.color.copy(WINC);wl.intensity=U.winI.value*Math.PI*.6;scene.environmentIntensity=m.env*(1+.22*v);dirty=true}
+function glare(v){const m=MOODS.rain,k=Math.min(1,v*.8);U.winI.value=m.winI*(1+1.15*v);WINC.setRGB(...m.winC.map((c,i)=>c+(SKY[i]-c)*k));U.amb.value.set(...m.amb.map((c,i)=>c*(1+.32*v*SKY[i])));wl.color.copy(WINC);wl.intensity=U.winI.value*Math.PI*.6;scene.environmentIntensity=m.env*(1+.22*v);era++;flow=.6}
 function boltTick(dt){if(!bolt)return;if(mood!=='rain'){bolt=null;return}const b=bolt;b.t+=Math.min(dt,.05);let v=0;const up=calm?.35:.022,down=calm?.5:.085;
   for(const[t0,a]of b.p){const t=b.t-t0;if(t>0)v=Math.max(v,a*(t<up?t/up:Math.exp(-(t-up)/(t0===b.e?down*2.1:down))))}
   if(b.t>b.e+(calm?3:1.1)){bolt=null;v=0}glare(v*b.a)}
@@ -1891,8 +1915,8 @@ function touched(b,key){
       now.forEach((q,i)=>{const o=b.pose[i];if(moved(q,o)||o.vx||o.vz){add(marksOf(o,f,[]));add(marksOf(q,f,[]))}})}}
   b.pose=now;b.key=key;return box}
 /* the finished picture becomes the one to keep */
-function keepBase(){if(rp||pcs.some(p=>p.tw))return;if(base.rt.width!==full.w||base.rt.height!==full.h)base.rt.setSize(full.w,full.h);
-  const m=film.uniforms;copyM.uniforms.c.value=full.acc.texture;pass(copyM,base.rt);base.key=full.key;base.pose=poseOf();base.any=true;soft.last=null;soft.wipe=true;m.base.value=base.rt.texture}
+function keepBase(q){if(rp||pcs.some(p=>p.tw))return;if(base.rt.width!==full.w||base.rt.height!==full.h)base.rt.setSize(full.w,full.h);
+  const m=film.uniforms;copyM.uniforms.c.value=full.acc.texture;pass(copyM,base.rt);base.key=full.key;base.pose=q||poseOf();base.any=true;soft.last=null;soft.wipe=true;m.base.value=base.rt.texture}
 const copyM=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{c:{value:null}},vertexShader:FULL,fragmentShader:'varying vec2 u;uniform sampler2D c;void main(){gl_FragColor=texture2D(c,u);}'});
 film.uniforms.now.value=soft.now.texture;film.uniforms.path.value=soft.path.texture;
 const halton=(i,b)=>{let f=1,r=0;while(i){f/=b;r+=f*(i%b);i=i/b|0}return r};
@@ -2504,7 +2528,7 @@ function frame(now){
   /* timestamps wobble by a millisecond or so; follow the display's steady beat instead */
   const raw=Math.min(.05,(now-prev)/1000||0);prev=now;beat+=(Math.min(raw,.034)-beat)*.08;clock+=raw;let dt=beat+(clock-beat)*.15;if(Math.abs(raw-beat)>beat*.6)dt=clock;dt=Math.max(0,Math.min(.05,dt));clock-=dt;
   if(wantRep&&phase!=='roll'&&!pcs.some(p=>p.tw)&&!document.querySelector('dialog[open]')){wantRep=false;startReplay()}
-  hallTick(raw);boltTick(raw);if(rp){replayTick(dt);return}
+  flow=0;hallTick(raw);boltTick(raw);dripTick(raw);if(rp){replayTick(dt);return}
   if(phase==='cpu'&&!swap&&!splash.on)cpuTick(dt);
   settleSlip(dt);if(train)trainTick();
   if(net)netTick(dt);if(phase==='roll'&&net?.run)netRun(dt);else if(phase==='roll'){dirty=true;const slow=train?.demo;if(slow)rateK=.7;acc+=slow?dt*.4:dt;let mv=true;while(acc>=DT&&mv){mv=step();acc-=DT;rec.t+=DT;if(++rec.n%REC===0)sample()}wearLive(rec.f,rec.f.length-1);if(!mv){acc=0;sample();shotDone();if(net)net.inn=pcs.flatMap((p,i)=>p.st==='in'?[i]:[]);settle();if(net)netShot()}}
@@ -2516,13 +2540,17 @@ function frame(now){
   if(azTo!==azGoal){azGoal=azTo;azFrom=az;camT=0}
   if(az!==azTo){dirty=true;camT=Math.min(1,camT+dt/1.5);az=camT>=1?azTo:azFrom+(azTo-azFrom)*ease(camT)}
   /* a lone change is drawn sharp at once; continuous motion uses the fast buffers */
-  if(dirty){dirty=false;still=0;if(++moving>1||phase==='roll'&&film.uniforms.on.value){if(moving>4){sum+=raw;cnt++}draw(0,fast);return}}
+  if(dirty){if(flowed){flowed=false;if(!rp&&full.pose)keepBase(full.pose)}dirty=false;still=0;if(++moving>1||phase==='roll'&&film.uniforms.on.value){if(moving>4){sum+=raw;cnt++}draw(0,fast);return}}
   else{if(moving>1)judgeSpeed();moving=0;if(resizeFast){resizeFast=false;sizeSet(fast,fastK())}}
+  /* Only the light at the window moves: the finished picture is kept, and every new moment is blended into it, so nothing loses its sharpness. Drops need no more than thirty pictures a second. */
+  if(flow&&still){flowT+=raw;if(flow>.5||flowT>.03){if(flow<.5){drip.sum+=flowT;if(++drip.n>90){if(drip.sum/drip.n>.06)drip.off=true;drip.sum=drip.n=0}}flowT=0;flowN=flowN%19+1;soak=Math.max(flow,1/(still+1));era++;draw(flowN,full);soak=0;flowed=true;still=Math.min(still+1,7)}
+    if(aimD){aimD=false;drawAim()}return}
   if(still<20){draw(still++,full);if(still===20)keepBase()}
   if(aimD){aimD=false;drawAim()}
 }
+let soak=0,flowN=0,flowT=0,flowed=false;
 function draw(n,b){
-  const pr=b.w/W,go=phase==='roll'&&!rp?acc:0;seed.value=n;cam.setViewOffset(W,H,n?(halton(n,2)-.5)/pr:0,(rp?0:fitS.o)+(n?(halton(n,3)-.5)/pr:0),W,H);lens.uniforms.k.value=1/(n+1);lens.uniforms.fo.value=rp?rp.Z:fitS.d*orb.z;
+  const pr=b.w/W,go=phase==='roll'&&!rp?acc:0;seed.value=n;cam.setViewOffset(W,H,n?(halton(n,2)-.5)/pr:0,(rp?0:fitS.o)+(n?(halton(n,3)-.5)/pr:0),W,H);lens.uniforms.k.value=soak||1/(n+1);lens.uniforms.fo.value=rp?rp.Z:fitS.d*orb.z;
   pcs.forEach((p,i)=>{const m=p.mesh;m.visible=p.st!=='off'||!!p.tw;const on=go&&(p.st==='on'||p.st==='fall'),own=p===striker&&phase==='aim'&&!rp,py=p.y+(own?slip.y:0),px=(on?p.x+p.vx*go:p.x)+(own?slip.x:0),pz=on?p.z+p.vz*go:p.z;m.position.set(px,py,pz);QA.setFromAxisAngle(YY,-p.a);if(p.tilt){AX.set(Math.sin(p.ta),0,-Math.cos(p.ta));QB.setFromAxisAngle(AX,-p.tilt);QA.premultiply(QB)}m.quaternion.copy(QA);
     const sr=p.y<0?p.r*(1+p.y*1.4):p.r;discs[i].set(px,pz,Math.max(.05,sr),sr<.06?-9:Math.max(0,py))});
   const A=rp?rp.A:az+orb.a,E=rp?rp.E:Math.min(Math.PI/2-.001,elev+orb.e),Z=rp?rp.Z:fitS.d*orb.z;place3(cam,A,Z,E,1);place3(mir,A,Z,E,-1);
