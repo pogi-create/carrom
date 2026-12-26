@@ -149,7 +149,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.67</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.68</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -1379,7 +1379,7 @@ const SPACE={arena:[.42,0,1,0],club:[.32,0,.95,0],palace:[.21,0,.8,-1.5],rain:[0
 /* moves over about three seconds when the scene changes, at once when the sound starts */
 function spaceSet(){if(spaceOf===mood||!hallWet)return;const q=SPACE[mood]||SPACE.arena,t=AC.currentTime,go=(p,v)=>{if(spaceOf)p.setTargetAtTime(v,t,1);else p.value=v};go(hallWet.gain,q[0]);go(hallNear.gain,q[1]);go(wet.gain,.13*q[2]);go(hallSoft.gain,q[3]);spaceOf=mood}
 function hallTick(dt){
-  excite=Math.max(0,excite-dt*.09);voTick(dt);if(AC&&AC.state==='running')airTick();if(!bedG)return;const t=AC.currentTime,was=live();
+  excite=Math.max(0,excite-dt*.09);voTick(dt);if(AC&&AC.state==='running'){airTick();tuneTick()}if(!bedG)return;const t=AC.currentTime,was=live();
   stall=AC.state==='running'&&t===lastT&&!document.hidden?stall+Math.min(dt,.1):0;lastT=t;if(was!==live())hud();if(!live())return;
   if(powderDue&&hallBuf){const ok=performance.now()-powderDue<6000;powderDue=0;if(ok)powderUp()}
   spaceSet();const hush=train?.12:rp?.35:S.queen==='pending'?.2:drag&&drag.mode!=='slide'||phase==='roll'?.42:1;
@@ -1470,6 +1470,23 @@ function airTick(){
   const m=air.omen;if(m){if(clockV>m.n+12||k!=='rain')air.omen=null;else if(phase==='roll'&&rec.t>=m.at){air.omen=null;strike(.95);thunder(.95,.03);air.clap=clockV+.5;air.next=clockV+45+Math.random()*95}}
   if(clockV>air.next){if(!airy()||!on||voNow||drag&&drag.mode!=='slide'||phase==='roll')return;
     if(k==='rain'){storm();air.next=clockV+45+Math.random()*95}else{airHit();air.next=clockV+a.gap[0]+Math.random()*a.gap[1]}}}
+/* Music from another courtyard, in the scenes that have some: one piece at a time, very soft, with a silence after each, for they are in different keys. It steps back while he speaks and a little while someone aims.
+   Only the piece being played is kept in memory. */
+const TUNES={palace:{f:['palace-music-1.mp3','palace-music-2.mp3'],vol:.25,gap:[20,25]}};
+const tune={k:'',i:0,s:null,g:null,ask:0,next:0};
+function tuneStop(d=.8){const{s,g}=tune;if(s){s.onended=null;g.gain.cancelScheduledValues(AC.currentTime);g.gain.setTargetAtTime(0,AC.currentTime,d);s.stop(AC.currentTime+d*6);setTimeout(()=>g.disconnect(),d*7000)}tune.s=tune.g=null;tune.ask++}
+function tuneTick(){
+  const k=TUNES[mood]?mood:'';if(tune.k!==k){tuneStop();tune.k=k;tune.i=0;tune.busy=false;tune.next=clockV+3}
+  if(!k||splash.on){tune.next=Math.max(tune.next,clockV+2);return}
+  const m=TUNES[k];
+  if(tune.s){tune.g.gain.setTargetAtTime(airy()?m.vol*ENV()*(voNow?.5:drag&&drag.mode!=='slide'?.7:1):0,AC.currentTime,voNow?.3:.9);return}
+  if(tune.busy||clockV<tune.next||!airy())return;
+  tune.busy=true;const id=++tune.ask;
+  fetch('assets/'+m.f[tune.i]).then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).then(b=>new Promise((ok,no)=>{let o=AC;try{o=new OfflineAudioContext(2,1,32000)}catch{}o.decodeAudioData(b,ok,no)})).then(b=>{
+    if(id!==tune.ask)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=0;s.connect(g).connect(out);s.start();tune.s=s;tune.g=g;tune.busy=false;
+    s.onended=()=>{if(tune.s!==s)return;g.disconnect();tune.s=tune.g=null;tune.i=(tune.i+1)%m.f.length;tune.next=clockV+m.gap[0]+Math.random()*m.gap[1]}}).catch(()=>{if(id===tune.ask){tune.busy=false;tune.next=clockV+20}})}
+/* the next piece at once, when the slider of the surroundings is let go */
+function tuneNext(){const m=TUNES[mood];if(!m||!airy())return;if(tune.s)tune.i=(tune.i+1)%m.f.length;tuneStop(.4);tune.busy=false;tune.next=clockV+1.5}
 /* what he talks about can sometimes be heard just before: the owl, the palm, the birds */
 const CUE={moon3:'evening',gold2:'golden',dawn3:'day'};
 /* ---------- The commentator ----------
@@ -2083,7 +2100,7 @@ function levels(){for(const[k,v]of[['Fx',FX()],['Env',ENV()],['Aud',AUD()],['Voi
 let sampleT;
 for(const[k,o]of[['vFx','fx'],['vEnv','env'],['vAud','aud'],['vVoi','voi']]){
   $(k).oninput=()=>{opt.env??=ENV();opt[o]=$(k).value/100;if(o==='aud')delete opt.crowd;if(opt.mute){opt.mute=false;hud()}audio();levels();if(master)master.gain.setTargetAtTime(.504*FX(),AC.currentTime,.03)};
-  $(k).onchange=()=>{keep();clearTimeout(sampleT);if(o==='fx'){snd('hit',.55,0);sampleT=setTimeout(()=>snd('net',.4,.0),420)}else if(o==='env'){if(airy()&&AIR[mood]&&mood!=='rain'&&!air.hits.length)airHit(.8)}else if(o==='voi'){if(voRaw){voStop();sampleT=setTimeout(()=>utter('straight'),260)}}else if(hallBuf&&AUD()){hallQuiet(.15);take(3,HV[3],.1);sampleT=setTimeout(()=>hallQuiet(.7),2600)}}}
+  $(k).onchange=()=>{keep();clearTimeout(sampleT);if(o==='fx'){snd('hit',.55,0);sampleT=setTimeout(()=>snd('net',.4,.0),420)}else if(o==='env'){if(TUNES[mood])tuneNext();else if(airy()&&AIR[mood]&&mood!=='rain'&&!air.hits.length)airHit(.8)}else if(o==='voi'){if(voRaw){voStop();sampleT=setTimeout(()=>utter('straight'),260)}}else if(hallBuf&&AUD()){hallQuiet(.15);take(3,HV[3],.1);sampleT=setTimeout(()=>hallQuiet(.7),2600)}}}
 levels();
 $('ver').textContent=document.querySelector('.ver').textContent;
 $('bNew').onclick=()=>{if(train)leaveTrain(false);$('menu').close();ending=null;newMatch()};
