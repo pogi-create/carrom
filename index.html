@@ -149,7 +149,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.46</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.47</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -892,7 +892,7 @@ const SKIP=matchMedia('(pointer:coarse)').matches?'Tap to skip.':'Click to skip.
 function settle(){
   if(train){trainSettle();return}
   react(true);
-  const before=S.turn,queen=S.queen,m=S.col[before],own=foul?0:sunk.filter(c=>c===m).length,j=judge(S,sunk,foul);noteEnd(queen);comment({me:before,queen,j,own,foul,near:hall.near,banked:hall.banked,far:hall.far,run:hall.run,name:nm(before)});
+  const before=S.turn,queen=S.queen,m=S.col[before],own=foul?0:sunk.filter(c=>c===m).length,j=judge(S,sunk,foul);noteEnd(queen);comment({me:before,queen,j,own,foul});
   for(let c=0;c<3;c++)for(let n=j.back[c];n>0;n--){const p=pcs.find(q=>q.c===c&&q.st==='in')||pcs.find(q=>q.c===c&&q.st==='rail');if(p)send(p,spotFree(p),'on')}
   for(const p of pcs)if(p.st==='in'&&p!==striker)p.st='rail';
   for(const p of pcs)if(p.st==='rail'){const t=railSlot(p);if(Math.hypot(t.x-p.x,t.z-p.z)>.01||p.y!==FH)send(p,t,'rail')}
@@ -1092,10 +1092,10 @@ function step(){
    The table is remembered before every shot a person plays. Undo works while pieces are still moving, and against the computer it also takes back its reply. */
 const past=[];let undoT=0;
 function remember(){if(net)return;const q=x=>x.map(p=>{const t=p.tw||p;return[t.x,t.z,p.st==='rail'?FH:0,p.a,p.st]});
-  past.push({S:JSON.stringify(S),p:q(pcs.slice(0,19)),x:striker.x,nice,tn:trails.length,ln:log.length});if(past.length>40)past.shift();
+  past.push({S:JSON.stringify(S),p:q(pcs.slice(0,19)),x:striker.x,nice,tn:trails.length,ln:log.length,vb:JSON.stringify([vo.b,vo.mf])});if(past.length>40)past.shift();
   $('undo').classList.add('on');clearTimeout(undoT);undoT=setTimeout(()=>$('undo').classList.remove('on'),12000)}
 function undo(){
-  if(!past.length||rp||swap||document.querySelector('dialog[open]'))return;voStop();vo.once={};const q=past.pop();
+  if(!past.length||rp||swap||document.querySelector('dialog[open]'))return;voStop();if(past.length)try{[vo.b,vo.mf]=JSON.parse(past[past.length-1].vb)}catch{}const q=past.pop();
   S=JSON.parse(q.S);ending=cpu=null;wantRep=false;for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,tilt:0,ta:0,tw:null,f:null});
   q.p.forEach(([x,z,y,a,st],i)=>Object.assign(pcs[i],{x,z,y,a,st}));
   nice=q.nice;rec=null;note=null;log.length=Math.min(log.length,q.ln??0);trails.length=Math.min(trails.length,q.tn??0);wearAll();$('bRep').hidden=!nice;$('again').classList.remove('on');$('undo').classList.remove('on');
@@ -1106,7 +1106,7 @@ function shoot(){
   if(train){train.search=null;train.x=train.demo?train.x:striker.x;train.won=false}else if(phase==='aim')remember();
   if(net&&!net.play)net.aim={x:+aim.x.toFixed(5),z:+aim.z.toFixed(5),p:+aim.p.toFixed(4),sx:+striker.x.toFixed(3)};
   const v=35+(MAXV-35)*aim.p**1.35;launch(aim.x,aim.z,v);
-  if(!train)noteShot();aim=null;phase='roll';hallShot();prepStop();vo.q=[];newRec();say('');hud();snd('flick',v/MAXV,striker.x);if(net?.play)netRoll();else if(net?.there)tell({shot:foresee()});
+  if(!train)noteShot();aim=null;phase='roll';hallShot();prepStop();voPre();newRec();say('');hud();snd('flick',v/MAXV,striker.x);if(net?.play)netRoll();else if(net?.there)tell({shot:foresee()});
 }
 
 /*CPU-START*/
@@ -1355,57 +1355,245 @@ function ovate(l){
   hallQuiet(1.3);if(l===1&&Math.random()<.35)return;const i=take(l,v,w);if(l===5&&!i)take(4,.75,w+.3)} /* the first ovation is a thinner recording and gets a cheer underneath */
 
 /* ---------- The commentator ----------
-   One calm voice beside the table. The game knows what has happened and how much is at stake; he picks a line that fits, keeps quiet while someone aims,
-   leaves out more shots than he mentions and does not repeat himself soon. As the last coins go he drops to a whisper, and the finish carries him away. */
-const VO={"hello":[0.0,2.4],"white":[2.65,2.97],"names":[5.87,2.55],"nice":[8.67,2.29],"straight":[11.21,2.28],"drop":[13.74,1.75],"angle":[15.74,1.92],"foul":[17.91,2.75],"cost":[20.91,1.85],"plenty":[23.01,2.4],"beautiful":[25.66,2.68],"bank":[28.59,3.29],"far":[32.13,3.15],"two":[35.53,3.15],"build":[38.93,2.22],"queen":[41.4,3.93],"covered":[45.58,3.12],"nocover":[48.95,2.89],"pin":[52.089,2.18],"one":[54.519,2.51],"oneR":[57.279,2.06],"oneZ":[59.589,2.13],"level":[61.969,2.08],"close":[64.299,4.38],"shot":[68.929,3.76],"pressure":[72.939,3.07],"board":[76.259,2.04],"over":[78.549,2.62],"winZ":[81.419,3.27],"winR":[84.939,3.25]};
-let voBuf=null,voG=null,voNow=null,voAsk=0;const VOI=()=>opt.voi??1,speaks=()=>VOI()>0&&!opt.mute&&!document.hidden;
-const vo={q:[],n:0,said:{},last:-9,once:{},dry:0,end:0};
-function voLoad(){if(voAsk||!AC||!VOI())return;voAsk=1;fetch('assets/voice-1.mp3').then(q=>q.arrayBuffer()).then(b=>new Promise((ok,no)=>{let o=AC;try{o=new OfflineAudioContext(1,1,32000)}catch{}o.decodeAudioData(b,ok,no)})).then(b=>{voBuf=b}).catch(()=>{voAsk=0})}
-/* lines wait here for a good moment: from `t` on, and only for a few seconds, unless they open a match */
-function line(k,wait=.35,o={}){vo.q.push({k,t:clockV+wait,till:clockV+wait+(o.open?60:3.5),...o});vo.said[k]=vo.n;vo.last=vo.n}
+   One voice beside the table, 330 lines. After every shot `witness` reads from the recording what really happened: what was struck first, which cushions, how fast, how close.
+   `offers` looks at the table as the next player finds it. `remark` then picks what is most worth saying and takes the line not heard for longest, also across evenings.
+   He keeps quiet while someone aims, and leaves out more shots than he mentions. */
+const VO={"hello":[0,19435,2.4],"white":[19435,24032,2.97],"names":[43467,24032,2.97],"nice":[67499,18599,2.29],"straight":[86098,18599,2.28],"drop":[104697,14210,1.75],"angle":[118907,15673,1.92],"foul":[134580,22360,2.75],"cost":[156940,15046,1.85],"plenty":[171986,19435,2.4],"beautiful":[191421,21733,2.68],"bank":[213154,26540,3.29],"far":[239694,25495,3.15],"two":[265189,25495,3.15],"build":[290684,17972,2.22],"queen":[308656,31764,3.93],"covered":[340420,25286,3.12],"nocover":[365706,23405,2.89],"pin":[389111,17763,2.18],"one":[406874,20480,2.51],"oneR":[427354,16718,2.06],"oneZ":[444072,19017,2.35],"level":[463089,16927,2.08],"close":[480016,35317,4.38],"shot":[515333,30302,3.76],"pressure":[545635,24868,3.07],"board":[570503,16718,2.04],"over":[587221,21315,2.62],"winZ":[608536,27585,3.41],"winR":[636121,26331,3.25],"neat":[662452,17763,2.19],"goes":[680215,9195,1.11],"nicely":[689410,10866,1.31],"doubt":[700276,11075,1.35],"simple":[711351,15882,1.94],"soft":[727233,21315,2.62],"hard":[748548,16927,2.07],"crawl":[765475,18390,2.26],"luck":[783865,19435,2.4],"another":[803300,8150,0.99],"wide":[811450,16509,2.03],"nearly":[827959,16091,1.98],"edge":[844050,25704,3.18],"no":[869754,12747,1.55],"sitter":[882501,22151,2.73],"never":[904652,20271,2.49],"forget":[924923,12329,1.49],"much":[937252,15255,1.86],"short":[952507,13165,1.61],"air":[965672,23614,2.9],"thereitis":[989286,10657,1.3],"clean":[999943,11284,1.37],"thanks":[1011227,11493,1.41],"book":[1022720,15464,1.9],"should":[1038184,9404,1.13],"quietly":[1047588,9404,1.13],"kiss":[1056992,18599,2.28],"firm":[1075591,13165,1.6],"teeter":[1088756,21106,2.59],"tick":[1109862,18599,2.28],"hair":[1128461,25913,3.19],"unlucky":[1154374,12956,1.59],"lip":[1167330,19017,2.33],"almost":[1186347,17763,2.19],"hanging":[1204110,28630,3.55],"notthis":[1232740,8568,1.04],"better":[1241308,19017,2.34],"wild":[1260325,12747,1.55],"timid":[1273072,10240,1.24],"fresh2":[1283312,20480,2.52],"things":[1303792,19435,2.4],"follow":[1323227,23614,2.91],"count":[1346841,26540,3.29],"hurts":[1373381,24241,2.98],"second":[1397622,24659,3.04],"owed":[1422281,28003,3.46],"gift":[1450284,20271,2.5],"generous":[1470555,13583,1.67],"three":[1484138,14210,1.73],"four":[1498348,26749,3.3],"five":[1525097,28630,3.53],"tide":[1553727,15673,1.92],"level2":[1569400,17763,2.17],"away":[1587163,16927,2.08],"long":[1604090,17136,2.1],"quiet":[1621226,25077,3.09],"drought":[1646303,22360,2.75],"easy1":[1668663,21524,2.64],"nothing":[1690187,13583,1.67],"cluster":[1703770,20271,2.5],"spread":[1724041,22987,2.83],"blocked":[1747028,25495,3.14],"cushiononly":[1772523,17136,2.1],"guard":[1789659,19017,2.33],"guardw":[1808676,18181,2.24],"leave":[1826857,18808,2.31],"tough":[1845665,17972,2.21],"houses":[1863637,21106,2.6],"combo":[1884743,28003,3.45],"planned":[1912746,28003,3.46],"geometry":[1940749,18390,2.26],"cut":[1959139,14210,1.74],"deadstr":[1973349,21106,2.6],"triple":[1994455,20897,2.57],"barely":[2015352,20062,2.46],"allnight":[2035414,24241,2.99],"two2":[2059655,21315,2.63],"moving":[2080970,26540,3.27],"each":[2107510,30928,3.82],"itcould":[2138438,10448,1.28],"careful":[2148886,16509,2.02],"formatch":[2165395,14837,1.81],"zmatch":[2180232,21106,2.61],"rmatch":[2201338,19435,2.38],"chance":[2220773,16927,2.07],"relief":[2237700,23823,2.93],"word":[2261523,25286,3.11],"in":[2286809,21524,2.65],"there":[2308333,17345,2.14],"outrage":[2325678,29466,3.64],"comeback":[2355144,25913,3.21],"sweep":[2381057,25077,3.09],"single":[2406134,25286,3.12],"zboard":[2431420,24450,3.02],"rboard":[2455870,22569,2.79],"dear":[2478439,12329,1.5],"gone":[2490768,18599,2.29],"home":[2509367,17136,2.1],"stern":[2526503,18181,2.24],"undo2":[2544684,21106,2.61],"third":[2565790,14001,1.7],"thankyou":[2579791,15046,1.84],"debt":[2594837,13583,1.65],"thin":[2608420,26331,3.24],"angle2":[2634751,22778,2.81],"weight":[2657529,25704,3.18],"crowd2":[2683233,23823,2.94],"patience":[2707056,15255,1.86],"brave":[2722311,22778,2.82],"safe2":[2745089,21733,2.67],"touch2":[2766822,14628,1.8],"line":[2781450,21524,2.65],"opened":[2802974,24032,2.96],"wonderful":[2827006,20062,2.48],"replay":[2847068,13792,1.68],"cheek":[2860860,12747,1.56],"threadn":[2873607,15046,1.85],"clinical":[2888653,23823,2.93],"dream":[2912476,18390,2.27],"twobirds":[2930866,15673,1.91],"pair":[2946539,20897,2.57],"backwards":[2967436,21106,2.61],"applause":[2988542,24868,3.08],"goodness":[3013410,15255,1.88],"nerve":[3028665,28421,3.51],"believe":[3057086,24032,2.97],"yes":[3081118,20271,2.5],"roof":[3101389,22987,2.84],"champion":[3124376,23823,2.95],"zmatch2":[3148199,30928,3.82],"rmatch2":[3179127,29257,3.63],"last":[3208384,34272,4.25],"back":[3242656,24241,2.99],"machine":[3266897,26331,3.25],"fresh":[3293228,21524,2.64],"settled":[3314752,27376,3.38],"powder":[3342128,27585,3.42],"open":[3369713,24241,3.0],"cautious":[3393954,24241,3.0],"gift1":[3418195,26331,3.24],"reply":[3444526,17136,2.11],"blow":[3461662,16091,1.96],"neck":[3477753,10448,1.26],"nose":[3488201,19435,2.38],"daylight":[3507636,16091,1.97],"wake":[3523727,13583,1.66],"pressure2":[3537310,22987,2.83],"chasing":[3560297,12747,1.55],"closing":[3573044,12538,1.54],"friend":[3585582,17136,2.11],"eyes":[3602718,13165,1.61],"moved":[3615883,25286,3.13],"nudged":[3641169,21106,2.6],"bold":[3662275,18181,2.24],"alone":[3680456,14837,1.81],"coverme":[3695293,18808,2.3],"covered2":[3714101,16927,2.07],"sigh":[3731028,25286,3.11],"must":[3756314,30093,3.72],"three3":[3786407,21733,2.68],"three4":[3808140,25704,3.17],"breath":[3833844,15673,1.93],"long2":[3849517,17763,2.19],"sitting":[3867280,19226,2.36],"nerves":[3886506,15464,1.9],"still":[3901970,17972,2.21],"again2":[3919942,25913,3.2],"silence":[3945855,12120,1.48],"zone":[3957975,19017,2.34],"rone":[3976992,17972,2.21],"waiting":[3994964,16300,2.0],"dared":[4011264,20062,2.48],"tempting":[4031326,21315,2.63],"cover":[4052641,25495,3.14],"both":[4078136,31346,3.87],"safe":[4109482,25495,3.15],"throne":[4134977,14210,1.75],"early":[4149187,25913,3.2],"ahem":[4175100,16300,2.0],"where":[4191400,22151,2.73],"time":[4213551,20062,2.47],"thinking":[4233613,21315,2.62],"again":[4254928,16091,1.96],"comfort":[4271019,24241,3.0],"human":[4295260,14210,1.75],"celebrate":[4309470,26958,3.32],"night":[4336428,24868,3.07],"tea":[4361296,26122,3.23],"ohm":[4387418,14837,1.82],"quiet2":[4402255,14001,1.7],"wood":[4416256,27167,3.36],"calc":[4443423,24868,3.08],"coldb":[4468291,14210,1.74],"chips":[4482501,18808,2.32],"another2":[4501309,8568,1.02],"pleasure":[4509877,17554,2.16],"sun":[4527431,20062,2.48],"window":[4547493,16091,1.98],"lamp":[4563584,35735,4.42],"night2":[4599319,26122,3.23],"lights":[4625441,31973,3.97],"full":[4657414,18181,2.23],"club":[4675595,23196,2.85],"online":[4698791,26540,3.27],"rejoin":[4725331,17972,2.21],"ahead":[4743303,17763,2.17],"levelm":[4761066,13165,1.61],"big":[4774231,24868,3.07],"small":[4799099,22360,2.76],"near25":[4821459,27376,3.39],"decider":[4848835,18599,2.28],"zlead":[4867434,12538,1.54],"rlead":[4879972,10240,1.25],"swap":[4890212,14419,1.77],"lovely":[4904631,9195,1.1],"goodbye":[4913826,12538,1.53],"fuss":[4926364,11284,1.37],"music":[4937648,19435,2.39],"postbox":[4957083,11702,1.43],"gentle":[4968785,9822,1.19],"thunder":[4978607,14837,1.81],"invited":[4993444,14419,1.76],"business":[5007863,9822,1.18],"bythe":[5017685,18808,2.32],"soclose":[5036493,22151,2.72],"breeze":[5058644,17763,2.18],"rattle":[5076407,17972,2.22],"sigh2":[5094379,26749,3.3],"happens":[5121128,13792,1.69],"ambition":[5134920,13374,1.63],"asleep":[5148294,17345,2.12],"shuffle":[5165639,17136,2.09],"elsewhere":[5182775,14837,1.82],"nexttime":[5197612,11075,1.34],"door":[5208687,26540,3.29],"kind":[5235227,20688,2.55],"mean":[5255915,20480,2.53],"nudge":[5276395,30928,3.82],"helped":[5307323,19435,2.38],"parked":[5326758,26958,3.33],"corner":[5353716,25286,3.13],"rail":[5379002,24032,2.97],"tidyup":[5403034,14628,1.8],"picture":[5417662,25495,3.16],"cables":[5443157,29675,3.67],"lucky":[5472832,26540,3.28],"blink":[5499372,14001,1.7],"mercy":[5513373,17136,2.09],"human2":[5530509,16927,2.07],"worry":[5547436,23196,2.87],"unplug":[5570632,15673,1.92],"lesson":[5586305,21106,2.59],"rematch":[5607411,17763,2.18],"respect":[5625174,20897,2.57],"two5":[5646071,18390,2.27],"rhythm":[5664461,18599,2.29],"six":[5683060,21106,2.6],"stops":[5704166,15673,1.92],"door2":[5719839,22360,2.76],"turned":[5742199,21315,2.63],"nothingin":[5763514,17136,2.1],"answer":[5780650,13583,1.67],"hope":[5794233,12329,1.49],"fight":[5806562,16300,2.0],"audience":[5822862,16718,2.05],"graze":[5839580,27585,3.41],"curtsy":[5867165,25286,3.11],"longlive":[5892451,11284,1.37],"escort":[5903735,18181,2.23],"changed":[5921916,17763,2.19],"patient":[5939679,17972,2.21],"rush":[5957651,16509,2.03],"worth":[5974160,21942,2.7],"listen":[5996102,14628,1.79],"table":[6010730,27794,3.43],"dont":[6038524,9613,1.16],"hands":[6048137,12956,1.58],"fromhere":[6061093,21106,2.6],"escape":[6082199,12329,1.49],"gone2":[6094528,19853,2.45],"bothr":[6114381,12538,1.53],"queenlast":[6126919,17136,2.09],"hat":[6144055,28421,3.51],"howdid":[6172476,28212,3.49],"held":[6200688,25913,3.21],"nobody":[6226601,22778,2.81],"huge":[6249379,33854,4.19],"stand":[6283233,22778,2.8],"queenx":[6306011,31137,3.86],"zwhat":[6337148,22360,2.76],"rwhat":[6359508,21942,2.71],"zfirst":[6381450,22360,2.76],"rfirst":[6403810,21942,2.71],"zrun":[6425752,18599,2.29],"rrun":[6444351,16509,2.02],"zback":[6460860,16300,1.99],"rback":[6477160,15464,1.89],"closebye":[6492624,22569,2.77],"sobye":[6515193,26540,3.27],"home2":[6541733,13583,1.67]}; /* where each line sits in the file: first byte, bytes, seconds */
+let voRaw=null,voG=null,voNow=null,voAsk=0,voWait=0;const VOI=()=>opt.voi??1,speaks=()=>VOI()>0&&!opt.mute&&!document.hidden;
+const newTable=()=>({shots:0,foul:[0,0],miss:[0,0],run:[0,0],low:[0,0],balls:{},queen:0,said:{},dry:0,lost:0});
+const vo={q:[],n:0,seq:0,heard:{},last:-9,b:newTable(),mf:[0,0],end:0,loud:0,idle:0,idleN:0,pre:null};
+try{const h=JSON.parse(localStorage.carromHeard||'{}');for(const k in h)if(VO[k]&&h[k]>0){vo.heard[k]=h[k];vo.seq=Math.max(vo.seq,h[k])}}catch{}
 let clockV=0;
+function voLoad(){if(voAsk||!AC||!VOI())return;voAsk=1;fetch('assets/voice-2.mp3').then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).then(b=>{voRaw=b}).catch(()=>{setTimeout(()=>{voAsk=0},20000)})}
+/* lines wait here for a good moment: from `wait` on, and only for a few seconds, unless they open a match */
+function line(k,wait=.35,o={}){if(!k)return;vo.q.push({k,t:clockV+wait,till:clockV+wait+(o.open?60:3.5),...o});spoke(k)}
+function spoke(k){vo.heard[k]=++vo.seq}
 function voTick(dt){
   clockV+=dt;if(!AC)return;voLoad();if(voG)voG.gain.setTargetAtTime(speaks()?VOI():0,AC.currentTime,.05);
-  if(!vo.q.length||!live()||clockV<vo.end)return;const c=vo.q[0],busy=drag&&drag.mode!=='slide'||phase==='roll'||splash.on||document.querySelector('dialog[open]:not(#app)');
-  if(clockV<c.t)return;if(c.open&&(!voBuf||busy)){if(clockV>c.till)vo.q.shift();return}if(clockV>c.till&&!c.must){vo.q.shift();return}if(busy&&!c.must)return;
-  vo.q.shift();utter(c.k)}
-function utter(k){const l=VO[k];if(!l||!voBuf||!speaks())return;if(!voG){voG=AC.createGain();voG.gain.value=VOI();voG.connect(out)}
-  const s=AC.createBufferSource();s.buffer=voBuf;s.connect(voG);s.start(AC.currentTime+.02,l[0],l[1]+.1);voNow=s;vo.end=clockV+l[1]+.25;s.onended=()=>{if(voNow===s)voNow=null}}
-function voStop(){vo.q=[];if(voNow){try{voG.gain.cancelScheduledValues(AC.currentTime);voG.gain.setTargetAtTime(0,AC.currentTime,.04);voNow.stop(AC.currentTime+.2)}catch{}voNow=null}vo.end=clockV+.25}
+  if(!live()||clockV<vo.end||voWait)return;const busy=drag&&drag.mode!=='slide'||phase==='roll'||splash.on||rp&&!vo.q[0]?.must||document.querySelector('dialog[open]:not(#app)');
+  if(busy&&!vo.q[0]?.must)vo.idle=0;
+  if(!vo.q.length){idle(dt,busy);return}
+  vo.idle=0;const c=vo.q[0];if(clockV<c.t)return;
+  if(c.open&&(!voRaw||busy)){if(clockV>c.till)vo.q.shift();return}
+  if(clockV>c.till&&!c.must){vo.q.shift();return}if(busy&&!c.must)return;
+  vo.q.shift();if(c.when&&!c.when())return;utter(c.k)}
+/* only the line that is needed is unpacked, just before he says it */
+function utter(k){const l=VO[k];if(!l||!voRaw||!speaks())return;if(!voG){voG=AC.createGain();voG.gain.value=VOI();voG.connect(out)}
+  const me=voWait={};setTimeout(()=>{if(voWait===me)voWait=0},1500);let o=AC;try{o=new OfflineAudioContext(1,1,32000)}catch{}
+  o.decodeAudioData(voRaw.slice(l[0],l[0]+l[1]),b=>{if(voWait!==me)return;voWait=0;if(!speaks()||drag&&drag.mode!=='slide')return;
+    const s=AC.createBufferSource();s.buffer=b;s.connect(voG);s.start(AC.currentTime+.02);voNow=s;vo.end=clockV+b.duration+.25;try{localStorage.carromHeard=JSON.stringify(vo.heard)}catch{}
+    if(LOUD.has(k))vo.loud=1;s.onended=()=>{if(voNow===s)voNow=null}},()=>{if(voWait===me)voWait=0})}
+function voStop(){vo.q=[];voWait=0;if(voNow){try{voG.gain.cancelScheduledValues(AC.currentTime);voG.gain.setTargetAtTime(0,AC.currentTime,.04);voNow.stop(AC.currentTime+.2)}catch{}voNow=null}vo.end=clockV+.25}
+/* what a player could do from here: every coin with an open way to a pocket and an open way for the striker, best first; `q` is how easy it is, 1 is a gift */
+function offers(seat){
+  const sd=seat?-1:1,z=BASE*sd,m=S.col[seat],xs=[],o=[];for(let x=-BX;x<=BX+.01;x+=BX/6){const l=legal(x);if(!xs.includes(l)&&free(l,z,RS,striker))xs.push(l)}
+  pcs.forEach((t,i)=>{if(t.st!=='on'||t===striker||t.c!==m&&!(t.c===2&&S.queen==='board'&&S.left[m]<9))return;let q=0,D=0;
+    for(const px of[-PC,PC])for(const pz of[-PC,PC]){const d=Math.hypot(px-t.x,pz-t.z)||1,ux=(px-t.x)/d,uz=(pz-t.z)/d,gx=t.x-ux*(RC+RS),gz=t.z-uz*(RC+RS);
+      if(Math.max(Math.abs(gx),Math.abs(gz))>HALF-RS+.3||!clear(t.x,t.z,px,pz,RC-.1,t))continue;
+      for(const x of xs){const n=Math.hypot(gx-x,gz-z)||1,dx=(gx-x)/n,dz=(gz-z)/n;if(-dz*sd<.08)continue;const cut=dx*ux+dz*uz;if(cut<.3)continue;const v=cut/(1+d*n/900);if(v>q&&clear(x,z,gx,gz,RS,t)){q=v;D=d}}}
+    if(q)o.push({i,q,D,c:t.c})});return o.sort((a,b)=>b.q-a.q)}
 /*VOICE-START*/
 const ZOLI=/^(zoli|zolt[aá]n)$/i,RICH=/^rich?ell?e?$/i;
-/* one of several lines, the one not heard for longest; `p` is the chance that he speaks at all */
-function choose(l,p=1){if(vo.last===vo.n-1)p*=p<1?.45:1;if(Math.random()>=p)return'';const c=l.filter(k=>vo.n-(vo.said[k]??-99)>5);if(!c.length)return'';const o=Math.min(...c.map(k=>vo.said[k]??-99)),b=c.filter(k=>(vo.said[k]??-99)===o);return b[Math.random()*b.length|0]}
-function once(k){if(vo.once[k])return false;return vo.once[k]=true}
-/* called when a shot has been judged; returns the lines, first things first */
-function remark(s,x){ /* x: me, queen (before), j, own, foul, near, banked, far, run, name */
-  vo.n++;const{me,j}=x,m=s.col[me],left=s.left[m],late=Math.min(...s.left)<=3||Math.max(...s.score)>=20&&left<=4,l=[],put=(k,o)=>{if(k)l.push(k)};
-  if(j.win>=0){const w=j.win,match=s.score[w]>=25;if(w!==me)return[];return[match?ZOLI.test(x.name)?'winZ':RICH.test(x.name)?'winR':'over':'board']}
-  const good=x.own>0&&!x.foul;vo.dry=good?0:vo.dry+1;
-  if(s.queen==='pending'&&x.queen!=='pending')put('queen');
-  else if(s.queen===me&&x.queen!==me)put('covered');
-  else if(x.queen==='pending'&&s.queen==='board')put('nocover');
-  else if(x.foul){const f=choose(['foul'],.8);put(f);if(f&&j.back.some(n=>n>0)&&Math.random()<.5&&vo.n-(vo.said.cost??-99)>8)put('cost')}
-  else if(good){const hard=x.banked||x.far||x.own>1;
-    if(late&&hard)put(choose(['shot','pressure'],.9));
-    else if(x.own>1)put(choose(['two'],.9));
-    else if(x.banked)put(choose(['bank','beautiful'],.85));
-    else if(x.far)put(choose(['far','beautiful'],.7));
-    else if(x.run===3||x.run===5)put(choose(['build'],.8));
-    else put(choose(['nice','straight'],late?.2:.32))}
-  else if(x.near)put(late?choose(['close'],.85)||choose(['drop'],.4):choose(['drop'],.6));
-  else if(vo.dry>=4&&!late&&once('plenty'))put('plenty');
-  else put(choose(['angle'],.16));
-  /* how things stand, once per player and board */
+const LOUD=new Set('shot pressure board over winZ winR word in there outrage comeback sweep single zboard rboard goodness nerve believe yes roof champion zmatch2 rmatch2 last hat howdid held nobody huge stand queenx zwhat rwhat'.split(' '));
+const L=s=>s.split(' ');
+/* reads one recorded shot. F: frames of x,z,y,a,tilt,ta for all 20 pieces, 400 a second; col: colour of each; g: sizes of the table */
+function witness(F,col,g){
+  const{HALF,PC,RC,RS,RP}=g,N=F.length,ST=19,at=(k,i)=>[F[k][i*6],F[k][i*6+1],F[k][i*6+2]],r=i=>i===ST?RS:RC,o={first:-1,wall:0,moved:0,c:[],v:0,pocketed:[]};
+  const pock=(x,z)=>Math.hypot(PC-Math.abs(x),PC-Math.abs(z)),inn=(k,i)=>{const p=at(k,i);return Math.abs(p[0])<HALF&&Math.abs(p[1])<HALF&&Math.abs(p[2])<.6};
+  if(N<6)return o;const s0=at(0,ST),s1=at(4,ST);o.v=Math.hypot(s1[0]-s0[0],s1[1]-s0[1])*100;
+  const on=[];for(let i=0;i<20;i++)on[i]=inn(0,i);
+  const go=[];for(let i=0;i<19;i++){go[i]=-1;if(on[i]){const a=at(0,i);for(let k=1;k<N;k++){const b=at(k,i);if(Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1])>.03){go[i]=k;break}}}}
+  for(let i=0;i<19;i++)if(go[i]>=0&&(o.first<0||go[i]<go[o.first]))o.first=i;
+  const turns=(i,a,b)=>{let n=0;for(const q of[0,1]){let was=0;for(let k=a+2;k<=b;k++){const p=at(k,i),d=p[q]-at(k-2,i)[q];if(Math.abs(d)<.02)continue;const s=Math.sign(d);if(was&&s!==was&&Math.abs(p[q])>HALF-r(i)-2.6&&Math.abs(p[1-q])<HALF-7)n++;was=s}}return n};
+  o.wall=turns(ST,0,o.first<0?N-1:go[o.first]);
+  for(let i=0;i<19;i++){if(go[i]<0)continue;const k0=go[i],a=at(0,i);let end=N-1,down=false,min=99;
+    for(let k=k0;k<N;k++){const p=at(k,i);if(p[2]<-.12){end=k;down=true;break}min=Math.min(min,pock(p[0],p[1]))}
+    const e=at(end,i),dist=Math.hypot(e[0]-a[0],e[1]-a[1]),c={i,c:col[i],down,min,D0:pock(a[0],a[1]),D1:down?0:pock(e[0],e[1]),dist,wall:turns(i,k0,end),x0:a[0],z0:a[1],x1:e[0],z1:e[1],k0,end};
+    if(dist>1.2)o.moved++;
+    /* who set it in motion: the nearest piece at that moment */
+    let best=9;c.by=-1;for(let j=0;j<20;j++)if(j!==i&&(j===ST||on[j])){for(const k of[k0-1,k0]){if(!inn(Math.max(0,k),j))continue;const p=at(Math.max(0,k),j),q=Math.hypot(p[0]-a[0],p[1]-a[1])-r(i)-r(j);if(q<best){best=q;c.by=j}}}
+    const kb=Math.min(end,k0+5),b=at(kb,i),dx=b[0]-a[0],dz=b[1]-a[1],n=Math.hypot(dx,dz)||1;
+    if(c.by===ST){const h=at(Math.max(0,k0-1),ST),q=at(Math.max(0,k0-5),ST),ux=h[0]-q[0],uz=h[1]-q[1],l=Math.hypot(ux,uz)||1;c.cut=(ux*dx+uz*dz)/(l*n);c.from=Math.hypot(h[0]-s0[0],h[1]-s0[1])}
+    if(down){const q=at(Math.max(k0,end-12),i),w=at(Math.max(k0,end-4),i);c.slow=Math.hypot(w[0]-q[0],w[1]-q[1])/Math.max(1,Math.max(k0,end-4)-Math.max(k0,end-12))*400;
+      c.path=Math.hypot(e[0]-a[0],e[1]-a[1]);
+      /* resting neighbours close to its path on both sides */
+      let l1=0,r1=0;const px=e[0]-a[0],pz=e[1]-a[1],pl=Math.hypot(px,pz)||1;if(!c.wall)for(let j=0;j<19;j++)if(j!==i&&on[j]&&(go[j]<0||go[j]>end)){const q=at(0,j),t=((q[0]-a[0])*px+(q[1]-a[1])*pz)/pl,s=((q[0]-a[0])*pz-(q[1]-a[1])*px)/pl;if(t>1&&t<pl-1&&Math.abs(s)<2*RC+2){if(s>0)l1=1;else r1=1}}c.tight=l1+r1;o.pocketed.push(c)}
+    else{const px=Math.sign(e[0])*PC-a[0],pz=Math.sign(e[1])*PC-a[1],l=Math.hypot(px,pz)||1;c.aim=(px*dx+pz*dz)/(l*n)}
+    o.c.push(c)}
+  return o}
+/* one of several lines, the one not heard for longest; anything said within the last few dozen lines is left alone, unless the moment must not pass in silence */
+function choose(l,must){const gap=must?6:45,c=l.filter(k=>vo.seq-(vo.heard[k]??-999)>=gap);if(!c.length)return'';c.sort((a,b)=>(vo.heard[a]??-999+Math.random())-(vo.heard[b]??-999+Math.random()));return c[Math.random()**2*Math.min(c.length,Math.ceil(c.length*.5))|0]}
+/* called when a shot has been judged. s: the score after it; x: me, queen (before), j, own, foul, sunk, f (witness), pre (offers before), next (offers for the player who comes now), name, cpu, vs, names, crowd, mood, tight
+   returns the lines in order: at most one on the shot and one on what follows */
+function remark(s,x){
+  vo.n++;const{me,j,f}=x,b=vo.b,op=1-me,m=s.col[me],o=1-m,mine=s.left[m],his=s.left[o],hit=x.own>0&&!x.foul,wasMine=mine+x.sunk.filter(c=>c===m).length-j.back[m],out=[],Z=ZOLI.test(x.name),R=RICH.test(x.name),named=(z,r)=>Z?z:R?r:'';
+  const first=x.brk;b.shots++;const late=Math.min(mine,his)<=3||Math.min(wasMine,his)<=2,cpu=x.cpu,human=x.vs&&!cpu,oppSunk=x.sunk.filter(c=>c===o).length;
+  const wasMiss=b.miss[me],wasRun=b.run[me],dry=b.dry,behind=mine-his,wasBehind=wasMine-his,low=b.low[me];
+  if(hit){b.run[me]++;b.miss[me]=0;b.dry=0}else{b.run[me]=0;b.miss[me]++;b.dry++}b.low[me]=Math.max(b.low[me],behind);if(x.foul){b.foul[me]++;vo.mf[me]++}
+  const run=b.run[me],oppRun=b.last?.me===op?b.last.run:0,oppFoul=b.last?.me===me&&b.last.foul;
+  const once=k=>b.said[k]?false:(b.said[k]=1),list=(...a)=>a.flat().filter(Boolean);
+  b.last={me,run,foul:x.foul};
+  const got=f.pocketed.filter(c=>c.c===m),c=got[0],pre=i=>x.pre?.find(q=>q.i===i),best=x.pre?.[0];
+  /* groups in order of importance; each has the chance that he mentions it */
+  const G=[],say=(p,...l)=>{l=list(...l);if(l.length)G.push([p,l])};
   const settled=s.queen===0||s.queen===1;
-  if(good&&left===1&&once('one'+me)){const n=settled&&Math.random()<.7?ZOLI.test(x.name)?'oneZ':RICH.test(x.name)?'oneR':'one':'one';put(n)}
-  else if(!l.length&&s.left[0]===s.left[1]&&s.left[0]<=3&&Math.abs(s.score[0]-s.score[1])<=4&&once('level'))put('level');
-  else if(!l.length&&Math.max(...s.left)<=3&&once('pin'))put('pin');
-  return l}
+  /* ---- the board or the match is won ---- */
+  if(j.win>=0){const w=j.win,l=1-w,match=s.score[w]>=25,wl=s.left[s.col[l]],nz=ZOLI.test(x.names[w]),nr=RICH.test(x.names[w]),wc=x.vs&&w===1,close=s.score[w]-s.score[l];
+    const was=s.score[w]-j.pts;
+    if(match)out.push(choose(nz?L('winZ zmatch2 winZ champion'):nr?L('winR rmatch2 winR champion'):wc?['over']:L('over champion'),1));
+    else out.push(choose(wc?L('celebrate board'):b.low[w]>=4?L('comeback nobody'):wl>=7?['sweep']:wl===1?L('single last'):list(nz?'zboard':'',nr?'rboard':'','board',w===me?L('yes held'):'',s.score[w]>=20?'huge':'',x.vs?'human':''),1)||'board');
+    const after=[];if(match){if(x.crowd&&!wc&&Math.random()<.6)after.push(choose([x.mood==='arena'?'stand':'roof'],1));
+      after.push(choose(list(x.vs?wc?['respect']:['rematch']:'',close<=5?L('closebye pleasure'):close>=15?['sobye']:'',L('night another2')),1))}
+    else if(Math.random()<.75)after.push(choose(list(was<s.score[l]&&s.score[w]>s.score[l]?['ahead']:'',s.score[w]===s.score[l]?['levelm']:'',j.pts>=8?['big']:j.pts<=2?['small']:''),0));
+    vo.after=after.filter(Boolean);return out.filter(Boolean)}
+  /* ---- the queen ---- */
+  const q=f.c.find(p=>p.c===2),took=x.sunk.includes(2);
+  if(!x.foul&&s.queen===me&&x.queen!==me){if(x.sunk.includes(2))say(1,'both','covered','covered2');if(late&&Math.abs(behind)<=2)say(1,'queenx');say(1,'covered','covered2','longlive',s.score[me]<22?'three3':'',behind<0?'safe':'',behind>=2?'changed':'')}
+  else if(s.queen==='pending'&&took)say(.95,'queen','cover','coverme','escort',f.first>=0&&f.c.find(p=>p.i===f.first)?.c===2?'bold':'');
+  else if(took&&!x.foul&&s.queen==='board'&&/before the queen/.test(j.msg))say(1,'early');
+  else if(x.queen==='pending'&&s.queen==='board'&&!x.foul)say(.95,'nocover','throne','sigh');
+  else if(/Last coin goes back/.test(j.msg)&&once('must'))say(1,'must');
+  /* ---- fouls, gifts and nothing at all ---- */
+  if(x.foul){if(b.foul[me]===2)say(1,'second');if(vo.mf[me]===3)say(.9,'third');if(/owed/.test(j.msg)&&!x.own)say(.7,'owed');
+    if(x.sunk.includes(m))say(.95,'follow','count','undo2');say(.9,'things','dear','gone','home','foul',late?'stern':'',cpu?'chips':'')}
+  else if(/Owed coin/.test(j.msg))say(.8,'debt');
+  if(oppSunk&&!hit&&!x.foul)say(.95,'gift','generous','thankyou');
+  if(f.first<0&&!x.foul)say(.8,'air','fresh2');
+  /* ---- the break ---- */
+  if(first&&!x.foul){if(x.own)say(.95,'gift1');else if(f.moved>=11)say(.8,'open');else if(f.moved<=6)say(.8,'cautious');else say(.3,'spread')}
+  /* ---- an own coin went down ---- */
+  if(hit&&c){
+    const far=c.path>42,walls=Math.max(f.wall,0)+c.wall,combo=c.by!==19&&c.by>=0,luck=combo&&f.moved>=5&&f.first!==c.i||c.wall>=2&&f.moved>=4,thin=c.cut!==undefined&&c.cut<.55,easy=c.D0<9,straight=c.cut>.97&&!walls,creep=c.slow<16,hard=f.v>330,soft=f.v<130;
+    const back=c.wall>0&&Math.sign(c.z1)===(me?-1:1)&&Math.abs(c.z0)<30,pq=pre(c.i),brave=pq&&best&&pq.q<best.q*.4&&best.q>.6;
+    const calm=vo.n-(vo.shout??-9)>=4,great=x.own>1||walls>0&&!easy||combo||far||thin;
+    if(late&&calm&&great&&!luck&&(far||walls||x.own>1||thin&&c.D0>15))say(.95,cpu?['cables']:named('zwhat','rwhat'),'shot','pressure','word','goodness','hat',far?'there':'',walls?L('outrage believe'):'',his===1?'nerve':'');
+    if(late&&calm&&luck)say(.95,'howdid');if(late&&calm&&creep)say(.8,'in');
+    if(x.own>=3)say(1,'triple');if(x.own===2)say(.95,'two','twobirds','pair');
+    if(luck)say(.85,cpu?'lucky':'','planned','luck');
+    if(back)say(.95,'backwards');
+    if(walls)say(.75,'bank','geometry',walls>1?'houses':'',far?L('allnight dream'):'',pq?.q>.55?'cheek':'','beautiful','replay',human?'lesson':'');
+    if(combo)say(.75,'combo','beautiful','wonderful','replay');
+    if(far)say(.55,'far','line',straight?L('deadstr clinical'):'',cpu?'cables':'','wonderful',human?'lesson':'');
+    if(c.tight===2)say(.85,'threadn','crowd2');
+    if(thin)say(.6,'thin','cut','angle2');
+    if(creep)say(.6,'crawl','teeter','weight');
+    if(brave)say(.7,'brave');
+    if(run===6)say(.95,'six');if(run===5)say(.9,'five');if(run===4)say(.75,'four');
+    if(his===1&&mine>=2)say(.6,'still');
+    if(low>=4&&behind<0&&once('turned'))say(1,'turned');if(low>=3&&behind===0&&once('level2'))say(1,'level2');
+    if(low>=4&&behind<=2&&behind>0&&once('tide'))say(1,'tide',named('zback','rback'));
+    if(run===3)say(.7,'three','build','rhythm',named('zrun','rrun'),cpu?L('mercy coldb'):'');
+    if(-behind>=5&&once('away'+me))say(.8,'away',cpu?'unplug':'');
+    if(-behind===3&&once('lead'+me))say(.6,'answer');
+    if(wasBehind>=0&&behind<0&&his<8&&once('front'+me))say(.6,'pressure2');
+    if(oppRun>=2&&run>=2)say(.6,'friend');if(b.replyTo===op&&run===1)say(.4,'reply');
+    if(behind>=3&&run===2)say(.6,'closing','fight');if(behind>=4)say(.4,'hope');
+    if(run===2&&wasMiss===0&&b.bad?.[me]>=4&&once('wake'+me))say(.8,'wake');
+    if(dry>=6)say(.9,'drought');else if(dry>=3&&easy)say(.4,'patience');
+    if(oppFoul)say(.5,'business');if(mine<=5&&wasMine>5)say(.3,'bythe');
+    if(run===2)say(.4,'another','two5');if(run>6)say(.7,'another','build');
+    if(x.tight0-x.tight1>=3&&f.moved>=5)say(.55,'opened');if(f.moved===1&&x.sunk.length===1)say(.25,'picture');
+    if(soft)say(.42,'soft','quietly','kiss','gentle','touch2');if(hard)say(.5,'hard','firm','thunder',f.v>400?'barely':'');
+    say(.5,'neat','goes','nicely','thereitis','thanks','tick','lovely','goodbye','nice',easy?L('should postbox invited'):'',straight?L('doubt simple clean book fuss music straight'):'',pq&&pq===best?'safe2':'',cpu?L('again blink'):'')}
+  /* ---- it stayed out ---- */
+  if(!hit&&!took&&!x.foul&&!oppSunk&&!first&&f.first>=0){
+    const own=f.c.filter(p=>p.c===m&&!p.down),fc=f.c.find(p=>p.i===f.first),near=own.filter(p=>p.dist>2.5&&p.D1<7).sort((a,b)=>a.D1-b.D1)[0],edge=near&&near.D1<g0.RP+.75,lip=own.find(p=>p.min<g0.RP+.9&&p.D1>p.min+3.5&&p.dist>4),wide=own.find(p=>p.min<6.5&&p.D1>p.min+3&&p.dist>8);
+    const aimed=fc?.c===m?fc:own.find(p=>p.aim>.99&&p.dist>6),sitter=aimed&&aimed.D0<9,pq=aimed&&pre(aimed.i),short=aimed&&aimed.aim>.985&&aimed.D1>7&&aimed.D1<24&&aimed.dist>5&&!aimed.wall&&aimed.min>=aimed.D1-.5;
+    if(q&&!q.down&&q.dist>2&&q.D1<g0.RP+1.2)say(1,'curtsy');else if(q&&f.first===q.i&&q.min<7)say(.9,'graze');
+    if(wasRun>=3)say(.9,'stops');
+    if(wasMine===1&&settled){if(sitter)say(1,'gone2');say(.95,'chance','relief','escape',near?'close':'')}
+    if(sitter)say(.85,'sitter','happens');
+    if(edge)say(.85,'edge','breeze',late?'close':'','soclose');
+    if(lip)say(.7,'no','lip','rattle');
+    if(cpu&&(near||wide))say(.4,'human2');
+    if(near)say(.65,late?L('close sigh2'):'','nearly','unlucky','almost','drop','soclose',x.next?.[0]&&x.nextSame===false?'':'hanging');
+    if(wide)say(.5,'wide','hair');
+    if(short)say(.5,'short','timid');
+    if(fc&&fc.dist<2&&fc.c===m)say(.6,'asleep');
+    if(f.v>340)say(.6,'much','wild',f.moved>=6?'shuffle':'');
+    if(b.dry===6&&once('quiet'))say(.9,'quiet');if(b.dry>=4&&s.left[0]+s.left[1]>12&&once('plenty'))say(.6,'plenty');
+    if(best&&best.q>.62&&aimed&&(!pq||pq.q<best.q*.45))say(.45,'better');else if(best&&best.q<.3)say(.5,'ambition');
+    if(cpu)say(.3,'comfort');if(behind>=5)say(.4,'long');
+    say(.2,'never','forget','notthis','elsewhere','nexttime','angle')}
+  if(hit)b.replyTo=me;else if(b.replyTo===op)b.replyTo=-1;if(!hit)(b.bad??=[0,0])[me]=b.miss[me];else if(run>2&&b.bad)b.bad[me]=0;
+  /* the first group whose moment has come; after a shot with a remark he is less eager */
+  let r=Math.random();if(vo.last===vo.n-1)r=1-(1-r)*.72;
+  for(const[p,l]of G){if(p<1&&(r>=p*.8||p<.8&&Math.random()<.25))continue;const k=choose(l,p>=1);if(k){out.push(k);break}}
+  /* ---- what now lies in front of the next player ---- */
+  const quiet=!out.length&&!first,H=[],ask=(p,...l)=>{l=list(...l);if(l.length)H.push([p,l])};
+  if(x.foul&&j.back.some(n=>n>0))ask(.35,'hurts','cost');
+  const n=s.turn,N=1-n,nl=s.left[s.col[n]],Nl=s.left[s.col[N]],nz=ZOLI.test(x.names[n]),nr=RICH.test(x.names[n]),nc=x.vs&&n===1,a=x.next||[],e=a[0],same=n===me,qn=x.qn;
+  const free=s.queen==='board',ball=nl===1&&settled&&!j.back.some(k=>k>0);
+  if(ball){const pts=Nl+(s.queen===n&&s.score[n]<22?3:0),k=b.balls[n]=(b.balls[n]||0)+1,mt=s.score[n]+pts>=25,gift=e&&e.q>.62&&e.D<11,far=!e||e.D>40;
+    if(mt)ask(.95,k>1?'bothr':'',nz?'zmatch':nr?'rmatch':'','formatch','table','silence');
+    else{if(nl===1&&Nl===1&&once('each'))ask(1,'each');
+      if(k===1)ask(.95,nz?L('zone oneZ'):nr?L('rone oneR'):'','one','nerves','itcould');
+      ask(k===1?.8:.4,gift?L('careful dont sitting'):'',far?'long2':'',k>1?'again2':'','itcould','breath','hands','listen')}}
+  if(!hit&&x.vs&&n===1&&s.left[s.col[0]]===1&&nl>=4)ask(.5,'worry');
+  if(free&&nl===1&&once('must'))ask(.9,'must','queenlast');
+  if(free&&nl<=3&&Nl<=3&&once('worth'))ask(.8,'worth','queenlast');
+  if(!same&&!hit&&nl<=3&&Nl<=3&&once('door2'))ask(.6,'door2');
+  if(nl<=2&&Nl<=2&&once('fromhere'))ask(.85,'fromhere','moving');
+  if(nl<=3&&Nl<=3&&nl===Nl&&Math.abs(s.score[0]-s.score[1])<=4&&once('level'))ask(.7,'level');
+  if(nl<=3&&Nl<=3&&once('pin'))ask(.6,'pin','moving');
+  if(nl===2&&once('two2'+n))ask(.6,'two2');if(nl===3&&once('three4'+n))ask(.5,'three4');
+  if(free&&qn&&!first){const mv=q&&!q.down&&q.dist>2.5,mid=Math.hypot(qn.x,qn.z)<4,near=qn.D<10;
+    if(mv&&near&&q.D0>q.D1+5)ask(.8,'nudged','tempting');
+    if(mv&&Math.hypot(q.x0,q.z0)<4&&!mid&&once('qmove'))ask(.7,'moved');
+    const ea=a.find(p=>p.c===2);if(ea&&ea.q>.6&&near&&once('tempt'+n))ask(.8,'tempting','eyes',nl<=4?'audience':'');
+    if(same&&hit&&x.pre?.find(p=>p.c===2)?.q>.6&&once('rush'))ask(.6,'rush');
+    if(nl+Nl<=9&&!vo.b.queen&&once('dared'))ask(.7,'dared','waiting');
+    if(Math.min(nl,Nl)<=4&&once('waiting'))ask(.6,'waiting');
+    if(mid&&qn.alone&&nl+Nl<=14&&once('alone'))ask(.6,'alone','patient')}
+  if(took)vo.b.queen=1;
+  if(!same&&!hit&&!x.foul){if(e&&e.q>.66&&e.D<10)ask(.45,'leave','kind','easy1',near2(f,o)?'helped':'');else if(!a.length||e.q<.28)ask(.45,'tough','mean')}
+  const nud=f.c.find(p=>!p.down&&p.c===m&&p.D0>18&&p.D1<9&&p.dist>5);if(nud&&!hit)ask(.3,'nudge');
+  if(!same&&!hit&&f.c.find(p=>!p.down&&p.c===o&&p.D0>18&&p.D1<9))ask(.3,'helped');
+  if(!hit&&f.moved>=5&&a.length>=4&&(x.pre?.length||0)<=2)ask(.3,'door');
+  if(!a.length)ask(.35,'blocked','cushiononly','nothing');else if(e.q<.3)ask(.25,'nothing');
+  if(quiet){if(x.guard)ask(.3,s.col[n]?'guardw':'guard');if(x.parked)ask(.35,'parked');if(x.corner)ask(.3,'corner');
+    if(nl<=2&&x.rail)ask(.5,'rail');if(x.tight1>=6&&nl+Nl<=15&&once('cluster'))ask(.4,'cluster');
+    if(a.length>=6&&nl+Nl>12&&once('spread'))ask(.3,'spread');if(e&&e.q>.7&&e.D<9)ask(.25,'easy1');
+    const d=nl-Nl;if(nl+Nl===9&&once('tidy'))ask(.5,'tidyup');
+    if(!same&&nl<9){if(d===0&&nl<=6&&once('neck'))ask(.4,'neck','nothingin');if(d===-1&&once('nose'))ask(.25,'nose');if(d===-3&&once('day'))ask(.35,'daylight');if(d>=3&&once('chase'+n))ask(.4,'chasing');if(Math.abs(d)<=1&&b.shots>14&&once('blow'))ask(.4,'blow')}}
+  r=Math.random();const damp=quiet?.75:first?0:ball?.7:.2;for(const[p,l]of H){if(r>=p*damp)continue;const k=choose(l,ball&&p>=.9);if(k){out.push(k);break}}
+  /* after a shout he remembers his manners */
+  if(!out.length&&vo.loud&&Math.random()<.6){const k=choose(L('ahem where'),0);if(k)out.push(k);vo.loud=0}
+  if(out.length)vo.last=vo.n;if(out.some(k=>LOUD.has(k)))vo.shout=vo.n;return out}
+const g0={RP:2.225};const near2=(f,o)=>f.c.some(p=>!p.down&&p.c===o&&p.D0>p.D1+6);
 /*VOICE-END*/
-function comment(x){if(!speaks()||!voBuf){vo.n++;return}remark(S,x).forEach((k,i)=>line(k,(x.j.win>=0?.9:.4)+i*.2,{must:x.j.win>=0}));}
-function opening(){vo.q=[];hall.run=0;vo.once={};vo.dry=0;if(!VOI()||train)return;const first=!S.score[0]&&!S.score[1];
-  if(first){const z=names.some(n=>ZOLI.test(n)),r=names.some(n=>RICH.test(n));line(z&&r?'names':'hello',1.6,{open:true});line('white',2.6,{open:true})}else if(Math.random()<.6)line('white',1.6,{open:true})}
+const tightN=()=>{const l=pcs.filter(p=>p.st==='on'&&p!==striker);return l.filter(p=>l.filter(q=>q!==p&&Math.hypot(p.x-q.x,p.z-q.z)<2*RC+1.2).length>=2).length};
+function voPre(){vo.q=[];if(!VOI()||train)return;try{vo.pre=offers(S.turn);vo.tight=tightN()}catch{vo.pre=null}}
+/* called when a shot has been judged */
+function comment(x){
+  if(!VOI())return;let l=[];vo.after=null;try{
+    const on=pcs.filter(p=>p.st==='on'&&p!==striker),D=p=>Math.hypot(PC-Math.abs(p.x),PC-Math.abs(p.z)),n=S.turn,m=S.col[n],q=on.find(p=>p.c===2),mate=(a,b)=>a.x*b.x>0&&a.z*b.z>0,mine=on.filter(p=>p.c===m);
+    Object.assign(x,{sunk:[...sunk],brk:!!log[log.length-1]?.brk,f:witness(rec.f,pcs.map(p=>p.c),{HALF,PC,RC,RS,RP}),pre:vo.pre,next:x.j.win>=0?[]:offers(n),name:nm(x.me),names:[nm(0),nm(1)],cpu:!!opt.cpu&&!net&&x.me===1,vs:!!opt.cpu&&!net,crowd:crowded(),mood,tight0:vo.tight||0,tight1:tightN(),
+      qn:q&&{x:q.x,z:q.z,D:D(q),alone:!on.some(p=>p!==q&&Math.hypot(p.x-q.x,p.z-q.z)<11)},
+      guard:mine.some(a=>D(a)<16&&on.some(b=>b.c===1-m&&mate(a,b)&&D(b)<D(a)-3&&D(b)<9&&!clear(a.x,a.z,Math.sign(a.x)*PC,Math.sign(a.z)*PC,RC-.1,a))),
+      corner:mine.some(a=>D(a)<9&&mine.some(b=>b!==a&&mate(a,b)&&D(b)<9)),rail:mine.length>0&&mine.every(p=>Math.max(Math.abs(p.x),Math.abs(p.z))>HALF-RC-.8)});
+    x.parked=x.f.c.some(p=>!p.down&&p.c===1-m&&p.D1<7&&p.D0>12);
+    l=remark(S,x)}catch(e){console.warn('commentary',e)}
+  if(!speaks()||!voRaw)return;const win=x.j.win>=0;l.forEach((k,i)=>line(k,(win?.9:.4)+i*.2,{must:win}));
+  if(win){(vo.after||[]).forEach((k,i)=>line(k,4.5+i*3.5,{must:true}));if(Math.max(...S.score)>=25&&vo.after?.length)line(choose(['home2']),40,{must:true,when:()=>$('over2').open})}
+  else if(l.some(k=>LOUD.has(k))&&crowded()&&hall.at>=4&&Math.random()<.3)line(choose(['applause']),1.2)}
+function opening(){vo.q=[];hall.run=0;vo.b=newTable();vo.loud=0;const first=!S.score[0]&&!S.score[1];if(first)vo.mf=[0,0];if(!VOI()||train)return;
+  const z=names.findIndex(n=>ZOLI.test(n)),r=names.findIndex(n=>RICH.test(n)),vs=opt.cpu&&!net,b=S.brk,hi=Math.max(...S.score),lo=Math.min(...S.score),add=(k,w)=>line(k,w,{open:true}),any=l=>choose(l.filter(Boolean)),brk=nm(b),bz=ZOLI.test(brk),br=RICH.test(brk),d=S.score[0]-S.score[1];
+  const room=[mood==='day'&&'sun',mood==='evening'&&'lamp',mood==='arena'&&'lights'];
+  if(first){add(vs?any(['machine'])||'hello':z>=0&&r>=0?'names':'hello',1.6);const k=any([net&&'online',mood==='arena'&&crowded()&&'full',mood==='club'&&'club',...room]);if(k&&Math.random()<.7)add(k,1.9);add(any([bz&&'zfirst',br&&'rfirst',opt.powder&&'powder'])||'white',2.6)}
+  else{const lead=d?nm(d>0?0:1):'';if(lo>=13)add('decider',1.6);else{const k=any([hi>=20&&'near25',ZOLI.test(lead)&&'zlead',RICH.test(lead)&&'rlead',hi+lo<=12&&vo.boards===1&&'settled','fresh',mood==='evening'&&'night2',...room]);if(k)add(k,1.6)}
+    if(Math.random()<.6){const k=any([opt.powder&&'powder','swap',bz&&'zfirst',br&&'rfirst','white']);if(k)add(k,2.4)}}
+  vo.boards=first?1:(vo.boards||0)+1}
+/* a word now and then when nothing moves for a while */
+function idle(dt,busy){if(busy||!voRaw||!speaks()||train)return;const cp=phase==='cpu';if(phase!=='aim'&&!cp)return;vo.idle+=dt;
+  const key=S.turn+'|'+vo.b.shots;if(vo.idleK!==key){vo.idleK=key;vo.idleN=0}
+  if(cp){if(!vo.idleN&&vo.idle>1.2){vo.idleN=1;if(Math.random()<.07)line(choose(['calc']),0)}return}
+  if(vo.idleN===0&&vo.idle>16){vo.idleN=1;if(Math.random()<.45)line(choose(vo.b.shots<8?L('ohm wood'):L('ohm quiet2').filter(k=>k!=='quiet2'||crowded())),0)}
+  else if(vo.idleN===1&&vo.idle>28){vo.idleN=2;line(choose(L('time tea').filter(k=>k!=='tea'||Math.min(...S.left)<=4)),0)}
+  else if(vo.idleN===2&&vo.idle>55){vo.idleN=3;line(choose(['thinking']),0)}}
+/* things that happen around the table */
+function voMood(k){if(k==='day'&&!train)line(choose(['window']),1.5)}
+function voBack(){line(choose(['rejoin']),1)}
 
 /* ---------- Camera ---------- */
 /* ---------- Camera lens ----------
@@ -1577,7 +1765,7 @@ let glide=null;
 function lookTo(away){const v=away?eye.watch:eye.own;if(eye.away!==away){eye.away=away;if(turnedBy())home={a:orb.a,e:orb.e,z:orb.z,t:0}}if(view===v)return;const e=elev,d=fitS.d,o=fitS.o;view=v;fit();era++;dirty=true;glide=calm?null:{e,d,o,E:elev,D:fitS.d,O:fitS.o,t:0};if(glide)glideTo(0);hud()}
 function glideTo(k){const g=glide;elev=mixf(g.e,g.E,k);fitS={d:mixf(g.d,g.D,k),o:mixf(g.o,g.O,k)};dirty=true}
 /* the light can be changed at any time; the menu shows the effect behind it */
-const pickMood=k=>{if(k===mood)return;opt.mood=k;setMood(k);for(const e of $('moods').querySelectorAll('input'))e.checked=e.value===mood;keep()};
+const pickMood=k=>{if(k===mood)return;opt.mood=k;setMood(k);voMood(k);for(const e of $('moods').querySelectorAll('input'))e.checked=e.value===mood;keep()};
 $('bMenu').addEventListener('click',()=>heyOpen(false));
 $('moods').onchange=e=>pickMood(e.target.value);
 let dim=false;function nextMood(d){if(dim)return;const l=Object.keys(MOODS),k=l[(l.indexOf(mood)+d+l.length)%l.length];if(calm){pickMood(k);return}dim=true;$('veil').classList.add('on');setTimeout(()=>{pickMood(k);setTimeout(()=>{if(!swap)$('veil').classList.remove('on');dim=false},60)},240)}
@@ -1634,7 +1822,7 @@ function levels(){for(const[k,v]of[['Fx',FX()],['Aud',AUD()],['Voi',VOI()]]){con
 let sampleT;
 for(const[k,o]of[['vFx','fx'],['vAud','aud'],['vVoi','voi']]){
   $(k).oninput=()=>{opt[o]=$(k).value/100;if(o==='aud')delete opt.crowd;if(opt.mute){opt.mute=false;hud()}audio();levels();if(master)master.gain.setTargetAtTime(.504*FX(),AC.currentTime,.03)};
-  $(k).onchange=()=>{keep();clearTimeout(sampleT);if(o==='fx'){snd('hit',.55,0);sampleT=setTimeout(()=>snd('net',.4,.0),420)}else if(o==='voi'){if(voBuf){voStop();sampleT=setTimeout(()=>utter('straight'),260)}}else if(hallBuf&&AUD()){hallQuiet(.15);take(3,HV[3],.1);sampleT=setTimeout(()=>hallQuiet(.7),2600)}}}
+  $(k).onchange=()=>{keep();clearTimeout(sampleT);if(o==='fx'){snd('hit',.55,0);sampleT=setTimeout(()=>snd('net',.4,.0),420)}else if(o==='voi'){if(voRaw){voStop();sampleT=setTimeout(()=>utter('straight'),260)}}else if(hallBuf&&AUD()){hallQuiet(.15);take(3,HV[3],.1);sampleT=setTimeout(()=>hallQuiet(.7),2600)}}}
 levels();
 $('ver').textContent=document.querySelector('.ver').textContent;
 $('bNew').onclick=()=>{if(train)leaveTrain(false);$('menu').close();ending=null;newMatch()};
@@ -1946,7 +2134,7 @@ function netHear(){const me=net;me.es?.close();me.ez?.close();me.ezOn=false;
   const on=kind=>e=>{if(net!==me||me.es!==es)return;me.heard=performance.now();if(me.lost){me.lost=false;netSay()}
     let d;try{d=JSON.parse(e.data)}catch{return}if(!d)return;if(kind==='put')put(d.path,d.data);else for(const k in d.data)put(d.path+'/'+k,d.data[k]);
     const was=names.join();for(const i of[0,1]){const n=m.names?.['ab'[i]];me.here[i]=typeof n==='string';names[i]=me.here[i]?n.slice(0,16):'Your friend'}
-    const v=m.seen?.['ab'[1-me.seat]]||0,t=Date.now()-v<7e4;if(v)me.seen=v;if(t!==me.there||was!==names.join()){me.there=t;hud();netSay();online()}
+    const v=m.seen?.['ab'[1-me.seat]]||0,t=Date.now()-v<7e4;if(v)me.seen=v;if(t&&me.there===false&&me.met2)voBack();if(t)me.met2=true;if(t!==me.there||was!==names.join()){me.there=t;hud();netSay();online()}
     const s=m.state;if(s&&s.n>Math.max(me.n,me.q.length?me.q[me.q.length-1].n:0)&&me.n){me.q.push(s);heard(s)}};
   es.addEventListener('put',on('put'));es.addEventListener('patch',on('patch'));
   es.onerror=()=>{if(net!==me||me.es!==es)return;me.bad=me.bad||setTimeout(()=>{me.bad=0;if(net===me&&performance.now()-me.heard>5000){me.lost=true;netSay();netHear()}},6000)}}
@@ -2033,7 +2221,7 @@ function restore(g){
   if(g.dust!=null)dustSeed=g.dust;trails=(g.tr||[]).map(a=>a.slice());dusted();
   S=JSON.parse(JSON.stringify(g.S));g.p.forEach(([x,z,r,a],i)=>Object.assign(pcs[i],{x,z,a,st:r?'rail':'on',y:r?FH:0}));
   if(S.over){S.over=false;if(net){netNext();return}Math.max(...S.score)>=25?newMatch():newBoard(1-S.brk)}
-  else{begin(nm(S.turn)+' to shoot.');place(g.sx||0);hud()}}
+  else{begin(nm(S.turn)+' to shoot.');place(g.sx||0);hud();if(!net)line('back',1.5,{open:true})}}
 function start(d){opt.mix=2;
   let g=d?.game;if(!g)try{g=JSON.parse(localStorage.getItem('carrom2'))}catch{}
   resize();
