@@ -149,7 +149,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.75</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.76</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -489,10 +489,10 @@ const discs=Array.from({length:20},()=>new T.Vector4(0,0,0,-9));
 /* ---------- Moods ----------
    The same table in different light. The first two keys that existed before keep their names: day is Early morning, evening is Moonlight. Each mood sets the lamp, the light from the window, the light of the room and how bright the picture is taken. */
 const MOODS={
-  day:{lamp:[-13,84,-17],lampI:450,lampC:[1,.86,.68],pool:[.52,.86],win:[-1,.70,-.30],winI:2.75,winC:[1,.85,.63],amb:[.200,.220,.255],bounce:[.62,.50,.36],bnc:[.74,.62,.46],shw:[.10,.62,.28],env:1.2,exp:.93,flame:0.01,panes:.84,gobo:'window',pane:{n:3,m:3,w:58,h:46,b:7,x:12,y:-2},edge:4.5,sun:.30,soft:1.9,roomA:[1.5,1.6,1.8],roomB:[1.5,1.5,1.5],glow:[.12,.12,.12],vig:.4},
+  day:{lamp:[-13,84,-17],lampI:450,lampC:[1,.86,.68],pool:[.52,.86],win:[-1,.70,-.30],winI:2.75,winC:[1,.85,.63],amb:[.200,.220,.255],bounce:[.62,.50,.36],bnc:[.74,.62,.46],shw:[.10,.62,.28],env:1.2,exp:.93,flame:0.01,panes:.84,gobo:'window',pane:{n:3,m:3,w:58,h:46,b:7,x:-9,y:-4,turn:.21},edge:.5,sun:.30,soft:1.9,roomA:[1.5,1.6,1.8],roomB:[1.5,1.5,1.5],glow:[.12,.12,.12],vig:.4},
   golden:{tall:120,high:1.7,near:.6,plants:[{x:146,y:12,z:-104,n:14,len:116,w:2.1}],lamp:[-13,84,-17],lampI:500,lampC:[1,.8,.6],pool:[.52,.86],win:[1,.62,-.66],winI:3.8,winC:[1,.62,.29],amb:[.150,.130,.160],bounce:[.62,.40,.24],bnc:[.72,.46,.28],shw:[.06,.66,.28],env:1.0,exp:.98,flame:150,panes:.90,gobo:'plants',edge:1.5,seed:52,sun:.20,soft:1.4,cA:[.030,.085,.090],cB:[.40,.13,.035],cC:[.60,.48,.30],roomA:[1.5,1.0,.75],roomB:[1.6,1.1,.7],glow:[.12,.1,.08],vig:.55},
   palace:{off:14,y:4,x:6,lamp:[-13,84,-17],lampI:900,lampC:[1,.84,.62],pool:[.52,.86],win:[-.9,.95,-.72],winI:2.8,winC:[1,.80,.52],amb:[.155,.122,.108],bounce:[.60,.40,.25],bnc:[.72,.48,.30],shw:[.10,.64,.26],env:.95,exp:.94,flame:260,panes:.74,gobo:'jali',cell:17,arch:62,edge:1.2,sun:.18,soft:1.3,cA:[.20,.045,.022],cB:[.42,.21,.045],cC:[.62,.46,.26],roomA:[1.2,.85,.6],roomB:[1.4,1.1,.8],glow:[.15,.12,.08],vig:.7},
-  rain:{lamp:[-13,70,-15],lampI:2300,lampC:[1,.76,.48],pool:[.55,.95],win:[-1,.95,-.45],winI:1.9,winC:[.70,.85,1],amb:[.105,.132,.158],bounce:[.42,.40,.36],bnc:[.46,.44,.40],shw:[.24,.48,.28],env:1.05,exp:.98,flame:420,panes:.80,gobo:'rain',pane:{n:3,m:3,w:58,h:46,b:8,x:14,y:-4},edge:7,sun:.42,soft:2.4,cA:[.060,.082,.092],cB:[.24,.13,.035],cC:[.46,.46,.44],roomA:[.8,1.0,1.25],roomB:[1.0,1.2,1.45],glow:[.6,.45,.3],vig:.7},
+  rain:{lamp:[-13,70,-15],lampI:2300,lampC:[1,.76,.48],pool:[.55,.95],win:[-1,.95,-.45],winI:1.9,winC:[.70,.85,1],amb:[.105,.132,.158],bounce:[.42,.40,.36],bnc:[.46,.44,.40],shw:[.24,.48,.28],env:1.05,exp:.98,flame:420,panes:.80,gobo:'rain',pane:{n:3,m:3,w:58,h:46,b:8,x:-9.5,y:-4,turn:.089},edge:.8,sun:.42,soft:2.4,cA:[.060,.082,.092],cB:[.24,.13,.035],cC:[.46,.46,.44],roomA:[.8,1.0,1.25],roomB:[1.0,1.2,1.45],glow:[.6,.45,.3],vig:.7},
   evening:{lamp:[-24,60,-24],lampI:2700,lampC:[1,.66,.36],pool:[.60,.97],win:[.62,.95,-.95],winI:1.35,winC:[.58,.72,1],amb:[.058,.072,.108],bounce:[.24,.26,.32],bnc:[.28,.30,.36],shw:[.28,.52,.20],env:.8,exp:1.22,flame:620,panes:.88,gobo:'window',pane:{n:3,m:3,w:56,h:44,b:7,x:-13,y:3},edge:4,sun:.22,soft:1.4,cA:[.034,.042,.066],cB:[.17,.040,.055],cC:[.50,.48,.46],roomA:[.22,.32,.55],roomB:[.4,.6,1.2],glow:[.7,.48,.28],vig:.8},
   fire:{lamp:[104,62,-66],lampI:46000,lampC:[1,.55,.22],pool:[.02,.30],win:[-1,.8,-.3],winI:.16,winC:[.45,.6,1],amb:[.088,.060,.056],bounce:[.50,.24,.10],bnc:[.52,.26,.11],shw:[.72,.08,.20],env:.75,exp:1.02,flame:420,sun:.45,soft:2.2,cA:[.105,.016,.018],cB:[.030,.065,.040],cC:[.56,.45,.28],roomA:[.75,.36,.18],roomB:[1.2,.6,.28],glow:[1.6,.7,.25],vig:.8},
   club:{lamp:[-13,84,-17],lampI:13500,lampC:[1,.86,.68],pool:[.52,.86],win:[-1,.52,-.42],winI:1.15,winC:[.86,.93,1],amb:[.150,.128,.104],bounce:[.55,.38,.2],bnc:[.60,.41,.21],shw:[.62,.12,.26],env:.95,exp:.93,flame:430,roomA:[1,1,1],roomB:[1,1,1],glow:[1,1,1],vig:1},
@@ -504,13 +504,13 @@ const GW=1024,GE=150,goC=document.createElement('canvas');goC.width=goC.height=G
    A drop is a small soft shadow, and behind it runs a thin wet trail with a few beads, along the path it has taken. The painted picture lies mirrored on the table, so the drops run mirrored too, parallel to its streaks and a touch steeper, which looks right to the eye. Each drop has its own sharpness (sh), from very soft to fairly clear. */
 const ND=8,DROPS=new Float32Array(ND*8+4),ZAP=ND*8; /* the last four: how far a flash of lightning has taken over the window. Lightning is a point of light, so everything it lights has a hard shadow; the painted picture keeps a soft version in red and a crisp one in green. */
 /* The bird on the windowsill: its shadow is a small picture of its own, laid into the light. BIRD: where it is and which way is up; then one over its width and height, how dark, and whether it is there. */
-const BN=128,BIRD=new Float32Array(8),BT=new T.DataTexture(new Uint8Array(BN*BN*4),BN,BN);BT.clone=()=>BT;BT.magFilter=BT.minFilter=T.LinearFilter;BT.needsUpdate=true;
-/* who comes to which scene. size in cm, tall: how much the slanting light draws the shadow out, blur of the edge in cm, stay and gap in seconds, room: how far it hops */
+const BN=192,BIRD=new Float32Array(8),BT=new T.DataTexture(new Uint8Array(BN*BN*4),BN,BN);BT.clone=()=>BT;BT.magFilter=BT.minFilter=T.LinearFilter;BT.needsUpdate=true;
+/* who comes to which scene. size in cm, tall: how much the slanting light draws the shadow out, blur of the edge in cm (a bird on the window has exactly the blur of the frame it sits on), stay and gap in seconds, room: how far it hops */
 const BIRDS={
-  day:{size:23,tall:1.5,blur:.5,dark:1,stay:[22,45],gap:[60,130],room:12},
-  rain:{size:23,tall:1.45,blur:.7,dark:1,stay:[30,60],gap:[75,150],room:12,puff:.75},
-  palace:{size:24,tall:1,blur:.7,dark:.95,over:.75,gap:[35,85]},
-  golden:{size:25,tall:1,blur:1,dark:.85,over:.4,gap:[35,90]}};
+  day:{size:14,tall:1.25,dark:1,stay:[22,45],gap:[60,130],room:12},
+  rain:{size:14,tall:1.25,dark:1,stay:[30,60],gap:[75,150],room:12,puff:.75},
+  palace:{size:17,tall:1,blur:.6,dark:.95,over:.75,gap:[35,85]},
+  golden:{size:17,tall:1,blur:.8,dark:.85,over:.4,gap:[35,90]}};
 const PANE=(f,g)=>`uniform sampler2D ${g}Q;uniform vec4 ${g}B[2];uniform sampler2D ${g}T;uniform vec4 ${g}D[${ND*2+1}];float ${f}(vec3 p){if(${g}.z<=0.)return 1.;vec2 q=p.xz-${g}.xy*p.y;vec2 l2=texture2D(${g}T,q/${(GE*2).toFixed(1)}+.5).rg;float zp=${g}D[${ND*2}].x,l=mix(l2.r,l2.g,zp);
  if(${g}.w>.5){vec2 e=normalize(${g}.xy*vec2(1.,-1.25));float s=dot(q,e),u=dot(q,vec2(-e.y,e.x)),k=0.;
   for(int i=0;i<${ND};i++){vec4 a=${g}D[i*2],b=${g}D[i*2+1];float t=a.y-s;if(a.w<=0.||t<-4.||t>a.z+1.||abs(u-a.x)>5.)continue;
@@ -811,8 +811,8 @@ function setProps(){era++;const tall=W<H*.8,at=(g,k)=>{const q=SPOTS[k];g.positi
 function paint(m){
   if(!m.panes)return;const g=goC.getContext('2d',{willReadFrequently:true}),K=GW/(GE*2);let sd=m.seed||7;const rnd=()=>{sd=sd*16807%2147483647;return sd/2147483647};
   const sun=Math.atan2(m.win[2],m.win[0]),A=new Float32Array(GW*GW).fill(1),crisp=m.gobo==='rain'?new Float32Array(GW*GW).fill(1):null;
-  const blur=(a,rad)=>{const r=Math.max(1,Math.round(rad*K/2)),b=new Float32Array(GW*GW);for(let k=0;k<3;k++)for(const[u,v]of[[1,GW],[GW,1]]){const src=a;for(let y=0;y<GW;y++){let q=0;const o=y*v;for(let x=-r;x<=r;x++)q+=src[o+Math.min(GW-1,Math.max(0,x))*u];for(let x=0;x<GW;x++){b[o+x*u]=q/(2*r+1);q+=src[o+Math.min(GW-1,x+r+1)*u]-src[o+Math.max(0,x-r)*u]}}a.set(b)}};
-  const layer=(bg,f,rad,k=1)=>{g.setTransform(1,0,0,1,0,0);g.fillStyle=bg;g.fillRect(0,0,GW,GW);g.setTransform(K,0,0,K,GW/2,GW/2);f(g);const d=g.getImageData(0,0,GW,GW).data,a=new Float32Array(GW*GW);for(let i=0;i<a.length;i++)a[i]=d[i*4]/255;if(crisp){const c=a.slice();blur(c,Math.min(rad,.55));for(let i=0;i<c.length;i++)crisp[i]*=1-k+k*c[i]}blur(a,rad);for(let i=0;i<a.length;i++)A[i]*=1-k+k*a[i]};
+  const blur=(a,rad)=>{const r=Math.max(1,Math.round(rad*K/2)),b=new Float32Array(GW*GW);for(let k=0;k<(rad<=.5?1:3);k++)for(const[u,v]of[[1,GW],[GW,1]]){const src=a;for(let y=0;y<GW;y++){let q=0;const o=y*v;for(let x=-r;x<=r;x++)q+=src[o+Math.min(GW-1,Math.max(0,x))*u];for(let x=0;x<GW;x++){b[o+x*u]=q/(2*r+1);q+=src[o+Math.min(GW-1,x+r+1)*u]-src[o+Math.max(0,x-r)*u]}}a.set(b)}};
+  const layer=(bg,f,rad,k=1)=>{g.setTransform(1,0,0,1,0,0);g.fillStyle=bg;g.fillRect(0,0,GW,GW);g.setTransform(K,0,0,K,GW/2,GW/2);f(g);const d=g.getImageData(0,0,GW,GW).data,a=new Float32Array(GW*GW);for(let i=0;i<a.length;i++)a[i]=d[i*4]/255;if(crisp){const c=a.slice();blur(c,Math.min(rad,.5));for(let i=0;i<c.length;i++)crisp[i]*=1-k+k*c[i]}blur(a,rad);for(let i=0;i<a.length;i++)A[i]*=1-k+k*a[i]};
   /* Real plants: built leaf by leaf in space, then thrown onto the table along the sun. The higher a leaf, the softer its shadow. */
   const N3=6,sx=m.win[0]/m.win[1],sz=m.win[2]/m.win[1],bins=Array.from({length:N3},()=>[]),top=m.tall||130,V=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],nrm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},cro=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
   const flat=p=>[p[0]-sx*p[1],p[2]-sz*p[1]],blade=(p,d,w,l,wd,sag)=>{const n=5,a=[],b=[];let q=p,e=d;for(let i=0;i<=n;i++){const t=i/n,k=wd*Math.sin(Math.PI*Math.min(1,.22+t*.78))*.5;a.push(flat(V(q,w,k)));b.unshift(flat(V(q,w,-k)));e=nrm([e[0],e[1]-sag/n,e[2]]);q=V(q,e,l/n)}bins[Math.max(0,Math.min(N3-1,p[1]/top*N3|0))].push([...a,...b])};
@@ -1469,30 +1469,30 @@ function birdShape(g,p){
   hull([tx,ty,.055],[mix(tx,tip[0],.6),mix(ty,tip[1],.6),.040]);hull([mix(tx,tip[0],.6),mix(ty,tip[1],.6),.040],[tip[0],tip[1],p.long>.5?.014:.034]);
   /* head: yaw 1 looks ahead, 0 at us, -1 over its shoulder */
   const hx=.185-F*.03+(p.yaw<0?-.025:0)+a*.05,hy=.70-F*.05-a*.03+(p.bob||0),R=.112;hull([.115,.49,.128+F*.03],[hx,hy,R]);
-  const by=hy-.005+(p.nod||0)*.03,ya=p.yaw,s=ya<0?-1:1,L=R+.105*Math.abs(ya)*(p.beak||1);if(Math.abs(ya)>.15){g.beginPath();g.moveTo(hx+s*R*.80,by+.052);g.quadraticCurveTo(hx+s*(R+.03),by+.035,hx+s*L,by-.012-(p.hook||0));g.quadraticCurveTo(hx+s*(R+.02),by-.032,hx+s*R*.80,by-.052);g.fill()}
+  const by=hy-.005+(p.nod||0)*.03,ya=p.yaw,s=ya<0?-1:1,L=R+.125*Math.abs(ya)*(p.beak||1);if(Math.abs(ya)>.15){g.beginPath();g.moveTo(hx+s*R*.80,by+.052);g.quadraticCurveTo(hx+s*(R+.03),by+.035,hx+s*L,by-.012-(p.hook||0));g.quadraticCurveTo(hx+s*(R+.02),by-.032,hx+s*R*.80,by-.052);g.fill()}
   if(a<.5){ /* folded wing: its tip shows over the root of the tail; then the legs, which stay on the bar */
-    hull([-.06,.36,.075],[-.27,.235,.018]);g.restore();g.save();g.scale(p.f<0?-1:1,1);g.lineCap='round';g.lineWidth=.024;g.strokeStyle='#000';g.beginPath();for(const x of[-.01,.075]){g.moveTo(x-.02,.24);g.lineTo(x+.005,.10);g.lineTo(x+.03,.0);g.moveTo(x-.03,.004);g.lineTo(x+.085,.004)}g.stroke()}
+    hull([-.06,.36,.075],[-.27,.235,.018]);g.restore();g.save();g.scale(p.f<0?-1:1,1);g.lineCap='round';g.lineWidth=.042;g.strokeStyle='#000';g.beginPath();for(const x of[-.01,.075]){g.moveTo(x-.02,.24);g.lineTo(x+.005,.10);g.lineTo(x+.03,.0);g.moveTo(x-.03,.004);g.lineTo(x+.085,.004)}g.stroke()}
   if(a>.02){ /* beating wings: v runs from -1, low, to 1, high */
     for(const[o,k]of[[0,1],[.07,.86]]){const v=p.wing,sx=.03+o,sy=.47,l=.74*k*(.55+.45*a),tX=sx-.20-.16*(1-Math.abs(v)),tY=sy+v*l;g.beginPath();g.moveTo(sx+.10,sy-.02);g.bezierCurveTo(sx+.17,sy+v*l*.42,sx+.02,sy+v*l*.86,tX,tY);g.bezierCurveTo(tX-.05,sy+v*l*.72,sx-.26,sy+v*l*.40,sx-.20,sy-.06);g.fill()}}
   g.restore()}
 const bA=new Float32Array(BN*BN),bB=new Float32Array(BN*BN);
-function birdBlur(a,cm){const r=cm*BN/bird.box/2;if(r<.4)return;const n=Math.max(1,Math.round(r));for(let k=0;k<2;k++)for(const[u,v]of[[1,BN],[BN,1]]){for(let y=0;y<BN;y++){const o=y*v;let q=0;for(let x=0;x<n;x++)q+=a[o+x*u];for(let x=0;x<BN;x++){if(x+n<BN)q+=a[o+(x+n)*u];if(x-n-1>=0)q-=a[o+(x-n-1)*u];bB[o+x*u]=q/(2*n+1)}}a.set(bB)}}
+function birdBlur(a,cm,N=3){const n=Math.max(1,Math.round((cm*BN/bird.box-1)/2));for(let k=0;k<N;k++)for(const[u,v]of[[1,BN],[BN,1]]){for(let y=0;y<BN;y++){const o=y*v;let q=0;for(let x=0;x<n;x++)q+=a[o+x*u];for(let x=0;x<BN;x++){if(x+n<BN)q+=a[o+(x+n)*u];if(x-n-1>=0)q-=a[o+(x-n-1)*u];bB[o+x*u]=q/(2*n+1)}}a.set(bB)}}
 function birdDraw(){
   const b=bird,p=b.p,g=bcx,m=BIRDS[b.k];const fl=p.top&&p.flock>1;b.box=m.size*2.1*(fl?1.9:1);g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';g.fillRect(0,0,BN,BN);const K=BN/2.1;g.setTransform(K,0,0,K,BN/2,p.top?BN/2:BN*.30);g.fillStyle='#000';if(fl)for(const[x,y,k,t]of[[-.28,.22,.50,0],[.34,-.05,.46,.21],[-.42,-.52,.48,.37]].slice(0,p.flock)){const c=((p.c||0)+t)%.9,w=c<.55?Math.abs(Math.cos(c*62)):.95;g.save();g.translate(x,y);g.scale(k,k);birdShape(g,{top:1,spread:.62+.38*w,sweep:.08+.16*(1-w)});g.restore()}else birdShape(g,p);
   const d=g.getImageData(0,0,BN,BN).data,o=BT.image.data;
-  for(const[c,r]of[[0,m.blur],[1,Math.min(m.blur,.5)]]){for(let i=0;i<bA.length;i++)bA[i]=255-d[i*4];birdBlur(bA,r);for(let i=0;i<bA.length;i++)o[i*4+c]=bA[i]}BT.needsUpdate=true;
+  const px=GW/(GE*2),as=e=>(2*Math.max(1,Math.round(e*px/2))+1)/px/1.1,soft=m.blur??as(MOODS[b.k].edge);for(const[c,r]of[[0,soft],[1,Math.min(soft,as(.5))]]){for(let i=0;i<bA.length;i++)bA[i]=255-d[i*4];birdBlur(bA,r,c||!m.blur&&MOODS[b.k].edge<=.5?1:3);for(let i=0;i<bA.length;i++)o[i*4+c]=bA[i]}BT.needsUpdate=true;
   /* where it falls on the table: along the bar and up from it */
   const ux=b.up[0],uz=b.up[1],h=b.y+(p.top?0:.20*b.box*m.tall),x=b.x;BIRD.set([b.at[0]-uz*x+ux*h,b.at[1]+ux*x+uz*h,ux,uz, 1/b.box,1/(b.box*(p.top?1:m.tall)),m.dark,1])}
 /* Its life. st: '' away, in, sit, out, over (flying past). Everything it does is short and sudden, with stillness between, so most of the time nothing needs drawing. */
 const bird={st:'',k:'',t:0,next:1e9,mood:'',p:{f:1,yaw:1},at:[0,0],up:[1,0],x:0,y:0,act:null,left:0,box:1,scare:0,seen:0};
-/* a bar to sit on, so that the whole bird falls on the playing surface. The painted window lies mirrored on the table. */
-function birdPerch(){const m=MOODS[mood],q=m.pane,b=BIRDS[mood],s=Math.atan2(m.win[2],m.win[0]),c=Math.cos(s),n=Math.sin(s),h=b.size*b.tall*.41;
-  for(let i=0;i<300;i++){const X=(Math.random()-.5)*110,Y=(q.y||0)+(Math.floor(Math.random()*(q.m+1))-q.m/2)*(q.h+q.b)-q.b*.40;let near=99;for(let j=0;j<=q.n;j++)near=Math.min(near,Math.abs(X-(q.x||0)-(j-q.n/2)*(q.w+q.b)));if(near<b.size*.28+q.b/2)continue;
-    const x=X*c-Y*n,z=-(X*n+Y*c),mx=x+n*h,mz=z+c*h;if(Math.abs(mx)<26&&Math.abs(mx)>8&&Math.abs(mz)<24&&z<34){bird.at=[x,z];bird.up=[n,c];bird.lim=Math.max(0,near-b.size*.2-q.b/2);return true}}return false}
+/* A bar to sit on, so that the whole bird falls on the playing surface. The painted window lies mirrored on the table; down, for the bird as for the raindrops, is towards the window. */
+function birdPerch(){const m=MOODS[mood],q=m.pane,b=BIRDS[mood],s=Math.atan2(m.win[2],m.win[0])+(q.turn||0),c=Math.cos(s),n=Math.sin(s),h=b.size*b.tall*.41;
+  for(let i=0;i<400;i++){const Y=(Math.random()-.5)*110,X=(q.x||0)+(Math.floor(Math.random()*(q.n+1))-q.n/2)*(q.w+q.b)-q.b*.42;let near=99;for(let j=0;j<=q.m;j++)near=Math.min(near,Math.abs(Y-(q.y||0)-(j-q.m/2)*(q.h+q.b)));if(near<b.size*.45+q.b/2)continue;
+    const x=X*c-Y*n,z=-(X*n+Y*c),mx=x-c*h,mz=z+n*h;if(Math.abs(mx)<27&&Math.abs(mz)<25&&Math.abs(x)<33&&Math.hypot(mx,mz)>14){bird.at=[x,z];bird.up=[-c,n];bird.lim=Math.max(0,near-b.size*.35-q.b/2);return true}}return false}
 function birdGone(){if(BIRD[7]){BIRD[7]=0;era++;flow=Math.max(flow,.8)}bird.st='';bird.next=clockV+(BIRDS[mood]?.gap||[70,150]).reduce((a,b)=>a+Math.random()*b)}
 /* something loud: k from 0 to 1. It flinches, or it is off. */
 function birdFright(k){if(bird.st==='sit'&&!bird.scare&&Math.random()<k*1.15)bird.scare=.05+Math.random()*.12}
-function birdCome(kind){const b=bird,m=BIRDS[mood];if(!m)return false;b.k=mood;b.t=0;b.scare=0;b.act=null;b.dir=Math.random()<.5?-1:1;b.p={f:-b.dir,yaw:1,fly:1,wing:0,puff:m.puff||0,long:m.long,hook:m.hook,beak:m.beak};
+function birdCome(kind){const b=bird,m=BIRDS[mood];if(!m)return false;b.k=mood;b.t=0;b.scare=0;b.act=null;b.dir=Math.random()<.85?1:-1;/* seen from the near seat it looks best facing away */b.p={f:-b.dir,yaw:1,fly:1,wing:0,puff:m.puff||0,long:m.long,hook:m.hook,beak:m.beak};
   if((kind||(m.over?'over':'in'))==='over'){const a=Math.random()*6.283,o=(Math.random()-.5)*34,v=95+Math.random()*50;b.st='over';b.up=[Math.cos(a),Math.sin(a)];b.v=v;b.org=[-Math.sin(a)*o-Math.cos(a)*82,Math.cos(a)*o-Math.sin(a)*82];b.p={top:1,spread:1,sweep:.1,flock:Math.random()<m.over?2+(Math.random()*2|0):1};b.bend=(Math.random()-.5)*.5;return true}
   if(!birdPerch())return false;b.st='in';b.stay=m.stay[0]+Math.random()*m.stay[1];flutter(.5);return true}
 /* wing beats: soft puffs of air, made here */
@@ -1522,7 +1522,7 @@ function birdTick(dt){
     else{b.left-=dt;if(b.left>0)return;const r=Math.random();
       if(b.t>b.stay){b.scare=.01;b.quietly=true;return}b.quietly=false;
       if(r<.52){const L=[1,.55,0,-.9].filter(v=>Math.abs(v-p.yaw)>.3);b.act={w:'look',t:0,n:.07+Math.random()*.06,a:p.yaw,b:L[Math.random()*L.length|0]}}
-      else if(r<.66){const d=(Math.random()<.65?p.f:-p.f),to=b.x+d*(2.5+Math.random()*2.5);if(Math.abs(to)<Math.min(m.room,b.lim)){p.f=d;p.yaw=1;b.act={w:'hop',t:0,n:.15,a:b.x,b:to}}else{p.f=-p.f;go=.6}}
+      else if(r<.66){const d=Math.random()<(p.f<0?.85:.3)?p.f:-p.f,to=b.x+d*(2.5+Math.random()*2.5);if(Math.abs(to)<Math.min(m.room,b.lim)){p.f=d;p.yaw=1;b.act={w:'hop',t:0,n:.15,a:b.x,b:to}}else{p.f=-p.f;go=.6}}
       else if(r<.78)b.act={w:'tail',t:0,n:.26};else if(r<.88)b.act={w:'bob',t:0,n:.2};else if(r<.95||m.long)b.act={w:'peck',t:0,n:.7+Math.random()*.5};else b.act={w:'ruffle',t:0,n:.6,a:b.x};if(!go)return}}
   if(go){birdDraw();flow=Math.max(flow,go);if(phase==='roll'||rp||moving||dirty)era++,dirty=true}}
 /* He has seen it too: three old lines fit, one of them word for word. */
