@@ -149,7 +149,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.56</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.57</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -208,7 +208,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
     <label><input type="radio" name="cpu" id="cpu2" value="2" checked><span>Medium</span></label>
     <label><input type="radio" name="cpu" id="cpu3" value="3"><span>Hard</span></label>
   </fieldset></div>
-  <fieldset id="moods"><legend>Mood</legend><label><input type="radio" name="mood" value="club"><span>Club night</span></label><label><input type="radio" name="mood" value="evening"><span>Lamplight</span></label><label><input type="radio" name="mood" value="day"><span>Daylight</span></label><label><input type="radio" name="mood" value="arena"><span>Championship</span></label></fieldset>
+  <fieldset id="moods"><legend>Mood</legend><label><input type="radio" name="mood" value="day"><span>Early morning</span></label><label><input type="radio" name="mood" value="golden"><span>Golden hour</span></label><label><input type="radio" name="mood" value="palace"><span>Palace</span></label><label><input type="radio" name="mood" value="rain"><span>Rainy day</span></label><label><input type="radio" name="mood" value="evening"><span>Moonlight</span></label><label><input type="radio" name="mood" value="fire"><span>Fireside</span></label><label><input type="radio" name="mood" value="club"><span>Club night</span></label><label><input type="radio" name="mood" value="arena"><span>Championship</span></label></fieldset>
   <div class="opts"><label class="ck"><input type="checkbox" id="turnCam" checked>Turn the board between players</label>
   <label class="ck"><input type="checkbox" id="guide" checked>Show the aiming guide</label>
   <label class="ck"><input type="checkbox" id="powder"> Board dusted with powder</label>
@@ -487,19 +487,25 @@ float dust(vec2 p){if(powderK<.5)return 0.;vec2 pu=vec2(p.x,-p.y)/${PW}.+.5;floa
 /* ---------- Shared shading ---------- */
 const discs=Array.from({length:20},()=>new T.Vector4(0,0,0,-9));
 /* ---------- Moods ----------
-   The same table in different light. Each mood sets the lamp, the light from the window, the light of the room and how bright the picture is taken. */
+   The same table in different light. The first two keys that existed before keep their names: day is Early morning, evening is Moonlight. Each mood sets the lamp, the light from the window, the light of the room and how bright the picture is taken. */
 const MOODS={
+  day:{lamp:[-13,84,-17],lampI:450,lampC:[1,.86,.68],pool:[.52,.86],win:[-1,.70,-.30],winI:2.75,winC:[1,.85,.63],amb:[.200,.220,.255],bounce:[.62,.50,.36],bnc:[.74,.62,.46],shw:[.10,.62,.28],env:1.2,exp:.93,flame:0.01,panes:.84,gobo:'window',pane:{n:3,m:3,w:58,h:46,b:7,x:12,y:-2},edge:4.5,sun:.30,soft:1.9,roomA:[1.5,1.6,1.8],roomB:[1.5,1.5,1.5],glow:[.12,.12,.12],vig:.4},
+  golden:{tall:120,high:1.7,near:.6,plants:[{x:146,y:12,z:-104,n:14,len:116,w:2.1}],lamp:[-13,84,-17],lampI:500,lampC:[1,.8,.6],pool:[.52,.86],win:[1,.62,-.66],winI:3.8,winC:[1,.62,.29],amb:[.150,.130,.160],bounce:[.62,.40,.24],bnc:[.72,.46,.28],shw:[.06,.66,.28],env:1.0,exp:.98,flame:150,panes:.90,gobo:'plants',edge:1.5,seed:52,sun:.20,soft:1.4,cA:[.030,.085,.090],cB:[.40,.13,.035],cC:[.60,.48,.30],roomA:[1.5,1.0,.75],roomB:[1.6,1.1,.7],glow:[.12,.1,.08],vig:.55},
+  palace:{off:14,y:4,x:6,lamp:[-13,84,-17],lampI:900,lampC:[1,.84,.62],pool:[.52,.86],win:[-.9,.95,-.72],winI:2.8,winC:[1,.80,.52],amb:[.155,.122,.108],bounce:[.60,.40,.25],bnc:[.72,.48,.30],shw:[.10,.64,.26],env:.95,exp:.94,flame:260,panes:.74,gobo:'jali',cell:17,arch:62,edge:2.0,sun:.18,soft:1.3,cA:[.20,.045,.022],cB:[.42,.21,.045],cC:[.62,.46,.26],roomA:[1.2,.85,.6],roomB:[1.4,1.1,.8],glow:[.15,.12,.08],vig:.7},
+  rain:{lamp:[-13,70,-15],lampI:2300,lampC:[1,.76,.48],pool:[.55,.95],win:[-1,.95,-.45],winI:1.9,winC:[.70,.85,1],amb:[.105,.132,.158],bounce:[.42,.40,.36],bnc:[.46,.44,.40],shw:[.24,.48,.28],env:1.05,exp:.98,flame:420,panes:.80,gobo:'rain',pane:{n:3,m:3,w:58,h:46,b:8,x:14,y:-4},edge:7,sun:.42,soft:2.4,cA:[.060,.082,.092],cB:[.24,.13,.035],cC:[.46,.46,.44],roomA:[.8,1.0,1.25],roomB:[1.0,1.2,1.45],glow:[.6,.45,.3],vig:.7},
+  evening:{lamp:[-24,60,-24],lampI:2700,lampC:[1,.66,.36],pool:[.60,.97],win:[.62,.95,-.95],winI:1.35,winC:[.58,.72,1],amb:[.058,.072,.108],bounce:[.24,.26,.32],bnc:[.28,.30,.36],shw:[.28,.52,.20],env:.8,exp:1.22,flame:620,panes:.88,gobo:'window',pane:{n:3,m:3,w:56,h:44,b:7,x:-13,y:3},edge:4,sun:.22,soft:1.4,cA:[.034,.042,.066],cB:[.17,.040,.055],cC:[.50,.48,.46],roomA:[.22,.32,.55],roomB:[.4,.6,1.2],glow:[.7,.48,.28],vig:.8},
+  fire:{lamp:[104,62,-66],lampI:46000,lampC:[1,.55,.22],pool:[.02,.30],win:[-1,.8,-.3],winI:.16,winC:[.45,.6,1],amb:[.088,.060,.056],bounce:[.50,.24,.10],bnc:[.52,.26,.11],shw:[.72,.08,.20],env:.75,exp:1.02,flame:420,sun:.45,soft:2.2,cA:[.105,.016,.018],cB:[.030,.065,.040],cC:[.56,.45,.28],roomA:[.75,.36,.18],roomB:[1.2,.6,.28],glow:[1.6,.7,.25],vig:.8},
   club:{lamp:[-13,84,-17],lampI:13500,lampC:[1,.86,.68],pool:[.52,.86],win:[-1,.52,-.42],winI:1.15,winC:[.86,.93,1],amb:[.150,.128,.104],bounce:[.55,.38,.2],bnc:[.60,.41,.21],shw:[.62,.12,.26],env:.95,exp:.93,flame:430,roomA:[1,1,1],roomB:[1,1,1],glow:[1,1,1],vig:1},
-  evening:{lamp:[-13,64,-15],lampI:7600,lampC:[1,.64,.33],pool:[.40,.94],win:[-1,.5,-.5],winI:.22,winC:[.42,.60,1],amb:[.062,.050,.046],bounce:[.40,.21,.07],bnc:[.40,.20,.07],shw:[.80,.05,.15],env:.5,exp:1.02,flame:900,roomA:[.34,.24,.20],roomB:[.10,.13,.22],glow:[1.1,.72,.42],vig:1.25},
-  day:{lamp:[-13,84,-17],lampI:900,lampC:[1,.86,.68],pool:[.52,.86],win:[-1,.86,-.62],winI:2.55,winC:[1,.91,.77],amb:[.225,.238,.258],bounce:[.62,.50,.36],bnc:[.74,.62,.46],shw:[.10,.62,.28],env:1.25,exp:.88,flame:120,panes:.80,roomA:[1.5,1.6,1.8],roomB:[1.5,1.5,1.5],glow:[.12,.12,.12],vig:.45},
   arena:{lamp:[2,104,-6],lampI:23500,lampC:[1,.97,.93],pool:[.80,.95],win:[1,.55,-.75],winI:.62,winC:[.46,.60,1],amb:[.080,.086,.104],bounce:[.55,.46,.34],bnc:[.52,.45,.36],shw:[.74,.08,.18],env:.62,exp:.95,flame:200,roomA:[.24,.28,.40],roomB:[.9,1.0,1.3],glow:[1.5,1.8,2.4],vig:1.3}};
 let mood='club';const FLAME={k:430},ROOM={a:{value:new T.Vector3(1,1,1)},b:{value:new T.Vector3(1,1,1)},g:{value:new T.Vector3(1,1,1)}},GOBO=new Float32Array(4);
-/* sunlight through a window: how much of it reaches a point, with the shadows of the bars; g is the slope of the light and the strength */
-const PANE=(f,g)=>`float ${f}(vec3 p){if(${g}.z<=0.)return 1.;vec2 q=p.xz-${g}.xy*p.y,d=normalize(${g}.xy);float a=dot(q,d)+6.,c=dot(q,vec2(-d.y,d.x))-3.;
- float k=smoothstep(-1.6,1.6,41.-abs(c))*smoothstep(-1.9,1.9,57.-abs(a));vec2 b=vec2(abs(fract(c/27.33+.5)-.5)*27.33,abs(fract(a/38.+.5)-.5)*38.);k*=smoothstep(.3,2.6,13.67-b.x)*smoothstep(.4,3.2,19.-b.y);return mix(1.,.045+.955*k,${g}.z);}`;
-const U={disc:{value:discs},amb:{value:new T.Vector3(.150,.128,.104)},poolW:{value:new T.Vector2(.52,.86)},gobo:{value:GOBO},shw:{value:new T.Vector3(.62,.12,.26)},bnc:{value:new T.Color(.60,.41,.21)},lamp:{value:LAMP},lampI:{value:LAMPI},lampC:{value:LAMPC},win:{value:WIN},winI:{value:WINI},winC:{value:WINC},flame:{value:new T.Vector4(0,30,-60,0)}};
+/* sunlight on its way to the table: how much of it reaches a point; g is the slope of the light and the strength. All shaders share the one painted texture, so it must not be cloned. */
+const GW=1024,GE=150,goC=document.createElement('canvas');goC.width=goC.height=GW;const GOT=new T.CanvasTexture(goC);GOT.clone=()=>GOT;GOT.generateMipmaps=true;GOT.minFilter=T.LinearMipmapLinearFilter;
+const PANE=(f,g)=>`uniform sampler2D ${g}T;float ${f}(vec3 p){if(${g}.z<=0.)return 1.;vec2 q=p.xz-${g}.xy*p.y;return mix(1.,.03+.97*texture2D(${g}T,q/${(GE*2).toFixed(1)}+.5).r,${g}.z);}`;
+/* the three colours of the cloth, and how wide the sun or sky is: SOFT for the coins, SUN for the things around the board */
+const CLO=['cA','cB','cC'].map(()=>({value:new T.Vector3()})),SOFT={value:1},SUN={k:.16};
+const U={goboT:{value:GOT},cA:CLO[0],cB:CLO[1],cC:CLO[2],soft:SOFT,disc:{value:discs},amb:{value:new T.Vector3(.150,.128,.104)},poolW:{value:new T.Vector2(.52,.86)},gobo:{value:GOBO},shw:{value:new T.Vector3(.62,.12,.26)},bnc:{value:new T.Color(.60,.41,.21)},lamp:{value:LAMP},lampI:{value:LAMPI},lampC:{value:LAMPC},win:{value:WIN},winI:{value:WINI},winC:{value:WINC},flame:{value:new T.Vector4(0,30,-60,0)}};
 /* Analytic area-light shadows and contact occlusion for every disc. x lamp, y window, z ambient */
-const SHADE=`uniform vec4 disc[20];uniform vec3 lamp,lampC,win,winC;uniform float lampI,winI;uniform vec4 flame,gobo;uniform vec3 amb,shw;uniform vec2 poolW;
+const SHADE=`uniform vec4 disc[20];uniform vec3 lamp,lampC,win,winC;uniform float lampI,winI;uniform vec4 flame,gobo;uniform vec3 amb,shw;uniform vec2 poolW;uniform float soft;
 ${PANE('paneW','gobo')}
 vec3 flameE(vec3 p,vec3 n){vec3 l=flame.xyz-p;float d2=dot(l,l);return vec3(1.,.47,.15)*flame.w*max(dot(n,l),0.)/(d2*sqrt(d2)+1.);}
 float sg(vec2 p,vec2 a,vec2 b,float r,float w0,float w1){vec2 ba=b-a;float t=clamp(dot(p-a,ba)/max(dot(ba,ba),1e-5),0.,1.);float w=mix(w0,w1,t);return 1.-smoothstep(-w,w,length(p-a-ba*t)-r);}
@@ -509,7 +515,7 @@ vec3 discShade(vec2 p,float lvl){vec3 s=vec3(1.);
   vec2 o=(d.xy-lamp.xz)/(lamp.y-h);
   s.x*=1.-.93*k*sg(p,d.xy+o*y,d.xy+o*h,d.z,.05+y*.2,.05+h*.17);
   vec2 q=-win.xz/win.y;
-  s.y*=1.-.9*k*sg(p,d.xy+q*y,d.xy+q*h,d.z,.08+y*.3,.45);
+  s.y*=1.-.9*k*sg(p,d.xy+q*y,d.xy+q*h,d.z,.08+y*.3*soft,.45*soft);
   float g=max(length(e)-d.z,0.);float oc=.5*(1.-g/sqrt(g*g+h*h*1.6));s.z*=1.-1.15*k*oc;}
  return s;}
 float pool(vec3 p){vec3 l=normalize(lamp-p);return smoothstep(poolW.x,poolW.y,l.y);}
@@ -547,7 +553,7 @@ const mirM={value:new T.Matrix4()};
 const SAFE='\n{uvec4 nb=floatBitsToUint(gl_FragColor)&0x7f800000u;if(any(equal(nb,uvec4(0x7f800000u))))gl_FragColor=vec4(0.,0.,0.,1.);gl_FragColor.rgb=min(gl_FragColor.rgb,vec3(1000.));}\n';
 T.ShaderChunk.opaque_fragment+=SAFE;
 /* the panes also shape the sunlight on everything made of three's own materials */
-T.ShaderLib.physical.uniforms.goboS={value:GOBO};T.ShaderChunk.lights_pars_begin+='\nuniform vec4 goboS;\n'+PANE('paneS','goboS');
+T.ShaderLib.physical.uniforms.goboS={value:GOBO};T.ShaderLib.physical.uniforms.goboST={value:GOT};T.ShaderChunk.lights_pars_begin+='\nuniform vec4 goboS;\n'+PANE('paneS','goboS');
 T.ShaderChunk.lights_fragment_begin=T.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );\nif(goboS.z>0.)directLight.color*=paneS((inverse(viewMatrix)*vec4(-vViewPosition,1.)).xyz);');
 const TAIL=SAFE+'\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 const WV='varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}';
@@ -559,8 +565,11 @@ void main(){vec2 p=w.xz;float pd=length(abs(p)-${PC.toFixed(2)})-${RP.toFixed(2)
  vec3 s=discShade(p,0.);
  s.y*=wall(p.x+37.,-win.x)*wall(p.y+37.,-win.z);
  vec2 e=37.-abs(p);vec2 wo=.5*(1.-e/sqrt(e*e+vec2(6.)));s.z*=(1.-1.1*wo.x)*(1.-1.1*wo.y);s.x*=(1.-.45*exp(-e.x*3.))*(1.-.45*exp(-e.y*3.));
- float rim=smoothstep(0.,.16,pd);a*=mix(.32,1.,rim);s.z*=1.-.35*exp(-pd*1.6);
- vec3 c=a*(flameE(w,vec3(0.,1.,0.))*s.z/3.14159+lampE(w)*s.x/3.14159+winC*winI*win.y*s.y*paneW(w)+amb*2.*s.z);
+ /* the rim of a pocket is rounded off: it leans towards the hole, more and more steeply, so one side catches the light and the other falls into shade */
+ float bv=clamp(1.-pd/.56,0.,1.),lean=bv*(1.1-.1*bv)*1.05;vec3 n=vec3(0.,1.,0.);if(bv>0.){vec2 o=-normalize(abs(p)-${PC.toFixed(3)})*sign(p);n=vec3(o.x*sin(lean),cos(lean),o.y*sin(lean));}
+ float rim=smoothstep(0.,.05,pd);a*=mix(.45,1.,rim)*mix(vec3(1.),vec3(.80,.60,.40),smoothstep(0.,.25,bv));s.z*=1.-.35*exp(-pd*1.6);
+ vec3 ld=normalize(lamp-w);float nl=max(dot(n,ld),0.)/max(ld.y,.05);
+ vec3 c=a*(flameE(w,n)*s.z/3.14159+lampE(w)*nl*s.x/3.14159+winC*winI*max(dot(n,win),0.)*s.y*paneW(w)+amb*2.*s.z*(.55+.45*n.y));
  vec3 v=normalize(cameraPosition-w);float nv=max(v.y,0.);float F=.055+.945*pow(1.-nv,5.);
  vec4 q=mm*vec4(w,1.);vec2 uv=q.xy/q.w+.010*(vec2(vn(p*.22),vn(p*.22+70.))-.5)+.0022*(vec2(vn(p*1.6),vn(p*1.6+20.))-.5);
  /* the grain has a faint relief under the lacquer: it bends and breaks up reflections */
@@ -570,6 +579,7 @@ void main(){vec2 p=w.xz;float pd=length(abs(p)-${PC.toFixed(2)})-${RP.toFixed(2)
  r=min(r/14.,vec3(6.));
  c+=r*F*mix(.22,1.9,gloss)*mix(.25,1.,s.z)*rim;
  vec3 l=normalize(lamp-w),h=normalize(l+v);h=normalize(h+vec3(gr.x,0.,-gr.y)*.10);c+=lampC*pow(max(h.y,0.),mix(35.,170.,gloss))*mix(.010,.11,gloss)*s.x*pool(w);
+ if(bv>0.){vec3 hw=normalize(win+v);c+=smoothstep(0.,.2,bv)*rim*(lampC*pow(max(dot(n,normalize(ld+v)),0.),26.)*.60*s.x*pool(w)*min(1.,lampI/9000.)+winC*winI*pow(max(dot(n,hw),0.),22.)*.42*s.y*paneW(w)+amb*.9*pow(1.-max(dot(n,v),0.),2.));}
  if(!(c.r<6.&&c.g<6.&&c.b<6.))c=vec3(c.r<6.?c.r:.6,c.g<6.?c.g:.5,c.b<6.?c.b:.35);
  gl_FragColor=vec4(c,1.);${TAIL}}`}));
 board.rotation.x=-Math.PI/2;scene.add(board);
@@ -582,7 +592,7 @@ for(const sx of[-1,1])for(const sz of[-1,1]){
     if(y<1.2){float ly=step(.5,fract(y*3.2+.1));c=mix(vec3(.30,.17,.075),vec3(.52,.34,.17),ly)*(.8+.4*vn(vec2(an*30.,y*8.)));}
     else{float k=6.283/26.;float a=abs(fract(an/k+y*.55)-.5),b=abs(fract(an/k-y*.55)-.5);float n=smoothstep(.36,.46,max(a,b));c=mix(vec3(.006),vec3(.42,.36,.27),n);}
     float lit=clamp(dot(normalize(-q),normalize(lamp.xz-w.xz))*-.5+.6,0.,1.);
-    c*=lampE(w)*.22*exp(-y*.62)*(.35+lit)+.02*exp(-y*.8);c=clamp(c,0.,.6);gl_FragColor=vec4(c,1.);${TAIL}}`});
+    float sun=clamp(dot(normalize(-q),normalize(win.xz))*-.5+.6,0.,1.);c*=lampE(w)*.22*exp(-y*.62)*(.35+lit)+winC*winI*gobo.z*paneW(w)*.42*exp(-y*.62)*(.25+sun)+.02*exp(-y*.8);c=clamp(c,0.,.6);gl_FragColor=vec4(c,1.);${TAIL}}`});
   const c=new T.Mesh(new T.CylinderGeometry(RP,RP*.95,7,64,1,true),m);c.position.set(sx*PC,-3.5,sz*PC);
   const f=new T.Mesh(new T.CircleGeometry(RP*.96,40),new T.MeshBasicMaterial({color:0x080504}));f.rotation.x=-Math.PI/2;f.position.set(sx*PC,-6.95,sz*PC);
   scene.add(c,f);under.push(c,f);
@@ -623,13 +633,13 @@ const EXT=92,shdU={value:null};
 const propU=[new T.Vector4(),new T.Vector4(),new T.Vector4()]; /* x, z, radius, height */
 const cloth=new T.Mesh(new T.PlaneGeometry(700,700),new T.ShaderMaterial({uniforms:{...U,we:{value:clothT},prop:{value:propU},shd:shdU},vertexShader:WV,fragmentShader:`
 varying vec3 w;uniform sampler2D we;${NOISE}${SHADE}
-uniform vec4 prop[3];uniform sampler2D shd;
+uniform vec4 prop[3];uniform sampler2D shd;uniform vec3 cA,cB,cC;
 float bx(vec2 p,vec2 c,float h,float s){vec2 d=abs(p-c)-h;return smoothstep(-s,s,length(max(d,0.))+min(max(d.x,d.y),0.));}
 void main(){vec2 p=w.xz;if(length(abs(p)-${PC.toFixed(3)})<${(RP+.3).toFixed(3)})discard;vec2 u=p/34.;vec3 t=texture2D(we,u).rgb;
  vec2 g=(t.gb*2.-1.)*vec2(-1.,1.);
  vec2 q=p+.8*vec2(fbm(p*.05),fbm(p*.05+9.));
- float s=abs(abs(q.x)-61.);vec3 c=vec3(.022,.040,.088);
- c=mix(c,vec3(.36,.055,.03),step(s,4.));c=mix(c,vec3(.52,.42,.28),step(abs(s-5.),.75));c=mix(c,vec3(.52,.42,.28),step(s,.6));
+ float s=abs(abs(q.x)-61.);vec3 c=cA;
+ c=mix(c,cB,step(s,4.));c=mix(c,cC,step(abs(s-5.),.75));c=mix(c,cC,step(s,.6));
  c*=pow(t.r*t.r/.36,1.25)*1.25;c=mix(c,vec3(.30,.31,.33),.035);
  /* a little powder always ends up around the bottle */
  {vec2 k=p-prop[2].xy;float sp=smoothstep(.52,.74,fbm(p*.55+3.)*.55+fbm(p*2.6)*.35+.34*exp(-dot(k,k)*.022))*exp(-dot(k,k)*.012);c=mix(c,vec3(.62,.62,.61),sp*.75*(.5+.5*vn(p*12.)));}
@@ -766,9 +776,36 @@ function setProps(){era++;const tall=W<H*.8,at=(g,k)=>{const q=SPOTS[k];g.positi
   at(watch,'watch');at(tea,'tea');at(bottle,'bottle');for(const g of objs.children)at(g,g.name);propU[2].set(bottle.position.x,bottle.position.z,2.7,11.5);
   const f=objs.children.find(g=>g.name==='lamp'),on=f&&objs.visible;if(on){U.flame.value.set(f.position.x,FLOOR+16.6,f.position.z,FLAME.k);flameL.position.set(f.position.x,FLOOR+16.6,f.position.z)}else U.flame.value.w=0;flameL.intensity=on?FLAME.k:0;
   const key=tall+'|'+objs.visible+'|'+mood;if(key!==castKey){castKey=key;castShadows()}dirty=true}
+/* What stands between the sun and the table, painted once per mood as its shadow seen from above (white lets the light through), 300 cm across.
+   A window, a carved stone screen, a wet window or potted palms. */
+function paint(m){
+  if(!m.panes)return;const g=goC.getContext('2d',{willReadFrequently:true}),K=GW/(GE*2);let sd=m.seed||7;const rnd=()=>{sd=sd*16807%2147483647;return sd/2147483647};
+  const sun=Math.atan2(m.win[2],m.win[0]),A=new Float32Array(GW*GW).fill(1);
+  const blur=(a,rad)=>{const r=Math.max(1,Math.round(rad*K/2)),b=new Float32Array(GW*GW);for(let k=0;k<3;k++)for(const[u,v]of[[1,GW],[GW,1]]){const src=a;for(let y=0;y<GW;y++){let q=0;const o=y*v;for(let x=-r;x<=r;x++)q+=src[o+Math.min(GW-1,Math.max(0,x))*u];for(let x=0;x<GW;x++){b[o+x*u]=q/(2*r+1);q+=src[o+Math.min(GW-1,x+r+1)*u]-src[o+Math.max(0,x-r)*u]}}a.set(b)}};
+  const layer=(bg,f,rad,k=1)=>{g.setTransform(1,0,0,1,0,0);g.fillStyle=bg;g.fillRect(0,0,GW,GW);g.setTransform(K,0,0,K,GW/2,GW/2);f(g);const d=g.getImageData(0,0,GW,GW).data,a=new Float32Array(GW*GW);for(let i=0;i<a.length;i++)a[i]=d[i*4]/255;blur(a,rad);for(let i=0;i<a.length;i++)A[i]*=1-k+k*a[i]};
+  /* Real plants: built leaf by leaf in space, then thrown onto the table along the sun. The higher a leaf, the softer its shadow. */
+  const N3=6,sx=m.win[0]/m.win[1],sz=m.win[2]/m.win[1],bins=Array.from({length:N3},()=>[]),top=m.tall||130,V=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],nrm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},cro=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const flat=p=>[p[0]-sx*p[1],p[2]-sz*p[1]],blade=(p,d,w,l,wd,sag)=>{const n=5,a=[],b=[];let q=p,e=d;for(let i=0;i<=n;i++){const t=i/n,k=wd*Math.sin(Math.PI*Math.min(1,.22+t*.78))*.5;a.push(flat(V(q,w,k)));b.unshift(flat(V(q,w,-k)));e=nrm([e[0],e[1]-sag/n,e[2]]);q=V(q,e,l/n)}bins[Math.max(0,Math.min(N3-1,p[1]/top*N3|0))].push([...a,...b])};
+  /* a potted palm: fronds rising from one crown and arching over, with leaflets on both sides */
+  const palmTree=P=>{for(let f=0;f<P.n;f++){const az=f*2.39996+rnd()*.5,len=P.len*(.72+rnd()*.45);let el=1.45-.95*Math.sqrt((f+.5)/P.n)+rnd()*.12,p=[P.x+Math.cos(az)*3,P.y+rnd()*16,P.z+Math.sin(az)*3];const c=44,ben=(1.0+rnd()*.6)/c;
+      for(let i=0;i<c;i++){const t=i/c,d=[Math.cos(az)*Math.cos(el),Math.sin(el),Math.sin(az)*Math.cos(el)],side=[-Math.sin(az),0,Math.cos(az)],up=cro(side,d);blade(p,d,side,len/c*1.3,1.1*(1-t*.6),0);
+        if(t>.16)for(const s of[-1,1]){const g1=.62-.25*t,e=nrm([0,1,2].map(k=>d[k]*g1+side[k]*s*(1-t*.35)-up[k]*-.18+(rnd()-.5)*.12)),l=len*.34*Math.pow(Math.sin(Math.PI*Math.min(1,.2+t*.765)),.8);blade(p,e,nrm(cro(e,[side[0]*.2,1,side[2]*.2])),l,P.w||2.5,.7)}
+        p=V(p,d,len/c);el-=ben*(.5+t)}}};
+  const plants=()=>{for(const P of m.plants)palmTree(P);bins.forEach((b,h)=>{if(!b.length)return;layer('#fff',()=>{g.fillStyle='#000';for(const o of b){g.beginPath();for(const[x,y]of o)g.lineTo(x,y);g.fill()}},m.near+(m.high-m.near)*(h+.5)/N3,.8)})};
+  const windowOf=(c)=>{g.rotate(sun+(c.turn||0));g.translate(c.x||0,c.y||0);g.fillStyle='#fff';for(let i=0;i<c.n;i++)for(let j=0;j<c.m;j++)g.fillRect((i-c.n/2)*(c.w+c.b)+c.b/2,(j-c.m/2)*(c.h+c.b)+c.b/2,c.w,c.h)};
+  const D={
+    window:()=>layer('#000',()=>windowOf(m.pane),m.edge),
+    plants,
+    jali:()=>layer('#000',()=>{g.rotate(sun+(m.turn||0));g.translate(m.x||0,m.y||0);const c=m.cell;g.fillStyle='#fff';for(let i=-14;i<14;i++)for(let j=-14;j<14;j++){const x=i*c,y=j*c,star=(x,y,R,q)=>{g.beginPath();for(let k=0;k<16;k++){const a=k*Math.PI/8+Math.PI/8,r=k%2?R:R*q;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.fill()};star(x,y,c*.47,.72);g.save();g.translate(x+c/2,y+c/2);g.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,r=k%2?c*.10:c*.27;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.fill();g.restore()}
+      if(m.arch){g.translate(0,m.off||0);g.fillStyle='#000';for(const s of[-1,1])g.fillRect(-300,s>0?m.arch:-m.arch-200,600,200)}},m.edge),
+    rain:()=>{layer('#000',()=>windowOf(m.pane),m.edge);layer('#fff',()=>{g.rotate(sun);for(let i=0;i<260;i++){const x=(rnd()-.5)*280,y=(rnd()-.5)*280,l=6+rnd()*40;g.strokeStyle=rnd()<.5?'#222':'#555';g.lineWidth=.6+rnd()*1.6;g.beginPath();g.moveTo(x,y);let X=x,Y=y;for(let k=0;k<5;k++){X+=l/5;Y+=(rnd()-.5)*2.4;g.lineTo(X,Y)}g.stroke()}for(let i=0;i<900;i++){g.fillStyle=rnd()<.6?'#333':'#777';g.beginPath();g.arc((rnd()-.5)*290,(rnd()-.5)*290,.5+rnd()*1.5,0,7);g.fill()}},1.1,.85)}};
+  D[m.gobo||'window']();
+  const im=g.createImageData(GW,GW);for(let i=0;i<A.length;i++){const v=Math.min(255,A[i]*255);im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=255}g.putImageData(im,0,0);GOT.needsUpdate=true}
+
 /* changes the light of the whole scene */
 function setMood(k){const m=MOODS[k]||MOODS[k='club'];mood=k;
   LAMP.set(...m.lamp);U.lampI.value=m.lampI;LAMPC.setRGB(...m.lampC);WIN.set(...m.win).normalize();U.winI.value=m.winI;WINC.setRGB(...m.winC);U.amb.value.set(...m.amb);U.poolW.value.set(...m.pool);U.shw.value.set(...m.shw);U.bnc.value.setRGB(...m.bnc);
+  paint(m);SUN.k=m.sun||.16;SOFT.value=m.soft||1;[m.cA||[.022,.040,.088],m.cB||[.36,.055,.03],m.cC||[.52,.42,.28]].forEach((c,i)=>CLO[i].value.set(...c));
   GOBO.set([WIN.x/WIN.y,WIN.z/WIN.y,m.panes||0,0]);FLAME.k=m.flame;ROOM.a.value.set(...m.roomA);ROOM.b.value.set(...m.roomB);ROOM.g.value.set(...m.glow);
   spot.position.copy(LAMP);spot.target.position.set(LAMP.x,0,LAMP.z);spot.color.copy(LAMPC);spot.intensity=m.lampI;spot.angle=Math.acos(m.pool[0]);spot.penumbra=1-Math.acos(Math.min(.999,m.pool[1]+.09))/spot.angle;wl.color.copy(WINC);wl.intensity=m.winI*Math.PI*.6;wl.position.copy(WIN).multiplyScalar(100);
   room.lamp[0].position.copy(LAMP);room.lamp[1].position.copy(LAMP).y+=5;lightRoom(m.bounce);scene.environmentIntensity=m.env;R.toneMappingExposure=m.exp;$('vig').style.opacity=m.vig;setProps()}
@@ -785,7 +822,7 @@ function castShadows(){era++;
   const mix=new T.Scene();mix.add(castMix);const ac=R.autoClear,cc=R.getClearColor(new T.Color()),ca=R.getClearAlpha();R.setClearColor(0,1);R.autoClear=false;
   R.setRenderTarget(castRT);R.clear();
   for(let i=0;i<n;i++){const a=i*2.39996,q=Math.sqrt((i+.5)/n);
-    M[0].uniforms.L.value.set(LAMP.x+Math.cos(a)*q*9,LAMP.y,LAMP.z+Math.sin(a)*q*9,1);M[1].uniforms.L.value.set(WIN.x+Math.cos(a)*q*.16,WIN.y,WIN.z+Math.sin(a)*q*.16,0);
+    M[0].uniforms.L.value.set(LAMP.x+Math.cos(a)*q*9,LAMP.y,LAMP.z+Math.sin(a)*q*9,1);M[1].uniforms.L.value.set(WIN.x+Math.cos(a)*q*SUN.k,WIN.y,WIN.z+Math.sin(a)*q*SUN.k,0);
     const e=q*.97;M[2].uniforms.L.value.set(Math.cos(a)*e,Math.sqrt(1-e*e),Math.sin(a)*e,0);
     R.setRenderTarget(castTmp);R.clear();R.render(sc,cam);R.setRenderTarget(castRT);R.render(mix,cam)}
   R.setRenderTarget(null);R.autoClear=ac;R.setClearColor(cc,ca);for(const m of M)m.dispose();shdU.value=castRT.texture}
@@ -1627,9 +1664,9 @@ function opening(){
   const T=vo.talk;if(T){const due=T.o.slice(T.n).find(k=>/^(t[zrw]|cw|bd)\d/.test(k));if(!due||T.match&&T.n>T.o.indexOf(due))voStop();
     if(due){if(T.o[T.n]!==due&&(voNow||voWait))voStop();vo.talk={...T,o:[due],n:0,i:T.o[T.n]===due?T.i:0,match:false,t:Math.max(clockV+.4,T.o[T.n]===due?T.t:0)}}}vo.q=[];hall.run=0;vo.b=newTable();vo.loud=0;const first=!S.score[0]&&!S.score[1];if(first)vo.mf=[0,0];if(!VOI()||train)return;
   const z=names.findIndex(n=>ZOLI.test(n)),r=names.findIndex(n=>RICH.test(n)),vs=opt.cpu&&!net,b=S.brk,hi=Math.max(...S.score),lo=Math.min(...S.score),add=(k,w)=>line(k,w,{open:true}),any=l=>choose(l.filter(Boolean)),brk=nm(b),bz=ZOLI.test(brk),br=RICH.test(brk),d=S.score[0]-S.score[1];
-  const room=[mood==='day'&&'sun',mood==='evening'&&'lamp',mood==='arena'&&'lights'];
+  const room=[SUNNY()&&'sun',mood==='evening'&&'lamp',mood==='arena'&&'lights'];
   if(first){add(vs?any(['machine'])||'hello':z>=0&&r>=0?'names':'hello',1.6);const k=any([net&&'online',mood==='arena'&&crowded()&&'full',mood==='club'&&'club',...room]);if(k&&Math.random()<.7)add(k,1.9);add(any([bz&&'zfirst',br&&'rfirst',opt.powder&&'powder'])||'white',2.6)}
-  else{const lead=d?nm(d>0?0:1):'';if(lo>=13)add('decider',1.6);else{const k=any([hi>=20&&'near25',ZOLI.test(lead)&&'zlead',RICH.test(lead)&&'rlead',hi+lo<=12&&vo.boards===1&&'settled','fresh',mood==='evening'&&'night2',...room]);if(k)add(k,1.6)}
+  else{const lead=d?nm(d>0?0:1):'';if(lo>=13)add('decider',1.6);else{const k=any([hi>=20&&'near25',ZOLI.test(lead)&&'zlead',RICH.test(lead)&&'rlead',hi+lo<=12&&vo.boards===1&&'settled','fresh',LATE()&&'night2',...room]);if(k)add(k,1.6)}
     if(Math.random()<.6){const k=any([opt.powder&&'powder','swap',bz&&'zfirst',br&&'rfirst','white']);if(k)add(k,2.4)}}
   vo.boards=first?1:(vo.boards||0)+1}
 /* ---- When a board or the match is won ----
@@ -1661,7 +1698,7 @@ function closing(j,said){
       put(low>=8?L('mb1 mb2'):close?L('mc1 mc2'):easy?L('mr1 mr2'):whole&&h.length<=3?['ms1']:whole&&h.length>=7?['ml1']:L('mm1 mm2'));
       const g=pick(R.good);if(g){o.push(g[0]);const rest=R.good.filter(q=>q[1]!==g[1]),f=R.fair.filter(q=>q[1]!==g[1]),q=f.length&&Math.random()<.4?pick(f):pick(rest);if(q)o.push(q[0])}
       if(!vs)put(R.lost.length&&Math.random()<.5?R.lost:both?z?L('lr1 lr2'):L('lz1 lz2'):'ll1')}
-    const hr=new Date().getHours();put(!vs&&!net&&'en1',!vs&&'en2','en3',both&&!net&&'en4',both&&'en5',mood==='evening'&&(hr>=21||hr<4)&&'en6','night','another2');
+    const hr=new Date().getHours();put(!vs&&!net&&'en1',!vs&&'en2','en3',both&&!net&&'en4',both&&'en5',LATE()&&(hr>=21||hr<4)&&'en6','night','another2');
     o.push('home2')}
   if(match&&!wc&&crowded()&&Math.random()<.5){o.unshift(choose([mood==='arena'?'stand':'roof'],1))}
   o.forEach(spoke);vo.open=vo.resume=null;vo.talk={o,n:0,i:0,match,t:clockV+.9};return true}
@@ -1687,8 +1724,8 @@ function topics(){
   if(!late||Math.random()<.3){
     add(b.shots<24,'hist1 hist2 first1 wood2');add(1,'hist3 hist4 wood1 aunt1 train1 cat1 odd1 odd2 odd3 odd5 tact4');add(vo.heard.aunt1,'aunt2');add(b.shots>5&&!late,'tact1 tact2');add(tightN()>=6,'tact3');add(Math.abs(S.left[0]-S.left[1])>=4,'tact5');
     add(opt.powder,'powder1 powder2');add(b.last?.run>0,'net1');add(q==='board','queen1 queen2');add(q==='board'&&l<=4,'queen3');add(q===0||q===1,'queen4');
-    add(crowd,'hall1 hall2');add(crowd&&vo.still>9,'hall3');add(!AUD(),'hall4');add(mood==='evening','lamp1');add(mood==='day','day1');add(mood==='club','club1');add(mood==='arena','arena1');add(watch.visible,'watch1');
-    add(vs,'cpu1 cpu2 cpu3 cpu4');add(both,'zr1 zr2 rich1 rich2 rich3 rich4 zolt2 zolt3 zolt4 zolt5 duo1 duo2 duo3 duo4 duo5 duo6');add(both&&q==='board','rich5');add(both&&rr,'rich6');add(both&&z,'zolt1');add(both&&mood!=='day','zolt6');add(net,'zr3');add(z,'z1');add(rr,'r1')}
+    add(crowd,'hall1 hall2');add(crowd&&vo.still>9,'hall3');add(!AUD(),'hall4');add(mood==='evening','lamp1');add(SUNNY(),'day1');add(mood==='club','club1');add(mood==='arena','arena1');add(watch.visible,'watch1');
+    add(vs,'cpu1 cpu2 cpu3 cpu4');add(both,'zr1 zr2 rich1 rich2 rich3 rich4 zolt2 zolt3 zolt4 zolt5 duo1 duo2 duo3 duo4 duo5 duo6');add(both&&q==='board','rich5');add(both&&rr,'rich6');add(both&&z,'zolt1');add(both&&!['day','palace'].includes(mood),'zolt6');add(net,'zr3');add(z,'z1');add(rr,'r1')}
   return o.filter(k=>TALK[k])}
 /* he starts a story, returns to an old one, or lets it be */
 function startTalk(){
@@ -1721,7 +1758,8 @@ function chat(dt){
   if(Math.random()<.22){vo.next=vo.still+6+Math.random()*8;const k=choose(['ohm',vo.b.shots<12&&'wood',crowded()&&'quiet2',Math.min(...S.left)<=4&&'tea'].filter(Boolean));if(k){line(k,0);return}}
   vo.next=vo.still+8+Math.random()*10;startTalk()}
 /* things that happen around the table */
-function voMood(k){if(k==='day'&&!train)line(choose(['window']),1.5)}
+const SUNNY=(k=mood)=>k==='day'||k==='golden'||k==='palace',LATE=()=>mood==='evening'||mood==='fire';
+function voMood(k,was){if(SUNNY(k)&&!SUNNY(was)&&!train)line(choose(['window']),1.5)}
 function voBack(){line(choose(['rejoin']),1)}
 
 /* ---------- Camera ---------- */
@@ -1894,7 +1932,7 @@ let glide=null;
 function lookTo(away){const v=away?eye.watch:eye.own;if(eye.away!==away){eye.away=away;if(turnedBy())home={a:orb.a,e:orb.e,z:orb.z,t:0}}if(view===v)return;const e=elev,d=fitS.d,o=fitS.o;view=v;fit();era++;dirty=true;glide=calm?null:{e,d,o,E:elev,D:fitS.d,O:fitS.o,t:0};if(glide)glideTo(0);hud()}
 function glideTo(k){const g=glide;elev=mixf(g.e,g.E,k);fitS={d:mixf(g.d,g.D,k),o:mixf(g.o,g.O,k)};dirty=true}
 /* the light can be changed at any time; the menu shows the effect behind it */
-const pickMood=k=>{if(k===mood)return;opt.mood=k;setMood(k);voMood(k);for(const e of $('moods').querySelectorAll('input'))e.checked=e.value===mood;keep()};
+const pickMood=k=>{if(k===mood)return;const was=mood;opt.mood=k;setMood(k);voMood(k,was);for(const e of $('moods').querySelectorAll('input'))e.checked=e.value===mood;keep()};
 $('bMenu').addEventListener('click',()=>heyOpen(false));
 $('moods').onchange=e=>pickMood(e.target.value);
 let dim=false;function nextMood(d){if(dim)return;const l=Object.keys(MOODS),k=l[(l.indexOf(mood)+d+l.length)%l.length];if(calm){pickMood(k);return}dim=true;$('veil').classList.add('on');setTimeout(()=>{pickMood(k);setTimeout(()=>{if(!swap)$('veil').classList.remove('on');dim=false},60)},240)}
