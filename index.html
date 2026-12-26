@@ -149,7 +149,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.59</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.60</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -1361,13 +1361,13 @@ function hallOpen(){ /* called once, when the sound starts */
 /* called every frame: the murmur sinks over about five seconds while a shot is lined up or running, and takes about twelve to come back; it swells after a good one */
 let excite=0,bedA=0,bedB=0;const HALLWET=.42;
 function hallTick(dt){
-  excite=Math.max(0,excite-dt*.09);voTick(dt);if(AC&&AC.state==='running')rainTick();if(!bedG)return;const t=AC.currentTime,was=live();
+  excite=Math.max(0,excite-dt*.09);voTick(dt);if(AC&&AC.state==='running')airTick();if(!bedG)return;const t=AC.currentTime,was=live();
   stall=AC.state==='running'&&t===lastT&&!document.hidden?stall+Math.min(dt,.1):0;lastT=t;if(was!==live())hud();if(!live())return;
   if(powderDue&&hallBuf){const ok=performance.now()-powderDue<6000;powderDue=0;if(ok)powderUp()}
   const hush=train?.12:rp?.35:S.queen==='pending'?.2:drag&&drag.mode!=='slide'||phase==='roll'?.42:1;
   hallOut.gain.setTargetAtTime(crowded()?AUD()*(voNow?vo.tale?.74:.62:1):0,t,voNow?.18:.35); /* the audience steps back a little while he speaks */
   /* smoothed twice, so every change starts as softly as it ends */
-  const want=hush*(1+excite)*(mood==='rain'?.6:1),k=1-Math.exp(-dt/(want<bedB?1.3:3));bedA+=(want-bedA)*k;bedB+=(bedA-bedB)*k;
+  const want=hush*(1+excite)*(AIR[mood]?.room||1),k=1-Math.exp(-dt/(want<bedB?1.3:3));bedA+=(want-bedA)*k;bedB+=(bedA-bedB)*k;
   bedG.gain.setTargetAtTime(.2*bedB,t,.06);beds.forEach((g,i)=>g.gain.setTargetAtTime([.62,.58,.5][i]+.2*Math.sin(t/[17,23,31][i]+i*2.1),t,.5));bedF.frequency.setTargetAtTime(700+2500*Math.min(1,bedB),t,.06)}
 function hallQuiet(d=.8){if(AC)for(const c of cheers){c.g.gain.cancelScheduledValues(AC.currentTime);c.g.gain.setTargetAtTime(0,AC.currentTime,d)}cheers=[]}
 function take(k,vol,when=0){
@@ -1393,20 +1393,24 @@ function ovate(l){
   if(l<0){hallQuiet(.6);take(l===-1?'ooh':'oh',v,w*.5);return}
   hallQuiet(1.3);if(l===1&&Math.random()<.35)return;const i=take(l,v,w);if(l===5&&!i)take(4,.75,w+.3)} /* the first ovation is a thinner recording and gets a cheer underneath */
 
-/* ---------- Rain ----------
-   In the rainy scene the weather can be heard: three loops of different lengths that drift against each other, and now and then thunder, near or far, never at regular times.
-   It follows the slider for the game sounds. The file is loaded when the scene is chosen and let go some seconds after it is left. */
-const RAINS={"beds":[[0.75,27.8],[29.75,27.5],[58.45,28.1]],"hit":[[87.25,15.1],[102.55,12.9],[115.65,7.8],[123.65,13.9],[137.75,14.1]]};
-const wet1={g:null,f:null,beds:[],buf:null,ask:0,off:0,next:0,last:-1,hits:[]};
-const raining=()=>mood==='rain'&&FX()>0&&!opt.mute&&!document.hidden;
-function rainLoad(){if(wet1.buf||wet1.ask)return;const me=wet1.ask={};
-  fetch('assets/rain-1.mp3').then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).then(b=>new Promise((ok,no)=>{let o=AC;try{o=new OfflineAudioContext(2,1,32000)}catch{}o.decodeAudioData(b,ok,no)})).then(b=>{wet1.ask=0;if(mood==='rain')wet1.buf=b}).catch(()=>{setTimeout(()=>{if(wet1.ask===me)wet1.ask=0},20000)})}
-function rainStart(){const ac=AC;wet1.g=ac.createGain();wet1.g.gain.value=0;wet1.f=ac.createBiquadFilter();wet1.f.type='lowpass';wet1.f.frequency.value=5200;wet1.f.Q.value=.2;wet1.f.connect(wet1.g).connect(out);
-  wet1.beds=RAINS.beds.map(([a,n])=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=wet1.buf;s.loop=true;s.loopStart=a;s.loopEnd=a+n;g.gain.value=.5;s.connect(g).connect(wet1.f);s.start(0,a+Math.random()*n);return{s,g}});wet1.next=clockV+14+Math.random()*22}
-function rainStop(){for(const{s}of wet1.beds)try{s.stop()}catch{}for(const s of wet1.hits)try{s.stop()}catch{}wet1.g?.disconnect();wet1.g=wet1.buf=null;wet1.beds=[];wet1.hits=[]}
-/* near: 0 far away and dull, 1 overhead */
-function thunder(near=Math.random()**1.6,wait=0){const ac=AC;let i=Math.random()*RAINS.hit.length|0;if(i===wet1.last)i=(i+1)%RAINS.hit.length;wet1.last=i;const[a,n]=RAINS.hit[i],s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
-  s.buffer=wet1.buf;s.playbackRate.value=.86+near*.14+Math.random()*.06;f.type='lowpass';f.Q.value=.2;f.frequency.value=260+near*near*4200;g.gain.value=.46+near*.88;s.connect(f).connect(g);let o=g;if(ac.createStereoPanner){o=ac.createStereoPanner();o.pan.value=Math.random()*.9-.45;g.connect(o)}o.connect(wet1.g);s.start(ac.currentTime+.02+wait,a,n);wet1.hits.push(s);s.onended=()=>{wet1.hits=wet1.hits.filter(q=>q!==s)};return near}
+/* ---------- The air of each scene ----------
+   Every scene but the club and the championship has its own surroundings: rain, birds, cicadas and palm, a fountain, crickets, the fire. Three loops of different lengths drift against each other, and now and then something happens by itself:
+   a blackbird, a gust, a peacock, an owl, a log that settles, thunder. Never at regular times, and never while somebody lines up a shot or he is speaking.
+   It follows the slider for the game sounds. A file is loaded when its scene is chosen and let go some seconds after it is left. */
+const AIR={"rain":{"f":"rain-1.mp3","vol":0.38,"room":0.6,"beds":[[0.75,27.8],[29.75,27.5],[58.45,28.1]],"hit":[[87.25,15.1],[102.55,12.9],[115.65,7.8],[123.65,13.9],[137.75,14.1]]},"day":{"f":"air-morning-1.mp3","vol":0.3,"hv":0.28,"room":0.7,"gap":[16,34],"far":[2600,9000],"beds":[[0.75,27.8],[29.75,27.5],[58.45,28.1]],"hit":[[87.25,5.2],[92.65,3.3],[96.15,2.8],[99.15,2.9],[102.25,3.2],[105.65,2.8],[108.65,4.9]]},"golden":{"f":"air-golden-1.mp3","vol":0.34,"hv":0.62,"room":0.7,"gap":[24,50],"far":[3000,9000],"beds":[[0.75,27.8],[29.75,27.5],[58.45,28.1]],"hit":[[87.25,10.0],[97.45,8.8],[106.45,12.5],[119.15,8.3],[127.65,12.2]]},"palace":{"f":"air-palace-1.mp3","vol":0.24,"hv":0.34,"room":0.65,"gap":[55,95],"far":[1100,3600],"beds":[[0.75,27.8],[29.75,27.5],[58.45,28.1]],"hit":[[87.25,4.4],[91.85,3.1],[95.15,3.75],[99.1,3.8],[103.1,5.15],[108.45,2.3]]},"evening":{"f":"air-moon-1.mp3","vol":0.24,"hv":0.33,"room":0.45,"gap":[40,75],"far":[900,3500],"beds":[[0.75,27.8],[29.75,27.5],[58.45,28.1]],"hit":[[87.25,5.2],[92.65,5.7],[98.55,5.4],[104.15,3.9],[108.25,5.4]]},"fire":{"f":"air-fire-1.mp3","vol":0.36,"hv":0.44,"room":0.5,"gap":[28,60],"far":[1800,7000],"beds":[[0.75,27.8],[29.75,27.5],[58.45,28.1]],"hit":[[87.25,5.8],[93.25,3.3],[96.75,3.1],[100.05,4.7]]}};
+const air={k:'',g:null,f:null,beds:[],buf:null,ask:0,next:0,last:[],hits:[],up:false};
+const airy=()=>FX()>0&&!opt.mute&&!document.hidden;
+function airLoad(k){if(air.ask===k||clockV<(air.wait||0))return;air.ask=k;
+  fetch('assets/'+AIR[k].f).then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).then(b=>new Promise((ok,no)=>{let o=AC;try{o=new OfflineAudioContext(2,1,32000)}catch{}o.decodeAudioData(b,ok,no)})).then(b=>{if(air.ask===k)air.ask=0;if(mood===k&&air.k===k)air.buf=b}).catch(()=>{if(air.ask===k)air.ask=0;air.wait=clockV+20})}
+function airStart(){const ac=AC,a=AIR[air.k];air.g=ac.createGain();air.g.gain.value=0;air.f=ac.createBiquadFilter();air.f.type='lowpass';air.f.frequency.value=air.k==='rain'?5200:9500;air.f.Q.value=.2;air.f.connect(air.g).connect(out);air.up=false;air.t=clockV;
+  air.beds=a.beds.map(([p,n])=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=air.buf;s.loop=true;s.loopStart=p;s.loopEnd=p+n;g.gain.value=.5;s.connect(g).connect(air.f);s.start(0,p+Math.random()*n);return{s,g}});air.next=clockV+(a.gap?a.gap[0]*.5:14)+Math.random()*22}
+/* the old scene fades while the new one is already on its way */
+function airStop(){const{g,beds,hits}=air;if(g){g.gain.cancelScheduledValues(AC.currentTime);g.gain.setTargetAtTime(0,AC.currentTime,.7);setTimeout(()=>{for(const s of[...beds.map(b=>b.s),...hits])try{s.stop()}catch{}g.disconnect()},4500)}Object.assign(air,{k:'',g:null,buf:null,beds:[],hits:[],last:[]})}
+/* one single sound of the scene. near: 0 far away and dull, 1 close by */
+function airHit(near=Math.random(),wait=0){const ac=AC,a=AIR[air.k],storm=air.k==='rain';if(!air.g||!air.buf)return;let c=a.hit.map((_,i)=>i).filter(i=>!air.last.includes(i));const i=c[Math.random()*c.length|0]??0;air.last=[i,...air.last].slice(0,Math.min(3,a.hit.length-1>>1||1));
+  const[p,n]=a.hit[i],s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=air.buf;s.playbackRate.value=storm?.86+near*.14+Math.random()*.06:.97+Math.random()*.06;f.type='lowpass';f.Q.value=.2;f.frequency.value=storm?260+near*near*4200:a.far[0]+(a.far[1]-a.far[0])*near;
+  g.gain.value=storm?.46+near*.88:a.hv/a.vol*(.55+.45*near);s.connect(f).connect(g);let o=g;if(ac.createStereoPanner){o=ac.createStereoPanner();o.pan.value=air.k==='fire'?.25+Math.random()*.2:Math.random()*1.1-.55;g.connect(o)}o.connect(air.g);s.start(ac.currentTime+.02+wait,p,n);air.hits.push(s);s.onended=()=>{air.hits=air.hits.filter(q=>q!==s)}}
+const thunder=(near=Math.random()**1.6,wait=0)=>airHit(near,wait);
 /* Lightning: the sky behind the window flares up two or three times within a third of a second and dies away. It is the light of the window itself, so panes, raindrops and coins throw their shadows by it.
    Then comes the thunder, the later the further away. Far thunder has no lightning, and whoever asked the device for less motion sees one slow glow. */
 let bolt=null;const SKY=[.80,.89,1];
@@ -1416,13 +1420,16 @@ function boltTick(dt){if(!bolt)return;if(mood!=='rain'){bolt=null;return}const b
   for(const[t0,a]of b.p){const t=b.t-t0;if(t>0)v=Math.max(v,a*(t<up?t/up:Math.exp(-(t-up)/(t0===b.e?down*2.1:down))))}
   if(b.t>b.e+(calm?3:1.1)){bolt=null;v=0}glare(v*b.a)}
 function storm(near=Math.random()**1.3){if(near>.42)strike(near);thunder(near,near>.42?.2+(1-near)*4.2:0)}
-function rainTick(){
-  if(mood!=='rain'){if(wet1.g){if(!wet1.off)wet1.off=clockV+6;wet1.g.gain.setTargetAtTime(0,AC.currentTime,1);if(clockV>wet1.off)rainStop()}else wet1.buf=null;return}
-  wet1.off=0;if(!wet1.buf){rainLoad();return}if(!wet1.g)rainStart();const t=AC.currentTime;
-  wet1.g.gain.setTargetAtTime(raining()&&!splash.on?.38*FX()*(voNow?.72:1):0,t,wet1.beds.up?.35:1.1);if(!splash.on&&!wet1.beds.up)setTimeout(()=>{wet1.beds.up=1},4000);
-  wet1.beds.forEach((b,i)=>b.g.gain.setTargetAtTime(.5+.26*Math.sin(t/[19,29,37][i]+i*2.1),t,.6));
-  /* thunder waits while somebody lines up a shot or he is speaking */
-  if(clockV>wet1.next){if(!raining()||splash.on||voNow||drag&&drag.mode!=='slide'||phase==='roll')return;storm();wet1.next=clockV+45+Math.random()*95}}
+function airTick(){
+  const k=AIR[mood]?mood:'';if(air.k!==k){airStop();air.k=k}if(!k)return;const a=AIR[k];
+  if(!air.buf){airLoad(k);return}if(!air.g)airStart();const t=AC.currentTime,on=!splash.on;
+  if(!on)air.t=clockV;else if(clockV>air.t+4)air.up=true;
+  air.g.gain.setTargetAtTime(airy()&&on?a.vol*FX()*(voNow?.72:1):0,t,air.up?.35:1.1);
+  air.beds.forEach((b,i)=>b.g.gain.setTargetAtTime(.5+.26*Math.sin(t/[19,29,37][i]+i*2.1),t,.6));
+  if(clockV>air.next){if(!airy()||!on||voNow||drag&&drag.mode!=='slide'||phase==='roll')return;
+    if(k==='rain'){storm();air.next=clockV+45+Math.random()*95}else{airHit();air.next=clockV+a.gap[0]+Math.random()*a.gap[1]}}}
+/* what he talks about can sometimes be heard just before: the owl, the palm, the birds */
+const CUE={moon3:'evening',gold2:'golden',dawn3:'day'};
 /* ---------- The commentator ----------
    One voice beside the table, 330 lines. After every shot `witness` reads from the recording what really happened: what was struck first, which cushions, how fast, how close.
    `offers` looks at the table as the next player finds it. `remark` then picks what is most worth saying and takes the line not heard for longest, also across evenings.
@@ -1753,7 +1760,8 @@ function speech(){
    Stories, observations and asides for the time in which nothing is struck yet. A story is a chain of thoughts, each its own recording, so it can end after any of them.
    When he starts is drawn by lot: sometimes at once, sometimes after a long look, sometimes not at all. A story that a shot has cut off can be taken up again. */
 const TALK={};for(const k in GAPS)TALK[k]={n:GAPS[k].length,gap:GAPS[k],story:!/^(slide|aim|now|in|out|foul|back|drop|hush|down|rs|zs|rx|zx|t[zrw]|m[crbslm]|v[armkfqbdtsh]|l[zrl]|en|bd|c[wl])\d|^(dawn|gold|pal|rain|moon|fire)4/.test(k)};
-function tellTale(k,i=0){vo.tale={k,i,n:TALK[k].n};if(!i)spoke(k);utter(k+'.'+i)}
+function tellTale(k,i=0){
+  if(!i&&CUE[k]&&CUE[k]===mood&&air.g&&airy()&&!vo.cue){vo.cue=k;airHit(.8);air.next=Math.max(air.next,clockV+30);const at=vo.b.shots;setTimeout(()=>{if(vo.cue===k&&!vo.tale&&!voNow&&!drag&&phase!=='roll'&&vo.b.shots===at&&!vo.q.length)tellTale(k);vo.cue=null},k==='gold2'?3600:4300);return}vo.cue=null;vo.tale={k,i,n:TALK[k].n};if(!i)spoke(k);utter(k+'.'+i)}
 /* what fits the table and the hour */
 const pair=()=>!(opt.cpu&&!net)&&names.some(n=>ZOLI.test(n))&&names.some(n=>RICH.test(n));
 function topics(){
@@ -1776,7 +1784,7 @@ function startTalk(){
   const k=here()&&Math.random()<.4&&choose(scenes(),0,110)||choose(topics(),0,170);if(k)tellTale(k)}
 const lot=()=>{const r=Math.random();if(vo.open)return .5+Math.random()*2;return r<.55?.4+Math.random()*2:r<.84?2.5+Math.random()*3.5:10+Math.random()*9};
 function chat(dt){
-  if(!speaks()||train||splash.on||document.querySelector('dialog[open]:not(#app)')||rp||phase==='roll'||phase==='wait'||net&&!net.there||vo.still>150&&!vo.tale&&!drag)return;
+  if(vo.cue||!speaks()||train||splash.on||document.querySelector('dialog[open]:not(#app)')||rp||phase==='roll'||phase==='wait'||net&&!net.there||vo.still>150&&!vo.tale&&!drag)return;
   const key=S.turn+'|'+vo.b.shots,aiming=!!drag&&drag.mode!=='slide'||phase==='far'&&!!aim,sliding=drag?.mode==='slide',mode=aiming?2:sliding?1:0;
   if(vo.key!==key){vo.key=key;vo.still=0;vo.next=lot();vo.word=0}vo.still+=dt;if(mode!==vo.mode){vo.mode=mode;vo.held=0}vo.held+=dt;
   /* the next thought of a story that is under way */
