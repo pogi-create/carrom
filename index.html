@@ -149,7 +149,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.72</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.73</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -1458,29 +1458,33 @@ function dripTick(dt){
 /* Lightning: the sky behind the window flares up two or three times within a third of a second and dies away. It is the light of the window itself, so panes, raindrops and coins throw their shadows by it.
    Then comes the thunder, the later the further away. Far thunder has no lightning, and whoever asked the device for less motion sees one slow glow. */
 let bolt=null;const SKY=[.73,.87,1.07];
-function strike(near){const n=calm?1:2+(Math.random()<.45),p=[];let t=0;for(let i=0;i<n;i++){p.push([t,i===n-1?1:.45+Math.random()*.3]);t+=.07+Math.random()*.11}bolt={t:0,p,a:(calm?.35:1)*(.55+.45*near),e:p[n-1][0]}}
+function strike(near){const n=calm?1:1+(Math.random()*3|0),p=[];let t=0;for(let i=0;i<n;i++){p.push([t,i===n-1?1:.45+Math.random()*.3]);t+=.06+Math.random()**2*.3}bolt={t:0,p,a:(calm?.35:1)*(.3+.7*near)*(.85+Math.random()*.15),e:p[n-1][0]}}
 function glare(v){const m=MOODS.rain,k=Math.min(1,v*.8),z=Math.min(1,v*3.2);DROPS[ZAP]=z;SOFT.value=(m.soft||1)*(1-.93*z);U.shw.value.set(m.shw[0]-.12*k,m.shw[1]+.22*k,m.shw[2]-.10*k);
   U.winI.value=m.winI*(1+1.85*v);WINC.setRGB(...m.winC.map((c,i)=>c+(SKY[i]-c)*k));U.amb.value.set(...m.amb.map((c,i)=>c*(1+.16*v*SKY[i])));wl.color.copy(WINC);wl.intensity=U.winI.value*Math.PI*.6;scene.environmentIntensity=m.env*(1+.14*v);R.toneMappingExposure=m.exp*(1-.16*k);era++;flow=.8}
 function boltTick(dt){if(!bolt)return;if(mood!=='rain'){bolt=null;DROPS[ZAP]=0;return}const b=bolt;b.t+=Math.min(dt,.05);let v=0;const up=calm?.35:.022,down=calm?.5:.085;
   for(const[t0,a]of b.p){const t=b.t-t0;if(t>0)v=Math.max(v,a*(t<up?t/up:Math.exp(-(t-up)/(t0===b.e?down*2.9:down))))}
   if(b.t>b.e+(calm?3:1.6)){bolt=null;v=0}glare(v*b.a)}
 /* Lightning, thunder, and sometimes a word about it. Now and then he counts the seconds after the flash, and the clap comes on the beat after three. */
-function storm(near=Math.random()**1.3){
-  const flash=near>.42,free=speaks()&&rawOf('th1')&&!train&&!rp&&!vo.tale&&!vo.q.length&&clockV>=vo.end&&phase!=='wait',at=vo.b.shots,same=()=>mood==='rain'&&vo.b.shots===at;
-  if(free&&flash&&!drag&&phase==='aim'&&Math.random()<.3&&choose(['thcount'],0,70)){const d=.35+TH.thcount[2];strike(.6);spoke('thcount');setTimeout(()=>{if(!voNow&&same())utter('thcount')},350);thunder(.6+Math.random()*.3,d-.55);air.clap=clockV+d;line('ththere',d+2.6,{till:clockV+d+7,when:same});return}
+/* A storm has no clock: sometimes one flash chases another, then it goes quiet for a while. Seconds until the next. */
+const lull=()=>Math.random()<.3?3.5+Math.random()*9:Math.min(100,11-Math.log(1-Math.random())*24);
+function storm(near=Math.random()**1.15){
+  /* a flicker beyond the horizon: faint, and its thunder comes very late or not at all */
+  if(arguments.length===0&&Math.random()<.27){strike(Math.random()*.2);if(Math.random()<.55){const d=4.5+Math.random()*3.5;thunder(Math.random()*.22,d);air.clap=clockV+d}return}
+  const flash=near>.27,free=speaks()&&rawOf('th1')&&!train&&!rp&&!vo.tale&&!vo.q.length&&clockV>=vo.end&&phase!=='wait',at=vo.b.shots,same=()=>mood==='rain'&&vo.b.shots===at;
+  if(free&&flash&&!drag&&phase==='aim'&&Math.random()<.17&&choose(['thcount'],0,70)){const d=.35+TH.thcount[2];strike(.6);spoke('thcount');setTimeout(()=>{if(!voNow&&same())utter('thcount')},350);thunder(.6+Math.random()*.3,d-.55);air.clap=clockV+d;line('ththere',d+2.6,{till:clockV+d+7,when:same});return}
   const wait=flash?.2+(1-near)*4.2:0;if(flash)strike(near);thunder(near,wait);air.clap=clockV+wait+1;
-  if(free&&Math.random()<(flash?.6:.42)){const l=choose(flash?['th1','th2','th3',S.queen==='board'&&'th4','th5',phase==='aim'&&'thhush'].filter(Boolean):['thfar1','thfar2','thfar3',phase==='aim'&&'thhush'].filter(Boolean),0,60);if(l)line(l,wait+2.7,{till:clockV+wait+8,when:same})}}
+  if(free&&Math.random()<(flash?.32:.22)){const l=choose(flash?['th1','th2','th3',S.queen==='board'&&'th4','th5',phase==='aim'&&'thhush'].filter(Boolean):['thfar1','thfar2','thfar3',phase==='aim'&&'thhush'].filter(Boolean),0,60);if(l)line(l,wait+2.7,{till:clockV+wait+8,when:same})}}
 /* The shot is known ahead of time, so once in a while the sky joins in at the very moment a coin drops, or fails to. */
-function omen(hit,at){if(mood!=='rain'||!air.g||!airy()||!speaks()||!rawOf('thhit1')||clockV<(air.clap||0)+45||Math.random()>(hit?.13:.05))return'';const k=choose(hit?['thhit1','thhit2']:['thmiss'],0,60);if(k)air.omen={at:Math.max(.05,at-.3),n:clockV};return k}
+function omen(hit,at){if(mood!=='rain'||!air.g||!airy()||!speaks()||!rawOf('thhit1')||clockV<(air.clap||0)+12||Math.random()>(hit?.13:.05))return'';const k=choose(hit?['thhit1','thhit2']:['thmiss'],0,60);if(k)air.omen={at:Math.max(.05,at-.3),n:clockV};return k}
 function airTick(){
   const k=AIR[mood]?mood:'';if(air.k!==k){airStop();air.k=k}if(!k)return;const a=AIR[k];
   if(!air.buf){airLoad(k);return}if(!air.g)airStart();const t=AC.currentTime,on=!splash.on;
   if(!on)air.t=clockV;else if(clockV>air.t+4)air.up=true;
   air.g.gain.setTargetAtTime(airy()&&on?a.vol*ENV()*(voNow?.72:1):0,t,air.up?.35:1.1);
   air.beds.forEach((b,i)=>b.g.gain.setTargetAtTime(.5+.26*Math.sin(t/[19,29,37][i]+i*2.1),t,.6));
-  const m=air.omen;if(m){if(clockV>m.n+12||k!=='rain')air.omen=null;else if(phase==='roll'&&rec.t>=m.at){air.omen=null;strike(.95);thunder(.95,.03);air.clap=clockV+.5;air.next=clockV+45+Math.random()*95}}
+  const m=air.omen;if(m){if(clockV>m.n+12||k!=='rain')air.omen=null;else if(phase==='roll'&&rec.t>=m.at){air.omen=null;strike(.95);thunder(.95,.03);air.clap=clockV+.5;air.next=clockV+lull()}}
   if(clockV>air.next){if(!airy()||!on||voNow||drag&&drag.mode!=='slide'||phase==='roll')return;
-    if(k==='rain'){storm();air.next=clockV+45+Math.random()*95}else{airHit();air.next=clockV+a.gap[0]+Math.random()*a.gap[1]}}}
+    if(k==='rain'){storm();air.next=clockV+lull()}else{airHit();air.next=clockV+a.gap[0]+Math.random()*a.gap[1]}}}
 /* Music from another courtyard, in the scenes that have some: one piece at a time, very soft, with a silence of a minute or so after each. It steps back while he speaks and a little while someone aims.
    Only the piece being played is kept in memory. */
 const TUNES={palace:{f:['palace-music-1.mp3'],vol:.25,gap:[45,60]}};
