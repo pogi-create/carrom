@@ -149,7 +149,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.71</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.72</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -287,7 +287,7 @@ function judge(s,sunk,foul){
 
 /* ---------- Photographs and recordings, all CC0 ----------
    Wood, cloth, the room, the pocket watch and the other scanned objects: Poly Haven. Wood, chip and card recordings: OpenGameArt and Kenney. */
-const FILES=['board.jpg','frame.jpg','frame-normal.jpg','coin.jpg','cloth.jpg','rough.jpg','room.jpg','room-bright.jpg','watch-color.jpg','watch-surface.jpg','watch-normal.jpg','watch.json'],BYTES=9.1e6,IMG={};
+const FILES=['board.jpg','frame.jpg','frame-normal.jpg','coin.jpg','cloth.jpg','rough.jpg','room.jpg','room-bright.jpg','watch-color-2.jpg','watch-surface-2.jpg','watch-normal.jpg','watch.json'],BYTES=9.1e6,IMG={};
 {let got=0;const grab=async n=>{const q=await fetch('assets/'+n);if(!q.ok)throw Error(n);const rd=q.body.getReader(),b=[];for(;;){const{done,value}=await rd.read();if(done)break;b.push(value);got+=value.length;$('msg').textContent='Setting up the board… '+Math.min(99,got/BYTES*100|0)+'%'}
   if(n.endsWith('json')){IMG[n]=JSON.parse(await new Blob(b).text());return}
   const im=new Image();im.src=URL.createObjectURL(new Blob(b,{type:'image/jpeg'}));await im.decode();IMG[n]=im};
@@ -533,6 +533,15 @@ float pool(vec3 p){vec3 l=normalize(lamp-p);return smoothstep(poolW.x,poolW.y,l.
 vec3 lampE(vec3 p){vec3 l=lamp-p;float d2=dot(l,l);return lampC*lampI*(l.y/sqrt(d2))/d2*pool(p);}
 `;
 
+/* The pocket watch lies on the right rail, opposite the brush: its shadow at a point p of a surface `lv` high. A round case and the crown with its ring; x lamp, y window, z ambient, as above. */
+const WATCH=[40.62,-13.5,-.16,1.06]; /* x, z, turn, size */
+const CLOCK=`vec3 clockShade(vec2 p,float lv){vec3 s=vec3(1.);vec2 c=vec2(${WATCH[0].toFixed(2)},${WATCH[1].toFixed(2)});if(dot(p-c,p-c)>400.)return s;
+ vec2 e=c+vec2(${(Math.sin(WATCH[2])*3.9*WATCH[3]).toFixed(2)},${(-Math.cos(WATCH[2])*3.9*WATCH[3]).toFixed(2)});float b=${FH.toFixed(2)}-lv,h=b+1.05,m=b+.5;vec2 o=(c-lamp.xz)/(lamp.y-h),q=-win.xz/win.y;
+ s.x*=1.-.88*max(sg(p,c+o*b,c+o*h,2.95,.08+b*.1,.08+h*.17),.8*sg(p,e+o*b,e+o*m,.62,.12+b*.1,.2+m*.17));
+ s.y*=1.-.86*max(sg(p,c+q*b,c+q*h,2.95,.1+b*.3*soft,.1+.3*h*soft),.8*sg(p,e+q*b,e+q*m,.62,.14+b*.3*soft,.2+.3*m*soft));
+ if(b<.1){float g=max(length(p-c)-2.7,0.);s.z*=1.-.75*(1.-g/sqrt(g*g+1.1));}
+ return s;}`;
+
 /* ---------- Room, seen only in reflections ---------- */
 const room=new T.Group();
 {
@@ -569,11 +578,11 @@ T.ShaderChunk.lights_fragment_begin=T.ShaderChunk.lights_fragment_begin.replace(
 const TAIL=SAFE+'\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 const WV='varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}';
 const board=new T.Mesh(new T.PlaneGeometry(74,74),new T.ShaderMaterial({uniforms:{...U,ply:{value:plyT},rf:{value:refl.texture},mm:mirM,seed,powder,worn,powderK},vertexShader:WV,fragmentShader:`
-varying vec3 w;uniform sampler2D ply,rf;uniform mat4 mm;uniform float seed;${NOISE}${SHADE}${POWDER}
+varying vec3 w;uniform sampler2D ply,rf;uniform mat4 mm;uniform float seed;${NOISE}${SHADE}${CLOCK}${POWDER}
 float wall(float d,float s){if(s<=0.)return 1.;float t=d/s;float y=t*win.y;float pn=(.12+t*.12)*(1.-.85*goboD[${ND*2}].x);return smoothstep(${FH.toFixed(1)}-pn-.25,${FH.toFixed(1)}+pn-.25,y);}
 void main(){vec2 p=w.xz;float pd=length(abs(p)-${PC.toFixed(2)})-${RP.toFixed(2)};if(pd<0.)discard;
  vec4 t=texture2D(ply,vec2(p.x,-p.y)/74.+.5);vec3 a=t.rgb*t.rgb;float gloss=t.a;float pw=dust(p);a*=mix(vec3(1.),vec3(.90,.86,.80),powderK);a=mix(a,vec3(.90,.89,.88),min(.9,pw*1.0));gloss*=1.-.80*smoothstep(0.,.40,pw);
- vec3 s=discShade(p,0.);
+ vec3 s=discShade(p,0.)*clockShade(p,0.);
  s.y*=wall(p.x+37.,-win.x)*wall(p.y+37.,-win.z);
  vec2 e=37.-abs(p);vec2 wo=.5*(1.-e/sqrt(e*e+vec2(6.)));s.z*=(1.-1.1*wo.x)*(1.-1.1*wo.y);s.x*=(1.-.45*exp(-e.x*3.))*(1.-.45*exp(-e.y*3.));
  /* the rim of a pocket is rounded off: it leans towards the hole, more and more steeply, so one side catches the light and the other falls into shade */
@@ -623,7 +632,7 @@ for(const sx of[-1,1])for(const sz of[-1,1]){
   const m=new T.MeshPhysicalMaterial({roughness:.42,clearcoat:.75,clearcoatRoughness:.19});
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{wood:{value:roseT},wn:{value:roseN},rg:{value:photo('rough.jpg')},powder,worn,powderK});
     s.vertexShader='varying vec3 wP;varying vec2 wU;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwP=position;wU=uv;');
-    s.fragmentShader='varying vec3 wP;varying vec2 wU;uniform sampler2D wood,wn,rg;\n'+NOISE+SHADE+POWDER+s.fragmentShader
+    s.fragmentShader='varying vec3 wP;varying vec2 wU;uniform sampler2D wood,wn,rg;\n'+NOISE+SHADE+CLOCK+POWDER+s.fragmentShader
      .replace('#include <map_fragment>','vec3 wd=texture2D(wood,wU).rgb;float ro=texture2D(rg,wU).g,hz=fbm(wP.xz*.35+9.);ro=clamp(.5+(ro-.5)*.5+(hz-.5)*.18,0.,1.);float seam=smoothstep(.015,.07,abs(abs(wP.x)-abs(wP.z)));diffuseColor.rgb=wd*wd*(.82+.36*fbm(wP.xz*.09))*mix(.25,1.,seam);float pw=wP.y>.05?dust(wP.xz)*smoothstep(.2,1.7,wP.y):0.;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.77,.75),pw*.8);ro=mix(ro,1.,min(1.,pw*2.2));')
      .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.24,.78,ro);')
      .replace('#include <normal_fragment_maps>','{vec2 tn2=texture2D(wn,wU).xy*2.-1.;vec3 al=abs(wP.x)>abs(wP.z)?vec3(0.,0.,1.):vec3(1.,0.,0.),ac=abs(wP.x)>abs(wP.z)?vec3(1.,0.,0.):vec3(0.,0.,1.);normal=normalize(normal+(viewMatrix*vec4(al*tn2.x+ac*tn2.y,0.)).xyz*.55);}')
@@ -632,7 +641,7 @@ for(const sx of[-1,1])for(const sz of[-1,1]){
         vec2 gr=vec2(texture2D(rg,wU+vec2(.0012,0.)).g,texture2D(rg,wU+vec2(0.,.0012)).g)-texture2D(rg,wU).g;vec3 al=abs(wP.x)>abs(wP.z)?vec3(0.,0.,1.):vec3(1.,0.,0.),ac=abs(wP.x)>abs(wP.z)?vec3(1.,0.,0.):vec3(0.,0.,1.);clearcoatNormal=normalize(clearcoatNormal-(viewMatrix*vec4(al*gr.x+ac*gr.y,0.)).xyz*.08);}`)
      .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
        material.clearcoat*=mix(1.15,.30,ro)*(1.-.9*min(1.,pw*1.8));material.clearcoatRoughness=mix(.09,.42,ro);`)
-     .replace('#include <opaque_fragment>',`float sh=1.;if(wP.y>${(FH-.1).toFixed(2)}){vec3 q=discShade(wP.xz,${FH.toFixed(2)});sh=dot(shw,q);
+     .replace('#include <opaque_fragment>',`float sh=1.;if(wP.y>${(FH-.1).toFixed(2)}){vec3 q=discShade(wP.xz,${FH.toFixed(2)})*clockShade(wP.xz,${FH.toFixed(2)});sh=dot(shw,q);
         /* the brush lying on the left rail */
         vec2 ba=vec2(-41.9,-14.6),bb=vec2(-41.1,-2.),bc=vec2(-42.2,-20.4);vec2 of=(vec2(-41.6,-9.)-lamp.xz)/lamp.y;
         float lb=max(sg(wP.xz,ba+of*1.2,bb+of*.6,.85,.35,.14),sg(wP.xz,bc+of*1.1,ba+of*1.2,1.45,.35,.30)),cb=max(sg(wP.xz,ba,bb,.5,1.1,.7),sg(wP.xz,bc,ba,1.1,.9,.9));sh*=mix(1.,(1.-.62*lb)*(1.-.45*cb),powderK);}
@@ -703,18 +712,19 @@ function pieceMesh(c,i){
       if(wY>=0.)outgoingLight+=diffuseColor.rgb*bnc*.42*sd*oc*smoothstep(-.1,.35,oP.y);\n#include <opaque_fragment>`)};
   return new T.Mesh(st?strG:coinG,m)}
 
-/* ---------- On the table: a pocket watch that tells the time, and a glass of tea ---------- */
+/* ---------- On the frame a pocket watch that tells the time, on the table a glass of tea ---------- */
 const watch=new T.Group(),hands=[],tea=new T.Group(),bottle=new T.Group();
 {
   const L=(a,m,n=96)=>new T.Mesh(new T.LatheGeometry(a.map(q=>new T.Vector2(...q)),n),m),bez=(a,b,c,d,n=24)=>new T.CubicBezierCurve(...[a,b,c,d].map(q=>new T.Vector2(...q))).getPoints(n).map(q=>[q.x,q.y]);
-  const tx=(n,c)=>{const t=photo(n);t.flipY=false;if(c)t.colorSpace=T.SRGBColorSpace;return t},arm=tx('watch-surface.jpg');
-  const wm=new T.MeshPhysicalMaterial({map:tx('watch-color.jpg',1),normalMap:tx('watch-normal.jpg'),roughnessMap:arm,metalnessMap:arm,aoMap:arm,metalness:1,roughness:1,envMapIntensity:1.5,side:T.DoubleSide});
+  const tx=(n,c)=>{const t=photo(n);t.flipY=false;if(c)t.colorSpace=T.SRGBColorSpace;return t},arm=tx('watch-surface-2.jpg');
+  const wm=new T.MeshPhysicalMaterial({map:tx('watch-color-2.jpg',1),normalMap:tx('watch-normal.jpg'),roughnessMap:arm,metalnessMap:arm,aoMap:arm,metalness:1,roughness:1,envMapIntensity:1.5,side:T.DoubleSide});
   const wg=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.03,transparent:true,opacity:.10,depthWrite:false});
   const lie=new T.Group();lie.rotation.x=-Math.PI/2;lie.position.y=.78;watch.add(lie);
   for(const q of IMG['watch.json']){const g=new T.BufferGeometry(),a=(k,v,n,d)=>g.setAttribute(k,new T.Float32BufferAttribute(v.map(x=>x/d),n));a('position',q.p,3,1000);a('normal',q.n,3,100);a('uv',q.u,2,4096);g.setIndex(q.i);
     const m=new T.Mesh(g,q.k==='glass'?wg:wm);lie.add(m);
-    if(q.k.startsWith('hand')){let far=0,an=0;for(let i=0;i<q.p.length;i+=3){const l=Math.hypot(q.p[i],q.p[i+1]);if(l>far){far=l;an=Math.atan2(q.p[i],q.p[i+1])}}hands.push({m,an,h:q.k.endsWith('hours')})}}
-  watch.scale.setScalar(1.12);watch.rotation.y=-.38;
+    if(q.k.startsWith('hand')){let far=0,an=0;for(let i=0;i<q.p.length;i+=3){const l=Math.hypot(q.p[i],q.p[i+1]);if(l>far){far=l;an=Math.atan2(q.p[i],q.p[i+1])}}{const p=g.attributes.position,c=Math.cos(an),s=Math.sin(an);for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),w=(x*c-y*s)*.85;p.setX(i,x+w*c);p.setY(i,y-w*s)}} /* a little broader, to be read from the player's seat */
+      hands.push({m,an,h:q.k.endsWith('hours')})}}
+  watch.scale.setScalar(WATCH[3]);watch.rotation.y=-WATCH[2];
   /* ribbed tea glass: opaque tea inside a thin reflective shell */
   const prof=y=>2.35+.085*y+.12*Math.sin(y*.7);
   const liq=[[.01,.9]];for(let y=.9;y<=6.2;y+=.25)liq.push([prof(y)-.16,y]);const top=[[prof(6.2)-.16,6.2],[prof(6.2)-.5,6.13],[.01,6.12]];
@@ -728,7 +738,7 @@ const watch=new T.Group(),hands=[],tea=new T.Group(),bottle=new T.Group();
   {const a=shell.geometry.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),k=1+.022*Math.cos(Math.atan2(z,x)*20)*T.MathUtils.smoothstep(y,.4,1.2)*(1-T.MathUtils.smoothstep(y,5.6,6.4));a.setX(i,x*k);a.setZ(i,z*k)}shell.geometry.computeVertexNormals()}
   shell.material.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','float fz=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);diffuseColor.a=clamp(.07+.5*fz+dot(outgoingLight,vec3(.25)),0.,1.);\n#include <opaque_fragment>')};
   tea.add(shell);
-  watch.position.y=tea.position.y=FLOOR;scene.add(watch,tea);
+  watch.position.set(WATCH[0],FH,WATCH[1]);tea.position.y=FLOOR;scene.add(watch,tea);
   /* a round-headed brush for sweeping the board: hog bristle, steel ferrule, red collar, beech handle with a cord */
   {
     const metal=new T.MeshPhysicalMaterial({color:new T.Color(.62,.62,.60),metalness:1,roughness:.27,envMapIntensity:1.4}),red=new T.MeshPhysicalMaterial({color:new T.Color(.46,.020,.018),roughness:.35,clearcoat:.5,clearcoatRoughness:.15});
@@ -778,13 +788,13 @@ const watch=new T.Group(),hands=[],tea=new T.Group(),bottle=new T.Group();
 /* ---------- More objects: scanned models, fetched once the game is running ---------- */
 const objs=new T.Group();objs.visible=false;scene.add(objs);
 /* where things stand: x, z, turn; first for a wide screen, then for a tall one */
-const SPOTS={watch:[50,-14,-.38,-37,-51.5],tea:[-51.5,-24,0,22,52],bottle:[50.6,-28,2.2,37,-53],
+const SPOTS={tea:[-51.5,-24,0,22,52],bottle:[50.6,-28,2.2,37,-53],
   lamp:[-57.5,-46,0,-19,-60],elephant:[-53.8,-7,2.75,3,-53.5],pot:[-63,-32,0,-31,55],glasses:[-57,10.5,.5,2,52.5],vase:[59.5,-45,0,21,-61],lighter:[50.6,-1,-.5,-14,51.5],camera:[64,6,-.35,-2,65]};
 const SIZE={lamp:.33,pot:.34,vase:.92,camera:1,elephant:1.12,glasses:.92,lighter:1.1},LIFT={glasses:2.32,lighter:2.92,elephant:.1};
 let lite=(navigator.deviceMemory||8)<4,objState=0,castKey='';try{lite=lite||localStorage.getItem('carromLite')==='1'}catch{}
 const wantObjs=()=>opt.objs??!lite;
-function setProps(){era++;const tall=W<H*.8,at=(g,k)=>{const q=SPOTS[k];g.position.x=tall?q[3]:q[0];g.position.z=tall?q[4]:q[1];if(k!=='watch')g.rotation.y=q[2]};
-  at(watch,'watch');at(tea,'tea');at(bottle,'bottle');for(const g of objs.children)at(g,g.name);propU[2].set(bottle.position.x,bottle.position.z,2.7,11.5);
+function setProps(){era++;const tall=W<H*.8,at=(g,k)=>{const q=SPOTS[k];g.position.x=tall?q[3]:q[0];g.position.z=tall?q[4]:q[1];g.rotation.y=q[2]};
+  at(tea,'tea');at(bottle,'bottle');for(const g of objs.children)at(g,g.name);propU[2].set(bottle.position.x,bottle.position.z,2.7,11.5);
   const f=objs.children.find(g=>g.name==='lamp'),on=f&&objs.visible;if(on){U.flame.value.set(f.position.x,FLOOR+16.6,f.position.z,FLAME.k);flameL.position.set(f.position.x,FLOOR+16.6,f.position.z)}else U.flame.value.w=0;flameL.intensity=on?FLAME.k:0;
   const key=tall+'|'+objs.visible+'|'+mood;if(key!==castKey){castKey=key;castShadows()}dirty=true}
 /* What stands between the sun and the table, painted once per mood as its shadow seen from above (white lets the light through), 300 cm across.
