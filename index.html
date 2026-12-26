@@ -149,7 +149,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.51</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.52</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -1374,6 +1374,8 @@ function line(k,wait=.35,o={}){if(!k)return;vo.q.push({k,t:clockV+wait,till:cloc
 function spoke(k){vo.heard[k]=++vo.seq}
 function voTick(dt){
   clockV+=dt;vo.hot=Math.max(1,vo.hot-dt*.11,voNow?vo.now||1:1);if(!AC)return;voLoad();if(voG)voG.gain.setTargetAtTime(speaks()?VOI():0,AC.currentTime,.05);
+  /* he was still talking when the shot was struck: he breaks off only now, because now he has something to say */
+  if(vo.mid&&vo.q[0]?.at!==undefined&&(phase!=='roll'||rec.t>=vo.q[0].at-.12)){const q=vo.q;voCut();vo.q=q;vo.mid=false}
   if(!live()||clockV<vo.end||voWait)return;const c=vo.q[0],busy=drag&&drag.mode!=='slide'||phase==='roll'||splash.on||rp&&!c?.must||document.querySelector('dialog[open]:not(#app)');
   /* a line that belongs to a moment of the running shot */
   if(c?.at!==undefined){if(phase==='roll'&&rec.t<c.at)return;if(phase!=='roll'&&!c.late)c.late=clockV;if(c.late&&clockV>c.late+1.5&&!c.must){vo.q.shift();return}if(splash.on)return;vo.q.shift();utter(c.k);return}
@@ -1573,7 +1575,7 @@ function remark(s,x){
 const g0={RP:2.225};const near2=(f,o)=>f.c.some(p=>!p.down&&p.c===o&&p.D0>p.D1+6);
 /*VOICE-END*/
 const tightN=()=>{const l=pcs.filter(p=>p.st==='on'&&p!==striker);return l.filter(p=>l.filter(q=>q!==p&&Math.hypot(p.x-q.x,p.z-q.z)<2*RC+1.2).length>=2).length};
-function voPre(){vo.cut=voCut();vo.told=null;if(!VOI()||train)return;try{vo.pre=offers(S.turn);vo.tight=tightN()}catch{vo.pre=null}}
+function voPre(){vo.mid=!!voNow||!!voWait;vo.mid?vo.q=[]:voCut();vo.told=null;if(!VOI()||train)return;try{vo.pre=offers(S.turn);vo.tight=tightN()}catch{vo.pre=null}}
 /* called when a shot has been judged */
 function comment(x){
   if(!VOI())return[];let l=[];vo.after=null;vo.at=0;try{
@@ -1598,9 +1600,10 @@ function voAhead(sk,fo){vo.loud=0;
   if(!VOI()||train)return;const S0=S,o=[sunk,foul];try{S=JSON.parse(JSON.stringify(S));sunk=sk;foul=!!fo;const me=S.turn,queen=S.queen,m=S.col[me],own=foul?0:sunk.filter(c=>c===m).length,j=judge(S,sunk,foul),l=comment({me,queen,j,own,foul});
     vo.told={key:sunk.join()+foul,win:j.win>=0,l,after:vo.after||[],at:vo.at};
     if(speaks()&&voRaw&&!vo.told.win){
-      /* caught in the middle of a sentence */
-      if(vo.cut&&vo.at>.9&&Math.random()<.4)line(choose(L('now1 now2 now3 now4 now5 now6'),0,14),0,{at:.05,cry:1});
-      if(!l.length&&Math.random()<.3){const f=vo.f,k=foul?(own?'':'foul1'):own?choose(L('in1 in2 in3 in4'),0,10):f.c.some(c=>c.c===m&&!c.down&&c.D1<6&&c.dist>3)?choose(['out2'],0,12):f.first>=0?choose(L('out1 out3'),0,30):'';if(k)line(k,0,{at:Math.max(.2,vo.at-.08),cry:1})}}
+      let cry='';if(!l.length&&Math.random()<(vo.mid?.7:.3)){const f=vo.f;cry=foul?(own?'':'foul1'):own?choose(L('in1 in2 in3 in4'),0,vo.mid?4:10):f.c.some(c=>c.c===m&&!c.down&&c.D1<6&&c.dist>3)?choose(['out2'],0,12):f.first>=0&&!vo.mid?choose(L('out1 out3'),0,30):''}
+      /* caught in the middle of a sentence, and there is something to see */
+      if(vo.mid&&vo.at>(cry?2:.9)&&(l.length||cry)&&Math.random()<.45)line(choose(L('now1 now2 now3 now4 now5 now6'),0,14),0,{at:.05,cry:1});
+      if(cry)line(cry,0,{at:Math.max(.2,vo.at-.08),cry:1})}
     if(speaks()&&voRaw)l.forEach((k,i)=>line(k,0,i?{rest:true}:{at:vo.at,must:vo.told.win}))}
   catch(e){console.warn('commentary',e);vo.told=null}finally{S=S0;[sunk,foul]=o}}
 /* on the other side of an online match the shot arrives complete */
@@ -1611,7 +1614,7 @@ function voSettled(x){const t=vo.told;vo.told=null;let l,win=x.j.win>=0;
   if(!speaks()||!voRaw)return;
   if(win){(vo.after||[]).forEach((k,i)=>line(k,3+i*3.5,{must:true}));if(Math.max(...S.score)>=25&&vo.after?.length)line(choose(['home2']),40,{must:true,when:()=>$('over2').open})}
   else if((t?t.l:l).some(k=>LOUD.has(k))&&crowded()&&hall.at>=4&&Math.random()<.3)line(choose(['applause']),1.2)}
-/* he breaks off in the middle of a word when somebody shoots */
+/* stops him where he is, and remembers the story. If a shot gives him nothing to say, this is not called and he finishes his sentence. */
 function voCut(){const t=vo.tale,mid=!!voNow||!!voWait,left=vo.end-clockV-.25;
   if(t){const i=mid?(t.i===t.n-1&&left<.7?t.n:t.i):t.i+1;if(TALK[t.k].story&&i<t.n){vo.open={k:t.k,i,at:clockV,shot:vo.b.shots};if(!i)delete vo.heard[t.k]}}
   voStop();vo.end=clockV;return mid&&(!t||left>.5)}
@@ -2409,14 +2412,26 @@ function shotDone(){
   $('bRep').hidden=false;
   if(rec.falls.length){$('again').classList.add('on');clearTimeout(againT);againT=setTimeout(()=>$('again').classList.remove('on'),12000)}
 }
+/* The director. Coins that drop one after the other in reach of the camera are shown in one take. A coin that drops while the camera is busy at another pocket gets its own take: the shot is wound back and shown again from that side.
+   Each take is a list of coins with the time each starts to move, the time it drops and the pocket it drops into. */
+function takes(g,sp,one){
+  const dt=DT*REC,F=g.f,out=[];
+  for(const[t,i]of g.falls){const n=Math.min(F.length-1,Math.round(t/dt)),x=F[n][i*6],z=F[n][i*6+1],wake=Math.max(0,F.findIndex(q=>Math.hypot(q[i*6]-F[0][i*6],q[i*6+1]-F[0][i*6+1])>.15))*dt,c={i,t,x,z,wake};
+    const fits=l=>{const p=l[l.length-1],d=Math.hypot(p.x-x,p.z-z);return d<9||(t-p.t)/sp>1.6+d/75};
+    const l=one?out[0]:out.find(fits);l?l.push(c):out.push([c])}
+  return out.length?out:[[]]}
+/* sets the replay to the beginning of a take */
+function cue(n){
+  const l=rp.takes[n],last=l[l.length-1],many=rp.takes.length>1,from=n?Math.max(0,l[0].wake-.05,l[0].t-3.2*rp.sp):0;
+  Object.assign(rp,{n,list:l,from,t:from,c:0,end:last?Math.min(rp.len,last.t+(many?n<rp.takes.length-1?.3:.5:.75)):rp.stop,hold:0,cut:false,first:true,lead:n?0:.45,e:rp.g.ev.findIndex(e=>e[0]>=from)});if(rp.e<0)rp.e=rp.g.ev.length;
+  if(n){liveW=null;wearAll(rp.g.tn);const c=Math.cos(rp.g.az),s=Math.sin(rp.g.az);rp.side=Math.sign(l[0].x*c-l[0].z*s)||1;$('rtag').textContent='Another angle. '+SKIP}}
 function startReplay(){
   if(!nice||rp||swap)return;swap=true;$('veil').classList.add('on');$('again').classList.remove('on');aim=null;drag=null;
   setTimeout(()=>{swap=false;if(phase==='roll'){$('veil').classList.remove('on');return}
     wearAll(nice.tn);liveW=null;const g=nice,dt=DT*REC,falls=g.falls,hit=g.ev.find(e=>e[1]==='hit'),keys=[...(hit?[hit[0]]:[]),...falls.map(q=>q[0])];
-    const hero=falls.length?falls[falls.length-1][1]:-1,sk=pcs.indexOf(striker);
-    let wake=0;if(hero>=0){const a=g.f[0];wake=Math.max(0,g.f.findIndex(q=>Math.hypot(q[hero*6]-a[hero*6],q[hero*6+1]-a[hero*6+1])>.15))*dt}
+    const sk=pcs.indexOf(striker);
     const len=(g.f.length-1)*dt,end=Math.min(len,falls.length?falls[falls.length-1][0]+.75:(hit?hit[0]:0)+1.7);
-    aim=null;rp={g,t:0,c:0,sp:Math.max(.11,Math.min(.2,end/11)),e:0,keys,hero,sk,wake,end,x:0,z:0,A:0,E:0,Z:0,first:true,lead:.45};rateK=.52;document.body.classList.add('rep');$('veil').classList.remove('on')},calm?0:240)}
+    aim=null;const sp=Math.max(.11,Math.min(.2,end/11));rp={g,sp,keys,sk,len,stop:end,takes:takes(g,sp,calm),x:0,z:0,A:0,E:0,Z:0};cue(0);rateK=.52;document.body.classList.add('rep');$('veil').classList.remove('on')},calm?0:240)}
 function stopReplay(){if(!rp||rp.out)return;rp.out=true;$('veil').classList.add('on');
   setTimeout(()=>{rp=null;wearAll();rateK=1;$('rtag').textContent='Slow motion. '+SKIP;document.body.classList.remove('rep');$('veil').classList.remove('on');dirty=true;moving=0;hud()},calm?0:240)}
 function replayTick(dt){
@@ -2426,17 +2441,18 @@ function replayTick(dt){
   while(rp.e<rp.g.ev.length&&rp.g.ev[rp.e][0]<=rp.t&&!rp.out){const e=rp.g.ev[rp.e++];if(rp.lead<=0)snd(e[1],e[2],e[3]);else{rp.e--;break}}
   const k=Math.min(F.length-1,rp.t/h),i=Math.min(F.length-2,k|0),u=k-i,a=F[Math.max(0,i)],b=F[Math.max(0,i)+1]||a,at=(n,j)=>mixf(a[n*6+j],b[n*6+j],u);
   wearLive(F,Math.max(0,i));
-  /* the camera follows the striker, then the coin it sends home */
-  const w=rp.hero<0?0:sstep(rp.wake-.06,rp.wake+.12,rp.t),lim=v=>Math.max(-24,Math.min(24,v)),x=lim(mixf(at(rp.sk,0),rp.hero<0?0:at(rp.hero,0),w)),z=lim(mixf(at(rp.sk,1),rp.hero<0?0:at(rp.hero,1),w)),q=rp.first?1:1-Math.exp(-dt*2.6);
-  const fq=rp.first?1:1-Math.exp(-dt*9),cx=mixf(at(rp.sk,0),rp.hero<0?0:at(rp.hero,0),w),cz=mixf(at(rp.sk,1),rp.hero<0?0:at(rp.hero,1),w);if(rp.first){rp.fx=cx;rp.fz=cz}rp.fx+=(cx-rp.fx)*fq;rp.fz+=(cz-rp.fz)*fq;
-  rp.x+=(x*.8-rp.x)*q;rp.z+=(z*.8-rp.z)*q;const pr=rp.c/Math.max(.01,rp.end);
-  if(calm){rp.x=rp.z=0;rp.A=rp.g.az;rp.E=elev;rp.Z=fitS.d}else if(rp.base=fitS.d*(view===3?.62:1)){rp.A=rp.g.az+mixf(-.26,.20,pr);rp.E=mixf(.66,.56,pr);rp.Z=rp.base*mixf(.62,.50,pr)}
+  /* the camera follows the striker, then each coin of this take; a coin that has dropped is watched for a moment before the camera moves on */
+  const T1=rp.t,lim=v=>Math.max(-24,Math.min(24,v));let cx=at(rp.sk,0),cz=at(rp.sk,1);
+  rp.list.forEach((c,n)=>{const p=rp.list[n-1],s=p?p.t+.55*sp:Math.min(c.wake-.06,c.t-1.5*sp),w=rp.n&&!n?1:sstep(s,s+(p?.9*sp:Math.min(.18,(c.t-s)*.6)),T1),gone=T1>=c.t;cx=mixf(cx,gone?c.x:at(c.i,0),w);cz=mixf(cz,gone?c.z:at(c.i,1),w)});
+  const x=lim(cx),z=lim(cz),q=rp.first?1:1-Math.exp(-dt*2.6),fq=rp.first?1:1-Math.exp(-dt*9);if(rp.first){rp.fx=cx;rp.fz=cz;rp.x=x*.8;rp.z=z*.8}rp.fx+=(cx-rp.fx)*fq;rp.fz+=(cz-rp.fz)*fq;
+  rp.x+=(x*.8-rp.x)*q;rp.z+=(z*.8-rp.z)*q;const pr=rp.c/Math.max(.01,rp.end-rp.from);
+  if(calm){rp.x=rp.z=0;rp.A=rp.g.az;rp.E=elev;rp.Z=fitS.d}else if(rp.base=fitS.d*(view===3?.62:1)){rp.A=rp.g.az+(rp.n?rp.side*mixf(.42,.16,pr):mixf(-.26,.20,pr));rp.E=mixf(.66,.56,pr);rp.Z=rp.base*mixf(.62,.50,pr)}
   rp.first=false;
   const keep=pcs.map(p=>[p.x,p.z,p.y,p.a,p.tilt,p.ta,p.vx,p.vz,p.st]);
   pcs.forEach((p,n)=>{const s0=a[n*6+2],v=rp.lead>0?0:sp/h;p.x=at(n,0);p.z=at(n,1);p.y=at(n,2);p.a=at(n,3);p.tilt=at(n,4);{const t0=a[n*6+5],t1=b[n*6+5];p.ta=t1+Math.atan2(Math.sin(t0-t1),Math.cos(t0-t1))*(1-u)}p.vx=(b[n*6]-a[n*6])*v;p.vz=(b[n*6+1]-a[n*6+1])*v;p.st=s0<0?'fall':'on'});
   draw(0,fast);
   pcs.forEach((p,n)=>[p.x,p.z,p.y,p.a,p.tilt,p.ta,p.vx,p.vz,p.st]=keep[n]);
-  if(rp.t>=rp.end&&(rp.hold=(rp.hold||0)+dt)>1.6)stopReplay();
+  if(rp.t>=rp.end&&!rp.cut){rp.hold+=dt;if(rp.n<rp.takes.length-1){rp.cut=true;const me=rp;$('veil').classList.add('on');setTimeout(()=>{if(rp!==me||me.out)return;cue(me.n+1);$('veil').classList.remove('on')},240)}else if(rp.hold>1.6)stopReplay()}
 }
 for(const n of['again','bRep'])$(n).onclick=()=>{audio();wantRep=true;controls(false)};
 addEventListener('keydown',e=>{if(rp){e.preventDefault();e.stopImmediatePropagation();stopReplay()}else if((e.key.toLowerCase()==='u'&&!e.metaKey&&!e.ctrlKey||e.key.toLowerCase()==='z'&&(e.metaKey||e.ctrlKey))&&!e.target.closest('input[type=text]')&&past.length){e.preventDefault();undo()}
