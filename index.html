@@ -149,7 +149,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.58</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.59</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -1405,15 +1405,24 @@ function rainStart(){const ac=AC;wet1.g=ac.createGain();wet1.g.gain.value=0;wet1
   wet1.beds=RAINS.beds.map(([a,n])=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=wet1.buf;s.loop=true;s.loopStart=a;s.loopEnd=a+n;g.gain.value=.5;s.connect(g).connect(wet1.f);s.start(0,a+Math.random()*n);return{s,g}});wet1.next=clockV+14+Math.random()*22}
 function rainStop(){for(const{s}of wet1.beds)try{s.stop()}catch{}for(const s of wet1.hits)try{s.stop()}catch{}wet1.g?.disconnect();wet1.g=wet1.buf=null;wet1.beds=[];wet1.hits=[]}
 /* near: 0 far away and dull, 1 overhead */
-function thunder(near=Math.random()**1.6){const ac=AC;let i=Math.random()*RAINS.hit.length|0;if(i===wet1.last)i=(i+1)%RAINS.hit.length;wet1.last=i;const[a,n]=RAINS.hit[i],s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
-  s.buffer=wet1.buf;s.playbackRate.value=.86+near*.14+Math.random()*.06;f.type='lowpass';f.Q.value=.2;f.frequency.value=260+near*near*4200;g.gain.value=.46+near*.88;s.connect(f).connect(g);let o=g;if(ac.createStereoPanner){o=ac.createStereoPanner();o.pan.value=Math.random()*.9-.45;g.connect(o)}o.connect(wet1.g);s.start(ac.currentTime+.02,a,n);wet1.hits.push(s);s.onended=()=>{wet1.hits=wet1.hits.filter(q=>q!==s)};return near}
+function thunder(near=Math.random()**1.6,wait=0){const ac=AC;let i=Math.random()*RAINS.hit.length|0;if(i===wet1.last)i=(i+1)%RAINS.hit.length;wet1.last=i;const[a,n]=RAINS.hit[i],s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=wet1.buf;s.playbackRate.value=.86+near*.14+Math.random()*.06;f.type='lowpass';f.Q.value=.2;f.frequency.value=260+near*near*4200;g.gain.value=.46+near*.88;s.connect(f).connect(g);let o=g;if(ac.createStereoPanner){o=ac.createStereoPanner();o.pan.value=Math.random()*.9-.45;g.connect(o)}o.connect(wet1.g);s.start(ac.currentTime+.02+wait,a,n);wet1.hits.push(s);s.onended=()=>{wet1.hits=wet1.hits.filter(q=>q!==s)};return near}
+/* Lightning: the sky behind the window flares up two or three times within a third of a second and dies away. It is the light of the window itself, so panes, raindrops and coins throw their shadows by it.
+   Then comes the thunder, the later the further away. Far thunder has no lightning, and whoever asked the device for less motion sees one slow glow. */
+let bolt=null;const SKY=[.80,.89,1];
+function strike(near){const n=calm?1:2+(Math.random()<.45),p=[];let t=0;for(let i=0;i<n;i++){p.push([t,i===n-1?1:.45+Math.random()*.3]);t+=.07+Math.random()*.11}bolt={t:0,p,a:(calm?.35:1)*(.55+.45*near),e:p[n-1][0]}}
+function glare(v){const m=MOODS.rain,k=Math.min(1,v*.8);U.winI.value=m.winI*(1+1.15*v);WINC.setRGB(...m.winC.map((c,i)=>c+(SKY[i]-c)*k));U.amb.value.set(...m.amb.map((c,i)=>c*(1+.32*v*SKY[i])));wl.color.copy(WINC);wl.intensity=U.winI.value*Math.PI*.6;scene.environmentIntensity=m.env*(1+.22*v);dirty=true}
+function boltTick(dt){if(!bolt)return;if(mood!=='rain'){bolt=null;return}const b=bolt;b.t+=Math.min(dt,.05);let v=0;const up=calm?.35:.022,down=calm?.5:.085;
+  for(const[t0,a]of b.p){const t=b.t-t0;if(t>0)v=Math.max(v,a*(t<up?t/up:Math.exp(-(t-up)/(t0===b.e?down*2.1:down))))}
+  if(b.t>b.e+(calm?3:1.1)){bolt=null;v=0}glare(v*b.a)}
+function storm(near=Math.random()**1.3){if(near>.42)strike(near);thunder(near,near>.42?.2+(1-near)*4.2:0)}
 function rainTick(){
   if(mood!=='rain'){if(wet1.g){if(!wet1.off)wet1.off=clockV+6;wet1.g.gain.setTargetAtTime(0,AC.currentTime,1);if(clockV>wet1.off)rainStop()}else wet1.buf=null;return}
   wet1.off=0;if(!wet1.buf){rainLoad();return}if(!wet1.g)rainStart();const t=AC.currentTime;
   wet1.g.gain.setTargetAtTime(raining()&&!splash.on?.38*FX()*(voNow?.72:1):0,t,wet1.beds.up?.35:1.1);if(!splash.on&&!wet1.beds.up)setTimeout(()=>{wet1.beds.up=1},4000);
   wet1.beds.forEach((b,i)=>b.g.gain.setTargetAtTime(.5+.26*Math.sin(t/[19,29,37][i]+i*2.1),t,.6));
   /* thunder waits while somebody lines up a shot or he is speaking */
-  if(clockV>wet1.next){if(!raining()||splash.on||voNow||drag&&drag.mode!=='slide'||phase==='roll')return;thunder();wet1.next=clockV+45+Math.random()*95}}
+  if(clockV>wet1.next){if(!raining()||splash.on||voNow||drag&&drag.mode!=='slide'||phase==='roll')return;storm();wet1.next=clockV+45+Math.random()*95}}
 /* ---------- The commentator ----------
    One voice beside the table, 330 lines. After every shot `witness` reads from the recording what really happened: what was struck first, which cushions, how fast, how close.
    `offers` looks at the table as the next player finds it. `remark` then picks what is most worth saying and takes the line not heard for longest, also across evenings.
@@ -2479,7 +2488,7 @@ function frame(now){
   /* timestamps wobble by a millisecond or so; follow the display's steady beat instead */
   const raw=Math.min(.05,(now-prev)/1000||0);prev=now;beat+=(Math.min(raw,.034)-beat)*.08;clock+=raw;let dt=beat+(clock-beat)*.15;if(Math.abs(raw-beat)>beat*.6)dt=clock;dt=Math.max(0,Math.min(.05,dt));clock-=dt;
   if(wantRep&&phase!=='roll'&&!pcs.some(p=>p.tw)&&!document.querySelector('dialog[open]')){wantRep=false;startReplay()}
-  hallTick(raw);if(rp){replayTick(dt);return}
+  hallTick(raw);boltTick(raw);if(rp){replayTick(dt);return}
   if(phase==='cpu'&&!swap&&!splash.on)cpuTick(dt);
   settleSlip(dt);if(train)trainTick();
   if(net)netTick(dt);if(phase==='roll'&&net?.run)netRun(dt);else if(phase==='roll'){dirty=true;const slow=train?.demo;if(slow)rateK=.7;acc+=slow?dt*.4:dt;let mv=true;while(acc>=DT&&mv){mv=step();acc-=DT;rec.t+=DT;if(++rec.n%REC===0)sample()}wearLive(rec.f,rec.f.length-1);if(!mv){acc=0;sample();shotDone();if(net)net.inn=pcs.flatMap((p,i)=>p.st==='in'?[i]:[]);settle();if(net)netShot()}}
