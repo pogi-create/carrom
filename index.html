@@ -149,7 +149,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.47</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.48</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -892,7 +892,7 @@ const SKIP=matchMedia('(pointer:coarse)').matches?'Tap to skip.':'Click to skip.
 function settle(){
   if(train){trainSettle();return}
   react(true);
-  const before=S.turn,queen=S.queen,m=S.col[before],own=foul?0:sunk.filter(c=>c===m).length,j=judge(S,sunk,foul);noteEnd(queen);comment({me:before,queen,j,own,foul});
+  const before=S.turn,queen=S.queen,m=S.col[before],own=foul?0:sunk.filter(c=>c===m).length,j=judge(S,sunk,foul);noteEnd(queen);voSettled({me:before,queen,j,own,foul});
   for(let c=0;c<3;c++)for(let n=j.back[c];n>0;n--){const p=pcs.find(q=>q.c===c&&q.st==='in')||pcs.find(q=>q.c===c&&q.st==='rail');if(p)send(p,spotFree(p),'on')}
   for(const p of pcs)if(p.st==='in'&&p!==striker)p.st='rail';
   for(const p of pcs)if(p.st==='rail'){const t=railSlot(p);if(Math.hypot(t.x-p.x,t.z-p.z)>.01||p.y!==FH)send(p,t,'rail')}
@@ -1106,7 +1106,7 @@ function shoot(){
   if(train){train.search=null;train.x=train.demo?train.x:striker.x;train.won=false}else if(phase==='aim')remember();
   if(net&&!net.play)net.aim={x:+aim.x.toFixed(5),z:+aim.z.toFixed(5),p:+aim.p.toFixed(4),sx:+striker.x.toFixed(3)};
   const v=35+(MAXV-35)*aim.p**1.35;launch(aim.x,aim.z,v);
-  if(!train)noteShot();aim=null;phase='roll';hallShot();prepStop();voPre();newRec();say('');hud();snd('flick',v/MAXV,striker.x);if(net?.play)netRoll();else if(net?.there)tell({shot:foresee()});
+  if(!train)noteShot();aim=null;phase='roll';hallShot();prepStop();voPre();newRec();say('');hud();snd('flick',v/MAXV,striker.x);if(net?.play)netRoll();else if(net?.there)tell({shot:foresee()});else if(!train&&VOI())foresee(false);
 }
 
 /*CPU-START*/
@@ -1370,10 +1370,13 @@ function line(k,wait=.35,o={}){if(!k)return;vo.q.push({k,t:clockV+wait,till:cloc
 function spoke(k){vo.heard[k]=++vo.seq}
 function voTick(dt){
   clockV+=dt;if(!AC)return;voLoad();if(voG)voG.gain.setTargetAtTime(speaks()?VOI():0,AC.currentTime,.05);
-  if(!live()||clockV<vo.end||voWait)return;const busy=drag&&drag.mode!=='slide'||phase==='roll'||splash.on||rp&&!vo.q[0]?.must||document.querySelector('dialog[open]:not(#app)');
+  if(!live()||clockV<vo.end||voWait)return;const c=vo.q[0],busy=drag&&drag.mode!=='slide'||phase==='roll'||splash.on||rp&&!c?.must||document.querySelector('dialog[open]:not(#app)');
+  /* a line that belongs to a moment of the running shot */
+  if(c?.at!==undefined){if(phase==='roll'&&rec.t<c.at)return;if(phase!=='roll'&&!c.late)c.late=clockV;if(c.late&&clockV>c.late+1.5&&!c.must){vo.q.shift();return}if(splash.on)return;vo.q.shift();utter(c.k);return}
+  if(c?.rest){if(phase==='roll')return;c.rest=0;c.t=clockV+.15;c.till=c.t+3.5}
   if(busy&&!vo.q[0]?.must)vo.idle=0;
   if(!vo.q.length){idle(dt,busy);return}
-  vo.idle=0;const c=vo.q[0];if(clockV<c.t)return;
+  vo.idle=0;if(clockV<c.t)return;
   if(c.open&&(!voRaw||busy)){if(clockV>c.till)vo.q.shift();return}
   if(clockV>c.till&&!c.must){vo.q.shift();return}if(busy&&!c.must)return;
   vo.q.shift();if(c.when&&!c.when())return;utter(c.k)}
@@ -1563,20 +1566,42 @@ function remark(s,x){
 const g0={RP:2.225};const near2=(f,o)=>f.c.some(p=>!p.down&&p.c===o&&p.D0>p.D1+6);
 /*VOICE-END*/
 const tightN=()=>{const l=pcs.filter(p=>p.st==='on'&&p!==striker);return l.filter(p=>l.filter(q=>q!==p&&Math.hypot(p.x-q.x,p.z-q.z)<2*RC+1.2).length>=2).length};
-function voPre(){vo.q=[];if(!VOI()||train)return;try{vo.pre=offers(S.turn);vo.tight=tightN()}catch{vo.pre=null}}
+function voPre(){voCut();vo.told=null;if(!VOI()||train)return;try{vo.pre=offers(S.turn);vo.tight=tightN()}catch{vo.pre=null}}
 /* called when a shot has been judged */
 function comment(x){
-  if(!VOI())return;let l=[];vo.after=null;try{
+  if(!VOI())return[];let l=[];vo.after=null;vo.at=0;try{
     const on=pcs.filter(p=>p.st==='on'&&p!==striker),D=p=>Math.hypot(PC-Math.abs(p.x),PC-Math.abs(p.z)),n=S.turn,m=S.col[n],q=on.find(p=>p.c===2),mate=(a,b)=>a.x*b.x>0&&a.z*b.z>0,mine=on.filter(p=>p.c===m);
-    Object.assign(x,{sunk:[...sunk],brk:!!log[log.length-1]?.brk,f:witness(rec.f,pcs.map(p=>p.c),{HALF,PC,RC,RS,RP}),pre:vo.pre,next:x.j.win>=0?[]:offers(n),name:nm(x.me),names:[nm(0),nm(1)],cpu:!!opt.cpu&&!net&&x.me===1,vs:!!opt.cpu&&!net,crowd:crowded(),mood,tight0:vo.tight||0,tight1:tightN(),
+    Object.assign(x,{sunk:[...sunk],brk:!!(note||log[log.length-1])?.brk,f:witness(rec.f,pcs.map(p=>p.c),{HALF,PC,RC,RS,RP}),pre:vo.pre,next:x.j.win>=0?[]:offers(n),name:nm(x.me),names:[nm(0),nm(1)],cpu:!!opt.cpu&&!net&&x.me===1,vs:!!opt.cpu&&!net,crowd:crowded(),mood,tight0:vo.tight||0,tight1:tightN(),
       qn:q&&{x:q.x,z:q.z,D:D(q),alone:!on.some(p=>p!==q&&Math.hypot(p.x-q.x,p.z-q.z)<11)},
       guard:mine.some(a=>D(a)<16&&on.some(b=>b.c===1-m&&mate(a,b)&&D(b)<D(a)-3&&D(b)<9&&!clear(a.x,a.z,Math.sign(a.x)*PC,Math.sign(a.z)*PC,RC-.1,a))),
       corner:mine.some(a=>D(a)<9&&mine.some(b=>b!==a&&mate(a,b)&&D(b)<9)),rail:mine.length>0&&mine.every(p=>Math.max(Math.abs(p.x),Math.abs(p.z))>HALF-RC-.8)});
     x.parked=x.f.c.some(p=>!p.down&&p.c===1-m&&p.D1<7&&p.D0>12);
-    l=remark(S,x)}catch(e){console.warn('commentary',e)}
-  if(!speaks()||!voRaw)return;const win=x.j.win>=0;l.forEach((k,i)=>line(k,(win?.9:.4)+i*.2,{must:win}));
-  if(win){(vo.after||[]).forEach((k,i)=>line(k,4.5+i*3.5,{must:true}));if(Math.max(...S.score)>=25&&vo.after?.length)line(choose(['home2']),40,{must:true,when:()=>$('over2').open})}
-  else if(l.some(k=>LOUD.has(k))&&crowded()&&hall.at>=4&&Math.random()<.3)line(choose(['applause']),1.2)}
+    vo.at=tellAt(x);l=remark(S,x)}catch(e){console.warn('commentary',e)}
+  return l}
+/* the second in which a shot is decided: the last coin drops, the striker falls, or the coin that mattered goes by */
+function tellAt(x){const F=rec.f,h=1/400,end=(F.length-1)*h;
+  if(x.foul){const k=F.findIndex(q=>q[19*6+2]<-.12);if(k>0)return k*h+.1}
+  if(x.f.pocketed.length)return Math.max(...x.f.pocketed.map(c=>c.end))*h+.12;
+  const m=S.col[x.me],c=x.f.c.filter(c=>c.c===m).sort((a,b)=>a.min-b.min)[0]||x.f.c.find(c=>c.i===x.f.first);if(!c)return Math.max(.5,end-.6);
+  /* a miss is plain once that coin has almost stopped, or has turned away from the pocket */
+  const fin=F[F.length-1];let k=c.k0,best=99,kb=k;for(;k<F.length;k++){const q=F[k],d=Math.hypot(PC-Math.abs(q[c.i*6]),PC-Math.abs(q[c.i*6+1]));if(d<best-.02){best=d;kb=k}if(Math.hypot(q[c.i*6]-fin[c.i*6],q[c.i*6+1]-fin[c.i*6+1])<1)break}
+  return Math.min(end,(c.min<8?Math.min(k,kb+60):k)*h+.1)}
+/* Known the moment the striker leaves: the shot is played out ahead of time, and he says his line when it happens on the table, not when everything has come to rest. Called with the pieces where they will end up. */
+function voAhead(sk,fo){
+  if(!VOI()||train)return;const S0=S,o=[sunk,foul];try{S=JSON.parse(JSON.stringify(S));sunk=sk;foul=!!fo;const me=S.turn,queen=S.queen,m=S.col[me],own=foul?0:sunk.filter(c=>c===m).length,j=judge(S,sunk,foul),l=comment({me,queen,j,own,foul});
+    vo.told={key:sunk.join()+foul,win:j.win>=0,l,after:vo.after||[],at:vo.at};
+    if(speaks()&&voRaw)l.forEach((k,i)=>line(k,0,i?{rest:true}:{at:vo.at,must:vo.told.win}))}
+  catch(e){console.warn('commentary',e);vo.told=null}finally{S=S0;[sunk,foul]=o}}
+/* on the other side of an online match the shot arrives complete */
+function voFar(F,s){const st=pcs.map(p=>[p.x,p.z,p.st]),f=F[F.length-1],r=rec;try{pcs.forEach((p,i)=>{if(p.st!=='on')return;p.x=f[i*6];p.z=f[i*6+1];if(s.inn.includes(i))p.st='in'});rec={f:F};voAhead([...s.sunk],s.foul)}finally{rec=r;pcs.forEach((p,i)=>{[p.x,p.z,p.st]=st[i]})}}
+/* when everything has stopped: whatever belongs after the shot, or all of it if it could not be foreseen */
+function voSettled(x){const t=vo.told;vo.told=null;let l,win=x.j.win>=0;
+  if(t&&t.key===sunk.join()+foul)l=t.l.slice(1),vo.after=t.after;else{if(t){vo.q=[];console.warn('commentary: the shot went another way')}l=comment(x);if(speaks()&&voRaw)l.forEach((k,i)=>line(k,.3+i*.2,{must:win}))}
+  if(!speaks()||!voRaw)return;
+  if(win){(vo.after||[]).forEach((k,i)=>line(k,3+i*3.5,{must:true}));if(Math.max(...S.score)>=25&&vo.after?.length)line(choose(['home2']),40,{must:true,when:()=>$('over2').open})}
+  else if((t?t.l:l).some(k=>LOUD.has(k))&&crowded()&&hall.at>=4&&Math.random()<.3)line(choose(['applause']),1.2)}
+/* he breaks off in the middle of a word when somebody shoots */
+function voCut(){voStop();vo.end=clockV}
 function opening(){vo.q=[];hall.run=0;vo.b=newTable();vo.loud=0;const first=!S.score[0]&&!S.score[1];if(first)vo.mf=[0,0];if(!VOI()||train)return;
   const z=names.findIndex(n=>ZOLI.test(n)),r=names.findIndex(n=>RICH.test(n)),vs=opt.cpu&&!net,b=S.brk,hi=Math.max(...S.score),lo=Math.min(...S.score),add=(k,w)=>line(k,w,{open:true}),any=l=>choose(l.filter(Boolean)),brk=nm(b),bz=ZOLI.test(brk),br=RICH.test(brk),d=S.score[0]-S.score[1];
   const room=[mood==='day'&&'sun',mood==='evening'&&'lamp',mood==='arena'&&'lights'];
@@ -2087,9 +2112,9 @@ const netShot=()=>sendState({['tr/'+(trails.length-1)]:JSON.stringify([trails[tr
 const netBoard=(x={})=>sendState({tr:null,...x});
 /* The physics repeats exactly, so the whole shot is worked out the moment it is struck and sent ahead; the board after it follows when the pieces have come to rest. */
 let ahead=false;
-function foresee(){const K=[...KEEP,'f','vy'],old=pcs.map(p=>K.map(k=>p[k])),os=sunk,of=foul,or=rec;
+function foresee(pack=true){const K=[...KEEP,'f','vy'],old=pcs.map(p=>K.map(k=>p[k])),os=sunk,of=foul,or=rec;
   rec={t:0,n:0,f:[or.f[0]],ev:[...or.ev]};sunk=[];foul=false;for(const p of pcs)if(p.f)p.f=structuredClone(p.f);sim=exact=ahead=true;let o;
-  try{let mv=true;for(let i=0;mv&&i<24000;i++){mv=step();rec.t+=DT;if(++rec.n%REC===0)sample()}sample();o=packShot(rec,pcs.flatMap((p,i)=>p.st==='in'?[i]:[]),sunk,foul)}
+  try{let mv=true;for(let i=0;mv&&i<24000;i++){mv=step();rec.t+=DT;if(++rec.n%REC===0)sample()}sample();if(pack)o=packShot(rec,pcs.flatMap((p,i)=>p.st==='in'?[i]:[]),sunk,foul);voAhead(sunk,foul)}
   finally{sim=exact=ahead=false;pcs.forEach((p,i)=>K.forEach((k,m)=>p[k]=old[i][m]));sunk=os;foul=of;rec=or}return o}
 function tell(o){const t=JSON.stringify({n:net.n+1,q:Date.now(),...o});return t.length>58000?Promise.resolve():patch(net.id,{'tr/live':t}).catch(()=>{})}
 /* the striker and the aim are shown to the other player as they move */
@@ -2110,7 +2135,7 @@ function netLoad(st,tr){const g=JSON.parse(st.d),t=tr?Object.keys(tr).filter(k=>
   if(fresh){powderUp();opening();const m=nm(S.brk)+' to break with white.';if(phase==='far'){net.line=m;netSay()}else say(m)}}
 /* the other player's shot: the striker slides into place and aims, then the recording runs */
 function netPlay(s,d,q){net.play={...s,d,q};net.wait=0;cpu={t:aim&&Math.abs(striker.x-s.aim.sx)<.8?1.6:0,x:striker.x,shot:{x:s.aim.sx,dx:s.aim.x,dz:s.aim.z,p:s.aim.p}};phase='cpu';drag=aim=null;say('');hud()}
-function netRoll(){net.run={F:unpackShot(net.play,rec.f[0]),e:0};acc=0;for(const p of pcs)p.vx=p.vz=p.vy=p.w=0}
+function netRoll(){net.run={F:unpackShot(net.play,rec.f[0]),e:0};voFar(net.run.F,net.play);acc=0;for(const p of pcs)p.vx=p.vz=p.vy=p.w=0}
 function netRun(dt){const q=net.run,s=net.play,F=q.F,h=DT*REC;dirty=true;rec.t+=dt;const k=Math.min(F.length-1,rec.t/h|0);while(rec.f.length<=k)rec.f.push(F[rec.f.length]);
   while(q.e<s.ev.length&&s.ev[q.e][0]<=rec.t*1e3){const e=s.ev[q.e++];snd(e[1],e[2]/100,e[3])}
   const a=F[k],b=F[Math.min(k+4,F.length-1)],o=Math.max(1,Math.min(4,F.length-1-k))*h;
