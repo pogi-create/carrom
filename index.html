@@ -149,7 +149,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.73</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.74</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -1487,11 +1487,11 @@ function airTick(){
     if(k==='rain'){storm();air.next=clockV+lull()}else{airHit();air.next=clockV+a.gap[0]+Math.random()*a.gap[1]}}}
 /* Music from another courtyard, in the scenes that have some: one piece at a time, very soft, with a silence of a minute or so after each. It steps back while he speaks and a little while someone aims.
    Only the piece being played is kept in memory. */
-const TUNES={palace:{f:['palace-music-1.mp3'],vol:.25,gap:[45,60]}};
+const TUNES={palace:{f:['palace-music-1.mp3','palace-music-4.mp3'],vol:.25,gap:[45,60]}};
 const tune={k:'',i:0,s:null,g:null,ask:0,next:0};
 function tuneStop(d=.8){const{s,g}=tune;if(s){s.onended=null;g.gain.cancelScheduledValues(AC.currentTime);g.gain.setTargetAtTime(0,AC.currentTime,d);s.stop(AC.currentTime+d*6);setTimeout(()=>g.disconnect(),d*7000)}tune.s=tune.g=null;tune.ask++}
 function tuneTick(){
-  const k=TUNES[mood]?mood:'';if(tune.k!==k){tuneStop();tune.k=k;tune.i=0;tune.busy=false;tune.next=clockV+3}
+  const k=TUNES[mood]?mood:'';if(tune.k!==k){tuneStop();tune.k=k;tune.i=k?Math.random()*TUNES[k].f.length|0:0;tune.busy=false;tune.next=clockV+3}
   if(!k||splash.on){tune.next=Math.max(tune.next,clockV+2);return}
   const m=TUNES[k];
   if(tune.s){tune.g.gain.setTargetAtTime(airy()?m.vol*ENV()*(voNow?.5:drag&&drag.mode!=='slide'?.7:1):0,AC.currentTime,voNow?.3:.9);return}
