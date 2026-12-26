@@ -149,7 +149,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.63</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.64</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -1362,20 +1362,26 @@ const crowded=()=>AUD()>0&&!opt.mute&&!document.hidden;
 function hallOpen(){ /* called once, when the sound starts */
   const ac=AC;hallOut=ac.createGain();hallOut.gain.value=0;hallOut.connect(out);
   /* a medium-sized hall with the crowd close by: a short, quiet echo that loses its brightness first */
-  const sr=ac.sampleRate,ir=ac.createBuffer(2,sr*1.3|0,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let a=0,b=0;for(let i=sr*.012|0;i<d.length;i++){const t=i/sr,k=.5*Math.exp(-t*1.7)+.05;a+=((Math.random()*2-1)-a)*k;b+=(a-b)*.012;d[i]=(a-b)/Math.sqrt(k)*Math.exp(-t*6.4)*Math.min(1,(t-.012)*60)}}
-  const cv=ac.createConvolver(),dry=ac.createGain(),rv=ac.createGain();cv.buffer=ir;dry.gain.value=.9;rv.gain.value=HALLWET;hallIn=ac.createGain();hallIn.connect(dry).connect(hallOut);hallIn.connect(cv).connect(rv).connect(hallOut);
+  const sr=ac.sampleRate,tail=fall=>{const ir=ac.createBuffer(2,sr*1.3|0,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let a=0,b=0;for(let i=sr*.012|0;i<d.length;i++){const t=i/sr,k=.5*Math.exp(-t*1.7)+.05;a+=((Math.random()*2-1)-a)*k;b+=(a-b)*.012;d[i]=(a-b)/Math.sqrt(k)*Math.exp(-t*fall)*Math.min(1,(t-.012)*60)}}
+    const cv=ac.createConvolver(),g=ac.createGain();cv.buffer=ir;g.gain.value=0;hallIn.connect(cv).connect(g).connect(hallSoft);return g};
+  const dry=ac.createGain();dry.gain.value=.9;hallIn=ac.createGain();hallSoft=ac.createBiquadFilter();hallSoft.type='highshelf';hallSoft.frequency.value=3000;hallSoft.gain.value=0;hallIn.connect(dry).connect(hallSoft).connect(hallOut);
+  hallWet=tail(6.4);hallNear=tail(17);spaceOf='';spaceSet();
   bedF=ac.createBiquadFilter();bedF.type='lowpass';bedF.frequency.value=3200;bedG=ac.createGain();bedG.gain.value=0;bedF.connect(bedG).connect(hallIn);
   /* the murmur is three audiences of different lengths, each drifting on its own, so the mixture does not come round again; kept at a lower sampling rate to save memory */
   (splash.hall||Promise.reject()).catch(()=>fetch('assets/hall-18.mp3').then(q=>q.arrayBuffer())).then(b=>new Promise((ok,no)=>{let o=ac;try{o=new OfflineAudioContext(2,1,16000)}catch{}o.decodeAudioData(b,ok,no)})).then(b=>{
     beds=HALLS.beds.map(([a,n])=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=a+n;g.gain.value=0;s.connect(g).connect(bedF);s.start(0,a+Math.random()*n);return g})}).catch(()=>{});
   fetch('assets/crowd-20.mp3').then(q=>q.arrayBuffer()).then(b=>new Promise((ok,no)=>{let o=ac;try{o=new OfflineAudioContext(2,1,32000)}catch{}o.decodeAudioData(b,ok,no)})).then(b=>{hallBuf=b;}).catch(()=>{})}
 /* called every frame: the murmur sinks over about five seconds while a shot is lined up or running, and takes about twelve to come back; it swells after a good one */
-let excite=0,bedA=0,bedB=0;const HALLWET=.42;
+let excite=0,bedA=0,bedB=0,spaceOf='',hallWet,hallNear,hallSoft;
+/* the place each scene is in: echo of the big hall, echo of a small room, how much of their own echo coins and striker keep, and how far the open air dulls the audience (dB) */
+const SPACE={arena:[.42,0,1,0],club:[.32,0,.95,0],palace:[.21,0,.8,-1.5],rain:[0,.14,.8,0],day:[.035,0,.5,-3.5],golden:[.035,0,.5,-3.5],evening:[.025,0,.5,-3.5],fire:[.025,0,.5,-3.5]};
+/* moves over about three seconds when the scene changes, at once when the sound starts */
+function spaceSet(){if(spaceOf===mood||!hallWet)return;const q=SPACE[mood]||SPACE.arena,t=AC.currentTime,go=(p,v)=>{if(spaceOf)p.setTargetAtTime(v,t,1);else p.value=v};go(hallWet.gain,q[0]);go(hallNear.gain,q[1]);go(wet.gain,.13*q[2]);go(hallSoft.gain,q[3]);spaceOf=mood}
 function hallTick(dt){
   excite=Math.max(0,excite-dt*.09);voTick(dt);if(AC&&AC.state==='running')airTick();if(!bedG)return;const t=AC.currentTime,was=live();
   stall=AC.state==='running'&&t===lastT&&!document.hidden?stall+Math.min(dt,.1):0;lastT=t;if(was!==live())hud();if(!live())return;
   if(powderDue&&hallBuf){const ok=performance.now()-powderDue<6000;powderDue=0;if(ok)powderUp()}
-  const hush=train?.12:rp?.35:S.queen==='pending'?.2:drag&&drag.mode!=='slide'||phase==='roll'?.42:1;
+  spaceSet();const hush=train?.12:rp?.35:S.queen==='pending'?.2:drag&&drag.mode!=='slide'||phase==='roll'?.42:1;
   hallOut.gain.setTargetAtTime(crowded()?AUD()*(voNow?vo.tale?.74:.62:1):0,t,voNow?.18:.35); /* the audience steps back a little while he speaks */
   /* smoothed twice, so every change starts as softly as it ends */
   const want=hush*(1+excite)*(AIR[mood]?.room||1),k=1-Math.exp(-dt/(want<bedB?1.3:3));bedA+=(want-bedA)*k;bedB+=(bedA-bedB)*k;
