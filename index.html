@@ -150,7 +150,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.91</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.92</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -187,7 +187,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 <footer>
   <button id="peek" aria-label="Show the menu bar">Menu</button><p id="msg" role="status">Setting up the board…</p>
   <div id="tbar" hidden><button id="tAgain">Try again</button><button id="tShow">Show me</button><button id="tNew">New position</button><button id="tEdit" hidden>Edit</button><button id="eW" hidden><i></i>White</button><button id="eB" hidden><i></i>Black</button><button id="eQ" hidden><i></i>Queen</button><button id="eClear" hidden>Clear</button><button id="eDone" class="go" hidden>Done</button></div>
-  <button id="dOpen" hidden>Powder the board</button><div id="dbar" hidden><button id="dPour">Bottle</button><button id="dPalm">Palm</button><button id="dCoin">Coin</button><button id="dAuto">Do it for me</button><button id="dClear">Start over</button><button id="dGo" class="go">Start</button></div>
+  <button id="dOpen" hidden>Powder the board</button><div id="dbar" hidden><button id="dPour">Bottle</button><button id="dBrush">Brush</button><button id="dPalm">Palm</button><button id="dCoin">Coin</button><button id="dAuto">Do it for me</button><button id="dClear">Start over</button><button id="dGo" class="go">Start</button></div>
   <div id="place" class="off"><input id="pos" type="range" min="-21.9" max="21.9" step="0.1" value="0" aria-label="Striker position on the baseline"></div>
 </footer>
 <dialog id="menu">
@@ -436,7 +436,7 @@ function planShake(x,y,amount,chanceSeed,height=12500){
 const handMasks=[];
 function handMask(kind) {
   if(handMasks[kind])return handMasks[kind];
-  const r=[2,4,23,27,31,36,40,43,16][kind], brush=kind>=7;
+  const r=[2,4,23,27,31,36,40,43,16,24][kind], brush=kind>=7;
   const xs=[],ys=[],weights=[];
   let sum=0;
   for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){
@@ -709,7 +709,7 @@ function createCarromPowder(T, options = {}) {
     dirtyHand=false;
   }
   function bareStart(){
-    for(let i=0;i<=8;i++)handMask(i); // Pay the first-use cost before play.
+    for(let i=0;i<=9;i++)handMask(i); // Pay the first-use cost before play.
     // Keep micro grain identical to the ready board. Mobility needs no exp/sin.
     let q=seed;
     for(let k=0;k<65536+micro.length;k++){
@@ -756,63 +756,63 @@ function createCarromPowder(T, options = {}) {
     for(const p of planShake(x,y,amount,chanceSeed,height))land(p);
   }
 
-  // Soft mixing with directional transport. Remove a pressure-weighted fraction,
-  // redistribute over a slightly shifted mask, then return any blocked mass.
-  // Nothing is converted to permanent film by rubbing.
-  function rub(x,y,dx,dy,coin,pressure){
-    const mask=handMask(coin?8:7),xs=mask.x,ys=mask.y,w=mask.w;
-    const cx=Math.floor((x+HALF)/100),cy=Math.floor((y+HALF)/100);
-    const z=cy*N+cx,shift=coin?2:4;
-    const dest=z+Math.round(dx*shift/256)+Math.round(dy*shift/256)*N;
-    const gain=pressure*(coin?185:122);
-    let total=0,rem=0;const lev=wood[z]||(Math.max(Math.abs(x),Math.abs(y))<LIMIT?1:2);
-    // Within ±37 cm there is a 100-texel guard band around every possible tool.
+  /* Smearing: a tool takes powder up, carries it along and lets it go again little by little. It does not press evenly over its width:
+     the palm has broad soft lanes, the brush fine ones from its bristles, and the coin pushes the powder aside. So every stroke leaves its streaks. */
+  const TOOLS=[{mask:7,step:620,take:.34,rel:.05,ahead:9,a:7,b:2.4,mix:.6},{mask:8,step:260,take:.40,rel:.13,ahead:5,a:3,b:1.4,mix:.5,rim:1},{mask:9,step:380,take:.42,rel:.035,ahead:6,a:3.1,b:1.25,mix:.45}];
+  const lanes=TOOLS.map((q,n)=>{const l=new Float64Array(2048),at=(x,k)=>{const i=Math.floor(x),f=x-i,h=v=>(handHash(v*7919+k*131+n*17)&1023)/1023;return h(i)+(h(i+1)-h(i))*f*f*(3-2*f)};
+    for(let i=0;i<2048;i++)l[i]=at(i/q.a,1)*q.mix+at(i/q.b,2)*(1-q.mix);return l});
+  function rub(x,y,dx,dy,h,pressure,all){
+    const q=TOOLS[h.t],mask=handMask(q.mask),xs=mask.x,ys=mask.y,w=mask.w,lane=lanes[h.t],R1=mask.r;
+    const cx=Math.floor((x+HALF)/100),cy=Math.floor((y+HALF)/100),z=cy*N+cx;
+    const len=Math.sqrt(dx*dx+dy*dy)||1,ux=dx/len,uy=dy/len;
+    /* the lanes wander a little on the way */
+    h.n++;const a0=handHash(h.k+(h.n>>4))%5-2,a1=handHash(h.k+(h.n>>4)+1)%5-2,mid=1024+h.k%700-350+a0+(a1-a0)*(h.n&15)/16;
+    const lev=wood[z]||(Math.max(Math.abs(x),Math.abs(y))<LIMIT?1:2);
+    const gain=q.take*pressure/190/220/208;
+    let total=0,rem=0,sum=0;
+    const out=(i,W=w)=>{const u=xs[i]*uy-ys[i]*ux,p=u+mid,k=Math.floor(p),l=lane[k]+(lane[k+1]-lane[k])*(p-k);return l};
+    const L=rubL;
     for(let i=0;i<w.length;i++){
-      const k=z+ys[i]*N+xs[i];
+      const l=L[i]=out(i),k=z+ys[i]*N+xs[i];
       if(wood[k]!==lev||!loose[k]||cx+xs[i]>=N||cx+xs[i]<0)continue;
-      const factor=176+(mobility[k]>>2);
-      const v=loose[k]*w[i]*gain*factor+rem;
-      const n=Math.floor(v/4294967296);
-      rem=v-n*4294967296;
-      loose[k]-=n;total+=n;
+      const v=loose[k]*Math.min(.8,w[i]*gain*(176+(mobility[k]>>2))*(.03+5.2*l*l*l))+rem,n=Math.floor(v);
+      rem=v-n;loose[k]-=n;total+=n;
     }
-    if(!total)return;
-    let blocked=0,err=0;
-    const divisor=mask.sum;
-    for(let i=0;i<w.length;i++){
-      const k=dest+ys[i]*N+xs[i];
-      err+=total*w[i];
-      const n=Math.floor(err/divisor);err-=n*divisor;
-      // pushed over the outer edge it falls onto the cloth; from the frame inwards it falls onto the board
-      if(!wood[k]||wood[k]>lev||cx+xs[i]>=N||cx+xs[i]<0){lost+=n;const a=cx+Math.round(dx*shift/256)+xs[i],b=cy+Math.round(dy*shift/256)+ys[i];if(!onBoard(a,b))spill.add(a,b,n);continue;}
-      const accepted=Math.min(n,Math.max(0,HAND_CAP-loose[k]-film[k]));
-      loose[k]+=accepted;blocked+=n-accepted;
+    h.load+=total;
+    const give=all?Math.ceil(h.load*all):Math.floor(h.load*q.rel);
+    if(give>0){
+      const fx=Math.round(ux*q.ahead),fy=Math.round(uy*q.ahead),dest=z+fx+fy*N;
+      for(let i=0;i<w.length;i++){let v=w[i]*Math.max(.04,1.12-1.25*L[i]);if(q.rim){const u=Math.abs(xs[i]*uy-ys[i]*ux)/R1;v=(.12+u*u*u*2.2)*(w[i]>8?200:w[i]*20)*(1.2-.5*L[i])}L[i]=v;sum+=v}
+      let err=0,used=0;const f=give/sum;
+      for(let i=0;i<w.length;i++){
+        err+=f*L[i];const n=Math.floor(err);if(!n)continue;err-=n;
+        const a=cx+fx+xs[i],b=cy+fy+ys[i],k=dest+ys[i]*N+xs[i];
+        if(a<0||b<0||a>=N||b>=N||!wood[k]){used+=n;lost+=n;if(!onBoard(a,b))spill.add(a,b,n);continue;} // into a pocket, or over the outer edge onto the cloth
+        if(wood[k]>lev)continue; // the wall of the frame: it stays in the hand
+        const got=Math.min(n,Math.max(0,HAND_CAP-loose[k]-film[k]));loose[k]+=got;used+=got;
+      }
+      h.load-=used;
     }
-    // At worst the gathered cells have enough space for all blocked deposits.
-    for(let i=0;blocked&&i<w.length;i++){
-      const k=z+ys[i]*N+xs[i];
-      if(wood[k]!==lev||cx+xs[i]>=N||cx+xs[i]<0)continue;
-      const n=Math.min(blocked,Math.max(0,HAND_CAP-loose[k]-film[k]));
-      loose[k]+=n;blocked-=n;
-    }
-    mark(cx,cy,coin?19:48);
+    mark(cx,cy,R1+q.ahead+1);
   }
-  function spread(id,kind,x,y,tool='palm',pressure=185){
+  const rubL=new Float64Array(9000);
+  function spread(id,kind,x,y,tool=0,pressure=185){
     if(!bare)return;
     x=bounded(x,-HAND_OUT,HAND_OUT);y=bounded(y,-HAND_OUT,HAND_OUT);
-    const coin=tool==='coin'||tool===1, P=bounded(pressure,0,255);
-    if(kind===0){hands.set(id,{x,y,coin,rem:0});return;}
+    const P=bounded(pressure,0,255);
+    if(kind===0){hands.set(id,{x,y,t:tool,rem:0,load:0,n:0,k:handHash(x*31+y*17+tool)%100003,dx:0,dy:256});return;}
     const h=hands.get(id);if(!h)return;
     const ax=x-h.x,ay=y-h.y,len=Math.max(Math.abs(ax),Math.abs(ay));
     // Integer Chebyshev distance is additive on collinear segments. No per-frame
     // stamping and no terminal dab when a path is split. Pressure is segment-held.
     if(len){
-      const step=h.coin?260:620,dx=Math.round(ax*256/len),dy=Math.round(ay*256/len);
+      const step=TOOLS[h.t].step,dx=Math.round(ax*256/len),dy=Math.round(ay*256/len);
       for(let d=step-h.rem;d<=len;d+=step)
-        rub(h.x+Math.round(ax*d/len),h.y+Math.round(ay*d/len),dx,dy,h.coin,P);
+        rub(h.x+Math.round(ax*d/len),h.y+Math.round(ay*d/len),dx,dy,h,P);h.dx=dx;h.dy=dy;
       h.rem=(h.rem+len)%step;h.x=x;h.y=y;
     }
-    if(kind===2)hands.delete(id);
+    /* what is left lies where the stroke ends */
+    if(kind===2){for(let i=1;i<=6&&h.load>0;i++)rub(h.x+Math.round(h.dx*i*2.2),h.y+Math.round(h.dy*i*2.2),h.dx,h.dy,h,0,Math.min(1,.3+i*.12));excess+=Math.max(0,h.load);hands.delete(id)}
   }
   function clearHand(){
     hands.clear();added=lost=excess=0;tiles.fill(0);dirtyHand=false;
@@ -943,7 +943,7 @@ function packRows(l){const v=new DataView(new ArrayBuffer(l.length*18));let o=0,
   for(const[a,op,x,y,p,q,h]of l){v.setUint8(o,op|(op?p<<2:0));v.setUint8(o+1,op?q:0);v.setUint16(o+2,Math.min(65535,a-t));v.setInt16(o+4,x/2);v.setInt16(o+6,y/2);t=a;o+=8;if(!op){v.setUint32(o,p);v.setUint32(o+4,q);v.setUint16(o+8,h);o+=10}}
   const b=new Uint8Array(v.buffer,0,o);let s='';for(let i=0;i<o;i+=8190)s+=String.fromCharCode(...b.subarray(i,i+8190));return btoa(s)}
 function unpackRows(s){const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0)),v=new DataView(b.buffer),l=[];let o=0,t=0;
-  while(o+8<=b.length){const k=v.getUint8(o),op=k&3;t+=v.getUint16(o+2);const x=v.getInt16(o+4)*2,y=v.getInt16(o+6)*2;if(op)l.push([t,op,x,y,k>>2&1,v.getUint8(o+1)]);o+=8;if(!op){l.push([t,0,x,y,v.getUint32(o),v.getUint32(o+4),v.getUint16(o+8)]);o+=10}}
+  while(o+8<=b.length){const k=v.getUint8(o),op=k&3;t+=v.getUint16(o+2);const x=v.getInt16(o+4)*2,y=v.getInt16(o+6)*2;if(op)l.push([t,op,x,y,k>>2&3,v.getUint8(o+1)]);o+=8;if(!op){l.push([t,0,x,y,v.getUint32(o),v.getUint32(o+4),v.getUint16(o+8)]);o+=10}}
   return l}
 function createPowderSession(sim,air=null){
   let rows=[],cursor=0,now=0,flights=[],size=0,shakes=0,travel=0,last=null;
@@ -958,7 +958,7 @@ function createPowderSession(sim,air=null){
       if(row.length!==7||a<1||a>HAND_MAX||b<0||b>4294967295||h<10000||h>15000||shakes>=HAND_SHAKES)return false;
       shakes++;
     }else{
-      if(row.length!==6||a<0||a>1||b<0||b>255)return false;
+      if(row.length!==6||a<0||a>2||b<0||b>255)return false;
       if(op!==1){
         if(!last||last[4]!==a)return false;
         const d=Math.max(Math.abs(last[2]-x),Math.abs(last[3]-y));
@@ -1166,7 +1166,7 @@ function createFallingPowder(T){
     dispose(){reset();g.dispose();mat.dispose();}};
 }
 
-const PW=94,powder={value:null},powderK={value:0};let brushG=null; /* the brush is only out while the board is powdered */
+const PW=94,powder={value:null},powderK={value:0};let brushG=null;const brushK={value:1}; /* the brush is only out while the board is powdered */
 let dustSeed=Math.random()*1e9|0,dustDone=-1,trails=[];const worn={value:null};
 const powderSim=createCarromPowder(T,{inPocket:(x,z)=>Math.hypot(Math.abs(x)-PC,Math.abs(z)-PC)<RP});
 let kept=[]; /* the powder after the latest shots: how many shots, the last of them, and what lay there */
@@ -1399,9 +1399,9 @@ for(const sx of[-1,1])for(const sz of[-1,1]){
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(Nn,3));g.setAttribute('uv',new T.Float32BufferAttribute(V,2));g.setIndex(I);
   const m=new T.MeshPhysicalMaterial({roughness:.42,clearcoat:.75,clearcoatRoughness:.19});
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{wood:{value:roseT},wn:{value:roseN},rg:{value:photo('rough.jpg')},powder,worn,powderK,toolA,toolB,toolC,cpCloudShadow});
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{brushK,wood:{value:roseT},wn:{value:roseN},rg:{value:photo('rough.jpg')},powder,worn,powderK,toolA,toolB,toolC,cpCloudShadow});
     s.vertexShader='varying vec3 wP;varying vec2 wU;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwP=position;wU=uv;');
-    s.fragmentShader='varying vec3 wP;varying vec2 wU;uniform sampler2D wood,wn,rg;\n'+NOISE+SHADE+CLOCK+POWDER+s.fragmentShader
+    s.fragmentShader='varying vec3 wP;varying vec2 wU;uniform sampler2D wood,wn,rg;uniform float brushK;\n'+NOISE+SHADE+CLOCK+POWDER+s.fragmentShader
      .replace('#include <map_fragment>','vec3 wd=texture2D(wood,wU).rgb;float ro=texture2D(rg,wU).g,hz=fbm(wP.xz*.35+9.);ro=clamp(.5+(ro-.5)*.5+(hz-.5)*.18,0.,1.);float seam=smoothstep(.015,.07,abs(abs(wP.x)-abs(wP.z)));diffuseColor.rgb=wd*wd*(.82+.36*fbm(wP.xz*.09))*mix(.25,1.,seam);float pw=wP.y>.05?dust(wP.xz)*smoothstep(.2,1.7,wP.y):0.;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.81,.79),min(.92,pw*1.25));if(wP.y>.05){vec2 h=toolShade(wP.xz,1.9);diffuseColor.rgb*=mix(1.,mix(h.x,h.y,toolB.y),.85);}ro=mix(ro,1.,min(1.,pw*2.2));')
      .replace('#include <opaque_fragment>','if(wP.y>1.6){vec2 tr=toolRing(wP.xz);outgoingLight=mix(outgoingLight*(1.-.4*tr.y),vec3(.62,.56,.44),tr.x*.85);}\n#include <opaque_fragment>')
      .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.24,.78,ro);')
@@ -1414,7 +1414,7 @@ for(const sx of[-1,1])for(const sz of[-1,1]){
      .replace('#include <opaque_fragment>',`float sh=1.;if(wP.y>${(FH-.1).toFixed(2)}){vec3 q=discShade(wP.xz,${FH.toFixed(2)})*clockShade(wP.xz,${FH.toFixed(2)});sh=dot(shw,q);
         /* the brush lying on the left rail */
         vec2 ba=vec2(-41.9,-14.6),bb=vec2(-41.1,-2.),bc=vec2(-42.2,-20.4);vec2 of=(vec2(-41.6,-9.)-lamp.xz)/lamp.y;
-        float lb=max(sg(wP.xz,ba+of*1.2,bb+of*.6,.85,.35,.14),sg(wP.xz,bc+of*1.1,ba+of*1.2,1.45,.35,.30)),cb=max(sg(wP.xz,ba,bb,.5,1.1,.7),sg(wP.xz,bc,ba,1.1,.9,.9));sh*=mix(1.,(1.-.62*lb)*(1.-.45*cb),powderK);}
+        float lb=max(sg(wP.xz,ba+of*1.2,bb+of*.6,.85,.35,.14),sg(wP.xz,bc+of*1.1,ba+of*1.2,1.45,.35,.30)),cb=max(sg(wP.xz,ba,bb,.5,1.1,.7),sg(wP.xz,bc,ba,1.1,.9,.9));sh*=mix(1.,(1.-.62*lb)*(1.-.45*cb),powderK*brushK);}
        sh*=mix(.35,1.,smoothstep(${FLOOR.toFixed(1)},${(FLOOR+2.4).toFixed(1)},wP.y));if(max(abs(wP.x),abs(wP.z))>${(HALF+FW-.12).toFixed(2)})sh*=.5;outgoingLight*=min(1.,40./max(1e-4,max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b))));outgoingLight*=sh/(1.+1.6*dot(outgoingLight,vec3(.33)));\n#include <opaque_fragment>`)};
   scene.add(new T.Mesh(g,m));
 }
@@ -1532,7 +1532,7 @@ const watch=new T.Group(),hands=[],tea=new T.Group(),bottle=new T.Group();
     const cord=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[0,19.6,.45],[.5,19.9,.7],[1.4,18.6,.95],[2.2,16.6,.95],[2.5,14.9,.95],[1.9,14.6,.95],[1.5,16.2,.95],[1.1,18.2,.9],[.4,19.4,.7],[0,19.6,-.3]].map(q=>new T.Vector3(...q))),90,.10,8),new T.MeshStandardMaterial({color:new T.Color(.42,.035,.05),roughness:.95}));
     const b=new T.Group();b.add(h,f,k,core,hair,cord);
     /* lie down along the left rail, resting on the ferrule and the end of the handle */
-    b.rotation.set(Math.PI/2-.045,0,-.055,'YXZ');b.position.set(-42.35,FH+1.36,-21.2);b.visible=false;brushG=b;scene.add(b);
+    b.rotation.set(Math.PI/2-.045,0,-.055,'YXZ');b.position.set(-42.35,FH+1.36,-21.2);b.visible=false;brushG=b;b.userData={p:b.position.clone(),q:b.quaternion.clone()};scene.add(b);
   }
   /* powder bottle: soft white plastic with a printed label and a red shaker cap */
   {
@@ -3501,17 +3501,17 @@ function rubStop(){if(!rubG)return;const l=rubG;rubG=null;for(const q in l){l[q]
 /* where the hand is: on top of the frame, or on the board inside it */
 function handPt(e,held){const v=new T.Vector2(e.clientX/W*2-1,1-e.clientY/H*2),at=y=>{ray.setFromCamera(v,cam);const o=ray.ray.origin,d=ray.ray.direction,t=(y-o.y)/d.y;return t>0?[o.x+d.x*t,o.z+d.z*t]:null},big=p=>Math.max(Math.abs(p[0]),Math.abs(p[1])),lim=(p,m)=>p.map(q=>Math.max(-m,Math.min(m,q)));
   const f=at(FH),b=at(0);if(!f||!b)return null;const p=big(f)<37?lim(b,37):big(f)<=44.6||held?lim(f,44.6):null;return p&&[Math.round(p[0]*500)*2,Math.round(-p[1]*500)*2]}
-const handBar=()=>{const on=!!hand;$('dbar').hidden=!on;$('dOpen').hidden=!canPowder();document.body.classList.toggle('dust',on||!!laying);if(!on)return;for(const[i,k]of[['dPour',0],['dPalm',1],['dCoin',2]])$(i).setAttribute('aria-pressed',!hand.auto&&hand.tool===k);$('dAuto').textContent=hand.auto?'Skip':'Do it for me'};
-function handSay(){const{size,shakes,travel}=dusting.limits(),full=size>HAND_BYTES-300||travel>=HAND_WAY-9000;say(hand.auto?'Tap the board to skip.':hand.tool===0?shakes>=HAND_SHAKES?'The bottle is empty. Rub the powder out with your palm or a coin.':'Sprinkle powder over the board and the frame. Tap for a puff, drag for a veil.':full?'That was a lot of rubbing! The board cannot remember more. Press Start to set the coins.':hand.tool===1?'Rub the powder out with your palm, in broad strokes.':'Rub the powder out with a coin, in small circles.')}
+const handBar=()=>{const on=!!hand;$('dbar').hidden=!on;$('dOpen').hidden=!canPowder();document.body.classList.toggle('dust',on||!!laying);if(!on)return;for(const[i,k]of[['dPour',0],['dBrush',3],['dPalm',1],['dCoin',2]])$(i).setAttribute('aria-pressed',!hand.auto&&hand.tool===k);$('dAuto').textContent=hand.auto?'Skip':'Do it for me'};
+function handSay(){const{size,shakes,travel}=dusting.limits(),full=size>HAND_BYTES-300||travel>=HAND_WAY-9000;say(hand.auto?'Tap the board to skip.':hand.tool===0?shakes>=HAND_SHAKES?'The bottle is empty. Rub the powder out with your palm or a coin.':'Sprinkle powder over the board and the frame. Tap for a puff, drag for a veil.':full?'That was a lot of rubbing! The board cannot remember more. Press Start to set the coins.':hand.tool===3?'Sweep the powder with the brush. The bristles leave fine streaks.':hand.tool===1?'Rub the powder out with your palm, in broad strokes.':'Rub the powder out with a coin, in small circles.')}
 function handBegin(){
   if(!canPowder())return;if(drag){drag=null;slip.x=0}audio();strewing=true;if(net)netBoard(); /* the other player reads that the board is being powdered */
   dress=null;bareBoard(true);dustDone=dustSeed;dusting.reset();prepStop();
-  hand={tool:0,now:0,drag:null,auto:null,hover:null,beat:0,serial:0,up:0,shake:0,x:0,z:0,h:12.5,v:0,busy:false,face:0,fx:0,fz:-1,idle:0};phase='wait';aim=drag=cpu=null;
+  hand={tool:0,now:0,drag:null,auto:null,hover:null,beat:0,serial:0,up:0,shake:0,x:0,z:0,h:12.5,v:0,busy:false,face:0,fx:0,fz:-1,br:0,lx:0,lz:0,idle:0};phase='wait';aim=drag=cpu=null;
   pcs.forEach((p,i)=>Object.assign(p,{st:'off',x:62,z:-20+i*2,y:-1,vx:0,vz:0,vy:0,w:0,tilt:0,tw:null}));
   castKey='';bottle.visible=false;castShadows();bottle.visible=true;hand.rest={p:bottle.position.clone(),q:bottle.quaternion.clone()};
   dustLoad();handBar();{const v=view;lookTo(true);if(view===v)fit()}handSay();hud();era++;dirty=true}
 /* puts everything back as it was, without setting the coins */
-function handOff(out=true){if(laying){laying=null;document.body.classList.remove('dust')}strewing=false;if(!hand)return;const h=hand;hand=null;rubStop();airD.reset();toolB.value.z=0;dustDone=-1;baseKeep=null;bottle.position.copy(h.rest.p);bottle.quaternion.copy(h.rest.q);castKey='';handBar();if(out){fit();era++}else setProps();
+function handOff(out=true){if(laying){laying=null;document.body.classList.remove('dust')}strewing=false;if(!hand)return;const h=hand;hand=null;rubStop();airD.reset();toolB.value.z=0;dustDone=-1;baseKeep=null;bottle.position.copy(h.rest.p);bottle.quaternion.copy(h.rest.q);if(brushG){brushG.position.copy(brushG.userData.p);brushG.quaternion.copy(brushG.userData.q)}brushK.value=1;castKey='';handBar();if(out){fit();era++}else setProps();
   for(const p of pcs)if(p.st==='off')Object.assign(p,{st:'on',y:0})}
 function handStart(){
   if(!hand)return;handUp();if(hand.auto)handSkip();dusting.finish();const rows=dusting.events(),had=rows.some(q=>!q[1]);dress=had?{s:dustSeed,r:rows}:null;
@@ -3519,7 +3519,7 @@ function handStart(){
   rack();const order=pcs.slice(0,19).map((p,i)=>[Math.hypot(p.x,p.z)+(i%7)*.1,p,p.x,p.z]).sort((a,b)=>a[0]-b[0]);striker.st='off';striker.y=-1;striker.x=62;
   phase='wait';if(calm){laid();return}for(const[,p]of order)Object.assign(p,{st:'off',y:-1,x:62});laying={l:order,t:.15};say('');hud()}
 function laid(){laying=null;handBar();const v=view;begin(nm(S.turn)+' to break with white.');if(view===v)fit();era++;hud();save();if(net)netBoard()}
-function handSkip(){dusting.finish();hand.now=dusting.limits().now;hand.auto=null;hand.tool=1;powderSim.update(0);spill.flush(R);hand.busy=true;handSay();hud()}
+function handSkip(){dusting.finish();hand.now=dusting.limits().now;hand.auto=null;hand.tool=3;powderSim.update(0);spill.flush(R);hand.busy=true;handSay();hud()}
 function handClear(){handUp();hand.auto=null;dusting.reset();hand.now=0;hand.serial=0;hand.tool=0;hand.busy=true;handSay();hud()}
 function handSend(row){const ok=dusting.append(row);if(!ok)handSay();hand.busy=true;return ok}
 function handPulse(t,x,y){const d=hand.drag,n=dusting.limits().shakes;if(n>=HAND_SHAKES){handSay();d.next=1e12;return}
@@ -3533,13 +3533,13 @@ function handUp(e){const d=hand?.drag;if(!d)return;if(e?.type==='pointerup')hand
 function handStep(done){
   const d=hand.drag,[x,y]=d.p,t=Math.floor(hand.now);
   if(!d.tool){const far=Math.max(Math.abs(x-d.px),Math.abs(y-d.py));if((!done&&t>=d.next||far>=11000)&&d.next<1e12)handPulse(t,x,y);d.x=x;d.y=y;return}
-  const l=Math.max(Math.abs(x-d.x),Math.abs(y-d.y));if(!done&&l<(d.tool===1?1700:650))return;
+  const l=Math.max(Math.abs(x-d.x),Math.abs(y-d.y));if(!done&&l<[0,1700,650,900][d.tool])return;
   const f=Math.min(1,4200/Math.max(1,l)),{size,travel}=dusting.limits(),a=Math.round((d.x+(x-d.x)*f)/2)*2,b=Math.round((d.y+(y-d.y)*f)/2)*2,pr=Math.max(0,Math.round(190*Math.min(1,(HAND_BYTES-size)/640,(HAND_WAY-travel)/12000)));
   if(handSend([t,done?3:2,a,b,d.tool-1,pr])){hand.v=Math.max(hand.v,Math.hypot(a-d.x,b-d.y)/1000/Math.max(.016,(t-(d.at??t-16))/1000));d.at=t;const q=Math.hypot(a-d.x,b-d.y);if(q>100){hand.fx=(a-d.x)/q;hand.fz=-(b-d.y)/q}d.x=a;d.y=b}}
 gl.addEventListener('pointermove',e=>{if(hand&&e.pointerType==='mouse'&&!touch.size)hand.hover=handPt(e)});gl.addEventListener('pointerleave',()=>{if(hand)hand.hover=null});
-for(const[i,k]of[['dPour',0],['dPalm',1],['dCoin',2]])$(i).onclick=()=>{if(!hand)return;if(hand.auto)handSkip();hand.tool=k;handSay();hud()};
+for(const[i,k]of[['dPour',0],['dBrush',3],['dPalm',1],['dCoin',2]])$(i).onclick=()=>{if(!hand)return;if(hand.auto)handSkip();hand.tool=k;handSay();hud()};
 $('dGo').onclick=handStart;$('dOpen').onclick=handBegin;$('dClear').onclick=()=>{if(hand)handClear()};
-$('dAuto').onclick=()=>{if(!hand)return;if(hand.auto){handSkip();return}handClear();{const q=handHash(dustSeed^Math.random()*4e9),a=[];for(let i=0;i<14;i++){const k=handHash(q+i*7919),u=i<9?-38000+i*9500:41200,v=i<9?-41200:-32000+(i-9)*15000;a.push([i*88,0,u+k%2600,v+(k>>>12)%2000-1000,4300000+k%2400000,k,11000+k%2500])}hand.auto=[...a,...makePowdering(q).map(e=>[e[0]+1300,...e.slice(1)])].map(evenRow)}dusting.load(hand.auto);handSay();hud()};
+$('dAuto').onclick=()=>{if(!hand)return;if(hand.auto){handSkip();return}handClear();{const q=handHash(dustSeed^Math.random()*4e9),a=[];for(let i=0;i<14;i++){const k=handHash(q+i*7919),u=i<9?-38000+i*9500:41200,v=i<9?-41200:-32000+(i-9)*15000;a.push([i*88,0,u+k%2600,v+(k>>>12)%2000-1000,4300000+k%2400000,k,11000+k%2500])}hand.auto=[...a,...makePowdering(q).map((e,i,l)=>e[1]?[e[0]+1300,e[1],e[2],e[3],l.slice(0,i+1).filter(v=>v[1]===1).length>2?2:0,190]:[e[0]+1300,...e.slice(1)])].map(evenRow)}dusting.load(hand.auto);handSay();hud()};
 const HQ=new T.Quaternion(),HV2=new T.Vector3(),HN=new T.Vector3(),HR=new T.Quaternion();
 function handTick(dt){
   if(laying){laying.t-=dt;while(laying.t<=0&&laying.l.length){laying.t+=.042;const[,p,x,z]=laying.l.shift();Object.assign(p,{st:'on',x,z,y:6});p.tw={x0:x,z0:z,y0:6,t0:.12,x,z,y:0,t:.12}}dirty=true;if(!laying.l.length&&!pcs.some(p=>p.tw))laid();return}
@@ -3550,10 +3550,10 @@ function handTick(dt){
   if(page&&h.drag)handUp();const run=!page&&(h.auto||h.drag||dusting.active());let pose=null,tool=h.tool,rub2='';h.v*=Math.exp(-dt*9);
   if(run){h.now+=dt*1000;if(h.drag)handStep();const t=Math.floor(h.now);
     if(h.auto){const l=h.auto;let i=l.findIndex(q=>q[0]>t);if(i<0)i=l.length-1;const a=l[Math.max(0,i-1)],b=l[i],k=b[0]>a[0]?Math.min(1,Math.max(0,(t-a[0])/(b[0]-a[0]))):1,x=(a[2]+(b[2]-a[2])*k)/1000,z=-(a[3]+(b[3]-a[3])*k)/1000;
-      if(i!==h.ai&&!a[1]){h.shake=1;h.h=a[6]/1000;shakeSound()}h.ai=i;tool=a[1]&&a[1]!==3||b[1]&&a[1]?1:0;if(!a[1]&&b[1])tool=t-a[0]>160?-1:0;
-      if(tool===1&&a[1]!==3){const d=Math.hypot(b[2]-a[2],b[3]-a[3]);h.v+=(d/Math.max(1,b[0]-a[0])-h.v)*Math.min(1,dt*20);if(d>60){h.fx=(b[2]-a[2])/d;h.fz=-(b[3]-a[3])/d}rub2='hand'}if(tool>=0)pose=[x,z]}
-    dusting.advance(t);powderSim.update(0);spill.flush(R);if(h.auto&&!dusting.active()){h.auto=null;h.tool=1;handSay();hud()}h.busy=true}
-  if(h.drag){pose=[h.drag.p[0]/1000,-h.drag.p[1]/1000];if(h.drag.tool)rub2=h.drag.tool===1?'hand':'coin'}else if(!pose&&!h.auto&&h.hover&&!page)pose=[h.hover[0]/1000,-h.hover[1]/1000];
+      if(i!==h.ai&&!a[1]){h.shake=1;h.h=a[6]/1000;shakeSound()}h.ai=i;tool=a[1]?a[4]+1:0;if(!a[1]&&b[1])tool=t-a[0]>160?-1:0;
+      if(tool>0&&a[1]!==3){const d=Math.hypot(b[2]-a[2],b[3]-a[3]);h.v+=(d/Math.max(1,b[0]-a[0])-h.v)*Math.min(1,dt*20);if(d>60){h.fx=(b[2]-a[2])/d;h.fz=-(b[3]-a[3])/d}rub2='hand'}if(tool>=0)pose=[x,z]}
+    dusting.advance(t);powderSim.update(0);spill.flush(R);if(h.auto&&!dusting.active()){h.auto=null;h.tool=3;handSay();hud()}h.busy=true}
+  if(h.drag){pose=[h.drag.p[0]/1000,-h.drag.p[1]/1000];if(h.drag.tool)rub2=h.drag.tool===2?'coin':'hand'}else if(!pose&&!h.auto&&h.hover&&!page)pose=[h.hover[0]/1000,-h.hover[1]/1000];
   rubSound(rub2,rub2?h.v:0);
   /* the hand glides after the finger instead of jumping */
   const ease2=1-Math.exp(-dt*(h.drag||h.auto?26:12));if(pose){if(h.idle>.5&&h.up<.05){h.x=pose[0];h.z=pose[1]}h.x+=(pose[0]-h.x)*ease2;h.z+=(pose[1]-h.z)*ease2;h.idle=0}else h.idle+=dt;
@@ -3561,14 +3561,20 @@ function handTick(dt){
   const s=ease(h.up),A=az+orb.a,c=Math.cos(A),n=Math.sin(A),wob=calm?0:h.shake*Math.sin(clockV*62);
   HV2.set(-.62*c+.42*n,-.66,.62*n+.42*c).normalize();HQ.setFromUnitVectors(YY,HV2);HR.setFromAxisAngle(YY,2.2+A);HQ.multiply(HR);HN.set(h.x,Math.max(h.h,11)+wob*.45,h.z).addScaledVector(HV2,-12.66-wob*.25);
   bottle.position.lerpVectors(h.rest.p,HN,s);bottle.position.y+=Math.sin(Math.PI*s)*7;bottle.quaternion.slerpQuaternions(h.rest.q,HQ,s);propU[2].set(h.rest.p.x,h.rest.p.z,2.7,s>.02?.01:11.5);
+  /* the brush: its tip on the wood, the handle towards the player, leaning into the stroke */
+  {const on=tool===3&&(pose||h.idle<.5&&h.br>.5)?1:0,b0=h.br;h.br+=(on-h.br)*(1-Math.exp(-dt*(on?10:6)));if(Math.abs(on-h.br)<.002)h.br=on;const e=ease(h.br),press=h.drag||h.auto?1:0,sp=Math.min(1,h.v/60);
+    h.press=(h.press||0)+(press-(h.press||0))*(1-Math.exp(-dt*14));h.lx+=(h.fx*sp*press-h.lx)*(1-Math.exp(-dt*9));h.lz+=(h.fz*sp*press-h.lz)*(1-Math.exp(-dt*9));
+    if(brushG&&(h.br||b0)){const u=brushG.userData,top=Math.max(Math.abs(h.x),Math.abs(h.z))>37?FH:0;HV2.set(.50*c+.50*n+.3*h.lx,.62,-.50*n+.50*c+.3*h.lz).normalize();HQ.setFromUnitVectors(YY,HV2);HN.set(h.x,(h.top=(h.top??top)+(top-(h.top??top))*(1-Math.exp(-dt*22)))+1.3-1.62*h.press,h.z);
+      brushG.position.lerpVectors(u.p,HN,e);brushG.position.y+=Math.sin(Math.PI*e)*6;brushG.quaternion.slerpQuaternions(u.q,HQ,e);brushK.value=1-Math.min(1,e*6)}
+    h.brMoves=h.br!==b0||h.br>0&&!!(pose||h.press>.01)}
   /* shadows: of the bottle, thrown by whichever light is stronger, and of the hand just above the wood */
   const tb=toolB.value,ta=toolA.value,k1=tool===1&&pose&&(h.drag||h.auto||h.hover)?1:0;h.palm=(h.palm||0)+(k1-(h.palm||0))*(1-Math.exp(-dt*9));
-  if(s>.03){const o=HN.set(0,11,0).applyQuaternion(bottle.quaternion).add(bottle.position),put=(v,f)=>{const a=f(bottle.position),b=f(o);v.set(a[0],a[1],b[0],b[1])},up=q=>Math.max(0,q.y);
-    put(ta,q=>[q.x+(q.x-LAMP.x)*up(q)/(LAMP.y-up(q)),q.z+(q.z-LAMP.z)*up(q)/(LAMP.y-up(q))]);put(toolC.value,q=>[q.x-WIN.x/WIN.y*up(q),q.z-WIN.z/WIN.y*up(q)]);tb.set(2.45,we/(we+le),.88*s,0)}
+  if(s>.03||h.br>.03){const isB=h.br>s,g=isB?brushG:bottle,o=HN.set(0,isB?20.5:11,0).applyQuaternion(g.quaternion).add(g.position),put=(v,f)=>{const a=f(g.position),b=f(o);v.set(a[0],a[1],b[0],b[1])},up=q=>Math.max(0,q.y);
+    put(ta,q=>[q.x+(q.x-LAMP.x)*up(q)/(LAMP.y-up(q)),q.z+(q.z-LAMP.z)*up(q)/(LAMP.y-up(q))]);put(toolC.value,q=>[q.x-WIN.x/WIN.y*up(q),q.z-WIN.z/WIN.y*up(q)]);tb.set(isB?1.05:2.45,we/(we+le),.88*(isB?ease(h.br):s),0)}
   else if(h.palm>.01){ta.set(h.x,h.z,0,0);tb.set(0,1,h.palm,1)}else tb.z=0;
   /* the coin that rubs is one of the white ones */
   const w=pcs[0],on=tool===2&&pose;if(on)Object.assign(w,{st:'on',x:h.x,z:h.z,y:Math.max(Math.abs(h.x),Math.abs(h.z))>37?FH:h.drag?0:.9});else if(w.st==='on')Object.assign(w,{st:'off',x:62,y:-1});
-  const moves=h.up!==was||h.up>0&&(pose||h.shake>.01)||h.palm>.01&&(k1<1||h.drag||h.auto||h.hover)||on;
+  const moves=h.up!==was||h.up>0&&(pose||h.shake>.01)||h.palm>.01&&(k1<1||h.drag||h.auto||h.hover)||on||h.brMoves;
   if(run||h.busy||moves||h.moved){era++;dirty=true}h.busy=false;h.moved=run||moves}
 /* ---------- Loop: draws only when something changed ---------- */
 const clipP=[new T.Plane(new T.Vector3(0,1,0),.005)],QA=new T.Quaternion(),QB=new T.Quaternion(),AX=new T.Vector3(),YY=new T.Vector3(0,1,0);
