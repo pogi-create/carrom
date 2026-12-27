@@ -66,17 +66,18 @@ input[type=range]::-webkit-slider-runnable-track{height:2px;border-radius:1px;ba
 input[type=range]::-moz-range-track{height:2px;border-radius:1px;background:linear-gradient(90deg,transparent,rgba(247,234,210,.5) 12% 88%,transparent)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-10px;border-radius:50%;border:0;background:radial-gradient(circle at 42% 36%,#fffaf0,#e9dcc2 70%,#cdbb98);box-shadow:0 2px 6px rgba(0,0,0,.55)}
 input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;border:0;background:radial-gradient(circle at 42% 36%,#fffaf0,#e9dcc2 70%,#cdbb98);box-shadow:0 2px 6px rgba(0,0,0,.55)}
-#tbar{display:flex;pointer-events:auto;background:rgba(38,18,11,.64);border:1px solid rgba(247,234,210,.13);border-radius:22px;padding:0 8px;box-shadow:0 6px 24px rgba(0,0,0,.28)}#tbar[hidden]{display:none}
-#tbar button{background:none;border:0;border-radius:18px;font-weight:500;font-size:14px;color:rgba(247,234,210,.88);padding:0 13px;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.6);transition:color .2s,opacity .2s}#tbar button:hover{color:#fff}#tbar button:disabled{opacity:.4}#tbar button.go{color:#f3cf86;font-weight:700}
-#tbar button[hidden],#nmD button[hidden]{display:none}#tbar i{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:1px solid rgba(0,0,0,.5);box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}#eW i{background:#ecd3a2}#eB i{background:#2b201b;border-color:rgba(247,234,210,.45)}#eQ i{background:#cf3326}
+:is(#tbar,#dbar){display:flex;pointer-events:auto;background:rgba(38,18,11,.64);border:1px solid rgba(247,234,210,.13);border-radius:22px;padding:0 8px;box-shadow:0 6px 24px rgba(0,0,0,.28)}:is(#tbar,#dbar)[hidden]{display:none}
+:is(#tbar,#dbar) button{background:none;border:0;border-radius:18px;font-weight:500;font-size:14px;color:rgba(247,234,210,.88);padding:0 13px;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.6);transition:color .2s,opacity .2s}:is(#tbar,#dbar) button:hover{color:#fff}:is(#tbar,#dbar) button:disabled{opacity:.4}:is(#tbar,#dbar) button.go{color:#f3cf86;font-weight:700}
+:is(#tbar,#dbar) button[hidden],#nmD button[hidden]{display:none}:is(#tbar,#dbar) i{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:1px solid rgba(0,0,0,.5);box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}#eW i{background:#ecd3a2}#eB i{background:#2b201b;border-color:rgba(247,234,210,.45)}#eQ i{background:#cf3326}
 @media(min-width:901px){body.train #p0 h2{max-width:195px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}.pips small{font-size:13px;font-weight:500;color:var(--dim)}
 #menu #town{grid-template-columns:repeat(4,1fr);margin:0 0 8px}#town span{display:flex;justify-content:flex-start;align-items:center;text-align:left;gap:8px;padding:5px 8px 5px 6px;font-size:13px}#town b{font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}#town svg{flex:none;width:34px;height:34px}#town :checked+span{background:rgba(210,162,90,.13);border-color:var(--gold);color:#f0cf8e}
 #town .add i{flex:none;width:34px;height:34px;border:1px dashed rgba(210,162,90,.6);border-radius:5px;background:linear-gradient(var(--gold),var(--gold)) center/12px 1.5px no-repeat,linear-gradient(var(--gold),var(--gold)) center/1.5px 12px no-repeat}
-@media(max-width:620px){#menu #town{grid-template-columns:1fr 1fr}}@media(max-width:440px){#tbar{padding:0 3px}#tbar button{padding:0 8px;font-size:12.5px}#tbar i{margin-right:5px}}
-body.train #again,body.train #undo{display:none}body.rep #tbar{visibility:hidden}
-@media(min-width:901px) and (min-aspect-ratio:1/1){#tbar{position:fixed;left:calc(14px + env(safe-area-inset-left));top:43%;flex-direction:column;padding:6px 0}}
+@media(max-width:620px){#menu #town{grid-template-columns:1fr 1fr}}@media(max-width:440px){:is(#tbar,#dbar){padding:0 3px}:is(#tbar,#dbar) button{padding:0 8px;font-size:12.5px}:is(#tbar,#dbar) i{margin-right:5px}}
+body.train #again,body.train #undo{display:none}body.rep :is(#tbar,#dbar){visibility:hidden}
+@media(min-width:901px) and (min-aspect-ratio:1/1){:is(#tbar,#dbar){position:fixed;left:calc(14px + env(safe-area-inset-left));top:43%;flex-direction:column;padding:6px 0}}
 #menu #tlv{grid-template-columns:repeat(7,1fr);margin:0 0 8px}#tlv span{padding:7px 2px 8px;font-size:13px;gap:5px}#tlv em{display:flex;gap:4px}#tlv i{width:6px;height:6px;border-radius:50%;border:1px solid rgba(210,162,90,.6)}#tlv i.w{background:#f0cf8e;border-color:#f0cf8e}#tlv :checked+span{background:rgba(210,162,90,.13);border-color:var(--gold);color:#f0cf8e}
 #menu fieldset span{height:100%}#tdesc{font-size:14px;color:var(--dim);min-height:20px}#course[hidden],#folk[hidden]{display:none}@media(max-width:620px){#menu #tlv{grid-template-columns:repeat(4,1fr)}#tdesc{min-height:40px}}
+#dbar [aria-pressed=true]{color:#fff;font-weight:700;background:rgba(247,234,210,.16)}body.dust #again,body.dust #undo,body.dust #place{display:none!important}@media(max-width:560px){#dbar{flex-wrap:wrap;justify-content:center;border-radius:18px;padding:0 6px}}
 #place.none{visibility:hidden;height:0;overflow:hidden}
 dialog{color:var(--ink);background:#21130f;border:1px solid rgba(210,162,90,.4);border-radius:12px;padding:22px;width:min(480px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;user-select:text}
 dialog::backdrop{background:rgba(5,2,1,.6)}
@@ -149,7 +150,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.85</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.86</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -186,6 +187,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 <footer>
   <button id="peek" aria-label="Show the menu bar">Menu</button><p id="msg" role="status">Setting up the board…</p>
   <div id="tbar" hidden><button id="tAgain">Try again</button><button id="tShow">Show me</button><button id="tNew">New position</button><button id="tEdit" hidden>Edit</button><button id="eW" hidden><i></i>White</button><button id="eB" hidden><i></i>Black</button><button id="eQ" hidden><i></i>Queen</button><button id="eClear" hidden>Clear</button><button id="eDone" class="go" hidden>Done</button></div>
+  <div id="dbar" hidden><button id="dPour">Bottle</button><button id="dPalm">Palm</button><button id="dCoin">Coin</button><button id="dAuto">Do it for me</button><button id="dClear">Start over</button><button id="dGo" class="go">Start</button></div>
   <div id="place" class="off"><input id="pos" type="range" min="-21.9" max="21.9" step="0.1" value="0" aria-label="Striker position on the baseline"></div>
 </footer>
 <dialog id="menu">
@@ -227,7 +229,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
   <li>The queen must be covered before either colour's last coin can go down.</li>
   <li>Clear your colour to win the board: one point per coin your opponent has left, plus 3 if you covered the queen and had fewer than 22 points. First to 25 wins.</li></ul>
   </details>
-  <p id="cred">Audience, commentary and surroundings made with elevenlabs.io</p>
+  <p id="cred">Audience, commentary and surroundings made with elevenlabs.io. Powder simulation by GPT Astra.</p>
   <div class="acts"><button class="go" id="bClose">Play</button><button id="bNew">Start a new match</button><small id="ver"></small></div>
 </dialog>
 <dialog id="app"><h1 tabindex="-1" autofocus>Full screen on iPad</h1>
@@ -236,7 +238,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
   <ol id="appDo"><li>In Safari, tap Share, then Add to Home Screen. It may be under More.</li><li>Leave “Open as Web App” switched on, then tap Add.</li><li>Open Carrom from the new icon. If you had an older icon that opens Safari, delete that one.</li></ol>
   <div class="acts"><button class="go" id="appOk">Play</button></div></dialog>
 <dialog id="nmD"><h1 tabindex="-1" autofocus>Name this position</h1><label>Name<input type="text" id="nmIn" maxlength="28" autocomplete="off"></label><div class="acts"><button class="go" id="nmGo">Save and practise</button><button id="nmNo">Practise without saving</button><button id="nmDel">Delete</button></div></dialog>
-<dialog id="over2"><h1 id="wT" tabindex="-1" autofocus></h1><p id="wP"></p><div id="rep2" hidden><table id="rTab"></table><div id="rWho" aria-live="polite"></div></div><div class="acts"><button class="go" id="bNext">Next board</button><button id="bAss">Assessment</button></div></dialog>
+<dialog id="over2"><h1 id="wT" tabindex="-1" autofocus></h1><p id="wP"></p><div id="rep2" hidden><table id="rTab"></table><div id="rWho" aria-live="polite"></div></div><div class="acts"><button class="go" id="bNext">Next board</button><button id="bDust">Powder the board again</button><button id="bAss">Assessment</button></div></dialog>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 <script>addEventListener('error',e=>{if(e.target.closest?.('#splash'))return;const m=document.getElementById('msg');if(!window.ready){splash.end();m.textContent='The 3D board could not load. Check your connection and that WebGL is on, then reload.'}},true)</script>
@@ -371,6 +373,91 @@ const roseT=photo('frame.jpg'),roseN=photo('frame-normal.jpg'),coinT=photo('coin
 
 /* ---------- Boric powder ----------
    Carrom · Medium Web v1, by GPT Astra. One seeded map holds the loose powder, a second the faint film that stays behind. A sliding piece takes up what lies in its way, carries it a few centimetres and drops it again, so every shot works on what the shots before it have left. */
+/* Powdering by hand, also by GPT Astra: shakes of the bottle, a palm and a coin, stored as short lists of whole numbers. Added here: the frame takes powder too. */
+const HAND_OUT=44600, HAND_SHAKES=120, HAND_WAY=900000, HAND_CAP=3900, HAND_MAX=12000000;
+function handHash(n){
+  n=Math.imul(n^(n>>>16),0x7feb352d);
+  n=Math.imul(n^(n>>>15),0x846ca68b);
+  return (n^(n>>>16))>>>0;
+}
+function handRng(seed){
+  let s=seed>>>0;
+  return n=>{s=(s+0x9e3779b9)>>>0;return Math.floor(handHash(s)*n/4294967296);};
+}
+const bounded=(n,a,b)=>Math.max(a,Math.min(b,Math.round(n)));
+const capHoles=[[0,0],[550,0],[275,476],[-275,476],[-550,0],[-275,-476],[275,-476]];
+// A plume is a set of common landing envelopes. The renderer only samples them.
+// Mass is split by cumulative integer division. Each packet has a fixed arrival time.
+function planShake(x,y,amount,chanceSeed,height=12500){
+  const rng=handRng(chanceSeed), packets=[];
+  amount=bounded(amount,0,HAND_MAX);height=bounded(height,10000,15000);
+  const driftX=rng(2401)-1200,driftY=rng(1801)-900;
+  const wind=rng(51)-25, width=75+rng(51);
+  const bell=()=>rng(2001)+rng(2001)+rng(2001)-3000;
+  let total=0;
+  for(let h=0;h<7;h++){
+    const [hx,hy]=capHoles[h],power=60+rng(81);
+    const jx=rng(1801)-900,jy=rng(1801)-900;
+    for(let i=0;i<14;i++){
+      const clump=i===0, kind=clump?rng(2):2+rng(5);
+      const sx=bell(),sy=bell(),gain=clump?2:4;
+      const tx=x+hx*4+jx+driftX+Math.round((sx*100+sy*wind)*gain*width/10000);
+      const ty=y+hy*4+jy+driftY+Math.round(sy*gain*width/100);
+      const delay=rng(31), duration=clump?177+rng(57):227+rng(155);
+      const weight=power*(clump?1+rng(2):3*kind+2+rng(11));
+      total+=weight;
+      packets.push({x:tx,y:ty,ox:x+hx,oy:y+hy,height,delay,
+        at:delay+Math.round(duration*(height+12500)/25000),kind,
+        tag:handHash(chanceSeed^((h*14+i+1)*7829)),weight,order:h*14+i});
+    }
+  }
+  let sum=0,used=0;
+  for(const p of packets){
+    sum+=p.weight;
+    const next=Math.floor(amount*sum/total);
+    p.mass=next-used;used=next;
+  }
+  return packets.sort((a,b)=>a.at-b.at||a.order-b.order);
+}
+// Build asymmetric droplet footprints and wide palm pressure masks lazily.
+// Offsets are stored in cells. All weights and intermediate products are exact integers.
+const handMasks=[];
+function handMask(kind) {
+  if(handMasks[kind])return handMasks[kind];
+  const r=[2,4,23,27,31,36,40,43,16][kind], brush=kind>=7;
+  const xs=[],ys=[],weights=[];
+  let sum=0;
+  for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){
+    const h=handHash((x+64)+(y+64)*131+kind*21893);
+    const a=brush?x:x+Math.round(y*(kind%2?3:-2)/10);
+    // Shear, scallop and elongate the fine deposits. Keep the palm and coin circular.
+    const noise=(i,j)=>handHash(109*i+10007*j+kind*17777)>>>24;
+    const ix=x>>3,iy=y>>3,fx=x&7,fy=y&7;
+    const low=((noise(ix,iy)*(8-fx)+noise(ix+1,iy)*fx)*(8-fy)+
+             (noise(ix,iy+1)*(8-fx)+noise(ix+1,iy+1)*fx)*fy)>>6;
+    const d=brush?x*x+y*y:a*a+Math.floor(y*y*(kind<2?12:17)/10);
+    const v=r*r-d;
+    if(v<=0)continue;
+    const soft=brush?Math.min(256,Math.floor(v*375/(r*r))):Math.min(256,Math.floor(v*(136+low)/(r*r)));
+    const groove=handHash((x+52)*177)>>>27;
+    const mod=brush?204+groove+(h&15):90+((h>>>3)&255);
+    const w=1+Math.floor(soft*soft*mod/65536);
+    xs.push(x);ys.push(y);weights.push(w);sum+=w;
+  }
+  // Precompute exact cumulative weights and the eight reflected footprints.
+  // The largest prefix times the heaviest packet is well below 2^53.
+  const offsets=[],prefix=new Uint32Array(brush?0:weights.length);
+  if(!brush){
+    for(let i=0,v=0;i<weights.length;i++)prefix[i]=v+=weights[i];
+    for(let tag=0;tag<8;tag++){
+      const dx=(tag&1)?ys:xs,dy=(tag&1)?xs:ys;
+      const sx=(tag&2)?-1:1,sy=(tag&4)?-940:940;
+      offsets.push(Int32Array.from(xs,(_,i)=>sx*dx[i]+sy*dy[i]));
+    }
+  }
+  return handMasks[kind]={r,offsets,prefix,x:Int8Array.from(xs),y:Int8Array.from(ys),w:Uint16Array.from(weights),sum};
+}
+
 function createCarromPowder(T, options = {}) {
   const cfg = Object.freeze({
     amount: 1, wipes: 1, response: 1, ridge: 0.22, carry: 1,
@@ -589,7 +676,145 @@ function createCarromPowder(T, options = {}) {
     }else if(kind===1)sweep(s,x,y,spin);
     else finish(s);
   }
+  // Pre-match only. All new writes go through the same R8 backing store.
+  // Dirty 16x16 blocks defer optical conversion until upload or inspection.
+  const tiles=new Uint8Array(59*59), hands=new Map();
+  const wood=new Uint8Array(SIZE); // 1 playing surface, 2 top of the frame, 0 pocket or beyond
+  let bare=false,dirtyHand=false,added=0,lost=0,excess=0;
+  function mark(x,y,r){
+    dirtyHand=true;
+    const right=Math.min(58,(x+r)>>4),bot=Math.min(58,(y+r)>>4);
+    for(let j=Math.max(0,(y-r)>>4);j<=bot;j++)
+      for(let i=Math.max(0,(x-r)>>4);i<=right;i++)tiles[j*59+i]=1;
+  }
+  function resolveHand(){
+    if(!dirtyHand)return;
+    for(let k=0;k<tiles.length;k++)if(tiles[k]){
+      const x=(k%59)*16,y=Math.floor(k/59)*16;
+      for(let b=y;b<y+16&&b<N;b++)for(let a=x;a<x+16&&a<N;a++)touch(a,b,b*N+a);
+      tiles[k]=0;
+    }
+    dirtyHand=false;
+  }
+  function bareStart(){
+    for(let i=0;i<=8;i++)handMask(i); // Pay the first-use cost before play.
+    // Keep micro grain identical to the ready board. Mobility needs no exp/sin.
+    let q=seed;
+    for(let k=0;k<65536+micro.length;k++){
+      q=(Math.imul(q,1664525)+1013904223)>>>0;
+      if(k<65536)noise[k]=q/2147483648-1;
+      else micro[k-65536]=q>>>24;
+    }
+    // Optical LUT affects display only. The game shader is unchanged.
+    for(let i=0;i<lut.length;i++)lut[i]=Math.round(255*(1-Math.exp(-i/SCALE)));
+    initial.fill(0);
+    for(let j=0,k=0;j<N;j++)for(let i=0;i<N;i++,k++){
+      const x=i*100-46950,y=j*100-46950;
+      const a=Math.abs(x)-34775,b=Math.abs(y)-34775;
+      open[k]=Math.abs(x)<LIMIT&&Math.abs(y)<LIMIT&&a*a+b*b>=2225*2225?1:0;
+      const m=Math.max(Math.abs(x),Math.abs(y));wood[k]=open[k]||(m>=LIMIT&&m<=HAND_OUT?2:0);
+      mobility[k]=clamp(122+Math.round(122*field(i/13,j/14)+72*field(j/4,i/6))+
+        (hash(k^seed)&31)-16,0,255);
+    }
+  }
+  function land(p){
+    if(!bare||!p.mass)return;
+    const {r,offsets,prefix,sum}=handMask(p.kind);
+    const cx=Math.floor((p.x+HALF)/100),cy=Math.floor((p.y+HALF)/100);
+    const mass=p.mass,phase=p.tag%sum,base=cy*N+cx,delta=offsets[p.tag&7];
+    added+=mass;
+    const near=cx<r||cx>=N-r; // close to the border of the map a row must not run on into the next one
+    let used=0;
+    for(let a=0;a<prefix.length;a++){
+      const next=Math.floor((mass*prefix[a]+phase)/sum),q=next-used;
+      used=next;
+      const k=base+delta[a];
+      if(!wood[k]||near&&Math.abs(k-Math.floor(k/N)*N-cx)>r){lost+=q;continue;}
+      const value=loose[k]+q;
+      // During preparation film is zero. Preserve it if the host already made a shot.
+      const cap=Math.max(loose[k],HAND_CAP-film[k]);
+      if(value>cap){excess+=value-cap;loose[k]=cap;}
+      else loose[k]=value;
+    }
+    if(cx>-r&&cy>-r&&cx<N+r&&cy<N+r)mark(cx,cy,r);
+  }
+  // Direct call = already landed. For falling dust use createPowderSession.
+  function pour(x,y,amount,chanceSeed,height){
+    for(const p of planShake(x,y,amount,chanceSeed,height))land(p);
+  }
+
+  // Soft mixing with directional transport. Remove a pressure-weighted fraction,
+  // redistribute over a slightly shifted mask, then return any blocked mass.
+  // Nothing is converted to permanent film by rubbing.
+  function rub(x,y,dx,dy,coin,pressure){
+    const mask=handMask(coin?8:7),xs=mask.x,ys=mask.y,w=mask.w;
+    const cx=Math.floor((x+HALF)/100),cy=Math.floor((y+HALF)/100);
+    const z=cy*N+cx,shift=coin?2:4;
+    const dest=z+Math.round(dx*shift/256)+Math.round(dy*shift/256)*N;
+    const gain=pressure*(coin?185:122);
+    let total=0,rem=0;const lev=wood[z]||(Math.max(Math.abs(x),Math.abs(y))<LIMIT?1:2);
+    // Within ±37 cm there is a 100-texel guard band around every possible tool.
+    for(let i=0;i<w.length;i++){
+      const k=z+ys[i]*N+xs[i];
+      if(wood[k]!==lev||!loose[k]||cx+xs[i]>=N||cx+xs[i]<0)continue;
+      const factor=176+(mobility[k]>>2);
+      const v=loose[k]*w[i]*gain*factor+rem;
+      const n=Math.floor(v/4294967296);
+      rem=v-n*4294967296;
+      loose[k]-=n;total+=n;
+    }
+    if(!total)return;
+    let blocked=0,err=0;
+    const divisor=mask.sum;
+    for(let i=0;i<w.length;i++){
+      const k=dest+ys[i]*N+xs[i];
+      err+=total*w[i];
+      const n=Math.floor(err/divisor);err-=n*divisor;
+      // pushed over the outer edge it is gone; from the frame inwards it falls onto the board
+      if(!wood[k]||wood[k]>lev||cx+xs[i]>=N||cx+xs[i]<0){lost+=n;continue;}
+      const accepted=Math.min(n,Math.max(0,HAND_CAP-loose[k]-film[k]));
+      loose[k]+=accepted;blocked+=n-accepted;
+    }
+    // At worst the gathered cells have enough space for all blocked deposits.
+    for(let i=0;blocked&&i<w.length;i++){
+      const k=z+ys[i]*N+xs[i];
+      if(wood[k]!==lev||cx+xs[i]>=N||cx+xs[i]<0)continue;
+      const n=Math.min(blocked,Math.max(0,HAND_CAP-loose[k]-film[k]));
+      loose[k]+=n;blocked-=n;
+    }
+    mark(cx,cy,coin?19:48);
+  }
+  function spread(id,kind,x,y,tool='palm',pressure=185){
+    if(!bare)return;
+    x=bounded(x,-HAND_OUT,HAND_OUT);y=bounded(y,-HAND_OUT,HAND_OUT);
+    const coin=tool==='coin'||tool===1, P=bounded(pressure,0,255);
+    if(kind===0){hands.set(id,{x,y,coin,rem:0});return;}
+    const h=hands.get(id);if(!h)return;
+    const ax=x-h.x,ay=y-h.y,len=Math.max(Math.abs(ax),Math.abs(ay));
+    // Integer Chebyshev distance is additive on collinear segments. No per-frame
+    // stamping and no terminal dab when a path is split. Pressure is segment-held.
+    if(len){
+      const step=h.coin?260:620,dx=Math.round(ax*256/len),dy=Math.round(ay*256/len);
+      for(let d=step-h.rem;d<=len;d+=step)
+        rub(h.x+Math.round(ax*d/len),h.y+Math.round(ay*d/len),dx,dy,h.coin,P);
+      h.rem=(h.rem+len)%step;h.x=x;h.y=y;
+    }
+    if(kind===2)hands.delete(id);
+  }
+  function clearHand(){
+    hands.clear();added=lost=excess=0;tiles.fill(0);dirtyHand=false;
+  }
+  function accounting(){
+    let mass=0,max=0,h=2166136261;
+    for(let k=0;k<SIZE;k++){
+      mass+=loose[k]+film[k];max=Math.max(max,loose[k]+film[k]);
+      h=Math.imul(Math.imul(h^loose[k],16777619)^film[k],16777619);
+    }
+    return {added,lost,excess,mass,max,hash:(h>>>0).toString(16)};
+  }
+
   function reset() {
+    clearHand();
     serial=0;loose.set(initial);film.fill(0);visited.fill(0);
     for(const s of states){s.active=false;s.rest=false;s.bins.fill(0);s.load=0;}
     for(let k=0;k<SIZE;k++)bytes[k]=encode(k);
@@ -600,9 +825,11 @@ function createCarromPowder(T, options = {}) {
     uniforms.cpSurface.value=uniforms.cpGrain.value=null;
     src?.dispose();src=null;renderer=null;
   }
-  function init(r,boardSeed) {
+  function init(r,boardSeed,mode={}) {
     dispose();renderer=r;seed=boardSeed>>>0;
-    prepare();reset();
+    bare=mode.bare===true;
+    if(bare)bareStart();else prepare();
+    reset();
     const tex=new T.DataTexture(bytes,N,N,T.RedFormat,T.UnsignedByteType);
     tex.magFilter=tex.minFilter=T.LinearFilter;tex.generateMipmaps=false;
     tex.flipY=false;tex.unpackAlignment=1;tex.colorSpace=T.NoColorSpace;
@@ -619,6 +846,7 @@ function createCarromPowder(T, options = {}) {
   }
   // No simulation in this function. Only one dirty region per presented frame.
   function update(dt) {
+    if(dirtyHand)resolveHand();
     if(!renderer||(!full&&xmax<0))return false;
     const tex=uniforms.cpSurface.value;
     // r170 can skip gl.activeTexture when the destination is already bound
@@ -634,6 +862,7 @@ function createCarromPowder(T, options = {}) {
     return true;
   }
   function diagnostics(){
+    if(dirtyHand)resolveHand();
     let mass=0,h=2166136261;
     for(let i=0;i<SIZE;i++){
       mass+=loose[i]+film[i];h=Math.imul(h^bytes[i],16777619);
@@ -642,16 +871,291 @@ function createCarromPowder(T, options = {}) {
     return {mass,hash:(h>>>0).toString(16),runs:serial};
   }
   /* what lies where after a shot, to go back to it without counting everything again */
-  function keep(){const a=new Uint16Array(SIZE),b=new Uint16Array(SIZE);for(let k=0;k<SIZE;k++){a[k]=Math.min(65535,loose[k]);b[k]=Math.min(65535,film[k])}return{a,b,serial}}
-  function recall(q){serial=q.serial;loose.set(q.a);film.set(q.b);visited.fill(0);for(const s of states){s.active=false;s.rest=false;s.bins.fill(0);s.load=0}for(let k=0;k<SIZE;k++)bytes[k]=encode(k);full=true;xmin=N;ymin=N;xmax=ymax=-1}
-  return {init,update,reset,apply,uniforms,diagnostics,keep,recall};
+  function keep(){const a=new Uint16Array(SIZE),b=new Uint16Array(SIZE);for(let k=0;k<SIZE;k++){a[k]=Math.min(65535,loose[k]);b[k]=Math.min(65535,film[k])}return{a,b,serial,hand:[...hands].map(([i,h])=>[i,{...h}]),added,lost,excess}}
+  function recall(q){
+    clearHand();for(const [i,h] of q.hand||[])hands.set(i,{...h});
+    added=q.added||0;lost=q.lost||0;excess=q.excess||0;
+    serial=q.serial;loose.set(q.a);film.set(q.b);visited.fill(0);for(const s of states){s.active=false;s.rest=false;s.bins.fill(0);s.load=0}for(let k=0;k<SIZE;k++)bytes[k]=encode(k);full=true;xmin=N;ymin=N;xmax=ymax=-1}
+  return {init,update,reset,apply,uniforms,diagnostics,keep,recall,pour,land,spread,accounting};
+}
+
+// Saved rows [ms,0,x,y,mass,chanceSeed,height] or [ms,1..3,x,y,tool,pressure].
+// Coordinates and height in 0.001 cm, y=-worldZ. One active pointer.
+function makePowdering(seed){
+  const rng=handRng(seed), events=[];
+  const signs=[rng(2)?1:-1,rng(2)?1:-1],swap=rng(2);
+  function point(x,y){
+    const u=bounded(1000*x,-34100,34100)*signs[0],v=bounded(1000*y,-34100,34100)*signs[1];
+    return swap?[v,u]:[u,v];
+  }
+  // Rounded zigzag. Each traverse has slightly different pinch strengths.
+  for(let j=0;j<5;j++){
+    const y=-26400+j*13200+rng(3101)-1550;
+    for(let i=0;i<7;i++){
+      const x=(j%2?-1:1)*(-27000+i*9000+rng(3001)-1500);
+      const [a,b]=point(x/1000,(y+rng(4301)-2150)/1000);
+      const mass=5300000+rng(3800001)+(i===2||i===5?1450000:0);
+      events.push([36+j*419+i*55+rng(19),0,a,b,mass,rng(4294967296),10900+rng(3501)]);
+    }
+  }
+  // Jittered cubic splines describe three broad wrist sweeps. Only integer
+  // knots are saved. Samples between the knots are handled by spread().
+  const strokes=[
+    [[-29,-19],[-16,-26],[9,-26],[26,-14],[16,-9],[-10,-14],[-29,-5]],
+    [[-25,10],[-4,7],[23,0],[22,15],[4,24],[-20,24],[-26,12]],
+    [[-13,21],[5,13],[10,0],[-3,-5],[-13,3],[-4,11],[19,16]]
+  ];
+  for(let j=0;j<3;j++){
+    const pts=strokes[j].map(([x,y])=>point(x+(rng(451)-225)/100,y+(rng(451)-225)/100));
+    const start=[2470,3360,4240][j],duration=[820,800,735][j],n=pts.length-1;
+    const at=i=>pts[Math.max(0,Math.min(n,i))];
+    for(let k=0;k<=n*8;k++){
+      const i=k>>3,t=k%8;
+      function blend(d){
+        const a=at(i-1)[d],b=at(i)[d],c=at(i+1)[d],e=at(i+2)[d];
+        return Math.round(b+((c-a)*64*t+(2*a-5*b+4*c-e)*8*t*t+(3*b-3*c+e-a)*t*t*t)/1024);
+      }
+      const P=bounded(125+Math.min(75,Math.min(k,n*8-k)*10)+rng(35),0,255);
+      events.push([start+Math.round(duration*k/(n*8)),k===0?1:k===n*8?3:2,blend(0),blend(1),0,P]);
+    }
+  }
+  return events;
+}
+
+// Authoritative time is supplied by the host in integer ms. Air may be null.
+// All arrivals at a timestamp precede tools at that timestamp. Ties are FIFO.
+function createPowderSession(sim,air=null){
+  let rows=[],cursor=0,now=0,flights=[],size=2,shakes=0,travel=0,last=null;
+  function append(row,free=false){
+    if(!Array.isArray(row)||(row.length!==6&&row.length!==7))return false;
+    for(const v of row)if(!Number.isSafeInteger(v))return false;
+    const [t,op,x,y,a,b,h]=row,prev=rows[rows.length-1];
+    if(t<now||t>2147483647||(prev&&t<prev[0])||op<0||op>3||Math.abs(x)>HAND_OUT||Math.abs(y)>HAND_OUT)return false;
+    const cost=JSON.stringify(row).length+(rows.length?1:0);
+    if(!free&&size+cost>19800)return false;
+    if(!op){
+      if(row.length!==7||a<1||a>HAND_MAX||b<0||b>4294967295||h<10000||h>15000||shakes>=HAND_SHAKES)return false;
+      shakes++;
+    }else{
+      if(row.length!==6||a<0||a>1||b<0||b>255)return false;
+      if(op!==1){
+        if(!last||last[4]!==a)return false;
+        const d=Math.max(Math.abs(last[2]-x),Math.abs(last[3]-y));
+        if(travel+d>HAND_WAY)return false;
+        travel+=d;
+      }
+      last=op===3?null:row.slice();
+    }
+    size+=cost;rows.push(row.slice());return true;
+  }
+  function landUntil(time){
+    for(let i=0;i<flights.length;){
+      const f=flights[i],p=f.packets;
+      while(f.next<p.length&&f.t+p[f.next].at<=time)sim.land(p[f.next++]);
+      if(f.next===p.length)flights.splice(i,1);else i++;
+    }
+  }
+  // Arrivals between tool events commute (integer addition with a local cap).
+  // Always flush them before the next tool, including on skip.
+  function advance(ms,skip=false){
+    if(!Number.isSafeInteger(ms)||ms<now)throw Error('Use recall or load before rewinding');
+    while(cursor<rows.length&&rows[cursor][0]<=ms){
+      const [t,op,x,y,a,b,h]=rows[cursor++];
+      landUntil(t);
+      if(op===0){
+        const packets=planShake(x,y,a,b,h);
+        flights.push({t,packets,next:0});
+        if(air&&!skip)
+          air.pour(x/1000,h/1000,-y/1000,a,b,t/1000,packets);
+      }else sim.spread(0,op-1,x,y,a,b);
+    }
+    landUntil(ms);now=ms;
+    if(air&&!skip)air.update(ms/1000);
+  }
+  function reset(){
+    sim.reset();air?.reset();rows=[];cursor=now=shakes=travel=0;size=2;flights=[];last=null;
+  }
+  function load(events,free=false){
+    reset();for(const row of events)if(!append(row,free)){reset();throw Error('Invalid or oversized powdering');}
+  }
+  function finish(){
+    advance(Math.max(now,(rows.at(-1)?.[0]||0)+500),true);
+    air?.reset();
+  }
+  function events(){return rows.map(r=>r.slice());}
+  function keep(){
+    return {map:sim.keep(),events:events(),cursor,now,
+      pending:flights.map(f=>({t:f.t,packets:f.packets,next:f.next}))};
+  }
+  function recall(s){
+    load(s.events);sim.recall(s.map);cursor=s.cursor;now=s.now;
+    flights=s.pending.map(f=>({...f}));
+    if(air){
+      for(const f of flights)air.pour(0,0,0,0,0,f.t/1000,f.packets);
+      air.update(now/1000);
+    }
+  }
+  return {append,advance,finish,load,reset,events,keep,recall,
+    active:()=>cursor<rows.length||flights.length>0||!!air?.active(),
+    limits:()=>({size,shakes,travel,now})};
+}
+const shadowGLSL=`
+uniform vec4 cpCloudShadow[8]; // centre xz in cm, reciprocal radius squared, extinction
+float handDustShadow(vec2 p){
+  if(cpCloudShadow[0].w==0.)return 1.;
+  float shade=0.;
+  for(int i=0;i<8;i++){
+    vec4 c=cpCloudShadow[i];
+    vec2 delta=p-c.xy;
+    float w=max(0.,1.-dot(delta,delta)*c.z);
+    shade+=w*w*c.w;
+  }
+  return 1.-min(.11,shade);
+}`;
+
+function createFallingPowder(T){
+  // One transparent instanced draw. The board simulation never reads these data.
+  const capacity=8192, stride=12;
+  const data=new Float32Array(capacity*stride);
+  const stream=new T.InstancedInterleavedBuffer(data,stride,1);
+  stream.setUsage(T.DynamicDrawUsage);
+  const g=new T.InstancedBufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));
+  g.setIndex([0,1,2,0,2,3]);
+  for(const [n,i] of [['cpFrom',0],['cpTo',4],['cpStyle',8]])
+    g.setAttribute(n,new T.InterleavedBufferAttribute(stream,4,i,false));
+  const uniforms={
+    cpAirTime:{value:0},cpAirHeightPx:{value:1200},
+    cpLampDir:{value:new T.Vector3(-13,84,-17).normalize()},
+    cpLampColor:{value:new T.Vector3(1,.86,.68)},
+    cpWindowDir:{value:new T.Vector3(1,.32,-.35).normalize()},
+    cpWindowColor:{value:new T.Vector3(.24,.28,.32)},
+    cpCloudShadow:{value:Array.from({length:8},()=>new T.Vector4(0,0,0,0))}
+  };
+  const mat=new T.ShaderMaterial({
+    glslVersion:T.GLSL3,transparent:true,depthTest:true,depthWrite:false,
+    blending:T.NormalBlending,toneMapped:false,uniforms,
+    vertexShader:`
+      in vec4 cpFrom,cpTo,cpStyle;
+      uniform float cpAirTime,cpAirHeightPx;
+      uniform vec3 cpLampDir,cpLampColor,cpWindowDir,cpWindowColor;
+      out vec2 corner;
+      out vec4 radiance;
+      out float cloud;
+      void main(){
+        float f=(cpAirTime-cpFrom.w)/max(.0001,cpTo.w-cpFrom.w);
+        if(f<0.||f>=1.){gl_Position=vec4(2.,2.,2.,1.);return;}
+        cloud=step(.5,cpStyle.z);
+        float flutter=4.*f*(1.-f);
+        vec3 p=mix(cpFrom.xyz,cpTo.xyz,f);
+        p.y=cpFrom.y*(1.-f*(.49+.51*f));
+        p.xz+=vec2(sin(f*5.+cpStyle.w),cos(cpStyle.w*2.+f*4.))*
+              flutter*mix(.19,.68,cloud);
+        vec4 eye=modelViewMatrix*vec4(p,1.);
+        float perPixel=2.*abs(eye.z)/(projectionMatrix[1][1]*cpAirHeightPx);
+        float radius=cpStyle.x*mix(1.,.25+f,cloud);
+        float drawn=max(radius,perPixel*1.03);
+        float optical=min(1.,radius/drawn);
+        eye.xy+=position.xy*drawn;
+        gl_Position=projectionMatrix*eye;
+        vec3 view=normalize(cameraPosition-p);
+        float lamp=max(0.,dot(-cpLampDir,view));
+        float win=max(0.,dot(-cpWindowDir,view));
+        vec3 light=cpLampColor*(1.25+.7*lamp*lamp)+cpWindowColor*(.78+1.45*win*win);
+        float fade=mix(smoothstep(0.,.06,f)*(1.-smoothstep(.88,1.,f)),
+                       smoothstep(0.,.16,f)*(1.-smoothstep(.31,1.,f)),cloud);
+        radiance=vec4(light,cpStyle.y*optical*fade);
+        corner=position.xy;
+      }`,
+    fragmentShader:`
+      in vec2 corner;
+      in vec4 radiance;
+      in float cloud;
+      out vec4 cpColor;
+      void main(){
+        float d=dot(corner,corner);
+        float mask=max(0.,1.-d);
+        float soft=mix(smoothstep(0.,.84,mask),mask*mask*mask,cloud);
+        cpColor=vec4(radiance.rgb,radiance.a*soft);
+      }`
+  });
+  const object=new T.Mesh(g,mat);
+  object.frustumCulled=false;object.visible=false;object.renderOrder=80;g.instanceCount=0;
+  let now=0,origin=0,aliveTo=0,count=0,clouds=[];
+  function clearShadows(){for(const v of uniforms.cpCloudShadow.value)v.set(0,0,0,0);}
+  function reset(){
+    count=0;g.instanceCount=0;now=origin=aliveTo=0;clouds=[];
+    object.visible=false;clearShadows();
+  }
+  function pour(x,y,z,amount,seed,seconds=now,shared=null){
+    const list=shared||planShake(Math.round(1000*x),Math.round(-1000*z),amount,seed,Math.round(1000*y));
+    if(!list.length)return;
+    if(!count||seconds>=aliveTo){origin=seconds;count=0;clouds=[];}
+    // Retire complete cohorts when a new emission arrives. No allocation per grain.
+    let n=0;
+    for(let i=0;i<count;i++)if(data[i*stride+7]>seconds-origin){
+      if(i!==n)data.copyWithin(n*stride,i*stride,i*stride+stride);
+      n++;
+    }
+    count=n;
+    const first=list[0],cx=first.ox*.001,cz=-first.oy*.001;
+    const end=seconds+list[list.length-1].at*.001;
+    aliveTo=Math.max(aliveTo,end);clouds.push({cx,cz,h:first.height*.001,t:seconds,end});
+    for(const p of list){
+      let s=p.tag;
+      const rand=()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296);
+      const strength=Math.min(1.3,Math.sqrt(p.mass/75000));
+      const r=[.2,.4,2.3,2.7,3.1,3.6,4][p.kind];
+      for(let j=0;j<5&&count<capacity;j++){
+        const haze=j===4;
+        if(haze&&p.order%7)continue;
+        const k=count++*stride;
+        data[k]=p.ox*.001;data[k+1]=p.height*.001;data[k+2]=-p.oy*.001;
+        data[k+3]=seconds-origin+p.delay*.001;
+        // First grain reaches the exact centre. Others scatter inside its footprint.
+        data[k+4]=p.x*.001+(j?(rand()-rand())*.65*r:0);
+        data[k+5]=0;
+        data[k+6]=-p.y*.001+(j?(rand()-rand())*.65*r:0);
+        data[k+7]=seconds-origin+p.at*.001;
+        data[k+8]=haze?1.1+rand()*2.2:(p.kind<2?.043:.013)+rand()*.023;
+        data[k+9]=haze?.074*strength:Math.min(.94,(.22+.42*rand())*(.42+.6*strength));
+        data[k+10]=haze?1:0;data[k+11]=rand()*6.28318;
+      }
+    }
+    g.instanceCount=count;
+    stream.clearUpdateRanges();stream.addUpdateRange(0,count*stride);stream.needsUpdate=true;
+    object.visible=count>0;
+  }
+  function update(seconds){
+    now=seconds;uniforms.cpAirTime.value=now-origin;
+    object.visible=now<aliveTo&&count>0;
+    clearShadows();
+    if(!object.visible){count=g.instanceCount=0;clouds=[];return;}
+    const dir=uniforms.cpLampDir.value;
+    let j=0;
+    for(let i=clouds.length-1;i>=0&&j<8;i--){
+      const c=clouds[i],f=(now-c.t)/(c.end-c.t);
+      if(f<0||f>=1)continue;
+      const r=2.2+9*f,y=c.h*(1-f*f)/Math.max(.25,dir.y);
+      uniforms.cpCloudShadow.value[j++].set(c.cx-dir.x*y,c.cz-dir.z*y,1/(r*r),.029*4*f*(1-f));
+    }
+  }
+  return {object,uniforms,pour,update,active:()=>object.visible,reset,
+    dispose(){reset();g.dispose();mat.dispose();}};
 }
 
 const PW=94,powder={value:null},powderK={value:0};let brushG=null; /* the brush is only out while the board is powdered */
 let dustSeed=Math.random()*1e9|0,dustDone=-1,trails=[];const worn={value:null};
 const powderSim=createCarromPowder(T,{inPocket:(x,z)=>Math.hypot(Math.abs(x)-PC,Math.abs(z)-PC)<RP});
 let kept=[]; /* the powder after the latest shots: how many shots, the last of them, and what lay there */
-function drawPowder(){const u=powderSim.init(R,dustSeed>>>0);powder.value=u.cpSurface.value;worn.value=u.cpGrain.value;kept=[];slots=[]}
+/* What the players have strewn and rubbed before the match: {s: seed it was made with, r: rows}. The next boards are powdered with the same gestures, only the grains fall differently. */
+const airD=createFallingPowder(T),dusting=createPowderSession(powderSim,airD);scene.add(airD.object);
+let dress=null,baseKeep=null;
+const bareBoard=on=>{const u=powderSim.init(R,dustSeed>>>0,{bare:on});powder.value=u.cpSurface.value;worn.value=u.cpGrain.value;kept=[];slots=[];baseKeep=null};
+const cleanDress=d=>d&&Number.isSafeInteger(d.s)&&Array.isArray(d.r)&&d.r.length<1500&&d.r.every(q=>Array.isArray(q)&&q.length<8)?{s:d.s,r:d.r}:null;
+function drawPowder(){bareBoard(!!dress);if(!dress)return;
+  const k=(dress.s^dustSeed)>>>0;try{dusting.load(k?dress.r.map(q=>q[1]?q:[...q.slice(0,5),(q[5]^k)>>>0,q[6]]):dress.r,true);dusting.finish();powderSim.update(0);baseKeep=powderSim.keep()}
+  catch(e){console.warn('powder',e);dress=null;bareBoard(false)}}
 function dusted(){era++;powderK.value=opt.powder?1:0;if(brushG)brushG.visible=!!opt.powder;MU=(net?net.pw:opt.powder)?.045:.060;if(opt.powder&&dustDone!==dustSeed){drawPowder();dustDone=dustSeed}wearAll();dirty=true}
 /* ---- Trails: every shot is kept as a list of straight runs, so it can be taken back, shown again, saved and sent. The runs are followed in short steps, each piece with a load of its own. */
 let slots=[],slotN=0;const R3=v=>Math.round(v*1000),STRIDE=.25;
@@ -682,8 +1186,8 @@ function wear(l){
     q.x=x1;q.z=z1;q.n=++slotN}}
 const keepPowder=n=>{kept=kept.filter(q=>q.n<n&&trails[q.n-1]===q.l);kept.push({n,l:trails[n-1],q:powderSim.keep()});if(kept.length>5)kept.splice(1,1)};
 /* the powder as it lay after the first n shots */
-function wearAll(n=trails.length,first){era++;liveW=slidAt=null;if(!opt.powder||dustDone!==dustSeed)return;n=Math.min(n,trails.length);slots=[];
-  const c=kept.filter(q=>q.n<=n&&trails[q.n-1]===q.l).pop();if(c)powderSim.recall(c.q);else powderSim.reset();for(let i=c?c.n:0;i<n;i++){wear(trails[i]);layDown()}
+function wearAll(n=trails.length,first){if(hand)return;era++;liveW=slidAt=null;if(!opt.powder||dustDone!==dustSeed)return;n=Math.min(n,trails.length);slots=[];
+  const c=kept.filter(q=>q.n<=n&&trails[q.n-1]===q.l).pop();if(c||baseKeep)powderSim.recall(c?c.q:baseKeep);else powderSim.reset();for(let i=c?c.n:0;i<n;i++){wear(trails[i]);layDown()}
   if(n&&c?.n!==n&&n===trails.length)keepPowder(n);const b=first||(n===trails.length?slidNow():[]);if(b.length){wear(b);layDown()}powderSim.update(0);dirty=true}
 /* turns recorded frames i0 to i1 into straight runs; `st` carries each piece's present run from one call to the next */
 function runs(f,i0,i1,st){
@@ -698,8 +1202,19 @@ function runs(f,i0,i1,st){
   return out}
 let liveW=null;
 function wearLive(f,i){if(!opt.powder)return;if(!liveW||liveW.f!==f){layDown();liveW={f,i:0,st:[]}}if(i<=liveW.i)return;const l=runs(f,liveW.i,i,liveW.st);liveW.i=i;if(l.length){wear(l);powderSim.update(0);dirty=true}}
+const toolA={value:new T.Vector4()},toolB={value:new T.Vector4()},cpCloudShadow=airD.uniforms.cpCloudShadow;
 /* thickness of the powder, 0 to 1, with grains that are only seen up close */
 const POWDER=`uniform highp sampler2D powder,worn;uniform float powderK;
+uniform vec4 toolA,toolB;
+/* the bottle (kind 0) and the hand (kind 1) while the board is being powdered: toolA is where the shadow begins and ends, toolB radius, softness, strength, kind */
+float cap2(vec2 p,vec2 a,vec2 b){vec2 v=b-a;return length(p-a-v*clamp(dot(p-a,v)/max(dot(v,v),1e-4),0.,1.));}
+float toolShade(vec2 p){if(toolB.z<=0.)return 1.;float d;
+ if(toolB.w<.5)d=cap2(p,toolA.xy,toolA.zw)-toolB.x;
+ else{vec2 f=toolA.zw,g=vec2(-f.y,f.x);p-=toolA.xy;vec2 q=vec2(dot(p,g),dot(p,f));d=length(q*vec2(1.,.92)-vec2(0.,-.2))-3.1;d=min(d,cap2(q,vec2(0.,-3.),vec2(.5,-15.))-2.2);
+  d=min(d,cap2(q,vec2(-2.3,2.),vec2(-3.1,8.4))-.72);d=min(d,cap2(q,vec2(-.7,2.6),vec2(-1.,9.8))-.78);d=min(d,cap2(q,vec2(.9,2.6),vec2(1.1,9.4))-.76);d=min(d,cap2(q,vec2(2.3,1.8),vec2(3.1,7.4))-.64);d=min(d,cap2(q,vec2(-2.2,-1.6),vec2(-6.,3.1))-.86);}
+ float far=1.;if(toolB.w>.5){vec2 f=toolA.zw;far=smoothstep(-15.5,-5.,dot(p,f));}
+ return 1.-toolB.z*far*(1.-smoothstep(-toolB.y,toolB.y,d));}
+${shadowGLSL}
 float dust(vec2 p){if(powderK<.5)return 0.;highp vec2 q=vec2(p.x,-p.y);float c=texture2D(powder,q/94.+.5).r;highp vec2 st=q/5.12;
  vec2 a=texture2D(worn,st).rg,b=texture2D(worn,mat2(.80,.60,-.60,.80)*st*.237).rg;float d=(a.r-.5)*.64+(a.g-.5)*.25+(b.r-.5)*.34+(b.g-.5)*.16;return clamp(c+d*c*(1.-c),0.,1.);}
 `;
@@ -806,13 +1321,13 @@ T.ShaderLib.physical.uniforms.goboS={value:GOBO};T.ShaderLib.physical.uniforms.g
 T.ShaderChunk.lights_fragment_begin=T.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );\nif(goboS.z>0.)directLight.color*=paneS((inverse(viewMatrix)*vec4(-vViewPosition,1.)).xyz);');
 const TAIL=SAFE+'\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 const WV='varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}';
-const board=new T.Mesh(new T.PlaneGeometry(74,74),new T.ShaderMaterial({uniforms:{...U,ply:{value:plyT},rf:{value:refl.texture},mm:mirM,seed,powder,worn,powderK},vertexShader:WV,fragmentShader:`
+const board=new T.Mesh(new T.PlaneGeometry(74,74),new T.ShaderMaterial({uniforms:{...U,ply:{value:plyT},rf:{value:refl.texture},mm:mirM,seed,powder,worn,powderK,toolA,toolB,cpCloudShadow},vertexShader:WV,fragmentShader:`
 varying vec3 w;uniform sampler2D ply,rf;uniform mat4 mm;uniform float seed;${NOISE}${SHADE}${CLOCK}${POWDER}
 float wall(float d,float s){if(s<=0.)return 1.;float t=d/s;float y=t*win.y;float pn=(.12+t*.12)*(1.-.85*goboD[${ND*2}].x);return smoothstep(${FH.toFixed(1)}-pn-.25,${FH.toFixed(1)}+pn-.25,y);}
 void main(){vec2 p=w.xz;float pd=length(abs(p)-${PC.toFixed(2)})-${RP.toFixed(2)};if(pd<0.)discard;
  vec4 t=texture2D(ply,vec2(p.x,-p.y)/74.+.5);vec3 a=t.rgb*t.rgb;float gloss=t.a;float pw=dust(p);a*=mix(vec3(1.),vec3(.90,.86,.80),powderK);a=mix(a,vec3(.90,.89,.88),min(.9,pw*1.0));gloss*=1.-.80*smoothstep(0.,.40,pw);
  vec3 s=discShade(p,0.)*clockShade(p,0.);
- s.y*=wall(p.x+37.,-win.x)*wall(p.y+37.,-win.z);
+ s.y*=wall(p.x+37.,-win.x)*wall(p.y+37.,-win.z);{float h=toolShade(p)*handDustShadow(p);s.xy*=h;s.z*=mix(1.,h,.4);}
  vec2 e=37.-abs(p);vec2 wo=.5*(1.-e/sqrt(e*e+vec2(6.)));s.z*=(1.-1.1*wo.x)*(1.-1.1*wo.y);s.x*=(1.-.45*exp(-e.x*3.))*(1.-.45*exp(-e.y*3.));
  /* the rim of a pocket is rounded off: it leans towards the hole, more and more steeply, so one side catches the light and the other falls into shade */
  float bv=clamp(1.-pd/.56,0.,1.),lean=bv*(1.1-.1*bv)*1.05;vec3 n=vec3(0.,1.,0.);if(bv>0.){vec2 o=-normalize(abs(p)-${PC.toFixed(3)})*sign(p);n=vec3(o.x*sin(lean),cos(lean),o.y*sin(lean));}
@@ -859,10 +1374,10 @@ for(const sx of[-1,1])for(const sz of[-1,1]){
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(Nn,3));g.setAttribute('uv',new T.Float32BufferAttribute(V,2));g.setIndex(I);
   const m=new T.MeshPhysicalMaterial({roughness:.42,clearcoat:.75,clearcoatRoughness:.19});
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{wood:{value:roseT},wn:{value:roseN},rg:{value:photo('rough.jpg')},powder,worn,powderK});
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{wood:{value:roseT},wn:{value:roseN},rg:{value:photo('rough.jpg')},powder,worn,powderK,toolA,toolB,cpCloudShadow});
     s.vertexShader='varying vec3 wP;varying vec2 wU;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwP=position;wU=uv;');
     s.fragmentShader='varying vec3 wP;varying vec2 wU;uniform sampler2D wood,wn,rg;\n'+NOISE+SHADE+CLOCK+POWDER+s.fragmentShader
-     .replace('#include <map_fragment>','vec3 wd=texture2D(wood,wU).rgb;float ro=texture2D(rg,wU).g,hz=fbm(wP.xz*.35+9.);ro=clamp(.5+(ro-.5)*.5+(hz-.5)*.18,0.,1.);float seam=smoothstep(.015,.07,abs(abs(wP.x)-abs(wP.z)));diffuseColor.rgb=wd*wd*(.82+.36*fbm(wP.xz*.09))*mix(.25,1.,seam);float pw=wP.y>.05?dust(wP.xz)*smoothstep(.2,1.7,wP.y):0.;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.77,.75),pw*.8);ro=mix(ro,1.,min(1.,pw*2.2));')
+     .replace('#include <map_fragment>','vec3 wd=texture2D(wood,wU).rgb;float ro=texture2D(rg,wU).g,hz=fbm(wP.xz*.35+9.);ro=clamp(.5+(ro-.5)*.5+(hz-.5)*.18,0.,1.);float seam=smoothstep(.015,.07,abs(abs(wP.x)-abs(wP.z)));diffuseColor.rgb=wd*wd*(.82+.36*fbm(wP.xz*.09))*mix(.25,1.,seam);float pw=wP.y>.05?dust(wP.xz)*smoothstep(.2,1.7,wP.y):0.;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.81,.79),min(.92,pw*1.25));if(wP.y>.05)diffuseColor.rgb*=mix(1.,toolShade(wP.xz),.8);ro=mix(ro,1.,min(1.,pw*2.2));')
      .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.24,.78,ro);')
      .replace('#include <normal_fragment_maps>','{vec2 tn2=texture2D(wn,wU).xy*2.-1.;vec3 al=abs(wP.x)>abs(wP.z)?vec3(0.,0.,1.):vec3(1.,0.,0.),ac=abs(wP.x)>abs(wP.z)?vec3(1.,0.,0.):vec3(0.,0.,1.);normal=normalize(normal+(viewMatrix*vec4(al*tn2.x+ac*tn2.y,0.)).xyz*.55);}')
      .replace('#include <clearcoat_normal_fragment_begin>',`#include <clearcoat_normal_fragment_begin>
@@ -1125,8 +1640,8 @@ function rack(){
   const by=[pcs.slice(0,9),pcs.slice(9,18),[pcs[18]]],k=[0,0,0];
   for(const[x,z,c]of spots)Object.assign(by[c][k[c]++],{x,z,y:0,vx:0,vz:0,w:0,st:'on',tilt:0,tw:null});
 }
-function newBoard(breaker){newNotes(false);wantRep=false;past.length=0;trails=[];dustSeed=Math.random()*1e9|0;dusted();S.turn=breaker;S.brk=breaker;S.col=breaker?[1,0]:[0,1];S.left=[9,9];S.queen='board';S.due=[0,0];rack();powderUp();begin(nm(breaker)+' to break with white.');opening()}
-function newMatch(){newNotes(true);S={turn:0,brk:0,col:[0,1],left:[9,9],queen:'board',due:[0,0],score:[0,0],hist:[]};newBoard(0)}
+function newBoard(breaker,first){handOff();const byHand=first||anew;anew=false;if(byHand)dress=null;newNotes(false);wantRep=false;past.length=0;trails=[];dustSeed=Math.random()*1e9|0;dusted();S.turn=breaker;S.brk=breaker;S.col=breaker?[1,0]:[0,1];S.left=[9,9];S.queen='board';S.due=[0,0];rack();prepDue=byHand&&!train;if(!prepDue)powderUp();begin(nm(breaker)+' to break with white.');if(!prepDue)opening()}
+function newMatch(){newNotes(true);S={turn:0,brk:0,col:[0,1],left:[9,9],queen:'board',due:[0,0],score:[0,0],hist:[]};newBoard(0,true)}
 
 const free=(x,z,r,me)=>pcs.every(p=>p===me||p.st!=='on'||p===striker&&me!==striker||Math.hypot(p.tw?p.tw.x-x:p.x-x,p.tw?p.tw.z-z:p.z-z)>=p.r+r+.01);
 function legal(x){const s=Math.sign(x)||1;x=Math.min(BX,Math.abs(x));const d=BX-x,g=CR+RS;if(d<g)x=d<g/2?BX:BX-g;return x*s}
@@ -1159,7 +1674,7 @@ function begin(msg){slidAt=null;slip.x=slip.y=0;slip.bar=false;
 const say=t=>{$('msg').textContent=t};
 let noSlide=null;
 function hud(){$('bHey').hidden=!net||!net.here[1-net.seat]||!!train;if($('bHey').hidden)$('heys').hidden=true;
-  $('tbar').hidden=!train;document.body.classList.toggle('train',!!train);if(train)trainHud();else
+  $('tbar').hidden=!train;handBar();document.body.classList.toggle('train',!!train);if(train)trainHud();else
   for(const p of[0,1]){const e=$('p'+p),c=S.col[p];e.classList.toggle('on',S.turn===p);e.querySelector('h2').textContent=nm(p);e.querySelector('b').textContent=S.score[p];
     let h='';for(let i=0;i<9;i++)h+=`<i class="${i<S.left[c]?(c?'k':'w'):'gone'}"></i>`;if(S.queen===p||S.queen==='pending'&&S.turn===p)h+='<i class="q"></i>';
     const q=e.querySelector('.pips');q.innerHTML=h;q.title=S.left[c]+(c?' black':' white')+' left'}
@@ -1196,11 +1711,12 @@ function finish(j){
   $('bNext').textContent=m?'Play a new match':'Next board';S.over=true;
   /* the result must always appear, whatever happens in the assessment */
   try{assess(w,m)}catch(e){console.warn('assessment',e);study++;$('bAss').hidden=true;$('rep2').hidden=true;$('over2').classList.remove('wide')}
-  $('over2').showModal();save();
+  $('bDust').hidden=!opt.powder||Math.max(...S.score)>=25||!!net&&starter()!==net.seat;anew=false;$('over2').showModal();save();
 }
 $('bNext').onclick=()=>$('over2').close();
 $('bAss').onclick=()=>{$('rep2').hidden=false;$('bAss').hidden=true;$('over2').classList.add('wide');$('over2').scrollTop=0;$('wT').focus()};
 $('over2').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName!=='BUTTON'&&!e.repeat){e.preventDefault();$('over2').close()}};
+$('bDust').onclick=()=>{anew=true;$('over2').close()};
 $('over2').onclose=()=>{study++;S.over=false;if(net)netNext();else if(Math.max(...S.score)>=25)newMatch();else newBoard(1-S.brk)};
 
 /* ---------- Physics ---------- */
@@ -2223,7 +2739,7 @@ function startTalk(){
   const k=here()&&Math.random()<.4&&choose(scenes(),0,110)||choose(topics(),0,170);if(k)tellTale(k)}
 const lot=()=>{const r=Math.random();if(vo.open)return .5+Math.random()*2;return r<.55?.4+Math.random()*2:r<.84?2.5+Math.random()*3.5:10+Math.random()*9};
 function chat(dt){
-  if(vo.cue||!speaks()||train||splash.on||document.querySelector('dialog[open]:not(#app)')||rp||phase==='roll'||phase==='wait'||net&&!net.there||vo.still>150&&!vo.tale&&!drag)return;
+  if(vo.cue||!speaks()||train||splash.on||document.querySelector('dialog[open]:not(#app)')||rp||phase==='roll'||phase==='wait'&&!hand||net&&!net.there||vo.still>150&&!vo.tale&&!drag)return;
   const key=S.turn+'|'+vo.b.shots,aiming=!!drag&&drag.mode!=='slide'||phase==='far'&&!!aim,sliding=drag?.mode==='slide',mode=aiming?2:sliding?1:0;
   if(vo.key!==key){vo.key=key;vo.still=0;vo.next=lot();vo.word=0}vo.still+=dt;if(mode!==vo.mode){vo.mode=mode;vo.held=0}vo.held+=dt;
   /* the next thought of a story that is under way */
@@ -2344,7 +2860,7 @@ const fastK=()=>Math.min(1,Math.sqrt(3.6e6/(fullW*fullH)))*mq;
 let W=1,H=1,fitS={d:200,o:0},elev=1;
 const place3=(c,a,d,e,ym)=>{c.position.set(Math.sin(a)*Math.cos(e)*d,ym*Math.sin(e)*d,Math.cos(a)*Math.cos(e)*d);c.up.set(-Math.sin(a)*Math.sin(e),ym*Math.cos(e),-Math.cos(a)*Math.sin(e));c.lookAt(0,0,0);c.updateMatrixWorld()};
 function fit(){
-  const b=document.querySelector('header').getBoundingClientRect().bottom,tb=$('tbar').getBoundingClientRect(),f=Math.min($('place').getBoundingClientRect().top-24,tb.width>tb.height?tb.top-30:1e9);
+  const b=document.querySelector('header').getBoundingClientRect().bottom,tb=$('tbar').getBoundingClientRect();let f=Math.min($('place').getBoundingClientRect().top-24,tb.width>tb.height?tb.top-30:1e9);if(hand||laying){const d=$('dbar').getBoundingClientRect();f=d.width>d.height?d.top-(W>900?16:44):H-(W>900?20:hand?60:100)}
   const wide=W>900,tall=W<H*.8,close=view===0,y0=(wide?(close?-14:16):b+(tall||!close?6:-50))/H,y1=(close&&!tall?H-6:f-(wide?0:4))/H,v=new T.Vector3(),q=HALF+FW,qx=close?HALF+1.4:q,qz=close&&!tall?HALF+6.2:q,qf=close&&!tall?HALF+3:q,table=view===3,qX=table?(tall?q+3:77):qx,qN=table?(tall?q+19:q+2):qz,qF=table?(tall?q+16:q+9):qf;let lo=90,hi=700,o=0;elev=view===2?Math.PI/2-.001:tall?(view?1.18:1.08):view?.93:.86;
   cam.clearViewOffset();cam.aspect=W/H;cam.updateProjectionMatrix();
   const ext=d=>{place3(cam,0,d,elev,1);let x=0,a=9,b=-9;for(const sx of[-1,1])for(const sz of[-1,1])for(const y of[FH,FLOOR]){v.set(sx*qX,y,sz>0?qN:-qF).project(cam);x=Math.max(x,Math.abs(v.x));a=Math.min(a,v.y);b=Math.max(b,v.y)}return[x,a,b]};
@@ -2385,13 +2901,14 @@ let spin=false,tap=null;
 gl.addEventListener('pointerdown',e=>{
   if(rp||swap){stopReplay();e.stopImmediatePropagation();return}
   if(touch.size>1)return;touch.set(e.pointerId,{x:e.clientX,y:e.clientY});gl.setPointerCapture(e.pointerId);
+  if(hand){if(touch.size===2)handUp();else if(!e.button&&!e.shiftKey&&handDown(e)){if(e.pointerType==='mouse')audio();return}}
   if(touch.size===2||e.button||e.shiftKey||!drag&&!onStriker(e)){tap=touch.size===1&&!e.button?{x:e.clientX,y:e.clientY}:null;spin=true;if(drag){drag=null;aim=null;dirty=true}}
 },true);
-gl.addEventListener('pointermove',e=>{const t=touch.get(e.pointerId);if(!t)return;if(!spin){t.x=e.clientX;t.y=e.clientY;return}
+gl.addEventListener('pointermove',e=>{const t=touch.get(e.pointerId);if(!t)return;if(!spin){t.x=e.clientX;t.y=e.clientY;if(hand)handMove(e);return}
   if(tap){if(Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<7)return;tap=null;t.x=e.clientX;t.y=e.clientY;return}
   if(touch.size===2){const a=two();t.x=e.clientX;t.y=e.clientY;const b=two();let tw=b.t-a.t;tw=Math.atan2(Math.sin(tw),Math.cos(tw));orbit(-(b.x-a.x)*.006+tw,(b.y-a.y)*.005,a.d>20&&b.d>20?a.d/b.d:1)}
   else{const dx=e.clientX-t.x,dy=e.clientY-t.y;t.x=e.clientX;t.y=e.clientY;orbit(-dx*.006,dy*.005)}},true);
-const lift=e=>{touch.delete(e.pointerId);if(spin&&!touch.size){spin=false;const p=tap&&e.type==='pointerup'&&phase==='aim'&&pt(e);tap=null;if(p&&Math.abs(p.z-BASE*side())<4&&Math.abs(p.x)<26){aim=null;slideTo(p.x);save()}orbitEnd()}};
+const lift=e=>{touch.delete(e.pointerId);if(hand&&!spin)handUp(e);if(spin&&!touch.size){spin=false;const p=tap&&e.type==='pointerup'&&phase==='aim'&&pt(e);tap=null;if(p&&Math.abs(p.z-BASE*side())<4&&Math.abs(p.x)<26){aim=null;slideTo(p.x);save()}orbitEnd()}};
 gl.addEventListener('pointerup',lift,true);gl.addEventListener('pointercancel',lift,true);
 gl.addEventListener('contextmenu',e=>e.preventDefault());for(const g of['gesturestart','gesturechange'])addEventListener(g,e=>e.preventDefault(),{passive:false});
 gl.addEventListener('wheel',e=>{e.preventDefault();orbit(0,0,Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.0022));orbitEnd()},{passive:false});
@@ -2422,7 +2939,7 @@ addEventListener('keydown',e=>{
   if(k==='arrowup')aim.p=Math.min(1,aim.p+.03);else if(k==='arrowdown')aim.p=Math.max(.05,aim.p-.03);
   else{const r=(k==='a'?-1:1)*(e.shiftKey?.004:.02)*1,c=Math.cos(r),s=Math.sin(r),x=aim.x*c-aim.z*s,z=aim.x*s+aim.z*c;setAim(x*9,z*9,aim.p)}
   dirty=true});
-const watching=()=>phase==='far'||!train&&(net?S.turn!==net.seat:opt.cpu>0&&S.turn===1),chosen=()=>{eye[watching()?'watch':'own']=view};
+const watching=()=>phase==='far'||!!hand||!train&&(net?S.turn!==net.seat:opt.cpu>0&&S.turn===1),chosen=()=>{eye[watching()?'watch':'own']=view};
 const viewTo=v=>{view=v;glide=null;resize();chosen();hud();dirty=true;keep()};
 $('bView').onclick=()=>{if(turnedBy()){home={a:orb.a,e:orb.e,z:orb.z,t:0};return}viewTo((view+1)%4)};
 /* against the computer and online, the camera steps back to the whole board while the opponent is at the table and returns for the next own turn */
@@ -2499,6 +3016,7 @@ if(!Array.isArray(TR.own))TR.own=[];TR.lv=String(TR.lv);
 const mark=l=>l?TR.r[l]??=[0,0,0]:train.own.r; /* tries, successes, different positions solved */
 const keepTR=()=>{try{localStorage.setItem('carromTraining',JSON.stringify(TR))}catch{}};
 function enterTrain(key){
+  handOff();prepDue=false;
   key=String(key);if(train&&train.key===key)return;
   const own=key==='new'?{n:'',l:[[0,0,0]],r:[0,0,0]}:key[0]==='o'?TR.own.find(o=>'o'+o.id===key):null,l=own?0:+key||1;grab=null;
   if(!train){if(phase==='roll')past.pop();train={past:past.splice(0)}}
@@ -2735,7 +3253,7 @@ function unpackShot(s,first){const n=Math.min(s.n|0,12000),F=Array.from({length:
     for(let q=1;q<o.length;q+=2){const d=o[q],e=o[q+1];for(let u=1;u<=d;u++)put(at+u,v+e*u/d);at+=d;v+=e}
     if(o.length===1)for(let q=0;q<n;q++)put(q,v)});
   return F}
-const netState=()=>{const g=snap();return JSON.stringify({S:{...S,over:!S.left[0]||!S.left[1]},dust:dustSeed,nb:log.nb||0,pw:net.pw?1:0,p:g.p})};
+const netState=()=>{const g=snap();return JSON.stringify({hd:dress?dress.s:'',due:prepDue?1:0,S:{...S,over:!S.left[0]||!S.left[1]},dust:dustSeed,nb:log.nb||0,pw:net.pw?1:0,p:g.p})};
 /* whatever could not be sent yet is kept, also if the game is closed, and goes out in order */
 let sending=false,sendT=0;
 async function flush(){
@@ -2749,7 +3267,7 @@ async function flush(){
   clearTimeout(late);sending=false;if(ok){delete job.wait;if(net?.stuck){net.stuck=false;netSay()}}return ok}
 function sendState(extra,s){net.n++;const st={n:net.n,by:net.seat,d:netState()};if(s)st.s=JSON.stringify(s);NT.out.push({n:net.n,body:{'live/state':st,...extra}});keepNT();return flush()}
 const netShot=()=>sendState({['tr/'+(trails.length-1)]:JSON.stringify([trails[trails.length-1],log[log.length-1]])},packShot(rec,net.inn,sunk,foul));
-const netBoard=(x={})=>sendState({tr:null,...x});
+const netBoard=(x={})=>sendState({tr:dress?{dust:JSON.stringify(dress)}:null,...x});
 /* The physics repeats exactly, so the whole shot is worked out the moment it is struck and sent ahead; the board after it follows when the pieces have come to rest. */
 let ahead=false;
 function foresee(pack=true){const K=[...KEEP,'f','vy'],old=pcs.map(p=>K.map(k=>p[k])),os=sunk,of=foul,or=rec;
@@ -2771,8 +3289,9 @@ function netNext(){if(starter()===net.seat&&!net.q.length){Math.max(...S.score)>
 function netLoad(st,tr){const g=JSON.parse(st.d),t=tr?Object.keys(tr).filter(k=>/^\d+$/.test(k)).sort((a,b)=>a-b).map(k=>JSON.parse(tr[k])):[],old=g.nb?log.filter(e=>e.b<g.nb):[];for(const e of old)delete e.l;
   net.pw=!!g.pw;net.run=net.play=null;nice=null;wantRep=false;ending=cpu=null;rec=null;for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,tilt:0,ta:0,tw:null,f:null});
   const fresh=!t.length&&g.S.left[0]+g.S.left[1]===18&&g.S.queen==='board'&&!g.S.over;
-  restore({...g,tr:t.map(q=>q[0]),log:[...old,...t.map(q=>q[1]).filter(Boolean)]});$('bRep').hidden=true;$('again').classList.remove('on');
-  if(fresh){powderUp();opening();const m=nm(S.brk)+' to break with white.';if(phase==='far'){net.line=m;netSay()}else say(m)}}
+  let dr=null;if(g.hd!==''&&g.hd!=null){try{dr=tr?.dust?JSON.parse(tr.dust):dress?.s===g.hd?dress:null}catch{}}
+  restore({...g,dr,tr:t.map(q=>q[0]),log:[...old,...t.map(q=>q[1]).filter(Boolean)]});$('bRep').hidden=true;$('again').classList.remove('on');
+  if(fresh){const op=net.op;net.op=!!g.due;if(!op&&!prepDue){if(!g.due)powderUp();opening()}const m=g.due?nm(S.brk)+' is powdering the board.':nm(S.brk)+' to break with white.';if(phase==='far'){net.line=m;netSay()}else say(m)}}
 /* the other player's shot: the striker slides into place and aims, then the recording runs */
 function netPlay(s,d,q){net.play={...s,d,q};net.wait=0;cpu={t:aim&&Math.abs(striker.x-s.aim.sx)<.8?1.6:0,x:striker.x,shot:{x:s.aim.sx,dx:s.aim.x,dz:s.aim.z,p:s.aim.p}};phase='cpu';drag=aim=null;say('');hud()}
 function netRoll(){rec.sl=cleanRuns(net.play.sl);setSlid(rec.sl);wearAll();net.run={F:unpackShot(net.play,rec.f[0]),e:0};voFar(net.run.F,net.play);acc=0;for(const p of pcs)p.vx=p.vz=p.vy=p.w=0}
@@ -2791,7 +3310,7 @@ function netTick(dt){const q=net.q,e=net.soon;if(phase==='aim'&&!rp&&!swap)tellA
   if(see){if(e.shot)netPlay(e.shot,null,e.q);else seeAim(e,dt);return}
   const s=q[0];if(s.n<=net.n){q.shift();return}
   if(s.n===net.n+1&&s.s&&s.by===S.turn){q.shift();net.n=s.n;netPlay(JSON.parse(s.s),JSON.parse(s.d));return}
-  const l=q[q.length-1];net.q=[];if(!l.s){net.n=l.n;netLoad(l)}else{net.n=0;netJoin()}}
+  const l=q[q.length-1];net.q=[];if(!l.s&&!(d=>d.hd&&d.hd!==dress?.s)(JSON.parse(l.d))){net.n=l.n;netLoad(l)}else{net.n=0;netJoin()}}
 /* listening: the database pushes every change */
 function netHear(){const me=net;me.es?.close();me.ez?.close();me.ezOn=false;
   const ez=me.ez=new EventSource(dbu(me.id+'/tr/live'));ez.addEventListener('put',e=>{if(net!==me||me.ez!==ez)return;let d;try{d=JSON.parse(JSON.parse(e.data).data)}catch{return}
@@ -2830,6 +3349,7 @@ async function netJoin(){const me=net;try{await flush();if(net!==me)return;const
     me.q=[];me.n=g.live.state.n;netLoad(g.live.state,g.tr);az=azTo;resize();netHear();beat2();online()}
   catch(e){if(net!==me)return;me.lost=true;netSay();setTimeout(()=>{if(net===me)netJoin()},4000)}}
 function netEnter(){ /* the match on this device waits, untouched, in its last saved state */
+  handOff();
   if(train)leaveTrain();if(phase==='roll')past.pop();
   net={id:NT.id,seat:NT.seat,n:0,q:[],here:[false,false],there:true,seen:0,heard:performance.now(),line:'',pw:!!opt.powder,home:{past:past.splice(0),names:[...names],cpu:opt.cpu}};
   opt.cpu=0;NT.on=true;keepNT();ending=cpu=aim=drag=rec=note=null;wantRep=false;nice=null;$('bRep').hidden=true;hallQuiet();prepStop();
@@ -2875,13 +3395,15 @@ function netStart(){if(!DB)return;const c=/play=/i.test(location.hash)?readCode(
 if(DB)addEventListener('hashchange',()=>{if(/play=/i.test(location.hash))location.reload()});
 
 /* ---------- Saved game ---------- */
-const snap=()=>({v:1,S,names,opt,view,dust:dustSeed,tr:trails.slice(-60),sl:slidNow(),log,nb:log.nb||0,sx:striker.x,p:pcs.slice(0,19).map(p=>{const q=p.tw||p;return[+q.x.toFixed(3),+q.z.toFixed(3),p.st==='rail'?1:0,+p.a.toFixed(2)]})});
+const snap=()=>({v:1,S,names,opt,view,dust:dustSeed,tr:trails.slice(-60),sl:slidNow(),dr:dress,due:prepDue?1:0,log,nb:log.nb||0,sx:striker.x,p:pcs.slice(0,19).map(p=>{const q=p.tw||p;return[+q.x.toFixed(3),+q.z.toFixed(3),p.st==='rail'?1:0,+p.a.toFixed(2)]})});
 let last=null;
-function save(){if(train||net){keep();return}last=JSON.parse(JSON.stringify(snap()));keep()}
+function save(){if(hand||laying){keep();return} /* the coins are off the board now; the last saved state has them */
+  if(train||net){keep();return}last=JSON.parse(JSON.stringify(snap()));keep()}
 function keep(){if(!last)return;last.opt={...opt};last.view=eye.own;if(net)last.opt.cpu=net.home.cpu;else last.names=[...names];try{localStorage.setItem('carrom2',JSON.stringify(last))}catch{}}
 window.claude?.hot?.snapshot(()=>last?{game:last}:{});
 const HINT=()=>names[0]+' breaks with white. Touch the striker, drag toward your target, let go to shoot.';
 function restore(g){
+  handOff();dress=cleanDress(g.dr);dustDone=-1;prepDue=g.due&&!g.tr?.length&&(!net||g.S.turn===net.seat)?1:false;
   log=JSON.parse(JSON.stringify(g.log||[]));log.nb=g.nb||0;note=null;
   if(g.dust!=null)dustSeed=g.dust;trails=(g.tr||[]).map(a=>a.slice());setSlid(cleanRuns(g.sl).slice());dusted();
   S=JSON.parse(JSON.stringify(g.S));g.p.forEach(([x,z,r,a],i)=>Object.assign(pcs[i],{x,z,a,st:r?'rail':'on',y:r?FH:0}));
@@ -2934,8 +3456,95 @@ function drawAim(){
   const[a,b]=scr(sx-x*(n+3),sz-z*(n+3));ctx.fillStyle='#fff8e8';ctx.font='600 15px Montserrat,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(Math.round(p*100)+'%',a,Math.min(H-14,b));ctx.shadowBlur=0;
 }
 
+const ease=t=>t*t*(3-2*t);
+/* ---------- Powdering the board by hand ----------
+   Before a match the bare board is strewn from the bottle, rubbed out with the palm or a coin, and only then the coins are set. The frame takes powder as well. */
+let prepDue=false,anew=false,hand=null,laying=null;
+const DUSTS={"tap":[[0.05,0.249],[0.379,0.263],[0.722,0.212],[1.014,0.182],[1.276,0.256],[1.612,0.265],[1.957,0.249],[2.286,0.238]],"dry":[[2.604,0.312],[2.996,0.212],[3.288,0.223],[3.591,0.191],[3.862,0.179],[4.121,0.363],[4.564,0.351],[4.995,0.307],[5.383,0.356],[5.818,0.276]],"puf":[[7.787,0.469],[8.335,0.547],[8.962,0.564],[9.606,0.469],[10.154,0.538],[10.772,0.469],[11.321,1.15],[12.551,1.15],[13.781,1.15],[15.011,1.15],[16.241,0.552],[16.873,0.446],[17.399,0.583],[18.063,0.359],[18.501,0.267],[18.848,0.245],[19.174,0.349]],"hand":[19.8525,12.0221],"coin":[32.4546,8.2951]};
+let dustBuf=null,dustAsk=false,rubG=null,dustOut=null;
+/* a softer way out for the powder: it takes back the treble that the game adds for the clicking wood */
+function dustWay(){if(dustOut?.context!==AC){dustOut=AC.createBiquadFilter();dustOut.type='highshelf';dustOut.frequency.value=2300;dustOut.gain.value=-6;dustOut.connect(master);dustOut.connect(wet)}return dustOut}
+function dustLoad(){if(dustBuf||dustAsk||!AC)return;dustAsk=true;fetch('assets/dust-1.mp3').then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(b=>{dustBuf=b}).catch(()=>{setTimeout(()=>{dustAsk=false},8000)})}
+function dustHit(k,v,when=0){const l=DUSTS[k],[a,n]=l[Math.random()*l.length|0],t=AC.currentTime+when,s=AC.createBufferSource(),g=AC.createGain();s.buffer=dustBuf;s.playbackRate.value=.92+Math.random()*.17;g.gain.value=v*(.7+Math.random()*.5);s.connect(g);g.connect(dustWay());s.start(t,a,n)}
+function shakeSound(){if(opt.mute||!dustBuf||!live()||hand.beat>clockV)return;hand.beat=clockV+.17+Math.random()*.05;dustHit('tap',.5);dustHit('dry',.42,.008);dustHit('puf',.62,.05)}
+/* the rubbing gets louder and brighter with the speed of the hand and stops with it */
+function rubSound(k,v){if(!dustBuf||!live())return;if(!rubG){if(!k)return;rubG={};for(const q of['hand','coin']){const[a,n]=DUSTS[q],s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();s.buffer=dustBuf;s.loop=true;s.loopStart=a;s.loopEnd=a+n;f.type='lowpass';f.Q.value=.1;g.gain.value=0;s.connect(f).connect(g);g.connect(dustWay());s.start(0,a+Math.random()*n);rubG[q]={s,g,f}}}
+  const w=Math.min(1,v/75);for(const q of['hand','coin']){const n=rubG[q],on=q===k&&!opt.mute&&v>1.5;n.g.gain.setTargetAtTime(on?(q==='hand'?1.25:1)*w**.7:0,AC.currentTime,on?.06:.09);n.f.frequency.setTargetAtTime(700+4300*w,AC.currentTime,.08);n.s.playbackRate.setTargetAtTime(.9+.16*w,AC.currentTime,.12)}}
+function rubStop(){if(!rubG)return;const l=rubG;rubG=null;for(const q in l){l[q].g.gain.setTargetAtTime(0,AC.currentTime,.06);l[q].s.stop(AC.currentTime+.6)}}
+/* where the hand is: on top of the frame, or on the board inside it */
+function handPt(e,held){const v=new T.Vector2(e.clientX/W*2-1,1-e.clientY/H*2),at=y=>{ray.setFromCamera(v,cam);const o=ray.ray.origin,d=ray.ray.direction,t=(y-o.y)/d.y;return t>0?[o.x+d.x*t,o.z+d.z*t]:null},big=p=>Math.max(Math.abs(p[0]),Math.abs(p[1])),lim=(p,m)=>p.map(q=>Math.max(-m,Math.min(m,q)));
+  const f=at(FH),b=at(0);if(!f||!b)return null;let p=big(f)>=37?big(f)<=44.6||held?lim(f,44.6):null:lim(b,37);return p&&[Math.round(p[0]*1000),Math.round(-p[1]*1000)]}
+const handBar=()=>{const on=!!hand;$('dbar').hidden=!on;document.body.classList.toggle('dust',on||!!laying);if(!on)return;for(const[i,k]of[['dPour',0],['dPalm',1],['dCoin',2]])$(i).setAttribute('aria-pressed',!hand.auto&&hand.tool===k);$('dAuto').textContent=hand.auto?'Skip':'Do it for me'};
+function handSay(){const{size,shakes,travel}=dusting.limits(),full=size>19500||travel>=HAND_WAY-9000;say(hand.auto?'Tap the board to skip.':hand.tool===0?shakes>=HAND_SHAKES?'The bottle is empty. Rub the powder out with your palm or a coin.':'Sprinkle powder over the board and the frame. Tap for a puff, drag for a veil.':full?'That is as fine as it gets. Press Start to set the coins.':hand.tool===1?'Rub the powder out with your palm, in broad strokes.':'Rub the powder out with a coin, in small circles.')}
+function handBegin(){
+  dress=null;bareBoard(true);dustDone=dustSeed;dusting.reset();prepStop();
+  hand={tool:0,now:0,drag:null,auto:null,hover:null,beat:0,serial:0,up:0,shake:0,x:0,z:0,h:12.5,v:0,busy:false,face:0,fx:0,fz:-1,idle:0};phase='wait';aim=drag=cpu=null;
+  pcs.forEach((p,i)=>Object.assign(p,{st:'off',x:62,z:-20+i*2,y:-1,vx:0,vz:0,vy:0,w:0,tilt:0,tw:null}));
+  castKey='';bottle.visible=false;castShadows();bottle.visible=true;hand.rest={p:bottle.position.clone(),q:bottle.quaternion.clone()};
+  dustLoad();handBar();{const v=view;lookTo(true);if(view===v)fit()}if(prepDue===true)opening();handSay();hud();era++;dirty=true}
+/* puts everything back as it was, without setting the coins */
+function handOff(out=true){if(laying){laying=null;document.body.classList.remove('dust')}if(!hand)return;const h=hand;hand=null;rubStop();airD.reset();toolB.value.z=0;dustDone=-1;baseKeep=null;bottle.position.copy(h.rest.p);bottle.quaternion.copy(h.rest.q);castKey='';handBar();if(out){fit();era++}else setProps();
+  for(const p of pcs)if(p.st==='off')Object.assign(p,{st:'on',y:0})}
+function handStart(){
+  if(!hand)return;handUp();if(hand.auto)handSkip();dusting.finish();const rows=dusting.events(),had=rows.some(q=>!q[1]);dress=had?{s:dustSeed,r:rows}:null;
+  if(had){powderSim.update(0);baseKeep=powderSim.keep()}handOff(false);if(had){dustDone=dustSeed;baseKeep=powderSim.keep()}else dusted();kept=[];slots=[];prepDue=false;era++;
+  rack();const order=pcs.slice(0,19).map((p,i)=>[Math.hypot(p.x,p.z)+(i%7)*.1,p,p.x,p.z]).sort((a,b)=>a[0]-b[0]);striker.st='off';striker.y=-1;striker.x=62;
+  phase='wait';if(calm){laid();return}for(const[,p]of order)Object.assign(p,{st:'off',y:-1,x:62});laying={l:order,t:.15};say('');hud()}
+function laid(){laying=null;handBar();const v=view;begin(nm(S.turn)+' to break with white.');if(view===v)fit();era++;hud();save();if(net)netBoard()}
+function handSkip(){dusting.finish();hand.now=dusting.limits().now;hand.auto=null;hand.tool=1;powderSim.update(0);hand.busy=true;handSay();hud()}
+function handClear(){handUp();hand.auto=null;dusting.reset();hand.now=0;hand.serial=0;hand.tool=0;hand.busy=true;handSay();hud()}
+function handSend(row){const ok=dusting.append(row);if(!ok)handSay();hand.busy=true;return ok}
+function handPulse(t,x,y){const d=hand.drag,n=dusting.limits().shakes;if(n>=HAND_SHAKES){handSay();d.next=1e12;return}
+  const key=handHash(dustSeed+(++hand.serial)*7381);d.px=x;d.py=y;d.h=11000+handHash(key)%3001;hand.h=d.h/1000;
+  if(handSend([t,0,x,y,Math.round((4300000+key%3100000)*Math.min(1,(HAND_SHAKES-n)/5)),key,d.h])){hand.shake=1;shakeSound()}d.next=t+92+(key>>>9)%56}
+function handDown(e){
+  if(hand.auto){handSkip();return true}const p=handPt(e);if(!p||hand.drag)return false;const t=Math.floor(hand.now);
+  hand.drag={p,x:p[0],y:p[1],tool:hand.tool,next:t,h:12500};hand.x=p[0]/1000;hand.z=-p[1]/1000;if(hand.tool){if(!handSend([t,1,...p,hand.tool-1,185]))hand.drag=null}else handPulse(t,...p);return true}
+const handMove=e=>{if(hand.drag){const p=handPt(e,true);if(p)hand.drag.p=p}};
+function handUp(e){const d=hand?.drag;if(!d)return;if(e?.type==='pointerup')handMove(e);handStep(true);hand.drag=null}
+function handStep(done){
+  const d=hand.drag,[x,y]=d.p,t=Math.floor(hand.now);
+  if(!d.tool){const far=Math.max(Math.abs(x-d.px),Math.abs(y-d.py));if((!done&&t>=d.next||far>=11000)&&d.next<1e12)handPulse(t,x,y);d.x=x;d.y=y;return}
+  const l=Math.max(Math.abs(x-d.x),Math.abs(y-d.y));if(!done&&l<(d.tool===1?550:220))return;
+  const f=Math.min(1,4200/Math.max(1,l)),{size,travel}=dusting.limits(),a=Math.round(d.x+(x-d.x)*f),b=Math.round(d.y+(y-d.y)*f),pr=Math.max(0,Math.round(190*Math.min(1,(19800-size)/640,(HAND_WAY-travel)/12000)));
+  if(handSend([t,done?3:2,a,b,d.tool-1,pr])){hand.v=Math.max(hand.v,Math.hypot(a-d.x,b-d.y)/1000/Math.max(.016,(t-(d.at??t-16))/1000));d.at=t;const q=Math.hypot(a-d.x,b-d.y);if(q>100){hand.fx=(a-d.x)/q;hand.fz=-(b-d.y)/q}d.x=a;d.y=b}}
+gl.addEventListener('pointermove',e=>{if(hand&&e.pointerType==='mouse'&&!touch.size)hand.hover=handPt(e)});gl.addEventListener('pointerleave',()=>{if(hand)hand.hover=null});
+for(const[i,k]of[['dPour',0],['dPalm',1],['dCoin',2]])$(i).onclick=()=>{if(!hand)return;if(hand.auto)handSkip();hand.tool=k;handSay();hud()};
+$('dGo').onclick=handStart;$('dClear').onclick=()=>{if(hand)handClear()};
+$('dAuto').onclick=()=>{if(!hand)return;if(hand.auto){handSkip();return}handClear();{const q=handHash(dustSeed^Math.random()*4e9),a=[];for(let i=0;i<14;i++){const k=handHash(q+i*7919),u=i<9?-38000+i*9500:41200,v=i<9?-41200:-32000+(i-9)*15000;a.push([i*88,0,u+k%2600,v+(k>>>12)%2000-1000,4300000+k%2400000,k,11000+k%2500])}hand.auto=[...a,...makePowdering(q).map(e=>[e[0]+1300,...e.slice(1)])]}dusting.load(hand.auto);handSay();hud()};
+const HQ=new T.Quaternion(),HV2=new T.Vector3(),HN=new T.Vector3(),HR=new T.Quaternion();
+function handTick(dt){
+  if(laying){laying.t-=dt;while(laying.t<=0&&laying.l.length){laying.t+=.042;const[,p,x,z]=laying.l.shift();Object.assign(p,{st:'on',x,z,y:6});p.tw={x0:x,z0:z,y0:6,t0:.12,x,z,y:0,t:.12}}dirty=true;if(!laying.l.length&&!pcs.some(p=>p.tw))laid();return}
+  const page=document.querySelector('dialog[open]');
+  if(!hand){if(!prepDue||fresh||splash.on||page||phase!=='aim'||rp||swap||az!==azTo||pcs.some(p=>p.tw))return;if(trails.length||train||net&&S.turn!==net.seat){prepDue=false;return}
+    /* without powder the match simply begins; it can still be switched on until the first shot */
+    if(!opt.powder){if(prepDue===true){prepDue=1;powderUp();opening()}return}handBegin();return}
+  if(!opt.powder){handStart();return}if(!dustBuf)dustLoad();
+  const h=hand,L=airD.uniforms,le=spot.intensity/7056/Math.PI,we=U.winI.value*.6;L.cpLampDir.value.copy(LAMP).normalize();L.cpWindowDir.value.copy(WIN);L.cpLampColor.value.set(spot.color.r,spot.color.g,spot.color.b).multiplyScalar(le*.95);L.cpWindowColor.value.set(WINC.r,WINC.g,WINC.b).multiplyScalar(we*.55);
+  if(page&&h.drag)handUp();const run=!page&&(h.auto||h.drag||dusting.active());let pose=null,tool=h.tool,rub2='';h.v*=Math.exp(-dt*9);
+  if(run){h.now+=dt*1000;if(h.drag)handStep();const t=Math.floor(h.now);
+    if(h.auto){const l=h.auto;let i=l.findIndex(q=>q[0]>t);if(i<0)i=l.length-1;const a=l[Math.max(0,i-1)],b=l[i],k=b[0]>a[0]?Math.min(1,Math.max(0,(t-a[0])/(b[0]-a[0]))):1,x=(a[2]+(b[2]-a[2])*k)/1000,z=-(a[3]+(b[3]-a[3])*k)/1000;
+      if(i!==h.ai&&!a[1]){h.shake=1;h.h=a[6]/1000;shakeSound()}h.ai=i;tool=a[1]&&a[1]!==3||b[1]&&a[1]?1:0;if(!a[1]&&b[1])tool=t-a[0]>160?-1:0;
+      if(tool===1&&a[1]!==3){const d=Math.hypot(b[2]-a[2],b[3]-a[3]);h.v+=(d/Math.max(1,b[0]-a[0])-h.v)*Math.min(1,dt*20);if(d>60){h.fx=(b[2]-a[2])/d;h.fz=-(b[3]-a[3])/d}rub2='hand'}if(tool>=0)pose=[x,z]}
+    dusting.advance(t);powderSim.update(0);if(h.auto&&!dusting.active()){h.auto=null;h.tool=1;handSay();hud()}h.busy=true}
+  if(h.drag){pose=[h.drag.x/1000,-h.drag.y/1000];if(h.drag.tool)rub2=h.drag.tool===1?'hand':'coin'}else if(!pose&&!h.auto&&h.hover&&!page)pose=[h.hover[0]/1000,-h.hover[1]/1000];
+  rubSound(rub2,rub2?h.v:0);
+  /* the hand glides after the finger instead of jumping */
+  const ease2=1-Math.exp(-dt*(h.drag||h.auto?26:12));if(pose){if(h.idle>.5&&h.up<.05){h.x=pose[0];h.z=pose[1]}h.x+=(pose[0]-h.x)*ease2;h.z+=(pose[1]-h.z)*ease2;h.idle=0}else h.idle+=dt;
+  const want=tool===0&&(pose||h.idle<.7&&h.up>.5)?1:0,was=h.up;h.up+=(want-h.up)*(1-Math.exp(-dt*(want?11:6)));if(Math.abs(want-h.up)<.002)h.up=want;h.shake*=Math.exp(-dt*10);
+  const s=ease(h.up),A=az+orb.a,c=Math.cos(A),n=Math.sin(A),wob=calm?0:h.shake*Math.sin(clockV*62);
+  HV2.set(-.62*c+.42*n,-.66,.62*n+.42*c).normalize();HQ.setFromUnitVectors(YY,HV2);HR.setFromAxisAngle(YY,2.2+A);HQ.multiply(HR);HN.set(h.x,Math.max(h.h,11)+wob*.45,h.z).addScaledVector(HV2,-12.66-wob*.25);
+  bottle.position.lerpVectors(h.rest.p,HN,s);bottle.position.y+=Math.sin(Math.PI*s)*7;bottle.quaternion.slerpQuaternions(h.rest.q,HQ,s);propU[2].set(h.rest.p.x,h.rest.p.z,2.7,s>.02?.01:11.5);
+  /* shadows: of the bottle, thrown by whichever light is stronger, and of the hand just above the wood */
+  const tb=toolB.value,ta=toolA.value,k1=tool===1&&pose&&(h.drag||h.auto||h.hover)?1:0;h.palm=(h.palm||0)+(k1-(h.palm||0))*(1-Math.exp(-dt*9));
+  if(s>.03){const cast=q=>{const y=Math.max(0,q.y);return we>le*1.3?[q.x-WIN.x/WIN.y*y,q.z-WIN.z/WIN.y*y]:[q.x+(q.x-LAMP.x)*y/(LAMP.y-y),q.z+(q.z-LAMP.z)*y/(LAMP.y-y)]},a=cast(bottle.position),o=HN.set(0,11,0).applyQuaternion(bottle.quaternion).add(bottle.position),b=cast(o);ta.set(a[0],a[1],b[0],b[1]);tb.set(2.2,2.4,.42*s,0)}
+  else if(h.palm>.01){const f=-n*.98,g=-c*.98,tw=Math.max(-.35,Math.min(.35,(h.fx*c-h.fz*n)*.3)),p=Math.cos(tw),q=Math.sin(tw);h.face+=(tw-h.face)*Math.min(1,dt*5);const cf=Math.cos(h.face),sf=Math.sin(h.face);ta.set(h.x+.5,h.z+.6,f*cf+c*sf,g*cf-n*sf);tb.set(0,.95,.46*h.palm,1)}else tb.z=0;
+  /* the coin that rubs is one of the white ones */
+  const w=pcs[0],on=tool===2&&pose;if(on)Object.assign(w,{st:'on',x:h.x,z:h.z,y:Math.max(Math.abs(h.x),Math.abs(h.z))>37?FH:h.drag?0:.9});else if(w.st==='on')Object.assign(w,{st:'off',x:62,y:-1});
+  const moves=h.up!==was||h.up>0&&(pose||h.shake>.01)||h.palm>.01&&(k1<1||h.drag||h.auto||h.hover)||on;
+  if(run||h.busy||moves||h.moved){era++;dirty=true}h.busy=false;h.moved=run||moves}
 /* ---------- Loop: draws only when something changed ---------- */
-const ease=t=>t*t*(3-2*t),clipP=[new T.Plane(new T.Vector3(0,1,0),.005)],QA=new T.Quaternion(),QB=new T.Quaternion(),AX=new T.Vector3(),YY=new T.Vector3(0,1,0);
+const clipP=[new T.Plane(new T.Vector3(0,1,0),.005)],QA=new T.Quaternion(),QB=new T.Quaternion(),AX=new T.Vector3(),YY=new T.Vector3(0,1,0);
 let prev=0,beat=1/60,clock=0,acc=0,camT=0,azFrom=0,azGoal=0;
 function frame(now){
   requestAnimationFrame(frame);setTime();
@@ -2944,7 +3553,7 @@ function frame(now){
   if(wantRep&&phase!=='roll'&&!pcs.some(p=>p.tw)&&!document.querySelector('dialog[open]')){wantRep=false;startReplay()}
   sizeTick(now);flow=0;hallTick(raw);boltTick(raw);dripTick(raw);birdTick(raw);if(rp){replayTick(dt);return}
   if(phase==='cpu'&&!swap&&!splash.on)cpuTick(dt);
-  settleSlip(dt);rub();if(train)trainTick();
+  settleSlip(dt);rub();handTick(dt);if(train)trainTick();
   if(net)netTick(dt);if(phase==='roll'&&net?.run)netRun(dt);else if(phase==='roll'){dirty=true;const slow=train?.demo;if(slow)rateK=.7;acc+=slow?dt*.4:dt;let mv=true;while(acc>=DT&&mv){mv=step();acc-=DT;rec.t+=DT;if(++rec.n%REC===0)sample()}wearLive(rec.f,rec.f.length-1);if(!mv){acc=0;sample();shotDone();if(net)net.inn=pcs.flatMap((p,i)=>p.st==='in'?[i]:[]);settle();if(net)netShot()}}
   if(slideG&&live()){let v=0,m=0;if(phase==='roll')for(const p of pcs)if(p.st==='on'){const q=Math.hypot(p.vx,p.vz);v+=q*q;m=Math.max(m,q)}v=Math.sqrt(v);slideG.gain.setTargetAtTime(opt.mute?0:Math.min(.17,v*.00042),AC.currentTime,.025);slideF.frequency.setTargetAtTime(700+m*9,AC.currentTime,.03);slideS.playbackRate.setTargetAtTime(.7+Math.min(.6,m*.0013),AC.currentTime,.03)}
   let tw=false;for(const p of pcs)if(p.tw){const w=p.tw;tw=dirty=true;w.t=Math.min(1,w.t+dt/.7);const e=ease(w.t);p.x=w.x0+(w.x-w.x0)*e;p.z=w.z0+(w.z-w.z0)*e;p.y=w.y0+(w.y-w.y0)*ease(Math.min(1,w.t*1.8))+Math.sin(Math.PI*w.t)*5;p.tilt=w.t0*(1-e);if(w.t>=1){p.x=w.x;p.z=w.z;p.y=w.y;p.tilt=0;p.tw=null;snd('set',.5,p.x)}}
@@ -2974,7 +3583,8 @@ function draw(n,b){
   /* the mirrored camera shares the lens, so its vertical shift is undone in the lookup matrix */
   mirM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(mir.projectionMatrix).multiply(mir.matrixWorldInverse);
   room.visible=true;for(const u of under)u.visible=false;R.clippingPlanes=clipP;const tm=R.toneMapping;R.toneMapping=T.NoToneMapping;
-  R.setRenderTarget(refl);R.render(scene,mir);R.setRenderTarget(null);
+  const dusty2=airD.object.visible;airD.object.visible=false;airD.uniforms.cpAirHeightPx.value=b.h;
+  R.setRenderTarget(refl);R.render(scene,mir);airD.object.visible=dusty2;R.setRenderTarget(null);
   R.toneMapping=tm;R.clippingPlanes=[];room.visible=false;for(const u of under)u.visible=true;
   const lu=lens.uniforms;lu.c.value=b.hdr.texture;lu.d.value=b.hdr.depthTexture;lu.px.value.set(1/b.w,1/b.h);lu.ap.value=rp?b.h*.034:view===2?0:b.h*.021;lu.taps.value=rp?28:b===fast?14:28;lu.dz.value=rp?.035:.115;film.uniforms.c.value=b.acc.texture;
   let ns=0;if(phase==='roll'||rp)for(const p of pcs){if(p.st!=='on'&&!(p.st==='fall'&&p.y>-.6)||ns>=SW)continue;const f=beat*(train?.demo&&!rp?.14:.36),x=p.x+p.vx*go,z=p.z+p.vz*go,a=scr(x-p.vx*f,z-p.vz*f,.4),q=scr(x+p.vx*f,z+p.vz*f,.4);if(Math.hypot(a[0]-q[0],a[1]-q[1])<2.5)continue;
@@ -3014,7 +3624,7 @@ function cue(n){
   Object.assign(rp,{n,list:l,from,t:from,c:0,end:last?Math.min(rp.len,last.t+(many?n<rp.takes.length-1?.3:.5:.75)):rp.stop,hold:0,cut:false,first:true,lead:n?0:.45,e:rp.g.ev.findIndex(e=>e[0]>=from)});if(rp.e<0)rp.e=rp.g.ev.length;
   if(n){liveW=null;wearAll(rp.g.tn,rp.g.sl);const c=Math.cos(rp.g.az),s=Math.sin(rp.g.az);rp.side=Math.sign(l[0].x*c-l[0].z*s)||1;$('rtag').textContent='Another angle. '+SKIP}}
 function startReplay(){
-  if(!nice||rp||swap)return;swap=true;$('veil').classList.add('on');$('again').classList.remove('on');aim=null;drag=null;
+  if(!nice||hand||laying||rp||swap)return;swap=true;$('veil').classList.add('on');$('again').classList.remove('on');aim=null;drag=null;
   setTimeout(()=>{swap=false;if(phase==='roll'){$('veil').classList.remove('on');return}
     wearAll(nice.tn,nice.sl);liveW=null;const g=nice,dt=DT*REC,falls=g.falls,hit=g.ev.find(e=>e[1]==='hit'),keys=[...(hit?[hit[0]]:[]),...falls.map(q=>q[0])];
     const sk=pcs.indexOf(striker);
