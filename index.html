@@ -150,7 +150,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.86</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.87</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -1206,14 +1206,13 @@ const toolA={value:new T.Vector4()},toolB={value:new T.Vector4()},cpCloudShadow=
 /* thickness of the powder, 0 to 1, with grains that are only seen up close */
 const POWDER=`uniform highp sampler2D powder,worn;uniform float powderK;
 uniform vec4 toolA,toolB;
-/* the bottle (kind 0) and the hand (kind 1) while the board is being powdered: toolA is where the shadow begins and ends, toolB radius, softness, strength, kind */
+/* while the board is being powdered: the shadow of the bottle (kind 0: toolA is where it begins and ends, toolB radius, softness, strength) or the circle that shows where the palm rubs (kind 1) */
 float cap2(vec2 p,vec2 a,vec2 b){vec2 v=b-a;return length(p-a-v*clamp(dot(p-a,v)/max(dot(v,v),1e-4),0.,1.));}
 float toolShade(vec2 p){if(toolB.z<=0.)return 1.;float d;
  if(toolB.w<.5)d=cap2(p,toolA.xy,toolA.zw)-toolB.x;
- else{vec2 f=toolA.zw,g=vec2(-f.y,f.x);p-=toolA.xy;vec2 q=vec2(dot(p,g),dot(p,f));d=length(q*vec2(1.,.92)-vec2(0.,-.2))-3.1;d=min(d,cap2(q,vec2(0.,-3.),vec2(.5,-15.))-2.2);
-  d=min(d,cap2(q,vec2(-2.3,2.),vec2(-3.1,8.4))-.72);d=min(d,cap2(q,vec2(-.7,2.6),vec2(-1.,9.8))-.78);d=min(d,cap2(q,vec2(.9,2.6),vec2(1.1,9.4))-.76);d=min(d,cap2(q,vec2(2.3,1.8),vec2(3.1,7.4))-.64);d=min(d,cap2(q,vec2(-2.2,-1.6),vec2(-6.,3.1))-.86);}
- float far=1.;if(toolB.w>.5){vec2 f=toolA.zw;far=smoothstep(-15.5,-5.,dot(p,f));}
- return 1.-toolB.z*far*(1.-smoothstep(-toolB.y,toolB.y,d));}
+ else return 1.;
+ return 1.-toolB.z*(1.-smoothstep(-toolB.y,toolB.y,d));}
+vec2 toolRing(vec2 p){if(toolB.w<.5||toolB.z<=0.)return vec2(0.);float d=abs(length(p-toolA.xy)-4.27),e=max(fwidth(d),.02);return toolB.z*vec2(1.-smoothstep(.09,.09+e*1.5,d),exp(-d*d*9.));}
 ${shadowGLSL}
 float dust(vec2 p){if(powderK<.5)return 0.;highp vec2 q=vec2(p.x,-p.y);float c=texture2D(powder,q/94.+.5).r;highp vec2 st=q/5.12;
  vec2 a=texture2D(worn,st).rg,b=texture2D(worn,mat2(.80,.60,-.60,.80)*st*.237).rg;float d=(a.r-.5)*.64+(a.g-.5)*.25+(b.r-.5)*.34+(b.g-.5)*.16;return clamp(c+d*c*(1.-c),0.,1.);}
@@ -1345,6 +1344,7 @@ void main(){vec2 p=w.xz;float pd=length(abs(p)-${PC.toFixed(2)})-${RP.toFixed(2)
  vec3 l=normalize(lamp-w),h=normalize(l+v);h=normalize(h+vec3(gr.x,0.,-gr.y)*.10);c+=lampC*pow(max(h.y,0.),mix(35.,170.,gloss))*mix(.010,.11,gloss)*s.x*pool(w);
  if(bv>0.){vec3 hw=normalize(win+v);c+=smoothstep(0.,.2,bv)*rim*(lampC*pow(max(dot(n,normalize(ld+v)),0.),26.)*.60*s.x*pool(w)*min(1.,lampI/9000.)+winC*winI*pow(max(dot(n,hw),0.),22.)*.42*s.y*paneW(w)+amb*.9*pow(1.-max(dot(n,v),0.),2.));}
  if(!(c.r<6.&&c.g<6.&&c.b<6.))c=vec3(c.r<6.?c.r:.6,c.g<6.?c.g:.5,c.b<6.?c.b:.35);
+ {vec2 tr=toolRing(p);c=mix(c*(1.-.42*tr.y),c*.5+vec3(.62,.57,.46),tr.x*.9);}
  gl_FragColor=vec4(c,1.);${TAIL}}`}));
 board.rotation.x=-Math.PI/2;scene.add(board);
 
@@ -1378,6 +1378,7 @@ for(const sx of[-1,1])for(const sz of[-1,1]){
     s.vertexShader='varying vec3 wP;varying vec2 wU;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwP=position;wU=uv;');
     s.fragmentShader='varying vec3 wP;varying vec2 wU;uniform sampler2D wood,wn,rg;\n'+NOISE+SHADE+CLOCK+POWDER+s.fragmentShader
      .replace('#include <map_fragment>','vec3 wd=texture2D(wood,wU).rgb;float ro=texture2D(rg,wU).g,hz=fbm(wP.xz*.35+9.);ro=clamp(.5+(ro-.5)*.5+(hz-.5)*.18,0.,1.);float seam=smoothstep(.015,.07,abs(abs(wP.x)-abs(wP.z)));diffuseColor.rgb=wd*wd*(.82+.36*fbm(wP.xz*.09))*mix(.25,1.,seam);float pw=wP.y>.05?dust(wP.xz)*smoothstep(.2,1.7,wP.y):0.;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.81,.79),min(.92,pw*1.25));if(wP.y>.05)diffuseColor.rgb*=mix(1.,toolShade(wP.xz),.8);ro=mix(ro,1.,min(1.,pw*2.2));')
+     .replace('#include <opaque_fragment>','if(wP.y>1.6){vec2 tr=toolRing(wP.xz);outgoingLight=mix(outgoingLight*(1.-.4*tr.y),vec3(.62,.56,.44),tr.x*.85);}\n#include <opaque_fragment>')
      .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.24,.78,ro);')
      .replace('#include <normal_fragment_maps>','{vec2 tn2=texture2D(wn,wU).xy*2.-1.;vec3 al=abs(wP.x)>abs(wP.z)?vec3(0.,0.,1.):vec3(1.,0.,0.),ac=abs(wP.x)>abs(wP.z)?vec3(1.,0.,0.):vec3(0.,0.,1.);normal=normalize(normal+(viewMatrix*vec4(al*tn2.x+ac*tn2.y,0.)).xyz*.55);}')
      .replace('#include <clearcoat_normal_fragment_begin>',`#include <clearcoat_normal_fragment_begin>
@@ -3460,16 +3461,16 @@ const ease=t=>t*t*(3-2*t);
 /* ---------- Powdering the board by hand ----------
    Before a match the bare board is strewn from the bottle, rubbed out with the palm or a coin, and only then the coins are set. The frame takes powder as well. */
 let prepDue=false,anew=false,hand=null,laying=null;
-const DUSTS={"tap":[[0.05,0.249],[0.379,0.263],[0.722,0.212],[1.014,0.182],[1.276,0.256],[1.612,0.265],[1.957,0.249],[2.286,0.238]],"dry":[[2.604,0.312],[2.996,0.212],[3.288,0.223],[3.591,0.191],[3.862,0.179],[4.121,0.363],[4.564,0.351],[4.995,0.307],[5.383,0.356],[5.818,0.276]],"puf":[[7.787,0.469],[8.335,0.547],[8.962,0.564],[9.606,0.469],[10.154,0.538],[10.772,0.469],[11.321,1.15],[12.551,1.15],[13.781,1.15],[15.011,1.15],[16.241,0.552],[16.873,0.446],[17.399,0.583],[18.063,0.359],[18.501,0.267],[18.848,0.245],[19.174,0.349]],"hand":[19.8525,12.0221],"coin":[32.4546,8.2951]};
+const DUSTS={"tap":[[0.05,0.24],[0.37,0.24],[0.69,0.24],[1.01,0.24],[1.33,0.24],[1.65,0.24],[1.97,0.24],[2.29,0.24]],"puf":[[2.61,0.547],[3.2368,0.458],[3.7744,0.426],[4.28,0.541],[4.9008,0.555],[5.5358,0.525],[6.1403,0.436],[6.6563,0.477],[7.2137,0.52],[7.8141,0.513],[8.4073,0.588],[9.0753,0.545]],"hand":[9.9505,9.0],"coin":[19.4505,7.0]};
 let dustBuf=null,dustAsk=false,rubG=null,dustOut=null;
-/* a softer way out for the powder: it takes back the treble that the game adds for the clicking wood */
-function dustWay(){if(dustOut?.context!==AC){dustOut=AC.createBiquadFilter();dustOut.type='highshelf';dustOut.frequency.value=2300;dustOut.gain.value=-6;dustOut.connect(master);dustOut.connect(wet)}return dustOut}
-function dustLoad(){if(dustBuf||dustAsk||!AC)return;dustAsk=true;fetch('assets/dust-1.mp3').then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(b=>{dustBuf=b}).catch(()=>{setTimeout(()=>{dustAsk=false},8000)})}
+/* the powder is heard dry and close, without the echo of the room and without the treble that the game adds for the clicking wood */
+function dustWay(){if(dustOut?.context!==AC){dustOut=AC.createBiquadFilter();dustOut.type='highshelf';dustOut.frequency.value=2300;dustOut.gain.value=-6;dustOut.connect(master)}return dustOut}
+function dustLoad(){if(dustBuf||dustAsk||!AC)return;dustAsk=true;fetch('assets/dust-2.mp3').then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(b=>{dustBuf=b}).catch(()=>{setTimeout(()=>{dustAsk=false},8000)})}
 function dustHit(k,v,when=0){const l=DUSTS[k],[a,n]=l[Math.random()*l.length|0],t=AC.currentTime+when,s=AC.createBufferSource(),g=AC.createGain();s.buffer=dustBuf;s.playbackRate.value=.92+Math.random()*.17;g.gain.value=v*(.7+Math.random()*.5);s.connect(g);g.connect(dustWay());s.start(t,a,n)}
-function shakeSound(){if(opt.mute||!dustBuf||!live()||hand.beat>clockV)return;hand.beat=clockV+.17+Math.random()*.05;dustHit('tap',.5);dustHit('dry',.42,.008);dustHit('puf',.62,.05)}
+function shakeSound(){if(opt.mute||!dustBuf||!live()||hand.beat>clockV)return;hand.beat=clockV+.17+Math.random()*.05;dustHit('tap',1.3);dustHit('puf',1.9,.035)}
 /* the rubbing gets louder and brighter with the speed of the hand and stops with it */
 function rubSound(k,v){if(!dustBuf||!live())return;if(!rubG){if(!k)return;rubG={};for(const q of['hand','coin']){const[a,n]=DUSTS[q],s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();s.buffer=dustBuf;s.loop=true;s.loopStart=a;s.loopEnd=a+n;f.type='lowpass';f.Q.value=.1;g.gain.value=0;s.connect(f).connect(g);g.connect(dustWay());s.start(0,a+Math.random()*n);rubG[q]={s,g,f}}}
-  const w=Math.min(1,v/75);for(const q of['hand','coin']){const n=rubG[q],on=q===k&&!opt.mute&&v>1.5;n.g.gain.setTargetAtTime(on?(q==='hand'?1.25:1)*w**.7:0,AC.currentTime,on?.06:.09);n.f.frequency.setTargetAtTime(700+4300*w,AC.currentTime,.08);n.s.playbackRate.setTargetAtTime(.9+.16*w,AC.currentTime,.12)}}
+  const w=Math.min(1,v/75);for(const q of['hand','coin']){const n=rubG[q],on=q===k&&!opt.mute&&v>1.5;n.g.gain.setTargetAtTime(on?(q==='hand'?3.2:2.8)*w**.7:0,AC.currentTime,on?.06:.09);n.f.frequency.setTargetAtTime(700+4300*w,AC.currentTime,.08);n.s.playbackRate.setTargetAtTime(.9+.16*w,AC.currentTime,.12)}}
 function rubStop(){if(!rubG)return;const l=rubG;rubG=null;for(const q in l){l[q].g.gain.setTargetAtTime(0,AC.currentTime,.06);l[q].s.stop(AC.currentTime+.6)}}
 /* where the hand is: on top of the frame, or on the board inside it */
 function handPt(e,held){const v=new T.Vector2(e.clientX/W*2-1,1-e.clientY/H*2),at=y=>{ray.setFromCamera(v,cam);const o=ray.ray.origin,d=ray.ray.direction,t=(y-o.y)/d.y;return t>0?[o.x+d.x*t,o.z+d.z*t]:null},big=p=>Math.max(Math.abs(p[0]),Math.abs(p[1])),lim=(p,m)=>p.map(q=>Math.max(-m,Math.min(m,q)));
@@ -3538,7 +3539,7 @@ function handTick(dt){
   /* shadows: of the bottle, thrown by whichever light is stronger, and of the hand just above the wood */
   const tb=toolB.value,ta=toolA.value,k1=tool===1&&pose&&(h.drag||h.auto||h.hover)?1:0;h.palm=(h.palm||0)+(k1-(h.palm||0))*(1-Math.exp(-dt*9));
   if(s>.03){const cast=q=>{const y=Math.max(0,q.y);return we>le*1.3?[q.x-WIN.x/WIN.y*y,q.z-WIN.z/WIN.y*y]:[q.x+(q.x-LAMP.x)*y/(LAMP.y-y),q.z+(q.z-LAMP.z)*y/(LAMP.y-y)]},a=cast(bottle.position),o=HN.set(0,11,0).applyQuaternion(bottle.quaternion).add(bottle.position),b=cast(o);ta.set(a[0],a[1],b[0],b[1]);tb.set(2.2,2.4,.42*s,0)}
-  else if(h.palm>.01){const f=-n*.98,g=-c*.98,tw=Math.max(-.35,Math.min(.35,(h.fx*c-h.fz*n)*.3)),p=Math.cos(tw),q=Math.sin(tw);h.face+=(tw-h.face)*Math.min(1,dt*5);const cf=Math.cos(h.face),sf=Math.sin(h.face);ta.set(h.x+.5,h.z+.6,f*cf+c*sf,g*cf-n*sf);tb.set(0,.95,.46*h.palm,1)}else tb.z=0;
+  else if(h.palm>.01){ta.set(h.x,h.z,0,0);tb.set(0,1,h.palm,1)}else tb.z=0;
   /* the coin that rubs is one of the white ones */
   const w=pcs[0],on=tool===2&&pose;if(on)Object.assign(w,{st:'on',x:h.x,z:h.z,y:Math.max(Math.abs(h.x),Math.abs(h.z))>37?FH:h.drag?0:.9});else if(w.st==='on')Object.assign(w,{st:'off',x:62,y:-1});
   const moves=h.up!==was||h.up>0&&(pose||h.shake>.01)||h.palm>.01&&(k1<1||h.drag||h.auto||h.hover)||on;
