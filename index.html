@@ -150,7 +150,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.96</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.97</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -2410,17 +2410,19 @@ function omen(hit,at){if(mood!=='rain'||!air.g||!airy()||!speaks()||!rawOf('thhi
 /* ---------- The night breeze ----------
    Now and then a breath of wind goes through the tree in front of the window; in between the leaves stand still and nothing is drawn. When, how strong and how long is left to chance: mostly a light breath, now and then two in a row, and once in a while a real gust, which can be heard.
    The gusts are recordings (start, length, and their loudness every half second, 0 to 9), and the loudness itself bends the boughs, so what is seen is what is heard. */
-const GUSTS=[[0.25,10.0,"01346899865555543210"],[10.5,8.8,"01245776789865321"],[19.55,12.5,"0124567899887766554432110"],[32.3,8.3,"0234578986543210"],[40.85,12.2,"024678999888878877643210"]],wind={t:0,l:[],next:7,strong:-40,live:false,buf:null,ask:0,wait:0,last:-1};
+const GUSTS=[[0.25,10.0,"01346899865555543210"],[10.5,8.8,"01245776789865321"],[19.55,12.5,"0124567899887766554432110"],[32.3,8.3,"0234578986543210"],[40.85,12.2,"024678999888878877643210"]],wind={t:0,s:0,l:[],next:7,strong:-40,live:false,buf:null,ask:0,wait:0,last:-1};
 /* the boughs are damped springs: each has its own weight (w), feels the wind a little later than the one before (d) and is ruffled by eddies of its own */
-const BOUGH=[{w:1.55,c:.32,g:1,d:.5},{w:2.1,c:.42,g:.75,d:0},{w:2.7,c:.5,g:.62,d:.95},{w:1.15,c:.28,g:1.15,d:1.5}].map(b=>({...b,x:0,v:0,y:0,u:0,z:0,q:0}));
+const BOUGH=[{w:1.55,c:.32,g:1,d:.25},{w:2.1,c:.36,g:.85,d:0},{w:2.7,c:.42,g:.8,d:.5},{w:1.25,c:.28,g:1.1,d:.8}].map(b=>({...b,x:0,v:0,y:0,u:0,z:0,q:0}));
 const eddy=(t,k)=>{const i=Math.floor(t),f=t-i,u=f*f*(3-2*f),h=n=>{const s=Math.sin(n*127.1+k*311.7)*43758.5453;return s-Math.floor(s)};return(h(i)+(h(i+1)-h(i))*u)*2-1};
 function windReset(){wind.l=[];wind.live=false;wind.next=wind.t+4+Math.random()*6;for(const b of BOUGH)b.x=b.v=b.y=b.u=b.z=b.q=0}
 function windAt(t){let v=0;for(const g of wind.l){const x=(t-g.t)/g.n;if(x<=0||x>=1)continue;if(g.e){const k=x*g.e.length-.5,i=Math.max(0,Math.floor(k)),f=Math.max(0,k-i);v+=g.a*((+g.e[i]||0)*(1-f)+(+g.e[i+1]||0)*f)/9}else v+=g.a*Math.sin(Math.PI*x**.72)**1.7}return v/(1+.3*v)*1.25}
+/* how loud the wind is just now, 0 to 1: what can be heard must be seen, so then the boughs swing wider and faster */
+function windLoud(t){let v=0;for(const g of wind.l)if(g.e){const k=(t-g.t)/g.n*g.e.length-.5,i=Math.floor(k),f=k-i;if(k>-1&&i<g.e.length)v=Math.max(v,((+g.e[i]||0)*(1-f)+(+g.e[i+1]||0)*f)/9*Math.min(1,g.a/1.4))}return v}
 function windLoad(){if(wind.buf||wind.ask||clockV<wind.wait||!AC)return;wind.ask=1;fetch('assets/breeze-1.mp3').then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).then(b=>new Promise((ok,no)=>{let o=AC;try{o=new OfflineAudioContext(2,1,32000)}catch{}o.decodeAudioData(b,ok,no)})).then(b=>{wind.buf=b;wind.ask=0}).catch(()=>{wind.ask=0;wind.wait=clockV+30})}
 /* one recorded gust, heard through the window */
 function windSound(a){if(!wind.buf||!air.g||!airy()||air.k!=='evening')return null;let i=Math.random()*GUSTS.length|0;if(i===wind.last)i=(i+1)%GUSTS.length;wind.last=i;const[p,n,e]=GUSTS[i],ac=AC,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),rate=.94+Math.random()*.1;
-  s.buffer=wind.buf;s.playbackRate.value=rate;f.type='lowpass';f.Q.value=.2;f.frequency.value=1500+a*2600;g.gain.value=.5*Math.min(1,a/1.5)**1.4/AIR.evening.vol;s.connect(f).connect(g);let o=g;if(ac.createStereoPanner){o=ac.createStereoPanner();o.pan.value=.15+Math.random()*.3;g.connect(o)}o.connect(air.g);s.start(ac.currentTime+.02,p,n);air.hits.push(s);s.onended=()=>{air.hits=air.hits.filter(q=>q!==s)};return{n:n/rate,e}}
-function gust(a){const q=a>.6?windSound(a):null,n=q?.n||3.5+Math.random()*4+a*2;wind.l.push({t:wind.t,a,n,e:q?.e});if(q)air.next=Math.max(air.next,clockV+n+3);return n}
+  s.buffer=wind.buf;s.playbackRate.value=rate;f.type='lowpass';f.Q.value=.2;f.frequency.value=1300+a*1900;g.gain.value=.16*Math.min(1,a/1.6)**1.6/AIR.evening.vol;s.connect(f).connect(g);let o=g;if(ac.createStereoPanner){o=ac.createStereoPanner();o.pan.value=.15+Math.random()*.3;g.connect(o)}o.connect(air.g);s.start(ac.currentTime+.02,p,n);air.hits.push(s);s.onended=()=>{air.hits=air.hits.filter(q=>q!==s)};return{n:n/rate,e}}
+function gust(a){const q=a>.62?windSound(a):null;if(q)a=Math.max(a,.95);const n=q?.n||3.5+Math.random()*4+a*2;wind.l.push({t:wind.t,a,n,e:q?.e});if(q)air.next=Math.max(air.next,clockV+n+3);return n}
 function windTick(dt){
   if(mood!=='evening')return;if(calm||drip.off){if(wind.live){windReset();DROPS.fill(0,0,16);era++;flow=Math.max(flow,.8)}return}
   windLoad();wind.t+=dt;const T=wind.t;
@@ -2430,15 +2432,15 @@ function windTick(dt){
     else if(Math.random()<.3)wind.l.push({t:T+n*(.6+Math.random()*.3),a:a*(.4+Math.random()*.5),n:3+Math.random()*3});
     wind.next=T+n+11+Math.random()*34}
   /* like the drops, the boughs wait while coins or the striker move, so the kept sharp picture stays valid */
-  if(splash.on||!rp&&(phase==='roll'||moving||dirty))return;
+  const busy=!rp&&(phase==='roll'||dirty||drag);if(splash.on||!rp&&(busy||moving)&&windLoud(T)<.06&&!wind.keep)return;
   wind.l=wind.l.filter(g=>T<g.t+g.n+2);if(!wind.l.length&&!wind.live)return;
-  const m=3,h=Math.min(.05,dt)*(rp?.4:1)/m;let most=0;
-  for(let j=0;j<m;j++)BOUGH.forEach((b,i)=>{const t=T-b.d+j*h,w=windAt(t),r=Math.min(.1,w*.6),e=k=>eddy(t*k,i*7+k);
-    b.v+=((w*(.75+.5*e(.9))*2.6*b.g+(r+.5*w)*e(1.7)*1.5*b.g-b.x)*b.w*b.w-2*b.c*b.w*b.v)*h;b.x+=b.v*h;
-    const W=b.w*3.1;b.u+=(((r+w)*e(3.3)*.75*b.g-b.y)*W*W-.5*W*b.u)*h;b.y+=b.u*h;const Z=b.w*1.37;b.q+=(((r+w)*e(1.1)*1.3*b.g-b.z)*Z*Z-.7*Z*b.q)*h;b.z+=b.q*h;
-    most=Math.max(most,Math.abs(b.x),Math.abs(b.y),Math.abs(b.z),Math.abs(b.v)*.5)});
+  const m=3,h=Math.min(.05,dt)*(rp?.4:1)/m;let most=0;wind.keep=windLoud(T-1.5)>.06; /* a gust that is heard goes on moving the leaves during a shot, too */
+  for(let j=0;j<m;j++){wind.s+=h*(1+1.1*windLoud(T+j*h));BOUGH.forEach((b,i)=>{const t=T-b.d+j*h,lo=windLoud(t+.3),w=windAt(t+.3*lo),r=Math.min(.1,w*.6),e=k=>eddy((wind.s-b.d)*k,i*7+k),B=b.w*(1+.75*lo),G=b.g*(1+.8*lo);
+    b.v+=((w*(.75-.1*lo+(.5+.55*lo)*e(.9))*2.6*G+(r+.5*w)*e(1.7)*1.5*G-b.x)*B*B-2*b.c*B*b.v)*h;b.x+=b.v*h;
+    const W=B*2.8;b.u+=(((r+w)*e(3.3)*.75*G-b.y)*W*W-.5*W*b.u)*h;b.y+=b.u*h;const Z=B*1.37;b.q+=(((r+w)*e(1.1)*1.3*G-b.z)*Z*Z-.7*Z*b.q)*h;b.z+=b.q*h;
+    most=Math.max(most,Math.abs(b.x),Math.abs(b.y),Math.abs(b.z),Math.abs(b.v)*.5)})}
   wind.live=wind.l.length>0||most>.06;if(!wind.live)for(const b of BOUGH)b.x=b.v=b.y=b.u=b.z=b.q=0;
-  BOUGH.forEach((b,i)=>DROPS.set([b.x,b.y,b.z,0],i*4));flow=Math.max(flow,.24)}
+  BOUGH.forEach((b,i)=>DROPS.set([b.x,b.y,b.z,0],i*4));flow=Math.max(flow,wind.keep?.4:.24);if(busy){era++;dirty=true}}
 function airTick(){
   const k=AIR[mood]?mood:'';if(air.k!==k){airStop();air.k=k}if(!k)return;const a=AIR[k];
   if(!air.buf){airLoad(k);return}if(!air.g)airStart();const t=AC.currentTime,on=!splash.on;
