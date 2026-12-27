@@ -150,7 +150,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.90</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.91</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -3500,12 +3500,9 @@ function rubSound(k,v){if(!dustBuf||!live())return;if(!rubG){if(!k)return;rubG={
 function rubStop(){if(!rubG)return;const l=rubG;rubG=null;for(const q in l){l[q].g.gain.setTargetAtTime(0,AC.currentTime,.06);l[q].s.stop(AC.currentTime+.6)}}
 /* where the hand is: on top of the frame, or on the board inside it */
 function handPt(e,held){const v=new T.Vector2(e.clientX/W*2-1,1-e.clientY/H*2),at=y=>{ray.setFromCamera(v,cam);const o=ray.ray.origin,d=ray.ray.direction,t=(y-o.y)/d.y;return t>0?[o.x+d.x*t,o.z+d.z*t]:null},big=p=>Math.max(Math.abs(p[0]),Math.abs(p[1])),lim=(p,m)=>p.map(q=>Math.max(-m,Math.min(m,q)));
-  const f=at(FH),b=at(0);if(!f||!b)return null;let p=big(f)<37?lim(b,37):big(f)<=44.6?f:null;
-  /* the bottle also reaches over the cloth; further out a drag turns the board */
-  if(!p&&!hand.tool){const c=at(FLOOR);p=c&&(held||big(c)<54)?lim(c,61.9):null;if(p&&big(p)<44.7)p=lim(f,44.6)}else if(!p&&held)p=lim(f,44.6);
-  return p&&[Math.round(p[0]*500)*2,Math.round(-p[1]*500)*2]}
+  const f=at(FH),b=at(0);if(!f||!b)return null;const p=big(f)<37?lim(b,37):big(f)<=44.6||held?lim(f,44.6):null;return p&&[Math.round(p[0]*500)*2,Math.round(-p[1]*500)*2]}
 const handBar=()=>{const on=!!hand;$('dbar').hidden=!on;$('dOpen').hidden=!canPowder();document.body.classList.toggle('dust',on||!!laying);if(!on)return;for(const[i,k]of[['dPour',0],['dPalm',1],['dCoin',2]])$(i).setAttribute('aria-pressed',!hand.auto&&hand.tool===k);$('dAuto').textContent=hand.auto?'Skip':'Do it for me'};
-function handSay(){const{size,shakes,travel}=dusting.limits(),full=size>HAND_BYTES-300||travel>=HAND_WAY-9000;say(hand.auto?'Tap the board to skip.':hand.tool===0?shakes>=HAND_SHAKES?'The bottle is empty. Rub the powder out with your palm or a coin.':'Sprinkle powder wherever you like. Tap for a puff, drag for a veil.':full?'That was a lot of rubbing! The board cannot remember more. Press Start to set the coins.':hand.tool===1?'Rub the powder out with your palm, in broad strokes.':'Rub the powder out with a coin, in small circles.')}
+function handSay(){const{size,shakes,travel}=dusting.limits(),full=size>HAND_BYTES-300||travel>=HAND_WAY-9000;say(hand.auto?'Tap the board to skip.':hand.tool===0?shakes>=HAND_SHAKES?'The bottle is empty. Rub the powder out with your palm or a coin.':'Sprinkle powder over the board and the frame. Tap for a puff, drag for a veil.':full?'That was a lot of rubbing! The board cannot remember more. Press Start to set the coins.':hand.tool===1?'Rub the powder out with your palm, in broad strokes.':'Rub the powder out with a coin, in small circles.')}
 function handBegin(){
   if(!canPowder())return;if(drag){drag=null;slip.x=0}audio();strewing=true;if(net)netBoard(); /* the other player reads that the board is being powdered */
   dress=null;bareBoard(true);dustDone=dustSeed;dusting.reset();prepStop();
