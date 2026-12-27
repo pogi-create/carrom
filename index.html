@@ -89,6 +89,7 @@ dialog{color:var(--ink);background:#21130f;border:1px solid rgba(210,162,90,.4);
 dialog::backdrop{background:rgba(5,2,1,.6)}
 dialog h1{font:700 28px/1.15 Montserrat,system-ui,sans-serif;letter-spacing:-.015em;margin:0 0 12px;outline:0;text-wrap:balance}
 dialog h1:focus-visible{outline:0}
+#svD{width:min(560px,calc(100% - 32px))}#svT{color:var(--dim);font-size:14px}#svL section{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid rgba(247,234,210,.18)}#svL div{flex:1;min-width:0}#svL b,#svL small{display:block;overflow:hidden;text-overflow:ellipsis}#svL b{font-weight:600;white-space:nowrap}#svL small{font-size:13px;color:var(--dim);line-height:1.4}#svL button{flex:none}#svD .acts{position:sticky;bottom:-22px;margin:0 -22px -22px;padding:12px 22px;background:#21130f;border-top:1px solid rgba(247,234,210,.18)}#svD button:disabled{opacity:.55;cursor:default}
 #over2{text-align:center;padding:32px 28px 30px}#over2 p{text-wrap:balance}#over2 .acts{justify-content:center;margin-top:22px}
 dialog h3{margin:16px 0 4px;font-size:17px}
 /* the assessment after a board */
@@ -157,7 +158,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.02</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.03</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -237,13 +238,14 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
   <li>Clear your colour to win the board: one point per coin your opponent has left, plus 3 if you covered the queen and had fewer than 22 points. First to 25 wins.</li></ul>
   </details>
   <p id="cred">Audience, commentary and surroundings made with elevenlabs.io. Powder simulation by GPT Astra.</p>
-  <div class="acts"><button class="go" id="bClose">Play</button><button id="bNew">Start a new match</button><small id="ver"></small></div>
+  <div class="acts"><button class="go" id="bClose">Play</button><button id="bNew">Start a new match</button><button id="bSaves">Saved matches</button><small id="ver"></small></div>
 </dialog>
 <dialog id="app"><h1 tabindex="-1" autofocus>Full screen on iPad</h1>
   <p>The buttons are tucked away now. Tap Menu at the top to bring them back.</p>
   <p id="appHow">Safari closes its own full screen whenever you swipe down, and a web page can’t stop that. The game fills the whole screen, for good, when it runs from its own icon:</p>
   <ol id="appDo"><li>In Safari, tap Share, then Add to Home Screen. It may be under More.</li><li>Leave “Open as Web App” switched on, then tap Add.</li><li>Open Carrom from the new icon. If you had an older icon that opens Safari, delete that one.</li></ol>
   <div class="acts"><button class="go" id="appOk">Play</button></div></dialog>
+<dialog id="svD"><h1 tabindex="-1" autofocus>Saved matches</h1><p id="svT" role="status"></p><div id="svL"></div><div class="acts"><button class="go" id="svGo">Save this match</button><button id="svNo">Back</button></div></dialog>
 <dialog id="nmD"><h1 tabindex="-1" autofocus>Name this position</h1><label>Name<input type="text" id="nmIn" maxlength="28" autocomplete="off"></label><div class="acts"><button class="go" id="nmGo">Save and practise</button><button id="nmNo">Practise without saving</button><button id="nmDel">Delete</button></div></dialog>
 <dialog id="over2"><h1 id="wT" tabindex="-1" autofocus></h1><p id="wP"></p><div id="rep2" hidden><table id="rTab"></table><div id="rWho" aria-live="polite"></div></div><div class="acts"><button class="go" id="bNext">Next board</button><button id="bAss">Assessment</button></div></dialog>
 
@@ -3101,10 +3103,11 @@ let wasOff=false;$('bSnd').addEventListener('pointerdown',()=>{wasOff=!opt.mute&
 $('bSnd').onclick=()=>{if(wasOff){wasOff=false;audio();return}opt.mute=!opt.mute;audio();hud();keep()};
 $('bMenu').onclick=()=>{found=null;if(net?.here[net.seat])$('nn').value=names[net.seat]==='Player'?'':names[net.seat];const hm=net?.home,who=hm?hm.names:names,cp=hm?hm.cpu:opt.cpu;$('n0').value=who[0];$('n1').value=who[1];$('turnCam').checked=opt.turn;$('tellMe').checked=!!opt.tell&&canTell()&&Notification.permission==='granted';$('guide').checked=opt.guide;$('slide').checked=!!opt.slide;$('powder').checked=!!opt.powder;for(const e of $('moods').querySelectorAll('input'))e.checked=e.value===mood;levels();$('objs').checked=wantObjs();$('who'+(net?3:train?2:opt.cpu?1:0)).checked=true;pick(train?train.key:TR.lv);$('cpu'+(cp||opt.level||2)).checked=true;rivals();$('menu').showModal()};
 const rival=()=>$('who1').checked?+document.querySelector('[name=cpu]:checked').value:0;
-const rivals=()=>{const v=rival()>0,t=$('who2').checked,o=$('who3').checked;$('course').hidden=!t;$('online').hidden=!o;$('folk').hidden=$('bNew').hidden=t||o;$('bClose').textContent=t?'Start practice':'Play';if(t)levelsShown();$('lvl').hidden=!v;$('far').hidden=v;$('nl0').textContent=v?'Your name':'Near side';$('turnCam').disabled=v||t||o;if(o)online()};
+const rivals=()=>{const v=rival()>0,t=$('who2').checked,o=$('who3').checked;$('course').hidden=!t;$('online').hidden=!o;$('folk').hidden=$('bNew').hidden=$('bSaves').hidden=t||o;$('bClose').textContent=t?'Start practice':'Play';if(t)levelsShown();$('lvl').hidden=!v;$('far').hidden=v;$('nl0').textContent=v?'Your name':'Near side';$('turnCam').disabled=v||t||o;if(o)online()};
 for(const i of['who0','who1','who2','who3'])$(i).onchange=rivals;
 $('bClose').onclick=()=>$('menu').close();
-$('menu').onclose=()=>{const on=$('who3').checked;if(net&&on)rename();if(net&&(!on||!NT||NT.id!==net.id))leaveNet();const was=opt.cpu,pr=$('who2').checked;if(!pr&&!on){opt.cpu=rival();if(opt.cpu)opt.level=opt.cpu}for(const i of pr||on?[]:opt.cpu?[0]:[0,1])names[i]=$('n'+i).value.trim()||'Player '+(i+1);opt.turn=$('turnCam').checked;opt.guide=$('guide').checked;opt.slide=$('slide').checked;opt.powder=$('powder').checked;dusted();if(!opt.powder)prepStop();if($('objs').checked!==wantObjs()){opt.objs=$('objs').checked;showObjs()}azTo=turned()?Math.PI:0;
+let opened=false;
+$('menu').onclose=()=>{if(opened){opened=false;return}const on=$('who3').checked;if(net&&on)rename();if(net&&(!on||!NT||NT.id!==net.id))leaveNet();const was=opt.cpu,pr=$('who2').checked;if(!pr&&!on){opt.cpu=rival();if(opt.cpu)opt.level=opt.cpu}for(const i of pr||on?[]:opt.cpu?[0]:[0,1])names[i]=$('n'+i).value.trim()||'Player '+(i+1);opt.turn=$('turnCam').checked;opt.guide=$('guide').checked;opt.slide=$('slide').checked;opt.powder=$('powder').checked;dusted();if(!opt.powder)prepStop();if($('objs').checked!==wantObjs()){opt.objs=$('objs').checked;showObjs()}azTo=turned()?Math.PI:0;
   if(on&&NT){fresh=false;keep();if(!net){netEnter();say('Connecting…');netJoin()}else netSay();hud();dirty=true;return}
   if(pr){fresh=false;keep();enterTrain(picked());hud();dirty=true;return}
   if(train){fresh=false;leaveTrain();dirty=true;return}
@@ -3119,7 +3122,7 @@ for(const[k,o]of[['vFx','fx'],['vEnv','env'],['vAud','aud'],['vVoi','voi']]){
   $(k).onchange=()=>{keep();clearTimeout(sampleT);if(o==='fx'){snd('hit',.55,0);sampleT=setTimeout(()=>snd('net',.4,.0),420)}else if(o==='env'){if(airy()&&AIR[mood]&&mood!=='rain'&&!air.hits.length)airHit(.8)}else if(o==='voi'){if(voRaw){voStop();sampleT=setTimeout(()=>utter('straight'),260)}}else if(hallBuf&&AUD()){hallQuiet(.15);take(3,HV[3],.1);sampleT=setTimeout(()=>hallQuiet(.7),2600)}}}
 levels();
 $('ver').textContent=document.querySelector('.ver').textContent;
-$('bNew').onclick=()=>{if(train)leaveTrain(false);$('menu').close();ending=null;newMatch()};
+$('bNew').onclick=()=>{stash();if(train)leaveTrain(false);$('menu').close();ending=null;newMatch()};
 
 /* ---------- Training: the course ----------
    Borrows the board while the match waits, untouched, in its last saved state. */
@@ -3512,6 +3515,33 @@ let last=null;
 function save(){if(hand||laying){keep();return} /* the coins are off the board now; the last saved state has them */
   if(train||net){keep();return}last=JSON.parse(JSON.stringify(snap()));keep()}
 function keep(){if(!last)return;last.opt={...opt};last.view=eye.own;if(net)last.opt.cpu=net.home.cpu;else last.names=[...names];try{localStorage.setItem('carrom2',JSON.stringify(last))}catch{}}
+/* ---------- Saved matches ----------
+   The match in play is always kept by itself. Here others can be laid aside and taken up again; each is a copy of that same record, as it stood before the last shot. */
+const SAVES=12;let saves=[];try{const l=JSON.parse(localStorage.getItem('carromSaves'));if(Array.isArray(l))saves=l.filter(e=>e?.g?.v===1&&e.g.S&&Array.isArray(e.g.names)&&e.g.p?.length===19)}catch{}
+const keepSaves=()=>{try{localStorage.setItem('carromSaves',JSON.stringify(saves));return true}catch{return false}};
+/* the match in play goes into its own place in the list; a match already there is brought up to date */
+function putBy(){if(!last)return false;const id=S.mid&&!train&&!net?S.mid:last.S.mid||Date.now().toString(36)+Math.random().toString(36).slice(2,6),was=saves;last.S.mid=id;if(!train&&!net)S.mid=id;keep();
+  saves=[{id,at:Date.now(),g:JSON.parse(JSON.stringify(last))},...saves.filter(e=>e.id!==id)];if(saves.length<=SAVES&&keepSaves())return true;saves=was;return false}
+/* before another match takes the board, a match from the list keeps what was played since */
+function stash(){if(last?.S.mid&&saves.some(e=>e.id===last.S.mid))putBy()}
+function openMatch(e){
+  const g=JSON.parse(JSON.stringify(e.g));if(!last||last.S.mid!==e.id)stash();opened=$('menu').open;$('svD').close();$('menu').close();if(net)leaveNet();if(train)leaveTrain(false); /* an online match stays where it is and can be joined again */
+  handOff();voStop();hallQuiet();hall.run=0;prepStop();ending=cpu=aim=drag=nice=rec=null;wantRep=false;past.length=0;$('bRep').hidden=true;for(const i of['undo','again'])$(i).classList.remove('on');
+  for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,tilt:0,ta:0,tw:null,f:null});
+  names.splice(0,2,...g.names);for(const k of['cpu','level','powder'])if(g.opt?.[k]!=null)opt[k]=g.opt[k];if(MOODS[g.opt?.mood]&&g.opt.mood!==mood){opt.mood=g.opt.mood;setMood(opt.mood);levels()}
+  fresh=false;restore(g);az=azTo;resize();hud();save();dirty=true}
+function listSaves(t){
+  const L=$('svL');L.textContent='';$('svT').textContent=t||(saves.length?'Your current match is always kept by itself. Save it here to play another one in between.':'Nothing saved yet. Save this match to play another one in between, and come back to it whenever you like.');
+  const lv=['','Easy','Medium','Hard'];
+  for(const e of saves){const g=e.g,q=g.S,o=g.opt||{},el=(k,x)=>{const n=document.createElement(k);n.textContent=x;return n},d=el('div',''),row=el('section',''),who=i=>o.cpu&&i?'Computer'+(lv[o.cpu]?' ('+lv[o.cpu]+')':''):g.names[i],
+      left=i=>q.left[q.col[i]],scene=$('moods').querySelector(`[value="${MOODS[o.mood]?o.mood:'club'}"]+span`)?.textContent||'';
+    d.append(el('b',`${who(0)} ${q.score[0]} : ${q.score[1]} ${who(1)}`),el('small',`Coins left ${left(0)} and ${left(1)}, ${scene}. Saved ${new Date(e.at).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}.`));
+    const go=el('button','Open'),del=el('button','Delete');go.setAttribute('aria-label','Open '+d.firstChild.textContent);go.onclick=()=>openMatch(e);
+    del.onclick=()=>{if(del.textContent==='Delete'){del.textContent='Really?';setTimeout(()=>{del.textContent='Delete'},4000);return}saves=saves.filter(x=>x!==e);keepSaves();listSaves()};row.append(d,go,del);L.append(row)}}
+$('bSaves').onclick=()=>{const b=$('svGo');b.disabled=!last;b.textContent=last?.S.mid&&saves.some(e=>e.id===last.S.mid)?'Save again':'Save this match';listSaves();$('svD').showModal()};
+$('svNo').onclick=()=>$('svD').close();
+$('svGo').onclick=()=>{if(!train&&!net)for(const i of opt.cpu?[0]:[0,1])names[i]=$('n'+i).value.trim()||'Player '+(i+1);
+  if(putBy()){listSaves('Saved. You can go on playing, or open another match.');$('svGo').disabled=true;$('svGo').textContent='Saved';if(!train&&!net)hud()}else listSaves(saves.length>=SAVES?`The list holds ${SAVES} matches. Delete one to make room.`:'This device has no room left for another match. Delete one and try again.')};
 window.claude?.hot?.snapshot(()=>last?{game:last}:{});
 const HINT=()=>names[0]+' breaks with white. Touch the striker, drag toward your target, let go to shoot.';
 function restore(g){
