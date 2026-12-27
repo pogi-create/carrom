@@ -149,7 +149,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.83</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.84</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -370,101 +370,302 @@ void main(){vec2 p=(u-.5)*74.;vec2 q=u+vec2(0.,.07);
 const roseT=photo('frame.jpg'),roseN=photo('frame-normal.jpg'),coinT=photo('coin.jpg',T.MirroredRepeatWrapping),clothT=photo('cloth.jpg');
 
 /* ---------- Boric powder ----------
-   Players scatter it and sweep it out with the side of the hand. Laid down afresh for every board, one wipe after another: each wipe clears part of what lay there, leaves a thin streaked veil, and pushes a crisp ridge to its edges. Angular flakes stay where powder was pressed down. */
-const PW=94,powder={value:null},powderK={value:0};let brushG=null; /* the brush is only out while the board is powdered */
-let dustSeed=Math.random()*1e9|0,dustDone=-1;
-function drawPowder(){
-  let q=dustSeed;const rnd=()=>{q=q+0x6D2B79F5|0;let t=Math.imul(q^q>>>15,1|q);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},rr=(a,b)=>a+(b-a)*rnd();
-  const N=small?2048:4096,A=[],C=[],F=[],E=[],NS=60,NF=44;
-  /* a wipe is an arc: it passes through (x,y) heading dir, with radius rad (sign = side it bends to), length len, width w */
-  const wipe=(x,y,dir,rad,len,w,o,clear,on=1)=>{const R=Math.abs(rad),s=Math.sign(rad)||1,cx=x-s*Math.sin(dir)*R,cy=y+s*Math.cos(dir)*R,a=Math.atan2(y-cy,x-cx);A.push(new T.Vector4(cx,cy,R,w*on));C.push(new T.Vector4(a,s*len/R,o,clear+Math.floor(rnd()*900)))};
-  const flake=(x,y,w,h,a,o)=>{F.push(new T.Vector4(x,y,w,h));E.push(new T.Vector4(a,o,rr(0,90),0))};
-  for(let i=0;i<7;i++){const a=rr(0,6.283);wipe(rr(-22,22),rr(-22,22),a,rr(25,70)*(rnd()<.5?-1:1),rr(22,50),rr(9,20),rr(.10,.22),.5)}
-  for(let s=0;s<4;s++){const c=[1,0,-1,0][s],d=[0,1,0,-1][s],busy=s%2?.7:1,at=(x,y)=>[x*c-y*d,x*d+y*c],h=s*Math.PI/2;
-    for(let i=0,n=6;i<n;i++){const[x,y]=at(rr(-30,22),rr(16,35));wipe(x,y,h+rr(-.7,.7)+(rnd()<.5?Math.PI:0),rr(9,34)*(rnd()<.5?-1:1),rr(14,36),rr(6,16),rr(.26,.62)*busy,rr(.45,.9))}
-    /* corners collect the ends of long wipes */
-    {const[x,y]=at(rr(16,28),rr(16,28));wipe(x,y,h+rr(1.8,2.9),rr(12,24)*(rnd()<.5?-1:1),rr(16,32),rr(5,12),rr(.32,.6)*busy,.6)}
-    for(let i=0;i<6;i++){const[x,y]=at(rr(-33,33),rr(19,35.5));flake(x,y,rr(.7,3.2),rr(.5,1.6),rr(0,3.1),rr(.35,.85)*busy)}
-    for(let i=0;i<2;i++){const[x,y]=at(rr(-36,28),40.6+rr(-1.5,1.5));wipe(x,y,h+rr(-.08,.08),rr(90,260)*(rnd()<.5?-1:1),rr(9,24),rr(2.5,5.5),rr(.18,.42)*busy,.4,-1)}
-    for(let i=0;i<4;i++){const[x,y]=at(rr(-36,36),40.6+rr(-2.4,2.2));flake(x,y,rr(.6,2.6),rr(.3,1),h+rr(-.4,.4),-rr(.25,.7)*busy)}}
-  /* pieces plough narrow clean lanes */
-  while(A.length<NS-3){const a=rr(0,6.283);wipe(rr(-26,26),rr(-26,26),a,900,rr(20,55),rr(3,3.6),.05,rr(.35,.7))}
-  while(A.length<NS){A.push(new T.Vector4(0,0,1,0));C.push(new T.Vector4(0,1,0,0))}while(F.length<NF){F.push(new T.Vector4(0,0,0,0));E.push(new T.Vector4())}A.length=C.length=NS;F.length=E.length=NF;
-  powder.value?.userData.rt?.dispose();
-  powder.value=bake(N,N,`uniform vec4 A[${NS}],C[${NS}],F[${NF}],E[${NF}];uniform float sd;
-  void main(){vec2 q=(u-.5)*${PW}.;vec2 p=vec2(q.x,-q.y);float edge=max(abs(p.x),abs(p.y))-${HALF}.;bool on=edge<0.;
-   vec2 wp=p+(vec2(vn(p*.10+sd),vn(p*.10+sd+40.))-.5)*4.+(vec2(vn(p*.45+sd),vn(p*.45+sd+9.))-.5)*.5;
-   float d=on?.16*smoothstep(.30,.75,fbm(p*.075+sd)):.05*smoothstep(.4,.7,fbm(p*.12+sd));
-   for(int i=0;i<${NS};i++){vec4 a=A[i],c=C[i];if(a.w==0.||(a.w>0.)!=on)continue;vec2 e=wp-a.xy;float W=abs(a.w)*.5,v=(length(e)-a.z)/W;if(abs(v)>1.15)continue;
-    float sp=c.y,an=(atan(e.y,e.x)-c.x)*sign(sp);an=mod(an+.35,6.28318)-.35;float t=an/abs(sp);if(t<-.05||t>1.15)continue;
-    float n=floor(c.w),cl=fract(c.w),L=abs(sp)*a.z; /* length along the wipe in centimetres keeps the streaks true to scale */
-    float s1=t*L,re=vn(vec2(v*2.2+n,n))*.75+vn(vec2(v*6.,n+3.))*.25,hd=fract(n*.618),kp=step(.5,fract(n*.37))*2.-1.,vv=v*kp;
-    float ends=smoothstep(0.,.22+re*.35,t)*(1.-smoothstep(.62+re*.3,.62+re*.3+mix(.05,.38,hd),t));
-    float side=(1.-smoothstep(.94,1.,vv+.10*vn(vec2(s1*.22,n))))*smoothstep(-1.05,-.15+.5*hd,vv);float m=ends*side;if(m<.002)continue;
-    float A1=vn(vec2(v*2.6+n,s1*.05)),B1=vn(vec2(v*8.+n*2.,s1*.09)),C1=vn(vec2(v*W*11.+n,s1*.22)),D1=vn(vec2(v*W*26.+n,s1*.5));
-    float veil=smoothstep(.22,.92,A1*.62+B1*.28+C1*.12)*(.55+.75*vn(p*.23+n));
-    float hair=smoothstep(.84,.97,D1)*.5*smoothstep(.35,.7,B1)+smoothstep(.86,.97,C1)*.4;
-    float ridge=(exp(-pow((vv+.10*vn(vec2(s1*.22,n))-.92)/.03,2.))+.45*exp(-pow((vv-.62+.1*re)/.018,2.)))*smoothstep(.30,.8,vn(vec2(s1*.22,n*3.)));
-    float push=smoothstep(.55,.95,t)*smoothstep(.4,.75,vn(vec2(v*5.,s1*.4+n))); /* the heap at the end of the stroke */
-    d*=1.-m*cl;d+=m*c.z*(veil*.95+hair*(.2+.8*A1)*.8+push*.30)+ends*c.z*ridge*.75;}
-   for(int i=0;i<${NF};i++){vec4 f=F[i],e=E[i];if(f.z==0.||(e.y>0.)!=on)continue;vec2 k=p-f.xy;float ca=cos(e.x),sa=sin(e.x);k=vec2(ca*k.x+sa*k.y,-sa*k.x+ca*k.y)/f.zw;float l=max(abs(k.x),abs(k.y))*.6+length(k)*.4;if(l>1.3)continue;
-    float g=fbm(p*1.1+e.z)*.6+fbm(vec2(k.x*1.4,k.y*3.)+e.z)*.4;float bd=smoothstep(.0,.07,g-.36-.28*l);
-    d+=bd*abs(e.y)*(.28+.62*smoothstep(.35,.7,fbm(p*3.+e.z)))*(1.-.35*l);}
-   /* dust settles along the foot of the frame */
-   if(on)d+=.34*exp(edge*2.6)*smoothstep(.35,.7,fbm(p*.5+sd));
-   else d+=.20*exp(-edge*1.7)*smoothstep(.45,.75,fbm(p*.6+sd));
-   d*=.80+.30*fbm(p*4.);
-   gl_FragColor=vec4(vec3(clamp(d,0.,1.)),1.);}`,{A:{value:A},C:{value:C},F:{value:F},E:{value:E},sd:{value:rr(0,60)}});
+   Carrom · Medium Web v1, by GPT Astra. One seeded map holds the loose powder, a second the faint film that stays behind. A sliding piece takes up what lies in its way, carries it a few centimetres and drops it again, so every shot works on what the shots before it have left. */
+function createCarromPowder(T, options = {}) {
+  const cfg = Object.freeze({
+    amount: 1, wipes: 1, response: 1, ridge: 0.22, carry: 1,
+    contrast: 1.53, detail: 1, speckCM: 0.020, spinGain: 1,
+    contactY: 0.025, moveCM: 0.12, teleportCM: 0.65, ...options
+  });
+  // Fixed protocol. N covers BOTH the wooden rim and the playing area.
+  const N=940, SIZE=N*N, U=1000, HALF=47000, LIMIT=37000, STEP=100;
+  const SCALE=4096, LANES=55, MID=27, ROWS=48, COUNT=20;
+  const loose=new Int32Array(SIZE), initial=new Int32Array(SIZE);
+  const film=new Int32Array(SIZE), mobility=new Uint8Array(SIZE);
+  const open=new Uint8Array(SIZE), visited=new Uint32Array(SIZE);
+  const bytes=new Uint8Array(SIZE), micro=new Uint8Array(256*256*2);
+  const lut=new Uint8Array(65536), noise=new Float32Array(65536);
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const unit=v=>clamp(v,0,1);
+  const hash=v=>{
+    v=Math.imul(v^(v>>>16),0x7feb352d);
+    v=Math.imul(v^(v>>>15),0x846ca68b);
+    return (v^(v>>>16))>>>0;
+  };
+  const states=Array.from({length:COUNT},()=>({
+    active:false,x:0,y:0,r:0,dx:1,dy:0,head:0,rem:0,len:0,
+    key:0, load:0, bins:new Int32Array(ROWS*LANES)
+  }));
+  const piecesByID=new Array(COUNT);
+  const uniforms={
+    cpSurface:{value:null},cpGrain:{value:null},
+    cpDetail:{value:cfg.detail},cpSpeckCM:{value:cfg.speckCM}
+  };
+  let renderer=null,seed=0,serial=0,src=null,region=null,dest=null;
+  let xmin=N,ymin=N,xmax=-1,ymax=-1,full=false;
+  function field(x,y) {
+    const X=Math.floor(x),Y=Math.floor(y),i=X&255,j=(X+1)&255;
+    const k=(Y&255)<<8,l=((Y+1)&255)<<8;
+    x-=X;y-=Y;x*=x*(3-2*x);y*=y*(3-2*y);
+    const a=noise[k+i]+x*(noise[k+j]-noise[k+i]);
+    return a+y*(noise[l+i]+x*(noise[l+j]-noise[l+i])-a);
+  }
+  function patch(x,y,rx,ry,slope) {
+    const a=(x+y*slope)/rx,b=(y-x*slope)/ry;
+    const w=Math.max(0,1-(a*a+b*b)*0.16);
+    return w*w*w;
+  }
+  function arc(r,t) {
+    const v=unit(.48+.58*field(r/12,t/159)+.24*field(r/3,t/90));
+    return v*v*v;
+  }
+  // Medium's 82 logical units per striker radius. Generate at 2 mm and
+  // interpolate only the broad shapes. The microscopic layer stays separate.
+  function prepare() {
+    let q=seed;
+    const rand=()=>((q=(Math.imul(q,1664525)+1013904223)>>>0)/4294967296);
+    for(let i=0;i<65536;i++)noise[i]=2*rand()-1;
+    for(let i=0;i<micro.length;i++)micro[i]=rand()*256;
+    for(let i=0;i<lut.length;i++)lut[i]=Math.round(255*(1-Math.exp(-i/SCALE)));
+    const M=N/2+1, a=new Float32Array(M*M), m=new Float32Array(M*M);
+    for(let j=0,k=0;j<M;j++)for(let i=0;i<M;i++,k++) {
+      const x=(i*.2-47)*82/2.065,y=(j*.2-47)*82/2.065;
+      const u=.84*x+.54*y,v=.84*y-.54*x;
+      const A=x+38*field(u/129,v/123)+12*field(x/34,y/36)+3.8*field(u/11,v/9);
+      const B=y+42*field(v/151+55,u/136)+12*field(y/49,x/46)+3.2*field(v/9,u/8);
+      const edge=37*82/2.065;
+      // Local coordinates from the two player baselines. Smoothly suppress
+      // the change of orientation in the middle of the board.
+      const X=edge-Math.abs(B),Y=(y>0?A:-A),fade=unit(Math.abs(y)/360);
+      const r=Math.sqrt((X+243)**2+(Y+88)**2)+1.4*field(x/70,y/74);
+      const r2=Math.sqrt((X-174)**2+(Y-295)**2)+2*field(x/55,y/58);
+      const wipe=patch(X-250,Y+130,215,510,-.32)*arc(r,Y)
+        +.84*patch(X-348,Y-30,240,310,.24)*arc(r2,X);
+      const clouds=.73*patch(X-266,Y-36,198,91,-.64)
+        +.46*patch(X-52,Y+325,176,60,.49)+.58*patch(X-745,Y+177,139,94,.40)
+        +.65*patch(X-640,Y+33,102,47,.74)+.55*patch(X-938,Y-174,281,72,-.35);
+      const flanks=.47*patch(X-300,Y+720,170,265,.52)+.42*patch(X-468,Y-650,192,277,-.35);
+      const d=fade*(clouds+flanks)+.37*unit(.27+field(A/310,B/280));
+      const wisps=.62*field(A/74,B/62)+.48*field((A+.64*B)/40,(B-.64*A)/19)
+        +.36*field(u/12,v/11);
+      const scatter=Math.exp(1.04*wisps-.23);
+      const flecks=.55*patch(X-266,Y-56,36,16,-.12)+.3*patch(X-442,Y-85,34,20,-.26);
+      const rim=unit((Math.max(Math.abs(x),Math.abs(y))-edge)/100);
+      a[k]=(.028+(.021+.044*(1+field(v/160,u/168))+.57*d*d+fade*flecks)*scatter+
+        cfg.wipes*.25*fade*wipe*(.8+.2*scatter))*(1-.38*rim);
+      m[k]=unit(.48+.52*field(A/47+6,B/51)+.34*field(v/12,u/23));
+    }
+    function interp(map,k,s,t) {
+      const p=map[k]+s*(map[k+1]-map[k]);
+      return p+t*(map[k+M]+s*(map[k+M+1]-map[k+M])-p);
+    }
+    for(let j=0,k=0;j<N;j++)for(let i=0;i<N;i++,k++){
+      const h=(j>>1)*M+(i>>1),s=.25+.5*(i&1),t=.25+.5*(j&1);
+      const x=(i+.5)*STEP-HALF,y=(j+.5)*STEP-HALF;
+      open[k]=Math.abs(x)<LIMIT && Math.abs(y)<LIMIT &&
+        (!cfg.inPocket || !cfg.inPocket(x/U,-y/U)) ? 1:0;
+      initial[k]=Math.round(SCALE*cfg.amount*interp(a,h,s,t)*(.86+.28*rand()));
+      mobility[k]=Math.round(255*unit(interp(m,h,s,t)+.18*(rand()-.5)));
+    }
+  }
+  function encode(k) {
+    const i=Math.round(.84*cfg.contrast*loose[k]+.13*film[k]);
+    return lut[Math.min(65535,i)];
+  }
+  function touch(i,j,k){
+    const c=encode(k);
+    if(bytes[k]===c)return;
+    bytes[k]=c;
+    if(i<xmin)xmin=i;if(i>xmax)xmax=i;
+    if(j<ymin)ymin=j;if(j>ymax)ymax=j;
+  }
+  function deposit(x,y,mass) {
+    if(!mass)return;
+    const i=Math.floor((x+HALF)/STEP),j=Math.floor((y+HALF)/STEP),k=j*N+i;
+    if(i<0||j<0||i>=N||j>=N||!open[k])return; // discarded at a pocket or rail
+    loose[k]+=mass;touch(i,j,k);
+  }
+  function carry(s,delay,lane,mass) {
+    const row=(s.head+clamp(Math.round(delay*cfg.carry),1,ROWS-1))%ROWS;
+    s.bins[row*LANES+clamp(MID+Math.round(lane),0,LANES-1)]+=mass;
+    s.load+=mass;
+  }
+  // Flush rows only after the centre has passed. Mass is integer at each step.
+  function advanceLoad(s,len,x,y) {
+    let next=STEP-s.rem;
+    for(;next<=len;next+=STEP) {
+      s.head=(s.head+1)%ROWS;
+      if(!s.load)continue;
+      const offset=s.head*LANES, back=len-next+STEP*.5;
+      for(let lane=0;lane<LANES;lane++){
+        const k=offset+lane,m=s.bins[k];
+        if(!m)continue;
+        s.bins[k]=0;s.load-=m;
+        const t=(lane-MID)*STEP;
+        deposit(x-back*s.dx-t*s.dy,y-back*s.dy+t*s.dx,m);
+      }
+    }
+    s.rem=(s.rem+len)%STEP;
+  }
+  function finish(s) {
+    if(!s.active)return;
+    // Drain under the footprint, including when a piece is lifted.
+    if(s.load)for(let k=0;k<s.bins.length;k++){
+      const m=s.bins[k];if(!m)continue;
+      const h=hash(k^s.way^seed);
+      const t=clamp((k%LANES-MID)*STEP,-s.r*.95,s.r*.95);
+      const f=((h&65535)/32768-1)*Math.sqrt(s.r*s.r-t*t);
+      deposit(s.x+f*s.dx-t*s.dy,s.y+f*s.dy+t*s.dx,m);
+      s.bins[k]=0;
+    }
+    s.load=0;s.active=false;
+  }
+  function sweep(s,x,y,spin) {
+    const ax=x-s.x,ay=y-s.y,d2=ax*ax+ay*ay;
+    if(!d2)return;
+    const length=Math.sqrt(d2),len=Math.round(length),r=s.r;
+    s.dx=ax/length;s.dy=ay/length;if(!s.len)s.way=Math.round(Math.atan2(ay,ax)*3.8197)&31;
+    // Scan along the dominant axis. Select the half-open strip [start,end).
+    // Use integer dot products for membership, independent of render cadence.
+    const swap=Math.abs(ay)>Math.abs(ax);
+    const A=swap?ay:ax,B=swap?ax:ay;
+    const X=swap?s.y:s.x,Y=swap?s.x:s.y;
+    const lo=Math.max(0,Math.floor((Math.min(Y,Y+B)-r+HALF)/STEP));
+    const hi=Math.min(N-1,Math.floor((Math.max(Y,Y+B)+r+HALF)/STEP));
+    const spinK=spin/256;
+    for(let row=lo;row<=hi;row++){
+      const v=row*STEP+STEP/2-HALF-Y;
+      const from=(X-v*B/A+HALF-STEP/2)/STEP;
+      const to=from+d2/(A*STEP);
+      const last=Math.min(N-1,Math.ceil(Math.max(from,to)));
+      for(let col=Math.max(0,Math.floor(Math.min(from,to)));col<=last;col++){
+        const u=col*STEP+STEP/2-HALF-X,dot=u*A+v*B;
+        if(dot<0||dot>=d2)continue;
+        const cross=(v*A-u*B)*(swap?-1:1);
+        if(cross*cross>r*r*d2)continue;
+        const i=swap?row:col,j=swap?col:row,k=j*N+i;
+        if(!open[k]||visited[k]===s.key)continue;
+        visited[k]=s.key;
+        const t=cross/length,z=t/r,side=t<0?-1:1;
+        const l=loose[k],density=l/SCALE;
+        const h=hash(k^seed^Math.imul(s.way,0x9e3779b1)); /* chance hangs on the place and the direction, not on the order of events, so every device gets the same powder */
+        const pressure=unit(.56+.34*field((s.len+dot/length)/2000,t/820+spinK)
+          +.26*field((s.len+dot/length)/705,t/430));
+        const edge=unit(4*(1-Math.abs(z)));
+        const moved=Math.min(l,Math.round(l*(edge===1?1:Math.pow(edge,.8))*
+          unit(.25+.69*mobility[k]/255+.72*density)*(.54+.46*pressure)*cfg.response));
+        if(!moved)continue;
+        const bound=Math.round(moved*.33);
+        const gated=unit((density-.055)*2.9)*unit(.57+.54*field(s.len/4280+spinK,side*18)+z*spinK*.13);
+        const lateral=Math.round(moved*cfg.ridge*gated);
+        loose[k]-=moved;film[k]+=bound;touch(i,j,k);
+        const left=moved-bound-lateral;
+        const lane=t/STEP+z*1.25+spinK*.46;
+        // Two stratified drops per cell. The conditional edge portion is
+        // drawn from the moved mass, never added as a constant bright line.
+        if(lateral)carry(s,2+(h&7),side*(r/STEP-.75+((h>>>3)&15)*.25-1.875),lateral);
+        const fast=Math.round(left*.45), slip=1-.12*z*spinK;
+        carry(s,slip*(1+((h>>>7)&7)),lane+((h>>>10)&7)*.30-1.05,fast);
+        carry(s,slip*(5+((h>>>13)&255)*.092),lane+((h>>>21)&31)*.18-2.79,left-fast);
+      }
+    }
+    advanceLoad(s,len,x,y);
+    s.len+=len;s.x=x;s.y=y;
+  }
+  // Event schema [id,kind,x,-z,spinQ,radius]. Positions and radius in 0.001 cm.
+  // Kinds 0=begin, 1=sweep, 2=end. Call in original order, without stamp().
+  function apply(id,kind,x,y,spin,r) {
+    const s=states[id];
+    if(kind===0){
+      finish(s);
+      s.rest=false;s.x=x;s.y=y;s.r=r;s.active=true;s.head=0;s.rem=0;s.len=0;
+      s.key=++serial;
+    }else if(kind===1)sweep(s,x,y,spin);
+    else finish(s);
+  }
+  function reset() {
+    serial=0;loose.set(initial);film.fill(0);visited.fill(0);
+    for(const s of states){s.active=false;s.rest=false;s.bins.fill(0);s.load=0;}
+    for(let k=0;k<SIZE;k++)bytes[k]=encode(k);
+    full=true;xmin=N;ymin=N;xmax=ymax=-1;
+  }
+  function dispose() {
+    uniforms.cpSurface.value?.dispose();uniforms.cpGrain.value?.dispose();
+    uniforms.cpSurface.value=uniforms.cpGrain.value=null;
+    src?.dispose();src=null;renderer=null;
+  }
+  function init(r,boardSeed) {
+    dispose();renderer=r;seed=boardSeed>>>0;
+    prepare();reset();
+    const tex=new T.DataTexture(bytes,N,N,T.RedFormat,T.UnsignedByteType);
+    tex.magFilter=tex.minFilter=T.LinearFilter;tex.generateMipmaps=false;
+    tex.flipY=false;tex.unpackAlignment=1;tex.colorSpace=T.NoColorSpace;
+    src=new T.DataTexture(bytes,N,N,T.RedFormat,T.UnsignedByteType);
+    const grain=new T.DataTexture(micro,256,256,T.RGFormat,T.UnsignedByteType);
+    grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.flipY=false;
+    grain.generateMipmaps=true;grain.magFilter=T.LinearFilter;
+    grain.minFilter=T.LinearMipmapLinearFilter;grain.colorSpace=T.NoColorSpace;
+    grain.needsUpdate=true;
+    uniforms.cpSurface.value=tex;uniforms.cpGrain.value=grain;
+    region=new T.Box2(new T.Vector2(),new T.Vector2());dest=new T.Vector2();
+    update(0);
+    return uniforms;
+  }
+  // No simulation in this function. Only one dirty region per presented frame.
+  function update(dt) {
+    if(!renderer||(!full&&xmax<0))return false;
+    const tex=uniforms.cpSurface.value;
+    // r170 can skip gl.activeTexture when the destination is already bound
+    // to unit 0 but another sampler is active. Select it through Three's cache.
+    renderer.state.activeTexture(renderer.getContext().TEXTURE0);
+    if(full||(xmax-xmin+1)*(ymax-ymin+1)>SIZE*.65){
+      tex.needsUpdate=true;renderer.initTexture(tex);
+    }else{
+      region.min.set(xmin,ymin);region.max.set(xmax+1,ymax+1);dest.set(xmin,ymin);
+      renderer.copyTextureToTexture(src,tex,region,dest,0);
+    }
+    full=false;xmin=N;ymin=N;xmax=ymax=-1;
+    return true;
+  }
+  function diagnostics(){
+    let mass=0,h=2166136261;
+    for(let i=0;i<SIZE;i++){
+      mass+=loose[i]+film[i];h=Math.imul(h^bytes[i],16777619);
+    }
+    for(const s of states)mass+=s.load;
+    return {mass,hash:(h>>>0).toString(16),runs:serial};
+  }
+  /* what lies where after a shot, to go back to it without counting everything again */
+  function keep(){const a=new Uint16Array(SIZE),b=new Uint16Array(SIZE);for(let k=0;k<SIZE;k++){a[k]=Math.min(65535,loose[k]);b[k]=Math.min(65535,film[k])}return{a,b,serial}}
+  function recall(q){serial=q.serial;loose.set(q.a);film.set(q.b);visited.fill(0);for(const s of states){s.active=false;s.rest=false;s.bins.fill(0);s.load=0}for(let k=0;k<SIZE;k++)bytes[k]=encode(k);full=true;xmin=N;ymin=N;xmax=ymax=-1}
+  return {init,update,reset,apply,uniforms,diagnostics,keep,recall};
 }
-function dusted(){era++;powderK.value=opt.powder?1:0;if(brushG)brushG.visible=!!opt.powder;MU=(net?net.pw:opt.powder)?.045:.060;if(opt.powder&&dustDone!==dustSeed){drawPowder();dustDone=dustSeed;heaps()}wearAll();dirty=true}
-/* ---- Trails: a piece that slides through the powder thins it unevenly along its way: soft at the sides, patchy where the face barely touches, and drags soft smears along. One pass leaves a soft streak; it takes many to wear the powder down. Every shot is kept as a list of straight runs, so a shot can be taken back, shown again and saved. */
-const worn={value:new T.DataTexture(new Uint8Array(4),1,1)};worn.value.needsUpdate=true;let trails=[],wornRT=null,wornQ=null;
-const WQ=256;
-/* a small copy of the powder for the pieces: a coin picks powder up where it lies thick, carries it out onto the bare wood and loses it there little by little */
-const HN=128;let heap=null;
-function heaps(){const t=bake(HN,HN,'uniform sampler2D pw;void main(){float d=textureLod(pw,u,4.5).r;gl_FragColor=vec4(vec3(smoothstep(.10,.27,d)),1.);}',{pw:powder}),b=new Uint8Array(HN*HN*4);R.readRenderTargetPixels(t.userData.rt,0,0,HN,HN,b);heap=b;t.userData.rt.dispose()}
-const thick=(x,z)=>{const i=Math.floor((x/PW+.5)*HN),j=Math.floor((.5-z/PW)*HN);return heap&&i>=0&&j>=0&&i<HN&&j<HN?heap[(j*HN+i)*4]/255:0};
-/* cuts runs into short pieces and adds the load at both ends of each; `ends` remembers what every piece still carries from one call to the next */
-const CARRY=13;
-function laden(l,ends){const out=[];
-  for(let i=0;i<l.length;i+=5){const x0=l[i],z0=l[i+1],dx=l[i+2]-x0,dz=l[i+3]-z0,r=l[i+4],L=Math.hypot(dx,dz)||1e-3;
-    let k=-1,near=.15;ends.forEach((e,j)=>{const d=Math.hypot(e[0]-x0,e[1]-z0);if(d<near){near=d;k=j}});const e=k<0?[0,0,0]:ends[k];if(k<0){ends.push(e);if(ends.length>48)ends.shift()}
-    let c=e[2];const n=Math.ceil(L/2.5),m=Math.max(1,Math.ceil(L/n/.5)),ds=L/n/m;
-    for(let a=0;a<n;a++){const c0=c;for(let q=1;q<=m;q++){const t=(a+q/m)/n,h=thick(x0+dx*t,z0+dz*t);c*=Math.exp(-ds/CARRY);if(h>c)c+=(h-c)*(1-Math.exp(-ds/1.6))}
-      out.push(x0+dx*a/n,z0+dz*a/n,x0+dx*(a+1)/n,z0+dz*(a+1)/n,r,c0,c)}
-    e[0]=l[i+2];e[1]=l[i+3];e[2]=c}
-  return out}
-function wear(list,fresh){
-  if(!wornRT){if(!list.length)return;const N=small?1024:2048;wornRT=new T.WebGLRenderTarget(N,N,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:aniso,depthBuffer:false});worn.value=wornRT.texture;fresh=true;
-    const g=new T.BufferGeometry(),ix=[];for(let i=0;i<WQ;i++)ix.push(i*4,i*4+1,i*4+2,i*4+2,i*4+1,i*4+3);g.setIndex(ix);g.setAttribute('position',new T.BufferAttribute(new Float32Array(WQ*12),3));g.setAttribute('sg',new T.BufferAttribute(new Float32Array(WQ*16),4));g.setAttribute('ld',new T.BufferAttribute(new Float32Array(WQ*8),2));
-    const m=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,transparent:true,side:T.DoubleSide,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,
-      vertexShader:`attribute vec4 sg;attribute vec2 ld;varying vec2 c2;varying vec3 q;varying vec4 s;void main(){q=position;s=sg;c2=ld;gl_Position=vec4(vec2(position.x,-position.y)/${PW/2}.,0.,1.);}`,
-      fragmentShader:`varying vec3 q;varying vec4 s;varying vec2 c2;${NOISE}
-      void main(){vec2 p=q.xy,e=s.zw-s.xy;float L=max(length(e),1e-4);vec2 d=e/L,o=vec2(-d.y,d.x);float t=dot(p-s.xy,d);if(t<0.||t>=L)discard; /* runs join end to end without counting twice */
-       float a=dot(p,d),w0=dot(p,o),id=dot(s.xy,o)*1.7+d.x*9.;
-       /* nothing slides through powder in a ruler line: the streak wanders, swells, thins out and breaks off */
-       float wob=(vn(vec2(a*.16,id))-.5)*1.1+(vn(vec2(a*.42,id+20.))-.5)*.35+(vn(p*1.3+id)-.5)*.15;
-       float l=dot(p-s.xy,o)+wob,w=w0+wob+(vn(vec2(a*.22,w0*.7+id))-.5)*.5,r=q.z*(.62+.5*vn(vec2(a*.24,id+40.))),D=abs(l)+(vn(p*2.6+7.)-.5)*.45;
-       float gap=smoothstep(.26,.58,vn(vec2(a*.19,id+60.))*.6+vn(p*.55+id)*.4);
-       float in1=1.-smoothstep(r*.70,r+.05,D+.5*(vn(p*.7)-.5)+.25*(vn(p*3.1+20.)-.5));float k=vn(vec2(w*5.5,a*.10))*.6+vn(vec2(w*15.,a*.22+9.))*.4;
-       float lane=in1*(.52+.45*smoothstep(.30,.70,k))*(.62+.38*smoothstep(.30,.68,vn(p*.33+50.)*.65+vn(p*1.1+7.)*.35));
-       /* powder caught under the piece is dragged along in soft smears that come and go */
-       float h=vn(vec2(w*2.1+31.,a*.055))*.62+vn(vec2(w*6.5,a*.10+5.))*.38;
-       float ridge=(1.-smoothstep(r*.55,r,D))*smoothstep(.57,.82,h)*(.25+.75*smoothstep(.38,.70,vn(vec2(a*.13+w*.2,w*.35+13.))));
-       /* and carried on beyond it: strands that get fewer, thinner and more broken as the load runs out */
-       float c=clamp(mix(c2.x,c2.y,t/L),0.,1.),st=vn(vec2(w*2.6+31.,a*.05))*.55+vn(vec2(w*7.5,a*.09+5.))*.45,br=vn(vec2(a*.34+w*.5,w*.8+77.));
-       float lead=(1.-smoothstep(r*mix(.35,.72,c),r*mix(.70,1.05,c),D))*smoothstep(mix(.74,.40,c),mix(.90,.72,c),st)*smoothstep(mix(.62,.12,c),mix(.85,.45,c),br)*smoothstep(.02,.35,c)*(.35+.65*c);
-       gl_FragColor=vec4(lane*.42*gap,ridge*1.25*gap,lead*mix(.55,1.,gap),1.);}`});
-    wornQ=new T.Mesh(g,m);wornQ.frustumCulled=false;const c=new T.Scene();c.add(wornQ);wornQ.userData.sc=c}
-  const g=wornQ.geometry,P=g.attributes.position,Q=g.attributes.sg,C=g.attributes.ld,ac=R.autoClear,cc=R.getClearColor(new T.Color()),ca=R.getClearAlpha();
-  R.autoClear=false;R.setRenderTarget(wornRT);if(fresh){R.setClearColor(0,1);R.clear();R.setClearColor(cc,ca)}
-  /* also drawn once when the list is empty: only drawing renews the smaller copies seen from afar */
-  for(let i=0,go=fresh;go||i<list.length;){let n=0;go=false;
-    for(;n<WQ&&i<list.length;n++,i+=7){const x0=list[i],z0=list[i+1],x1=list[i+2],z1=list[i+3],r=list[i+4],b=r+.9,l=Math.hypot(x1-x0,z1-z0)||1,dx=(x1-x0)/l*b,dz=(z1-z0)/l*b;
-      [[x0-dx-dz,z0-dz+dx],[x0-dx+dz,z0-dz-dx],[x1+dx-dz,z1+dz+dx],[x1+dx+dz,z1+dz-dx]].forEach(([x,z],k)=>{P.setXYZ(n*4+k,x,z,r);Q.setXYZW(n*4+k,x0,z0,x1,z1);C.setXY(n*4+k,list[i+5],list[i+6])})}
-    P.needsUpdate=Q.needsUpdate=C.needsUpdate=true;g.setDrawRange(0,n*6);R.render(wornQ.userData.sc,cam)}
-  R.setRenderTarget(null);R.autoClear=ac;dirty=true}
-const wearAll=(n=trails.length)=>{era++;if(opt.powder)wear(trails.slice(0,n).flatMap(l=>laden(l,[])),true)};
+
+const PW=94,powder={value:null},powderK={value:0};let brushG=null; /* the brush is only out while the board is powdered */
+let dustSeed=Math.random()*1e9|0,dustDone=-1,trails=[];const worn={value:null};
+const powderSim=createCarromPowder(T,{inPocket:(x,z)=>Math.hypot(Math.abs(x)-PC,Math.abs(z)-PC)<RP});
+let kept=[]; /* the powder after the latest shots: how many shots, the last of them, and what lay there */
+function drawPowder(){const u=powderSim.init(R,dustSeed>>>0);powder.value=u.cpSurface.value;worn.value=u.cpGrain.value;kept=[];slots=[]}
+function dusted(){era++;powderK.value=opt.powder?1:0;if(brushG)brushG.visible=!!opt.powder;MU=(net?net.pw:opt.powder)?.045:.060;if(opt.powder&&dustDone!==dustSeed){drawPowder();dustDone=dustSeed}wearAll();dirty=true}
+/* ---- Trails: every shot is kept as a list of straight runs, so it can be taken back, shown again, saved and sent. The runs are followed in short steps, each piece with a load of its own. */
+let slots=[],slotN=0;const R3=v=>Math.round(v*1000),STRIDE=.25;
+const stride=(q,x,z)=>{const dx=x-q.ax,dz=z-q.az,l=Math.hypot(dx,dz);if(l<.002)return;const k=slots.indexOf(q);
+  if(q.dx*dx+q.dz*dz<.995*l){if(q.on2){powderSim.apply(k,2,0,0,0,0)}powderSim.apply(k,0,R3(q.ax),R3(-q.az),0,R3(q.r));q.on2=true;q.dx=dx/l;q.dz=dz/l}
+  powderSim.apply(k,1,R3(x),R3(-z),0,0);q.ax=x;q.az=z};
+const putDown=q=>{stride(q,q.x,q.z);if(q.on2)powderSim.apply(slots.indexOf(q),2,0,0,0,0);q.on=q.on2=false};
+function layDown(){for(const q of slots)if(q.on)putDown(q)}
+/* always the same strides, however the way there was cut up: what is shorter waits for the next piece of the way */
+function wear(l){
+  for(let i=0;i<l.length;i+=5){const x0=l[i],z0=l[i+1],x1=l[i+2],z1=l[i+3],r=l[i+4];
+    let q=slots.find(q=>q.on&&q.r===r&&Math.hypot(q.x-x0,q.z-z0)<.15);
+    if(!q){q=slots.find(q=>!q.on);if(!q){if(slots.length<20)slots.push(q={});else{q=slots.reduce((a,b)=>b.n<a.n?b:a);putDown(q)}}Object.assign(q,{on:true,on2:false,ax:x0,az:z0,dx:0,dz:0,r})}
+    for(;;){const dx=x1-q.ax,dz=z1-q.az,d=Math.hypot(dx,dz);if(d<STRIDE)break;stride(q,q.ax+dx/d*STRIDE,q.az+dz/d*STRIDE)}
+    q.x=x1;q.z=z1;q.n=++slotN}}
+const keepPowder=n=>{kept=kept.filter(q=>q.n<n&&trails[q.n-1]===q.l);kept.push({n,l:trails[n-1],q:powderSim.keep()});if(kept.length>5)kept.splice(1,1)};
+/* the powder as it lay after the first n shots */
+function wearAll(n=trails.length){era++;liveW=null;if(!opt.powder||dustDone!==dustSeed)return;n=Math.min(n,trails.length);slots=[];
+  const c=kept.filter(q=>q.n<=n&&trails[q.n-1]===q.l).pop();if(c)powderSim.recall(c.q);else powderSim.reset();for(let i=c?c.n:0;i<n;i++){wear(trails[i]);layDown()}
+  if(n&&c?.n!==n&&n===trails.length)keepPowder(n);powderSim.update(0);dirty=true}
 /* turns recorded frames i0 to i1 into straight runs; `st` carries each piece's present run from one call to the next */
 function runs(f,i0,i1,st){
   const out=[],put=(q,r)=>{if(Math.hypot(q.x-q.X,q.z-q.Z)>.03)out.push(+q.X.toFixed(2),+q.Z.toFixed(2),+q.x.toFixed(2),+q.z.toFixed(2),r)};
@@ -477,11 +678,11 @@ function runs(f,i0,i1,st){
     if(q){put(q,r);q.X=q.x;q.Z=q.z}st[n]=q}
   return out}
 let liveW=null;
-function wearLive(f,i){if(!opt.powder)return;if(!liveW||liveW.f!==f)liveW={f,i:0,st:[],ends:[]};if(i<=liveW.i)return;const l=runs(f,liveW.i,i,liveW.st);liveW.i=i;if(l.length)wear(laden(l,liveW.ends))}
-/* fine grains break the smears up close; pd is thickness, 0 to 1 */
-const POWDER=`uniform sampler2D powder,worn;uniform float powderK;
-float dust(vec2 p){if(powderK<.5)return 0.;vec2 pu=vec2(p.x,-p.y)/${PW}.+.5;float d=texture2D(powder,pu).r;vec3 wo=texture2D(worn,pu).rgb;/* streaks need powder to show: they follow how thickly it lies around here */ float lies=smoothstep(.10,.27,textureLod(powder,pu,5.).r*.7+d*.3);d=d*(1.-.78*(1.-exp(-mix(.4,4.2,lies)*wo.r)))+lies*wo.g/(1.+.7*wo.g)*(1.0+.25*d)*(1.-.55*(1.-exp(-.55*wo.r)))+.47*(1.-.8*lies)*wo.b/(1.+.8*wo.b);float fine=vn(p*19.)*.5+vn(p*43.+7.)*.5;
- return clamp(d*(.72+.56*fine)+step(.965,vn(p*15.+90.))*smoothstep(.02,.3,d)*.25,0.,1.);}
+function wearLive(f,i){if(!opt.powder)return;if(!liveW||liveW.f!==f){layDown();liveW={f,i:0,st:[]}}if(i<=liveW.i)return;const l=runs(f,liveW.i,i,liveW.st);liveW.i=i;if(l.length){wear(l);powderSim.update(0);dirty=true}}
+/* thickness of the powder, 0 to 1, with grains that are only seen up close */
+const POWDER=`uniform highp sampler2D powder,worn;uniform float powderK;
+float dust(vec2 p){if(powderK<.5)return 0.;highp vec2 q=vec2(p.x,-p.y);float c=texture2D(powder,q/94.+.5).r;highp vec2 st=q/5.12;
+ vec2 a=texture2D(worn,st).rg,b=texture2D(worn,mat2(.80,.60,-.60,.80)*st*.237).rg;float d=(a.r-.5)*.64+(a.g-.5)*.25+(b.r-.5)*.34+(b.g-.5)*.16;return clamp(c+d*c*(1.-c),0.,1.);}
 `;
 
 /* ---------- Shared shading ---------- */
@@ -2056,10 +2257,10 @@ void main(){float r0=coc(u);vec3 s=min(ok(textureLod(c,u,0.).rgb),vec3(8.));floa
   vec3 b=vec3(0.);float j=h1(gl_FragCoord.xy+seed);vec2 q=vec2(v.x,-v.y)/sz;for(int n=0;n<32;n++){float f=float(n),a=f*2.39996+j*.5;b+=min(ok(textureLod(c,u+q*(fract(f*.61803+j*.06)-.5)+vec2(cos(a),sin(a))*sqrt((f+.5)/32.)*cr*px,clamp(log2(max(cr,1.)/2.2),0.,3.)).rgb),vec3(8.));}s=mix(s,b/32.,m);}
  vec3 g=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*.785+seed;vec2 o=vec2(cos(a),sin(a))*px;g+=min(ok(textureLod(c,u+o*20.,4.).rgb),vec3(60.))*.6+min(ok(textureLod(c,u+o*70.,6.).rgb),vec3(60.))*.4;}
  s=ok(mix(s,g/8.,.032));gl_FragColor=vec4(s,k);}`});
-const film=new T.ShaderMaterial({depthTest:false,uniforms:{c:{value:null},base:{value:null},now:{value:null},path:{value:null},on:{value:0},iv:{value:new T.Matrix4()},powder,worn,powderK},vertexShader:'varying vec2 u;varying vec4 n,f;uniform mat4 iv;void main(){u=uv;n=iv*vec4(position.xy,-1.,1.);f=iv*vec4(position.xy,1.,1.);gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 u;varying vec4 n,f;uniform sampler2D c,base,now,path,powder,worn;uniform float on,powderK;${NOISE}
+const film=new T.ShaderMaterial({depthTest:false,uniforms:{c:{value:null},base:{value:null},now:{value:null},path:{value:null},on:{value:0},iv:{value:new T.Matrix4()},powder,worn,powderK},vertexShader:'varying vec2 u;varying vec4 n,f;uniform mat4 iv;void main(){u=uv;n=iv*vec4(position.xy,-1.,1.);f=iv*vec4(position.xy,1.,1.);gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 u;varying vec4 n,f;uniform sampler2D c,base,now,path,powder;uniform float on,powderK;${NOISE}
 void main(){vec2 e=(u-.5);vec2 o=e*dot(e,e)*.0022;float m=1.;
  if(on>.5){m=0.;vec3 a=n.xyz/n.w,d=f.xyz/f.w-a;if(d.y<0.){vec2 p=a.xz-d.xz*(a.y/d.y),q=vec2(p.x,p.y)/MW.+.5;if(max(abs(q.x-.5),abs(q.y-.5))<.5){m=texture2D(now,q).r;
-   if(powderK>.5&&max(abs(p.x),abs(p.y))<37.)m=max(m,texture2D(path,q).r*max(smoothstep(.03,.12,textureLod(powder,vec2(p.x,-p.y)/PW.+.5,5.).r),smoothstep(.01,.08,textureLod(worn,vec2(p.x,-p.y)/94.+.5,2.).b)));}}}
+   if(powderK>.5&&max(abs(p.x),abs(p.y))<37.)m=max(m,texture2D(path,q).r*smoothstep(.01,.04,texture2D(powder,vec2(p.x,-p.y)/PW.+.5).r));}}}
  vec3 s=vec3(0.);if(m>0.)s=vec3(texture2D(c,u-o).r,texture2D(c,u).g,texture2D(c,u+o).b);
  if(m<1.)s=mix(vec3(texture2D(base,u-o).r,texture2D(base,u).g,texture2D(base,u+o).b),s,m);
  s*=1.-.42*dot(e,e);
@@ -2774,7 +2975,7 @@ const REC=3,mixf=(a,b,t)=>a+(b-a)*t,sstep=(a,b,t)=>ease(Math.max(0,Math.min(1,(t
 function sample(){const f=new Float32Array(120);pcs.forEach((p,i)=>f.set([p.x,p.z,p.y,p.a,p.tilt||0,p.ta||0],i*6));rec.f.push(f)}
 function newRec(){rec={t:0,n:0,f:[],ev:[],az,tn:trails.length};sample();$('again').classList.remove('on')}
 function shotDone(){
-  const f=rec.f,last=f[f.length-1],dt=DT*REC;{const l=runs(f,0,f.length-1,[]);trails.push(l);wearLive(f,f.length-1)}rec.falls=[];
+  const f=rec.f,last=f[f.length-1],dt=DT*REC;{const l=runs(f,0,f.length-1,[]);trails.push(l);wearLive(f,f.length-1);if(opt.powder&&dustDone===dustSeed){layDown();powderSim.update(0);keepPowder(trails.length)}}rec.falls=[];
   for(let i=0;i<20;i++)if(last[i*6+2]<0&&f[0][i*6+2]>=0&&pcs[i]!==striker)rec.falls.push([f.findIndex(q=>q[i*6+2]<0)*dt,i]);
   rec.falls.sort((a,b)=>a[0]-b[0]);nice=rec;
   $('bRep').hidden=false;
