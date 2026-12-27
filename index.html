@@ -22,11 +22,13 @@ body{margin:0;background:var(--deep);color:var(--ink);font:15px/1.5 Montserrat,s
 #vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 52%,rgba(6,3,2,.62) 100%)}
 header{position:absolute;inset:0 0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:12px;padding:8px 10px;pointer-events:none}
 /* each player's plate is a pane of maple-coloured glass: its tone lies between the two colours of the coins, so white looks white and black looks black in every scene */
-.pl{box-sizing:border-box;width:max-content;max-width:100%;padding:5px 10px 6px;border-radius:13px;background:rgba(206,166,114,.42);-webkit-backdrop-filter:blur(9px) saturate(1.1);backdrop-filter:blur(9px) saturate(1.1);box-shadow:0 3px 12px rgba(0,0,0,.26),inset 0 0 0 1px rgba(255,246,226,.24);text-shadow:0 1px 3px rgba(30,12,2,.8);transition:box-shadow .3s}
-.pl.on{box-shadow:0 3px 12px rgba(0,0,0,.26),inset 0 0 0 1.5px rgba(255,246,226,.72)}
+/* always the same size, whatever the name, the score and the coins */
+.pl{box-sizing:border-box;width:216px;height:69px;max-width:100%;padding:5px 10px 6px;border-radius:13px;background:rgba(206,166,114,.42);-webkit-backdrop-filter:blur(9px) saturate(1.1);backdrop-filter:blur(9px) saturate(1.1);box-shadow:0 3px 12px rgba(0,0,0,.26);text-shadow:0 1px 3px rgba(30,12,2,.8);transition:box-shadow .3s,background .3s}
+/* the frame means: your turn */
+.pl.on{background:rgba(214,174,120,.5);box-shadow:inset 0 0 0 2.5px #ffe9bd,0 0 16px rgba(255,205,120,.55),0 3px 12px rgba(0,0,0,.26)}
 .pl.r{justify-self:end}.pl:not(:has(h2:not(:empty))){visibility:hidden}
 .pl h2{margin:0;font-size:15px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pl.on h2::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ffe2a6;box-shadow:0 0 0 1.5px rgba(60,25,5,.5),0 0 7px #ffd27a;margin-left:9px;margin-right:3px;vertical-align:2px}
+.pl.on h2::after{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffe2a6;box-shadow:0 0 0 1.5px rgba(60,25,5,.5),0 0 7px #ffd27a;margin-left:9px;margin-right:3px;vertical-align:2px}
 .pl b{font:600 36px/1.1 Montserrat,system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;flex:none}
 .row{display:flex;gap:10px;align-items:center}
 .r{text-align:right}.r .row{flex-direction:row-reverse}
@@ -136,7 +138,7 @@ body::before{top:0;transform:translateY(-101%)}body::after{bottom:0;transform:tr
 #rtag{position:fixed;z-index:3;left:0;right:0;bottom:calc(9vh + 14px);margin:0;text-align:center;font-style:italic;font-weight:500;font-size:14px;color:rgba(247,234,210,.75);text-shadow:0 1px 5px #000;opacity:0;pointer-events:none;transition:opacity .5s}body.rep #rtag{opacity:1}
 @media(prefers-reduced-motion:reduce){nav,#place{transition:none}}
 @media(max-width:440px){nav{padding:0 3px}nav button{padding:0 6px!important;font-size:12px!important}}
-@media(max-width:900px){.pips{max-width:90px}}
+@media(max-width:900px){.pips{max-width:90px}.pl{width:158px}body.train .pl h2{font-size:13px}body.train .pl h2::after{display:none}}@media(min-width:901px){.pips{flex-wrap:nowrap}.pips i{flex:none}.two .pips{gap:0}}
 @media(max-width:760px){header{grid-template-columns:1fr 1fr}nav{grid-row:2;grid-column:1/-1;justify-self:center}nav button{padding:0 11px;font-size:13px}body.fs nav,#peek{top:calc(70px + env(safe-area-inset-top))}.pl b{font-size:30px}}
 /* the opening picture: drifts closer at one steady pace, which carries on unchanged while it dissolves into the board */
 #splash{position:fixed;inset:0;z-index:60;overflow:hidden;background:linear-gradient(#17110d,#17110d 45%,#0a1129 70%,#070b1a);user-select:none;-webkit-user-select:none;touch-action:none}
@@ -154,7 +156,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.98</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.99</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -2165,7 +2167,9 @@ const HALLS={"beds":[[0.5,108],[109.5,101],[211.5,94]],"1":[[0.1,4.0],[4.22,4.6]
 let beds=[],hallBuf,hallOut,hallIn,bedG,bedF,cheers=[],lastTake={};
 /* how loud each side of the sound is, set in the menu; 1 is the balance the game was mixed at */
 /* the surroundings kept to the slider of the game sounds before they had their own (1.67), so an older saving starts where it was */
-const FX=()=>opt.fx??1,ENV=()=>opt.env??FX(),AUD=()=>opt.aud??(opt.crowd===false?0:1);
+const FX=()=>opt.fx??1,ENV=()=>opt.env??FX(),AUD=()=>intimate()?opt.audq??0:opt.aud??(opt.crowd===false?0:1);
+/* three scenes are a quiet game among friends: nobody is watching, unless the slider is raised while in one of them; the other scenes keep their own setting */
+const intimate=()=>mood==='evening'||mood==='palace'||mood==='day';
 const crowded=()=>AUD()>0&&!opt.mute&&!document.hidden;
 function hallOpen(){ /* called once, when the sound starts */
   const ac=AC;hallOut=ac.createGain();hallOut.gain.value=0;hallOut.connect(out);
@@ -3033,7 +3037,7 @@ let glide=null;
 function lookTo(away){const v=away?eye.watch:eye.own;if(eye.away!==away){eye.away=away;if(turnedBy())home={a:orb.a,e:orb.e,z:orb.z,t:0}}if(view===v)return;const e=elev,d=fitS.d,o=fitS.o;view=v;fit();era++;dirty=true;glide=calm?null:{e,d,o,E:elev,D:fitS.d,O:fitS.o,t:0};if(glide)glideTo(0);hud()}
 function glideTo(k){const g=glide;elev=mixf(g.e,g.E,k);fitS={d:mixf(g.d,g.D,k),o:mixf(g.o,g.O,k)};dirty=true}
 /* the light can be changed at any time; the menu shows the effect behind it */
-const pickMood=k=>{if(k===mood)return;const was=mood;opt.mood=k;setMood(k);voMood(k,was);for(const e of $('moods').querySelectorAll('input'))e.checked=e.value===mood;keep()};
+const pickMood=k=>{if(k===mood)return;const was=mood;opt.mood=k;setMood(k);voMood(k,was);for(const e of $('moods').querySelectorAll('input'))e.checked=e.value===mood;levels();keep()};
 $('bMenu').addEventListener('click',()=>heyOpen(false));
 $('moods').onchange=e=>pickMood(e.target.value);
 let dim=false;function nextMood(d){if(dim)return;const l=Object.keys(MOODS),k=l[(l.indexOf(mood)+d+l.length)%l.length];if(calm){pickMood(k);return}dim=true;$('veil').classList.add('on');setTimeout(()=>{pickMood(k);setTimeout(()=>{if(!swap)$('veil').classList.remove('on');dim=false},60)},240)}
@@ -3089,7 +3093,7 @@ $('menu').onclose=()=>{const on=$('who3').checked;if(net&&on)rename();if(net&&(!
 function levels(){for(const[k,v]of[['Fx',FX()],['Env',ENV()],['Aud',AUD()],['Voi',VOI()]]){const e=$('v'+k),n=Math.round(v*100);e.value=n;e.style.setProperty('--v',n/1.5+'%');$('o'+k).textContent=n?n+'%':'Off'}}
 let sampleT;
 for(const[k,o]of[['vFx','fx'],['vEnv','env'],['vAud','aud'],['vVoi','voi']]){
-  $(k).oninput=()=>{opt.env??=ENV();opt[o]=$(k).value/100;if(o==='aud')delete opt.crowd;if(opt.mute){opt.mute=false;hud()}audio();levels();if(master)master.gain.setTargetAtTime(.504*FX(),AC.currentTime,.03)};
+  $(k).oninput=()=>{opt.env??=ENV();if(o==='aud'&&intimate())opt.audq=$(k).value/100;else{opt[o]=$(k).value/100;if(o==='aud')delete opt.crowd}if(opt.mute){opt.mute=false;hud()}audio();levels();if(master)master.gain.setTargetAtTime(.504*FX(),AC.currentTime,.03)};
   $(k).onchange=()=>{keep();clearTimeout(sampleT);if(o==='fx'){snd('hit',.55,0);sampleT=setTimeout(()=>snd('net',.4,.0),420)}else if(o==='env'){if(airy()&&AIR[mood]&&mood!=='rain'&&!air.hits.length)airHit(.8)}else if(o==='voi'){if(voRaw){voStop();sampleT=setTimeout(()=>utter('straight'),260)}}else if(hallBuf&&AUD()){hallQuiet(.15);take(3,HV[3],.1);sampleT=setTimeout(()=>hallQuiet(.7),2600)}}}
 levels();
 $('ver').textContent=document.querySelector('.ver').textContent;
@@ -3500,7 +3504,7 @@ function start(d){opt.mix=2;
   resize();
   if(g?.v===1&&g.S&&g.p?.length===19){
     names.splice(0,2,...g.names);Object.assign(opt,g.opt);if(g.opt?.mix!==2&&opt.fx!=null)opt.fx=Math.min(1.5,Math.round(opt.fx/.7*20)/20);opt.mix=2; /* saves from before 1.21 had game sounds mixed louder: 70% then is 100% now */
-    levels();if(opt.mood&&opt.mood!==mood)setMood(opt.mood);dusted();view=eye.own=g.view||0;restore(g);
+    if(opt.mood&&opt.mood!==mood)setMood(opt.mood);levels();dusted();view=eye.own=g.view||0;restore(g);
     az=azTo;resize();
   }else{newMatch();fresh=true;say(HINT());splash.gone.then(()=>{if(!$('menu').open&&!net)$('bMenu').click()})}
   netStart();
