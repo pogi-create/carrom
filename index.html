@@ -150,7 +150,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.89</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.90</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -374,15 +374,18 @@ const roseT=photo('frame.jpg'),roseN=photo('frame-normal.jpg'),coinT=photo('coin
 /* ---------- Boric powder ----------
    Carrom · Medium Web v1, by GPT Astra. One seeded map holds the loose powder, a second the faint film that stays behind. A sliding piece takes up what lies in its way, carries it a few centimetres and drops it again, so every shot works on what the shots before it have left. */
 /* Powdering by hand, also by GPT Astra: shakes of the bottle, a palm and a coin, stored as short lists of whole numbers. Added here: the frame takes powder too. */
-/* Powder that misses the board lies on the cloth: a coarse map, 160 cm across. */
-const SPM=512,SPW=160000;
-const spill=(()=>{const m=new Float64Array(SPM*SPM),px=new Uint8Array(SPM*SPM),K=SPW/SPM;let tex=null,used=false;
-  return{get tex(){if(!tex){tex=new T.DataTexture(px,SPM,SPM,T.RedFormat);tex.magFilter=tex.minFilter=T.LinearFilter;tex.needsUpdate=true}return tex},
-    clear(){if(!used)return;used=false;m.fill(0);px.fill(0);this.tex.needsUpdate=true},
-    drop(x,y,mass,rad,tag){if(mass<1)return;const cx=(x+SPW/2)/K,cy=(y+SPW/2)/K,q=Math.max(1.3,rad/K),n=Math.ceil(q),l=[];let sum=0;
-      for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const a=Math.floor(cx)+i,b=Math.floor(cy)+j;if(a<0||b<0||a>=SPM||b>=SPM)continue;const X=(a+.5)*K-SPW/2,Y=(b+.5)*K-SPW/2;if(Math.max(Math.abs(X),Math.abs(Y))<HAND_OUT-300)continue;
-        const v=1-(i*i+j*j)/(q*q+1);if(v<=0)continue;const w=v*v*(.35+(handHash(a*7919+b*104729+(tag&7))&255)/200);l.push(b*SPM+a,w);sum+=w}
-      if(!sum)return;used=true;for(let i=0;i<l.length;i+=2){const k=l[i];m[k]+=mass*l[i+1]/sum;px[k]=Math.round(255*(1-Math.exp(-m[k]/9000)))}this.tex.needsUpdate=true}}})();
+/* Powder that misses the board lies on the cloth. Same grain size, same landing pattern and same thickness scale as on the board, on a wider map (128 cm). */
+const SPM=1280,SPO=170;
+const spill=(()=>{const m=new Uint16Array(SPM*SPM),px=new Uint8Array(SPM*SPM);let tex=null,src=null,used=false,full=true,x0=SPM,x1=-1,y0=SPM,y1=-1,box,at;
+  const mk=()=>{const t=new T.DataTexture(px,SPM,SPM,T.RedFormat,T.UnsignedByteType);t.magFilter=t.minFilter=T.LinearFilter;t.generateMipmaps=false;return t};
+  const make=()=>{if(!tex){tex=mk();src=mk();tex.needsUpdate=true;box=new T.Box2(new T.Vector2(),new T.Vector2());at=new T.Vector2()}return tex};
+  return{get tex(){return make()},
+    clear(){if(!used)return;used=false;full=true;m.fill(0);px.fill(0)},
+    add(i,j,q){i+=SPO;j+=SPO;if(!q||i<0||j<0||i>=SPM||j>=SPM)return;const k=j*SPM+i,v=m[k]=Math.min(3900,m[k]+q);px[k]=Math.round(255*(1-Math.exp(-v*1.2852/4096)));used=true;if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j},
+    sum:()=>m.reduce((a,b)=>a+b,0),
+    flush(r){if(!full&&x1<0)return;make();r.state.activeTexture(r.getContext().TEXTURE0);
+      if(full){tex.needsUpdate=true;r.initTexture(tex)}else{box.min.set(x0,y0);box.max.set(x1+1,y1+1);at.set(x0,y0);r.copyTextureToTexture(src,tex,box,at,0)}
+      full=false;x0=y0=SPM;x1=y1=-1}}})();
 const HAND_OUT=44600, HAND_FAR=62000, HAND_BYTES=42000, HAND_SHAKES=150, HAND_WAY=9000000, HAND_CAP=3900, HAND_MAX=12000000;
 function handHash(n){
   n=Math.imul(n^(n>>>16),0x7feb352d);
@@ -726,7 +729,7 @@ function createCarromPowder(T, options = {}) {
         (hash(k^seed)&31)-16,0,255);
     }
   }
-  const inHole=k=>{const x=(k%N)*100-46950,y=Math.floor(k/N)*100-46950;return Math.max(Math.abs(x),Math.abs(y))<HAND_OUT};
+  const onBoard=(i,j)=>Math.max(Math.abs(i*100-46950),Math.abs(j*100-46950))<=HAND_OUT;
   function land(p){
     if(!bare||!p.mass)return;
     const {r,offsets,prefix,sum}=handMask(p.kind);
@@ -734,20 +737,18 @@ function createCarromPowder(T, options = {}) {
     const mass=p.mass,phase=p.tag%sum,base=cy*N+cx,delta=offsets[p.tag&7];
     added+=mass;
     const near=cx<r||cx>=N-r; // close to the border of the map a row must not run on into the next one
-    let used=0,off=0;
-    if(Math.max(Math.abs(p.x),Math.abs(p.y))>HAND_OUT+4500){lost+=mass;spill.drop(p.x,p.y,mass,r*100,p.tag);return;}
+    let used=0;const {x:mx,y:my}=handMask(p.kind),sw=p.tag&1,fx=p.tag&2?-1:1,fy=p.tag&4?-1:1;
     for(let a=0;a<prefix.length;a++){
       const next=Math.floor((mass*prefix[a]+phase)/sum),q=next-used;
       used=next;
       const k=base+delta[a];
-      if(!wood[k]||near&&Math.abs(k-Math.floor(k/N)*N-cx)>r){lost+=q;if(!inHole(k))off+=q;continue;}
+      if(!wood[k]||near&&Math.abs(k-Math.floor(k/N)*N-cx)>r){lost+=q;const i=cx+fx*(sw?my[a]:mx[a]),j=cy+fy*(sw?mx[a]:my[a]);if(!onBoard(i,j))spill.add(i,j,q);continue;}
       const value=loose[k]+q;
       // During preparation film is zero. Preserve it if the host already made a shot.
       const cap=Math.max(loose[k],HAND_CAP-film[k]);
       if(value>cap){excess+=value-cap;loose[k]=cap;}
       else loose[k]=value;
     }
-    if(off)spill.drop(p.x,p.y,off,r*100,p.tag);
     if(cx>-r&&cy>-r&&cx<N+r&&cy<N+r)mark(cx,cy,r);
   }
   // Direct call = already landed. For falling dust use createPowderSession.
@@ -776,19 +777,17 @@ function createCarromPowder(T, options = {}) {
       loose[k]-=n;total+=n;
     }
     if(!total)return;
-    let blocked=0,err=0,off=0;
+    let blocked=0,err=0;
     const divisor=mask.sum;
     for(let i=0;i<w.length;i++){
       const k=dest+ys[i]*N+xs[i];
       err+=total*w[i];
       const n=Math.floor(err/divisor);err-=n*divisor;
-      // pushed over the outer edge it is gone; from the frame inwards it falls onto the board
-      if(!wood[k]||wood[k]>lev||cx+xs[i]>=N||cx+xs[i]<0){lost+=n;if(cx+xs[i]>=N||cx+xs[i]<0||!inHole(k))off+=n;continue;}
+      // pushed over the outer edge it falls onto the cloth; from the frame inwards it falls onto the board
+      if(!wood[k]||wood[k]>lev||cx+xs[i]>=N||cx+xs[i]<0){lost+=n;const a=cx+Math.round(dx*shift/256)+xs[i],b=cy+Math.round(dy*shift/256)+ys[i];if(!onBoard(a,b))spill.add(a,b,n);continue;}
       const accepted=Math.min(n,Math.max(0,HAND_CAP-loose[k]-film[k]));
       loose[k]+=accepted;blocked+=n-accepted;
     }
-    // over the outer edge it falls beside the board
-    if(off){const j=handHash(z*31+total),e=HAND_OUT+300+(j&1023),u=Math.abs(x)>Math.abs(y);spill.drop(u?Math.sign(x)*e:x+(j>>>10)%5000-2500,u?y+(j>>>10)%5000-2500:Math.sign(y)*e,off,900+(j>>>24)*4,j);}
     // At worst the gathered cells have enough space for all blocked deposits.
     for(let i=0;blocked&&i<w.length;i++){
       const k=z+ys[i]*N+xs[i];
@@ -1174,12 +1173,12 @@ let kept=[]; /* the powder after the latest shots: how many shots, the last of t
 /* What the players have strewn and rubbed before the match: {s: seed it was made with, r: rows}. The next boards are powdered with the same gestures, only the grains fall differently. */
 const airD=createFallingPowder(T),dusting=createPowderSession(powderSim,airD);scene.add(airD.object);
 let dress=null,baseKeep=null;
-const bareBoard=on=>{spill.clear();const u=powderSim.init(R,dustSeed>>>0,{bare:on});powder.value=u.cpSurface.value;worn.value=u.cpGrain.value;kept=[];slots=[];baseKeep=null};
+const bareBoard=on=>{spill.clear();spill.flush(R);const u=powderSim.init(R,dustSeed>>>0,{bare:on});powder.value=u.cpSurface.value;worn.value=u.cpGrain.value;kept=[];slots=[];baseKeep=null};
 const cleanDress=d=>{try{if(d&&typeof d.b==='string'&&d.b.length<60000&&Number.isSafeInteger(d.s))return{s:d.s,b:d.b,r:unpackRows(d.b)}}catch{return null}return cleanOld(d)};
 const sendDress=()=>dress&&(dress.b||(dress.b=packRows(dress.r.map(evenRow))),{s:dress.s,b:dress.b});
 const cleanOld=d=>d&&Number.isSafeInteger(d.s)&&Array.isArray(d.r)&&d.r.length<6000&&d.r.every(q=>Array.isArray(q)&&q.length<8)?{s:d.s,r:d.r}:null;
 function drawPowder(){bareBoard(!!dress);if(!dress)return;
-  const k=(dress.s^dustSeed)>>>0;try{dusting.load(k?dress.r.map(q=>q[1]?q:[...q.slice(0,5),(q[5]^k)>>>0,q[6]]):dress.r,true);dusting.finish();powderSim.update(0);baseKeep=powderSim.keep()}
+  const k=(dress.s^dustSeed)>>>0;try{dusting.load(k?dress.r.map(q=>q[1]?q:[...q.slice(0,5),(q[5]^k)>>>0,q[6]]):dress.r,true);dusting.finish();powderSim.update(0);spill.flush(R);baseKeep=powderSim.keep()}
   catch(e){console.warn('powder',e);dress=null;bareBoard(false)}}
 function dusted(){era++;powderK.value=opt.powder?1:0;if(brushG)brushG.visible=!!opt.powder;MU=(net?net.pw:opt.powder)?.045:.060;if(opt.powder&&dustDone!==dustSeed){drawPowder();dustDone=dustSeed}wearAll();dirty=true}
 /* ---- Trails: every shot is kept as a list of straight runs, so it can be taken back, shown again, saved and sent. The runs are followed in short steps, each piece with a load of its own. */
@@ -1200,7 +1199,7 @@ function rub(){
   if(!slidAt||slidAt.z!==z){slidAt={x,z};return}
   const d=x-slidAt.x,n=l.length;if(Math.abs(d)<.08)return;
   if(n<800){if(n&&l[n-1]===RS&&l[n-3]===slidAt.x&&l[n-2]===z&&(l[n-3]-l[n-5])*d>0)l[n-3]=x;else l.push(slidAt.x,z,x,z,RS);
-    wear([slidAt.x,z,x,z,RS]);powderSim.update(0);dirty=true}
+    wear([slidAt.x,z,x,z,RS]);powderSim.update(0);spill.flush(R);dirty=true}
   slidAt={x,z}}
 /* always the same strides, however the way there was cut up: what is shorter waits for the next piece of the way */
 function wear(l){
@@ -1213,7 +1212,7 @@ const keepPowder=n=>{kept=kept.filter(q=>q.n<n&&trails[q.n-1]===q.l);kept.push({
 /* the powder as it lay after the first n shots */
 function wearAll(n=trails.length,first){if(hand)return;era++;liveW=slidAt=null;if(!opt.powder||dustDone!==dustSeed)return;n=Math.min(n,trails.length);slots=[];
   const c=kept.filter(q=>q.n<=n&&trails[q.n-1]===q.l).pop();if(c||baseKeep)powderSim.recall(c?c.q:baseKeep);else powderSim.reset();for(let i=c?c.n:0;i<n;i++){wear(trails[i]);layDown()}
-  if(n&&c?.n!==n&&n===trails.length)keepPowder(n);const b=first||(n===trails.length?slidNow():[]);if(b.length){wear(b);layDown()}powderSim.update(0);dirty=true}
+  if(n&&c?.n!==n&&n===trails.length)keepPowder(n);const b=first||(n===trails.length?slidNow():[]);if(b.length){wear(b);layDown()}powderSim.update(0);spill.flush(R);dirty=true}
 /* turns recorded frames i0 to i1 into straight runs; `st` carries each piece's present run from one call to the next */
 function runs(f,i0,i1,st){
   const out=[],put=(q,r)=>{if(Math.hypot(q.x-q.X,q.z-q.Z)>.03)out.push(+q.X.toFixed(2),+q.Z.toFixed(2),+q.x.toFixed(2),+q.z.toFixed(2),r)};
@@ -1226,21 +1225,22 @@ function runs(f,i0,i1,st){
     if(q){put(q,r);q.X=q.x;q.Z=q.z}st[n]=q}
   return out}
 let liveW=null;
-function wearLive(f,i){if(!opt.powder)return;if(!liveW||liveW.f!==f){layDown();liveW={f,i:0,st:[]}}if(i<=liveW.i)return;const l=runs(f,liveW.i,i,liveW.st);liveW.i=i;if(l.length){wear(l);powderSim.update(0);dirty=true}}
-const toolA={value:new T.Vector4()},toolB={value:new T.Vector4()},cpCloudShadow=airD.uniforms.cpCloudShadow;
+function wearLive(f,i){if(!opt.powder)return;if(!liveW||liveW.f!==f){layDown();liveW={f,i:0,st:[]}}if(i<=liveW.i)return;const l=runs(f,liveW.i,i,liveW.st);liveW.i=i;if(l.length){wear(l);powderSim.update(0);spill.flush(R);dirty=true}}
+const toolA={value:new T.Vector4()},toolB={value:new T.Vector4()},toolC={value:new T.Vector4()},cpCloudShadow=airD.uniforms.cpCloudShadow;
 /* thickness of the powder, 0 to 1, with grains that are only seen up close */
 const POWDER=`uniform highp sampler2D powder,worn;uniform float powderK;
-uniform vec4 toolA,toolB;
+uniform vec4 toolA,toolB,toolC;
 /* while the board is being powdered: the shadow of the bottle (kind 0: toolA is where it begins and ends, toolB radius, softness, strength) or the circle that shows where the palm rubs (kind 1) */
 float cap2(vec2 p,vec2 a,vec2 b){vec2 v=b-a;return length(p-a-v*clamp(dot(p-a,v)/max(dot(v,v),1e-4),0.,1.));}
-float toolShade(vec2 p){if(toolB.z<=0.)return 1.;float d;
- if(toolB.w<.5)d=cap2(p,toolA.xy,toolA.zw)-toolB.x;
- else return 1.;
- return 1.-toolB.z*(1.-smoothstep(-toolB.y,toolB.y,d));}
+vec2 toolShade(vec2 p,float y){if(toolB.z<=0.||toolB.w>.5)return vec2(1.);
+ /* x: hidden from the lamp, y: hidden from the window; both are laid out for the height of the board, so go there first */
+ vec2 a=p-(lamp.xz-p)/lamp.y*y,b=p-win.xz/win.y*y;
+ return 1.-toolB.z*(1.-smoothstep(vec2(-.9,-1.2),vec2(1.0,1.4),vec2(cap2(a,toolA.xy,toolA.zw),cap2(b,toolC.xy,toolC.zw))-toolB.x));}
 vec2 toolRing(vec2 p){if(toolB.w<.5||toolB.z<=0.)return vec2(0.);float d=abs(length(p-toolA.xy)-4.27),e=max(fwidth(d),.02);return toolB.z*vec2(1.-smoothstep(.09,.09+e*1.5,d),exp(-d*d*9.));}
 ${shadowGLSL}
-float dust(vec2 p){if(powderK<.5)return 0.;highp vec2 q=vec2(p.x,-p.y);float c=texture2D(powder,q/94.+.5).r;highp vec2 st=q/5.12;
+float grainy(vec2 p,float c){highp vec2 st=vec2(p.x,-p.y)/5.12;
  vec2 a=texture2D(worn,st).rg,b=texture2D(worn,mat2(.80,.60,-.60,.80)*st*.237).rg;float d=(a.r-.5)*.64+(a.g-.5)*.25+(b.r-.5)*.34+(b.g-.5)*.16;return clamp(c+d*c*(1.-c),0.,1.);}
+float dust(vec2 p){return powderK<.5?0.:grainy(p,texture2D(powder,vec2(p.x,-p.y)/94.+.5).r);}
 `;
 
 /* ---------- Shared shading ---------- */
@@ -1345,13 +1345,13 @@ T.ShaderLib.physical.uniforms.goboS={value:GOBO};T.ShaderLib.physical.uniforms.g
 T.ShaderChunk.lights_fragment_begin=T.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );\nif(goboS.z>0.)directLight.color*=paneS((inverse(viewMatrix)*vec4(-vViewPosition,1.)).xyz);');
 const TAIL=SAFE+'\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 const WV='varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}';
-const board=new T.Mesh(new T.PlaneGeometry(74,74),new T.ShaderMaterial({uniforms:{...U,ply:{value:plyT},rf:{value:refl.texture},mm:mirM,seed,powder,worn,powderK,toolA,toolB,cpCloudShadow},vertexShader:WV,fragmentShader:`
+const board=new T.Mesh(new T.PlaneGeometry(74,74),new T.ShaderMaterial({uniforms:{...U,ply:{value:plyT},rf:{value:refl.texture},mm:mirM,seed,powder,worn,powderK,toolA,toolB,toolC,cpCloudShadow},vertexShader:WV,fragmentShader:`
 varying vec3 w;uniform sampler2D ply,rf;uniform mat4 mm;uniform float seed;${NOISE}${SHADE}${CLOCK}${POWDER}
 float wall(float d,float s){if(s<=0.)return 1.;float t=d/s;float y=t*win.y;float pn=(.12+t*.12)*(1.-.85*goboD[${ND*2}].x);return smoothstep(${FH.toFixed(1)}-pn-.25,${FH.toFixed(1)}+pn-.25,y);}
 void main(){vec2 p=w.xz;float pd=length(abs(p)-${PC.toFixed(2)})-${RP.toFixed(2)};if(pd<0.)discard;
  vec4 t=texture2D(ply,vec2(p.x,-p.y)/74.+.5);vec3 a=t.rgb*t.rgb;float gloss=t.a;float pw=dust(p);a*=mix(vec3(1.),vec3(.90,.86,.80),powderK);a=mix(a,vec3(.90,.89,.88),min(.9,pw*1.0));gloss*=1.-.80*smoothstep(0.,.40,pw);
  vec3 s=discShade(p,0.)*clockShade(p,0.);
- s.y*=wall(p.x+37.,-win.x)*wall(p.y+37.,-win.z);{float h=toolShade(p)*handDustShadow(p);s.xy*=h;s.z*=mix(1.,h,.4);}
+ s.y*=wall(p.x+37.,-win.x)*wall(p.y+37.,-win.z);{vec2 h=toolShade(p,0.)*handDustShadow(p);s.xy*=h;s.z*=mix(1.,min(h.x,h.y),.22);}
  vec2 e=37.-abs(p);vec2 wo=.5*(1.-e/sqrt(e*e+vec2(6.)));s.z*=(1.-1.1*wo.x)*(1.-1.1*wo.y);s.x*=(1.-.45*exp(-e.x*3.))*(1.-.45*exp(-e.y*3.));
  /* the rim of a pocket is rounded off: it leans towards the hole, more and more steeply, so one side catches the light and the other falls into shade */
  float bv=clamp(1.-pd/.56,0.,1.),lean=bv*(1.1-.1*bv)*1.05;vec3 n=vec3(0.,1.,0.);if(bv>0.){vec2 o=-normalize(abs(p)-${PC.toFixed(3)})*sign(p);n=vec3(o.x*sin(lean),cos(lean),o.y*sin(lean));}
@@ -1399,10 +1399,10 @@ for(const sx of[-1,1])for(const sz of[-1,1]){
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(Nn,3));g.setAttribute('uv',new T.Float32BufferAttribute(V,2));g.setIndex(I);
   const m=new T.MeshPhysicalMaterial({roughness:.42,clearcoat:.75,clearcoatRoughness:.19});
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{wood:{value:roseT},wn:{value:roseN},rg:{value:photo('rough.jpg')},powder,worn,powderK,toolA,toolB,cpCloudShadow});
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{wood:{value:roseT},wn:{value:roseN},rg:{value:photo('rough.jpg')},powder,worn,powderK,toolA,toolB,toolC,cpCloudShadow});
     s.vertexShader='varying vec3 wP;varying vec2 wU;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwP=position;wU=uv;');
     s.fragmentShader='varying vec3 wP;varying vec2 wU;uniform sampler2D wood,wn,rg;\n'+NOISE+SHADE+CLOCK+POWDER+s.fragmentShader
-     .replace('#include <map_fragment>','vec3 wd=texture2D(wood,wU).rgb;float ro=texture2D(rg,wU).g,hz=fbm(wP.xz*.35+9.);ro=clamp(.5+(ro-.5)*.5+(hz-.5)*.18,0.,1.);float seam=smoothstep(.015,.07,abs(abs(wP.x)-abs(wP.z)));diffuseColor.rgb=wd*wd*(.82+.36*fbm(wP.xz*.09))*mix(.25,1.,seam);float pw=wP.y>.05?dust(wP.xz)*smoothstep(.2,1.7,wP.y):0.;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.81,.79),min(.92,pw*1.25));if(wP.y>.05)diffuseColor.rgb*=mix(1.,toolShade(wP.xz),.8);ro=mix(ro,1.,min(1.,pw*2.2));')
+     .replace('#include <map_fragment>','vec3 wd=texture2D(wood,wU).rgb;float ro=texture2D(rg,wU).g,hz=fbm(wP.xz*.35+9.);ro=clamp(.5+(ro-.5)*.5+(hz-.5)*.18,0.,1.);float seam=smoothstep(.015,.07,abs(abs(wP.x)-abs(wP.z)));diffuseColor.rgb=wd*wd*(.82+.36*fbm(wP.xz*.09))*mix(.25,1.,seam);float pw=wP.y>.05?dust(wP.xz)*smoothstep(.2,1.7,wP.y):0.;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.81,.79),min(.92,pw*1.25));if(wP.y>.05){vec2 h=toolShade(wP.xz,1.9);diffuseColor.rgb*=mix(1.,mix(h.x,h.y,toolB.y),.85);}ro=mix(ro,1.,min(1.,pw*2.2));')
      .replace('#include <opaque_fragment>','if(wP.y>1.6){vec2 tr=toolRing(wP.xz);outgoingLight=mix(outgoingLight*(1.-.4*tr.y),vec3(.62,.56,.44),tr.x*.85);}\n#include <opaque_fragment>')
      .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.24,.78,ro);')
      .replace('#include <normal_fragment_maps>','{vec2 tn2=texture2D(wn,wU).xy*2.-1.;vec3 al=abs(wP.x)>abs(wP.z)?vec3(0.,0.,1.):vec3(1.,0.,0.),ac=abs(wP.x)>abs(wP.z)?vec3(1.,0.,0.):vec3(0.,0.,1.);normal=normalize(normal+(viewMatrix*vec4(al*tn2.x+ac*tn2.y,0.)).xyz*.55);}')
@@ -1421,7 +1421,7 @@ for(const sx of[-1,1])for(const sz of[-1,1]){
 /* ---------- Handloom cloth on the table ---------- */
 const EXT=92,shdU={value:null};
 const propU=[new T.Vector4(),new T.Vector4(),new T.Vector4()]; /* x, z, radius, height */
-const cloth=new T.Mesh(new T.PlaneGeometry(700,700),new T.ShaderMaterial({uniforms:{...U,we:{value:clothT},prop:{value:propU},shd:shdU,spl:{value:spill.tex},powder,worn,powderK,toolA,toolB,cpCloudShadow},vertexShader:WV,fragmentShader:`
+const cloth=new T.Mesh(new T.PlaneGeometry(700,700),new T.ShaderMaterial({uniforms:{...U,we:{value:clothT},prop:{value:propU},shd:shdU,spl:{value:spill.tex},powder,worn,powderK,toolA,toolB,toolC,cpCloudShadow},vertexShader:WV,fragmentShader:`
 varying vec3 w;uniform sampler2D we,spl;${NOISE}${SHADE}${POWDER}
 uniform vec4 prop[3];uniform sampler2D shd;uniform vec3 cA,cB,cC;
 float bx(vec2 p,vec2 c,float h,float s){vec2 d=abs(p-c)-h;return smoothstep(-s,s,length(max(d,0.))+min(max(d.x,d.y),0.));}
@@ -1432,14 +1432,13 @@ void main(){vec2 p=w.xz;if(length(abs(p)-${PC.toFixed(3)})<${(RP+.3).toFixed(3)}
  c=mix(c,cB,step(s,4.));c=mix(c,cC,step(abs(s-5.),.75));c=mix(c,cC,step(s,.6));
  c*=pow(t.r*t.r/.36,1.25)*1.25;c=mix(c,vec3(.30,.31,.33),.035);
  /* a little powder always ends up around the bottle */
- {vec2 k=p-prop[2].xy;float sp=smoothstep(.52,.74,fbm(p*.55+3.)*.55+fbm(p*2.6)*.35+.34*exp(-dot(k,k)*.022))*exp(-dot(k,k)*.012);c=mix(c,vec3(.62,.62,.61),sp*.75*(.5+.5*vn(p*12.)));}
- if(powderK>.5){float sp=texture2D(spl,vec2(p.x,-p.y)/160.+.5).r;if(sp>.004){float gr=fbm(p*.7)*.35+fbm(p*2.9)*.4+vn(p*7.)*.25;sp=smoothstep(.80-.66*sp,1.02-.5*sp,gr)*(.45+.55*vn(p*13.))*mix(.75,1.1,t.r);c=mix(c,vec3(.66,.645,.62),min(.88,sp));}}
+ {vec2 k=p-prop[2].xy;if(dot(k,k)<500.||powderK>.5){float m=1.35*exp(-dot(k,k)*.016)*smoothstep(.22,.85,fbm(p*.22+3.)+.45*exp(-dot(k,k)*.03));if(powderK>.5)m-=log(max(.004,1.-texture2D(spl,vec2(p.x,-p.y)/128.+.5).r));c=mix(c,vec3(.90,.89,.88),min(.9,grainy(p,1.-exp(-m))*mix(.5,1.22,smoothstep(.25,.8,t.r))));}}
  vec3 l=normalize(lamp-w);vec2 fo=p*vec2(.030,.022)+vec2(0,40.);float f0=fbm(fo);vec2 fg=vec2(fbm(fo+vec2(.05,0))-f0,fbm(fo+vec2(0,.05))-f0)*2.6;
  vec3 n=normalize(vec3(-g.x*1.5-fg.x,1.,-g.y*1.5-fg.y));float nl=max(dot(n,l),0.)/max(l.y,.1);
  float H=${(HALF+FW).toFixed(1)},hh=${(FH-FLOOR).toFixed(1)};
  vec2 o=-lamp.xz/(lamp.y)*hh;float ls=bx(p,o*.5,H+1.2,2.);float ws=bx(p,-win.xz/win.y*hh*.6,H+hh*.45,3.);
  vec2 d=abs(p)-H;float dd=length(max(d,0.))+min(max(d.x,d.y),0.);float ao=1.-.8*exp(-max(dd,0.)*.33);
- {vec2 q=p/${EXT.toFixed(1)};float in1=1.-smoothstep(.96,1.,max(abs(q.x),abs(q.y)));vec4 h=texture2D(shd,q*.5+.5)*in1;ls*=1.-.95*h.r;{float th=toolShade(p)*handDustShadow(p);ls*=th;ws*=th;}ws*=1.-.9*mix(h.g,h.a,goboD[${ND*2}].x);ao*=1.-.85*h.b;}
+ {vec2 q=p/${EXT.toFixed(1)};float in1=1.-smoothstep(.96,1.,max(abs(q.x),abs(q.y)));vec4 h=texture2D(shd,q*.5+.5)*in1;ls*=1.-.95*h.r;{vec2 th=toolShade(p,-3.5)*handDustShadow(p);ls*=th.x;ws*=th.y;}ws*=1.-.9*mix(h.g,h.a,goboD[${ND*2}].x);ao*=1.-.85*h.b;}
  vec3 r=c*(flameE(w,n)*ao/3.14159+lampE(w)*nl*ls*ao/3.14159+winC*winI*max(dot(n,win),0.)*ws*ao*paneW(w)+amb*1.4*ao);
  gl_FragColor=vec4(r,1.);${TAIL}}`}));
 cloth.rotation.x=-Math.PI/2;cloth.position.y=FLOOR;scene.add(cloth);
@@ -3519,11 +3518,11 @@ function handOff(out=true){if(laying){laying=null;document.body.classList.remove
   for(const p of pcs)if(p.st==='off')Object.assign(p,{st:'on',y:0})}
 function handStart(){
   if(!hand)return;handUp();if(hand.auto)handSkip();dusting.finish();const rows=dusting.events(),had=rows.some(q=>!q[1]);dress=had?{s:dustSeed,r:rows}:null;
-  if(had){powderSim.update(0);baseKeep=powderSim.keep()}handOff(false);if(had){dustDone=dustSeed;baseKeep=powderSim.keep()}else dusted();kept=[];slots=[];strewing=false;era++;
+  if(had){powderSim.update(0);spill.flush(R);baseKeep=powderSim.keep()}handOff(false);if(had){dustDone=dustSeed;baseKeep=powderSim.keep()}else dusted();kept=[];slots=[];strewing=false;era++;
   rack();const order=pcs.slice(0,19).map((p,i)=>[Math.hypot(p.x,p.z)+(i%7)*.1,p,p.x,p.z]).sort((a,b)=>a[0]-b[0]);striker.st='off';striker.y=-1;striker.x=62;
   phase='wait';if(calm){laid();return}for(const[,p]of order)Object.assign(p,{st:'off',y:-1,x:62});laying={l:order,t:.15};say('');hud()}
 function laid(){laying=null;handBar();const v=view;begin(nm(S.turn)+' to break with white.');if(view===v)fit();era++;hud();save();if(net)netBoard()}
-function handSkip(){dusting.finish();hand.now=dusting.limits().now;hand.auto=null;hand.tool=1;powderSim.update(0);hand.busy=true;handSay();hud()}
+function handSkip(){dusting.finish();hand.now=dusting.limits().now;hand.auto=null;hand.tool=1;powderSim.update(0);spill.flush(R);hand.busy=true;handSay();hud()}
 function handClear(){handUp();hand.auto=null;dusting.reset();hand.now=0;hand.serial=0;hand.tool=0;hand.busy=true;handSay();hud()}
 function handSend(row){const ok=dusting.append(row);if(!ok)handSay();hand.busy=true;return ok}
 function handPulse(t,x,y){const d=hand.drag,n=dusting.limits().shakes;if(n>=HAND_SHAKES){handSay();d.next=1e12;return}
@@ -3556,7 +3555,7 @@ function handTick(dt){
     if(h.auto){const l=h.auto;let i=l.findIndex(q=>q[0]>t);if(i<0)i=l.length-1;const a=l[Math.max(0,i-1)],b=l[i],k=b[0]>a[0]?Math.min(1,Math.max(0,(t-a[0])/(b[0]-a[0]))):1,x=(a[2]+(b[2]-a[2])*k)/1000,z=-(a[3]+(b[3]-a[3])*k)/1000;
       if(i!==h.ai&&!a[1]){h.shake=1;h.h=a[6]/1000;shakeSound()}h.ai=i;tool=a[1]&&a[1]!==3||b[1]&&a[1]?1:0;if(!a[1]&&b[1])tool=t-a[0]>160?-1:0;
       if(tool===1&&a[1]!==3){const d=Math.hypot(b[2]-a[2],b[3]-a[3]);h.v+=(d/Math.max(1,b[0]-a[0])-h.v)*Math.min(1,dt*20);if(d>60){h.fx=(b[2]-a[2])/d;h.fz=-(b[3]-a[3])/d}rub2='hand'}if(tool>=0)pose=[x,z]}
-    dusting.advance(t);powderSim.update(0);if(h.auto&&!dusting.active()){h.auto=null;h.tool=1;handSay();hud()}h.busy=true}
+    dusting.advance(t);powderSim.update(0);spill.flush(R);if(h.auto&&!dusting.active()){h.auto=null;h.tool=1;handSay();hud()}h.busy=true}
   if(h.drag){pose=[h.drag.p[0]/1000,-h.drag.p[1]/1000];if(h.drag.tool)rub2=h.drag.tool===1?'hand':'coin'}else if(!pose&&!h.auto&&h.hover&&!page)pose=[h.hover[0]/1000,-h.hover[1]/1000];
   rubSound(rub2,rub2?h.v:0);
   /* the hand glides after the finger instead of jumping */
@@ -3567,7 +3566,8 @@ function handTick(dt){
   bottle.position.lerpVectors(h.rest.p,HN,s);bottle.position.y+=Math.sin(Math.PI*s)*7;bottle.quaternion.slerpQuaternions(h.rest.q,HQ,s);propU[2].set(h.rest.p.x,h.rest.p.z,2.7,s>.02?.01:11.5);
   /* shadows: of the bottle, thrown by whichever light is stronger, and of the hand just above the wood */
   const tb=toolB.value,ta=toolA.value,k1=tool===1&&pose&&(h.drag||h.auto||h.hover)?1:0;h.palm=(h.palm||0)+(k1-(h.palm||0))*(1-Math.exp(-dt*9));
-  if(s>.03){const cast=q=>{const y=Math.max(0,q.y);return we>le*1.3?[q.x-WIN.x/WIN.y*y,q.z-WIN.z/WIN.y*y]:[q.x+(q.x-LAMP.x)*y/(LAMP.y-y),q.z+(q.z-LAMP.z)*y/(LAMP.y-y)]},a=cast(bottle.position),o=HN.set(0,11,0).applyQuaternion(bottle.quaternion).add(bottle.position),b=cast(o);ta.set(a[0],a[1],b[0],b[1]);tb.set(2.2,2.4,.42*s,0)}
+  if(s>.03){const o=HN.set(0,11,0).applyQuaternion(bottle.quaternion).add(bottle.position),put=(v,f)=>{const a=f(bottle.position),b=f(o);v.set(a[0],a[1],b[0],b[1])},up=q=>Math.max(0,q.y);
+    put(ta,q=>[q.x+(q.x-LAMP.x)*up(q)/(LAMP.y-up(q)),q.z+(q.z-LAMP.z)*up(q)/(LAMP.y-up(q))]);put(toolC.value,q=>[q.x-WIN.x/WIN.y*up(q),q.z-WIN.z/WIN.y*up(q)]);tb.set(2.45,we/(we+le),.88*s,0)}
   else if(h.palm>.01){ta.set(h.x,h.z,0,0);tb.set(0,1,h.palm,1)}else tb.z=0;
   /* the coin that rubs is one of the white ones */
   const w=pcs[0],on=tool===2&&pose;if(on)Object.assign(w,{st:'on',x:h.x,z:h.z,y:Math.max(Math.abs(h.x),Math.abs(h.z))>37?FH:h.drag?0:.9});else if(w.st==='on')Object.assign(w,{st:'off',x:62,y:-1});
@@ -3634,7 +3634,7 @@ const REC=3,mixf=(a,b,t)=>a+(b-a)*t,sstep=(a,b,t)=>ease(Math.max(0,Math.min(1,(t
 function sample(){const f=new Float32Array(120);pcs.forEach((p,i)=>f.set([p.x,p.z,p.y,p.a,p.tilt||0,p.ta||0],i*6));rec.f.push(f)}
 function newRec(){rec={sl:slidNow(),t:0,n:0,f:[],ev:[],az,tn:trails.length};sample();$('again').classList.remove('on')}
 function shotDone(){
-  const f=rec.f,last=f[f.length-1],dt=DT*REC;{const l=[...(rec.sl.length?[...rec.sl,...RAISED]:[]),...runs(f,0,f.length-1,[])];trails.push(l);wearLive(f,f.length-1);if(opt.powder&&dustDone===dustSeed){layDown();powderSim.update(0);keepPowder(trails.length)}}rec.falls=[];
+  const f=rec.f,last=f[f.length-1],dt=DT*REC;{const l=[...(rec.sl.length?[...rec.sl,...RAISED]:[]),...runs(f,0,f.length-1,[])];trails.push(l);wearLive(f,f.length-1);if(opt.powder&&dustDone===dustSeed){layDown();powderSim.update(0);spill.flush(R);keepPowder(trails.length)}}rec.falls=[];
   for(let i=0;i<20;i++)if(last[i*6+2]<0&&f[0][i*6+2]>=0&&pcs[i]!==striker)rec.falls.push([f.findIndex(q=>q[i*6+2]<0)*dt,i]);
   rec.falls.sort((a,b)=>a[0]-b[0]);nice=rec;
   $('bRep').hidden=false;
