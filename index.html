@@ -77,7 +77,7 @@ body.train #again,body.train #undo{display:none}body.rep :is(#tbar,#dbar){visibi
 @media(min-width:901px) and (min-aspect-ratio:1/1){:is(#tbar,#dbar){position:fixed;left:calc(14px + env(safe-area-inset-left));top:43%;flex-direction:column;padding:6px 0}}
 #menu #tlv{grid-template-columns:repeat(7,1fr);margin:0 0 8px}#tlv span{padding:7px 2px 8px;font-size:13px;gap:5px}#tlv em{display:flex;gap:4px}#tlv i{width:6px;height:6px;border-radius:50%;border:1px solid rgba(210,162,90,.6)}#tlv i.w{background:#f0cf8e;border-color:#f0cf8e}#tlv :checked+span{background:rgba(210,162,90,.13);border-color:var(--gold);color:#f0cf8e}
 #menu fieldset span{height:100%}#tdesc{font-size:14px;color:var(--dim);min-height:20px}#course[hidden],#folk[hidden]{display:none}@media(max-width:620px){#menu #tlv{grid-template-columns:repeat(4,1fr)}#tdesc{min-height:40px}}
-#dbar [aria-pressed=true]{color:#fff;font-weight:700;background:rgba(247,234,210,.16)}body.dust #again,body.dust #undo,body.dust #place{display:none!important}@media(max-width:560px){#dbar{flex-wrap:wrap;justify-content:center;border-radius:18px;padding:0 6px}}
+#dOpen{pointer-events:auto;background:rgba(38,18,11,.5);border:1px solid rgba(247,234,210,.13);border-radius:18px;min-height:36px;padding:0 14px;font-weight:500;font-size:13px;color:rgba(247,234,210,.82);text-shadow:0 1px 3px rgba(0,0,0,.6)}#dOpen:hover{color:#fff}#dOpen[hidden]{display:none}body.rep #dOpen{visibility:hidden}@media(min-width:901px) and (min-aspect-ratio:1/1){#dOpen{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom))}}#dbar [aria-pressed=true]{color:#fff;font-weight:700;background:rgba(247,234,210,.16)}body.dust #again,body.dust #undo,body.dust #place{display:none!important}@media(max-width:560px){#dbar{flex-wrap:wrap;justify-content:center;border-radius:18px;padding:0 6px}}
 #place.none{visibility:hidden;height:0;overflow:hidden}
 dialog{color:var(--ink);background:#21130f;border:1px solid rgba(210,162,90,.4);border-radius:12px;padding:22px;width:min(480px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;user-select:text}
 dialog::backdrop{background:rgba(5,2,1,.6)}
@@ -150,7 +150,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.87</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.88</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -187,7 +187,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 <footer>
   <button id="peek" aria-label="Show the menu bar">Menu</button><p id="msg" role="status">Setting up the board…</p>
   <div id="tbar" hidden><button id="tAgain">Try again</button><button id="tShow">Show me</button><button id="tNew">New position</button><button id="tEdit" hidden>Edit</button><button id="eW" hidden><i></i>White</button><button id="eB" hidden><i></i>Black</button><button id="eQ" hidden><i></i>Queen</button><button id="eClear" hidden>Clear</button><button id="eDone" class="go" hidden>Done</button></div>
-  <div id="dbar" hidden><button id="dPour">Bottle</button><button id="dPalm">Palm</button><button id="dCoin">Coin</button><button id="dAuto">Do it for me</button><button id="dClear">Start over</button><button id="dGo" class="go">Start</button></div>
+  <button id="dOpen" hidden>Powder the board</button><div id="dbar" hidden><button id="dPour">Bottle</button><button id="dPalm">Palm</button><button id="dCoin">Coin</button><button id="dAuto">Do it for me</button><button id="dClear">Start over</button><button id="dGo" class="go">Start</button></div>
   <div id="place" class="off"><input id="pos" type="range" min="-21.9" max="21.9" step="0.1" value="0" aria-label="Striker position on the baseline"></div>
 </footer>
 <dialog id="menu">
@@ -238,7 +238,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
   <ol id="appDo"><li>In Safari, tap Share, then Add to Home Screen. It may be under More.</li><li>Leave “Open as Web App” switched on, then tap Add.</li><li>Open Carrom from the new icon. If you had an older icon that opens Safari, delete that one.</li></ol>
   <div class="acts"><button class="go" id="appOk">Play</button></div></dialog>
 <dialog id="nmD"><h1 tabindex="-1" autofocus>Name this position</h1><label>Name<input type="text" id="nmIn" maxlength="28" autocomplete="off"></label><div class="acts"><button class="go" id="nmGo">Save and practise</button><button id="nmNo">Practise without saving</button><button id="nmDel">Delete</button></div></dialog>
-<dialog id="over2"><h1 id="wT" tabindex="-1" autofocus></h1><p id="wP"></p><div id="rep2" hidden><table id="rTab"></table><div id="rWho" aria-live="polite"></div></div><div class="acts"><button class="go" id="bNext">Next board</button><button id="bDust">Powder the board again</button><button id="bAss">Assessment</button></div></dialog>
+<dialog id="over2"><h1 id="wT" tabindex="-1" autofocus></h1><p id="wP"></p><div id="rep2" hidden><table id="rTab"></table><div id="rWho" aria-live="polite"></div></div><div class="acts"><button class="go" id="bNext">Next board</button><button id="bAss">Assessment</button></div></dialog>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 <script>addEventListener('error',e=>{if(e.target.closest?.('#splash'))return;const m=document.getElementById('msg');if(!window.ready){splash.end();m.textContent='The 3D board could not load. Check your connection and that WebGL is on, then reload.'}},true)</script>
@@ -1641,7 +1641,7 @@ function rack(){
   const by=[pcs.slice(0,9),pcs.slice(9,18),[pcs[18]]],k=[0,0,0];
   for(const[x,z,c]of spots)Object.assign(by[c][k[c]++],{x,z,y:0,vx:0,vz:0,w:0,st:'on',tilt:0,tw:null});
 }
-function newBoard(breaker,first){handOff();const byHand=first||anew;anew=false;if(byHand)dress=null;newNotes(false);wantRep=false;past.length=0;trails=[];dustSeed=Math.random()*1e9|0;dusted();S.turn=breaker;S.brk=breaker;S.col=breaker?[1,0]:[0,1];S.left=[9,9];S.queen='board';S.due=[0,0];rack();prepDue=byHand&&!train;if(!prepDue)powderUp();begin(nm(breaker)+' to break with white.');if(!prepDue)opening()}
+function newBoard(breaker,first){handOff();if(first)dress=null;newNotes(false);wantRep=false;past.length=0;trails=[];dustSeed=Math.random()*1e9|0;dusted();S.turn=breaker;S.brk=breaker;S.col=breaker?[1,0]:[0,1];S.left=[9,9];S.queen='board';S.due=[0,0];rack();powderUp();begin(nm(breaker)+' to break with white.');opening()}
 function newMatch(){newNotes(true);S={turn:0,brk:0,col:[0,1],left:[9,9],queen:'board',due:[0,0],score:[0,0],hist:[]};newBoard(0,true)}
 
 const free=(x,z,r,me)=>pcs.every(p=>p===me||p.st!=='on'||p===striker&&me!==striker||Math.hypot(p.tw?p.tw.x-x:p.x-x,p.tw?p.tw.z-z:p.z-z)>=p.r+r+.01);
@@ -1712,12 +1712,11 @@ function finish(j){
   $('bNext').textContent=m?'Play a new match':'Next board';S.over=true;
   /* the result must always appear, whatever happens in the assessment */
   try{assess(w,m)}catch(e){console.warn('assessment',e);study++;$('bAss').hidden=true;$('rep2').hidden=true;$('over2').classList.remove('wide')}
-  $('bDust').hidden=!opt.powder||Math.max(...S.score)>=25||!!net&&starter()!==net.seat;anew=false;$('over2').showModal();save();
+  $('over2').showModal();save();
 }
 $('bNext').onclick=()=>$('over2').close();
 $('bAss').onclick=()=>{$('rep2').hidden=false;$('bAss').hidden=true;$('over2').classList.add('wide');$('over2').scrollTop=0;$('wT').focus()};
 $('over2').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName!=='BUTTON'&&!e.repeat){e.preventDefault();$('over2').close()}};
-$('bDust').onclick=()=>{anew=true;$('over2').close()};
 $('over2').onclose=()=>{study++;S.over=false;if(net)netNext();else if(Math.max(...S.score)>=25)newMatch();else newBoard(1-S.brk)};
 
 /* ---------- Physics ---------- */
@@ -3017,7 +3016,7 @@ if(!Array.isArray(TR.own))TR.own=[];TR.lv=String(TR.lv);
 const mark=l=>l?TR.r[l]??=[0,0,0]:train.own.r; /* tries, successes, different positions solved */
 const keepTR=()=>{try{localStorage.setItem('carromTraining',JSON.stringify(TR))}catch{}};
 function enterTrain(key){
-  handOff();prepDue=false;
+  handOff();
   key=String(key);if(train&&train.key===key)return;
   const own=key==='new'?{n:'',l:[[0,0,0]],r:[0,0,0]}:key[0]==='o'?TR.own.find(o=>'o'+o.id===key):null,l=own?0:+key||1;grab=null;
   if(!train){if(phase==='roll')past.pop();train={past:past.splice(0)}}
@@ -3254,7 +3253,7 @@ function unpackShot(s,first){const n=Math.min(s.n|0,12000),F=Array.from({length:
     for(let q=1;q<o.length;q+=2){const d=o[q],e=o[q+1];for(let u=1;u<=d;u++)put(at+u,v+e*u/d);at+=d;v+=e}
     if(o.length===1)for(let q=0;q<n;q++)put(q,v)});
   return F}
-const netState=()=>{const g=snap();return JSON.stringify({hd:dress?dress.s:'',due:prepDue?1:0,S:{...S,over:!S.left[0]||!S.left[1]},dust:dustSeed,nb:log.nb||0,pw:net.pw?1:0,p:g.p})};
+const netState=()=>{const g=snap();return JSON.stringify({hd:dress?dress.s:'',due:strewing?1:0,S:{...S,over:!S.left[0]||!S.left[1]},dust:dustSeed,nb:log.nb||0,pw:net.pw?1:0,p:g.p})};
 /* whatever could not be sent yet is kept, also if the game is closed, and goes out in order */
 let sending=false,sendT=0;
 async function flush(){
@@ -3292,7 +3291,7 @@ function netLoad(st,tr){const g=JSON.parse(st.d),t=tr?Object.keys(tr).filter(k=>
   const fresh=!t.length&&g.S.left[0]+g.S.left[1]===18&&g.S.queen==='board'&&!g.S.over;
   let dr=null;if(g.hd!==''&&g.hd!=null){try{dr=tr?.dust?JSON.parse(tr.dust):dress?.s===g.hd?dress:null}catch{}}
   restore({...g,dr,tr:t.map(q=>q[0]),log:[...old,...t.map(q=>q[1]).filter(Boolean)]});$('bRep').hidden=true;$('again').classList.remove('on');
-  if(fresh){const op=net.op;net.op=!!g.due;if(!op&&!prepDue){if(!g.due)powderUp();opening()}const m=g.due?nm(S.brk)+' is powdering the board.':nm(S.brk)+' to break with white.';if(phase==='far'){net.line=m;netSay()}else say(m)}}
+  if(fresh){const key=[...g.S.score,g.S.brk].join();if(net.hi!==key){net.hi=key;if(!g.due)powderUp();opening()}const m=g.due?nm(S.brk)+' is powdering the board.':nm(S.brk)+' to break with white.';if(phase==='far'){net.line=m;netSay()}else say(m)}}
 /* the other player's shot: the striker slides into place and aims, then the recording runs */
 function netPlay(s,d,q){net.play={...s,d,q};net.wait=0;cpu={t:aim&&Math.abs(striker.x-s.aim.sx)<.8?1.6:0,x:striker.x,shot:{x:s.aim.sx,dx:s.aim.x,dz:s.aim.z,p:s.aim.p}};phase='cpu';drag=aim=null;say('');hud()}
 function netRoll(){rec.sl=cleanRuns(net.play.sl);setSlid(rec.sl);wearAll();net.run={F:unpackShot(net.play,rec.f[0]),e:0};voFar(net.run.F,net.play);acc=0;for(const p of pcs)p.vx=p.vz=p.vy=p.w=0}
@@ -3396,7 +3395,7 @@ function netStart(){if(!DB)return;const c=/play=/i.test(location.hash)?readCode(
 if(DB)addEventListener('hashchange',()=>{if(/play=/i.test(location.hash))location.reload()});
 
 /* ---------- Saved game ---------- */
-const snap=()=>({v:1,S,names,opt,view,dust:dustSeed,tr:trails.slice(-60),sl:slidNow(),dr:dress,due:prepDue?1:0,log,nb:log.nb||0,sx:striker.x,p:pcs.slice(0,19).map(p=>{const q=p.tw||p;return[+q.x.toFixed(3),+q.z.toFixed(3),p.st==='rail'?1:0,+p.a.toFixed(2)]})});
+const snap=()=>({v:1,S,names,opt,view,dust:dustSeed,tr:trails.slice(-60),sl:slidNow(),dr:dress,log,nb:log.nb||0,sx:striker.x,p:pcs.slice(0,19).map(p=>{const q=p.tw||p;return[+q.x.toFixed(3),+q.z.toFixed(3),p.st==='rail'?1:0,+p.a.toFixed(2)]})});
 let last=null;
 function save(){if(hand||laying){keep();return} /* the coins are off the board now; the last saved state has them */
   if(train||net){keep();return}last=JSON.parse(JSON.stringify(snap()));keep()}
@@ -3404,7 +3403,7 @@ function keep(){if(!last)return;last.opt={...opt};last.view=eye.own;if(net)last.
 window.claude?.hot?.snapshot(()=>last?{game:last}:{});
 const HINT=()=>names[0]+' breaks with white. Touch the striker, drag toward your target, let go to shoot.';
 function restore(g){
-  handOff();dress=cleanDress(g.dr);dustDone=-1;prepDue=g.due&&!g.tr?.length&&(!net||g.S.turn===net.seat)?1:false;
+  handOff();dress=cleanDress(g.dr);dustDone=-1;
   log=JSON.parse(JSON.stringify(g.log||[]));log.nb=g.nb||0;note=null;
   if(g.dust!=null)dustSeed=g.dust;trails=(g.tr||[]).map(a=>a.slice());setSlid(cleanRuns(g.sl).slice());dusted();
   S=JSON.parse(JSON.stringify(g.S));g.p.forEach(([x,z,r,a],i)=>Object.assign(pcs[i],{x,z,a,st:r?'rail':'on',y:r?FH:0}));
@@ -3460,14 +3459,16 @@ function drawAim(){
 const ease=t=>t*t*(3-2*t);
 /* ---------- Powdering the board by hand ----------
    Before a match the bare board is strewn from the bottle, rubbed out with the palm or a coin, and only then the coins are set. The frame takes powder as well. */
-let prepDue=false,anew=false,hand=null,laying=null;
-const DUSTS={"tap":[[0.05,0.24],[0.37,0.24],[0.69,0.24],[1.01,0.24],[1.33,0.24],[1.65,0.24],[1.97,0.24],[2.29,0.24]],"puf":[[2.61,0.547],[3.2368,0.458],[3.7744,0.426],[4.28,0.541],[4.9008,0.555],[5.5358,0.525],[6.1403,0.436],[6.6563,0.477],[7.2137,0.52],[7.8141,0.513],[8.4073,0.588],[9.0753,0.545]],"hand":[9.9505,9.0],"coin":[19.4505,7.0]};
+let strewing=false,hand=null,laying=null;
+/* The board comes ready powdered, so that play can start right away. Before the first shot a button offers to do it by hand instead. */
+const canPowder=()=>opt.powder&&!hand&&!laying&&!train&&phase==='aim'&&!trails.length&&S.left[0]+S.left[1]===18&&S.queen==='board'&&!S.due[0]&&!S.due[1];
+const DUSTS={"tap":[[0.05,0.09],[0.22,0.09],[0.39,0.09],[0.56,0.09],[0.73,0.09],[0.9,0.09],[1.07,0.09],[1.24,0.09]],"puf":[[1.41,0.323],[1.8135,0.285],[2.1784,0.265],[2.523,0.278],[2.8808,0.321],[3.2816,0.335],[3.697,0.319],[4.0963,0.341],[4.5173,0.29],[4.8875,0.315],[5.282,0.347],[5.7095,0.275]],"hand":[6.3147,9.0],"coin":[15.8147,7.0]};
 let dustBuf=null,dustAsk=false,rubG=null,dustOut=null;
 /* the powder is heard dry and close, without the echo of the room and without the treble that the game adds for the clicking wood */
 function dustWay(){if(dustOut?.context!==AC){dustOut=AC.createBiquadFilter();dustOut.type='highshelf';dustOut.frequency.value=2300;dustOut.gain.value=-6;dustOut.connect(master)}return dustOut}
-function dustLoad(){if(dustBuf||dustAsk||!AC)return;dustAsk=true;fetch('assets/dust-2.mp3').then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(b=>{dustBuf=b}).catch(()=>{setTimeout(()=>{dustAsk=false},8000)})}
+function dustLoad(){if(dustBuf||dustAsk||!AC)return;dustAsk=true;fetch('assets/dust-3.mp3').then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(b=>{dustBuf=b}).catch(()=>{setTimeout(()=>{dustAsk=false},8000)})}
 function dustHit(k,v,when=0){const l=DUSTS[k],[a,n]=l[Math.random()*l.length|0],t=AC.currentTime+when,s=AC.createBufferSource(),g=AC.createGain();s.buffer=dustBuf;s.playbackRate.value=.92+Math.random()*.17;g.gain.value=v*(.7+Math.random()*.5);s.connect(g);g.connect(dustWay());s.start(t,a,n)}
-function shakeSound(){if(opt.mute||!dustBuf||!live()||hand.beat>clockV)return;hand.beat=clockV+.17+Math.random()*.05;dustHit('tap',1.3);dustHit('puf',1.9,.035)}
+function shakeSound(){if(opt.mute||!dustBuf||!live()||hand.beat>clockV)return;hand.beat=clockV+.17+Math.random()*.05;dustHit('tap',1);dustHit('puf',1.2,.012)}
 /* the rubbing gets louder and brighter with the speed of the hand and stops with it */
 function rubSound(k,v){if(!dustBuf||!live())return;if(!rubG){if(!k)return;rubG={};for(const q of['hand','coin']){const[a,n]=DUSTS[q],s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();s.buffer=dustBuf;s.loop=true;s.loopStart=a;s.loopEnd=a+n;f.type='lowpass';f.Q.value=.1;g.gain.value=0;s.connect(f).connect(g);g.connect(dustWay());s.start(0,a+Math.random()*n);rubG[q]={s,g,f}}}
   const w=Math.min(1,v/75);for(const q of['hand','coin']){const n=rubG[q],on=q===k&&!opt.mute&&v>1.5;n.g.gain.setTargetAtTime(on?(q==='hand'?3.2:2.8)*w**.7:0,AC.currentTime,on?.06:.09);n.f.frequency.setTargetAtTime(700+4300*w,AC.currentTime,.08);n.s.playbackRate.setTargetAtTime(.9+.16*w,AC.currentTime,.12)}}
@@ -3475,20 +3476,21 @@ function rubStop(){if(!rubG)return;const l=rubG;rubG=null;for(const q in l){l[q]
 /* where the hand is: on top of the frame, or on the board inside it */
 function handPt(e,held){const v=new T.Vector2(e.clientX/W*2-1,1-e.clientY/H*2),at=y=>{ray.setFromCamera(v,cam);const o=ray.ray.origin,d=ray.ray.direction,t=(y-o.y)/d.y;return t>0?[o.x+d.x*t,o.z+d.z*t]:null},big=p=>Math.max(Math.abs(p[0]),Math.abs(p[1])),lim=(p,m)=>p.map(q=>Math.max(-m,Math.min(m,q)));
   const f=at(FH),b=at(0);if(!f||!b)return null;let p=big(f)>=37?big(f)<=44.6||held?lim(f,44.6):null:lim(b,37);return p&&[Math.round(p[0]*1000),Math.round(-p[1]*1000)]}
-const handBar=()=>{const on=!!hand;$('dbar').hidden=!on;document.body.classList.toggle('dust',on||!!laying);if(!on)return;for(const[i,k]of[['dPour',0],['dPalm',1],['dCoin',2]])$(i).setAttribute('aria-pressed',!hand.auto&&hand.tool===k);$('dAuto').textContent=hand.auto?'Skip':'Do it for me'};
+const handBar=()=>{const on=!!hand;$('dbar').hidden=!on;$('dOpen').hidden=!canPowder();document.body.classList.toggle('dust',on||!!laying);if(!on)return;for(const[i,k]of[['dPour',0],['dPalm',1],['dCoin',2]])$(i).setAttribute('aria-pressed',!hand.auto&&hand.tool===k);$('dAuto').textContent=hand.auto?'Skip':'Do it for me'};
 function handSay(){const{size,shakes,travel}=dusting.limits(),full=size>19500||travel>=HAND_WAY-9000;say(hand.auto?'Tap the board to skip.':hand.tool===0?shakes>=HAND_SHAKES?'The bottle is empty. Rub the powder out with your palm or a coin.':'Sprinkle powder over the board and the frame. Tap for a puff, drag for a veil.':full?'That is as fine as it gets. Press Start to set the coins.':hand.tool===1?'Rub the powder out with your palm, in broad strokes.':'Rub the powder out with a coin, in small circles.')}
 function handBegin(){
+  if(!canPowder())return;if(drag){drag=null;slip.x=0}audio();strewing=true;if(net)netBoard(); /* the other player reads that the board is being powdered */
   dress=null;bareBoard(true);dustDone=dustSeed;dusting.reset();prepStop();
   hand={tool:0,now:0,drag:null,auto:null,hover:null,beat:0,serial:0,up:0,shake:0,x:0,z:0,h:12.5,v:0,busy:false,face:0,fx:0,fz:-1,idle:0};phase='wait';aim=drag=cpu=null;
   pcs.forEach((p,i)=>Object.assign(p,{st:'off',x:62,z:-20+i*2,y:-1,vx:0,vz:0,vy:0,w:0,tilt:0,tw:null}));
   castKey='';bottle.visible=false;castShadows();bottle.visible=true;hand.rest={p:bottle.position.clone(),q:bottle.quaternion.clone()};
-  dustLoad();handBar();{const v=view;lookTo(true);if(view===v)fit()}if(prepDue===true)opening();handSay();hud();era++;dirty=true}
+  dustLoad();handBar();{const v=view;lookTo(true);if(view===v)fit()}handSay();hud();era++;dirty=true}
 /* puts everything back as it was, without setting the coins */
-function handOff(out=true){if(laying){laying=null;document.body.classList.remove('dust')}if(!hand)return;const h=hand;hand=null;rubStop();airD.reset();toolB.value.z=0;dustDone=-1;baseKeep=null;bottle.position.copy(h.rest.p);bottle.quaternion.copy(h.rest.q);castKey='';handBar();if(out){fit();era++}else setProps();
+function handOff(out=true){if(laying){laying=null;document.body.classList.remove('dust')}strewing=false;if(!hand)return;const h=hand;hand=null;rubStop();airD.reset();toolB.value.z=0;dustDone=-1;baseKeep=null;bottle.position.copy(h.rest.p);bottle.quaternion.copy(h.rest.q);castKey='';handBar();if(out){fit();era++}else setProps();
   for(const p of pcs)if(p.st==='off')Object.assign(p,{st:'on',y:0})}
 function handStart(){
   if(!hand)return;handUp();if(hand.auto)handSkip();dusting.finish();const rows=dusting.events(),had=rows.some(q=>!q[1]);dress=had?{s:dustSeed,r:rows}:null;
-  if(had){powderSim.update(0);baseKeep=powderSim.keep()}handOff(false);if(had){dustDone=dustSeed;baseKeep=powderSim.keep()}else dusted();kept=[];slots=[];prepDue=false;era++;
+  if(had){powderSim.update(0);baseKeep=powderSim.keep()}handOff(false);if(had){dustDone=dustSeed;baseKeep=powderSim.keep()}else dusted();kept=[];slots=[];strewing=false;era++;
   rack();const order=pcs.slice(0,19).map((p,i)=>[Math.hypot(p.x,p.z)+(i%7)*.1,p,p.x,p.z]).sort((a,b)=>a[0]-b[0]);striker.st='off';striker.y=-1;striker.x=62;
   phase='wait';if(calm){laid();return}for(const[,p]of order)Object.assign(p,{st:'off',y:-1,x:62});laying={l:order,t:.15};say('');hud()}
 function laid(){laying=null;handBar();const v=view;begin(nm(S.turn)+' to break with white.');if(view===v)fit();era++;hud();save();if(net)netBoard()}
@@ -3511,15 +3513,13 @@ function handStep(done){
   if(handSend([t,done?3:2,a,b,d.tool-1,pr])){hand.v=Math.max(hand.v,Math.hypot(a-d.x,b-d.y)/1000/Math.max(.016,(t-(d.at??t-16))/1000));d.at=t;const q=Math.hypot(a-d.x,b-d.y);if(q>100){hand.fx=(a-d.x)/q;hand.fz=-(b-d.y)/q}d.x=a;d.y=b}}
 gl.addEventListener('pointermove',e=>{if(hand&&e.pointerType==='mouse'&&!touch.size)hand.hover=handPt(e)});gl.addEventListener('pointerleave',()=>{if(hand)hand.hover=null});
 for(const[i,k]of[['dPour',0],['dPalm',1],['dCoin',2]])$(i).onclick=()=>{if(!hand)return;if(hand.auto)handSkip();hand.tool=k;handSay();hud()};
-$('dGo').onclick=handStart;$('dClear').onclick=()=>{if(hand)handClear()};
+$('dGo').onclick=handStart;$('dOpen').onclick=handBegin;$('dClear').onclick=()=>{if(hand)handClear()};
 $('dAuto').onclick=()=>{if(!hand)return;if(hand.auto){handSkip();return}handClear();{const q=handHash(dustSeed^Math.random()*4e9),a=[];for(let i=0;i<14;i++){const k=handHash(q+i*7919),u=i<9?-38000+i*9500:41200,v=i<9?-41200:-32000+(i-9)*15000;a.push([i*88,0,u+k%2600,v+(k>>>12)%2000-1000,4300000+k%2400000,k,11000+k%2500])}hand.auto=[...a,...makePowdering(q).map(e=>[e[0]+1300,...e.slice(1)])]}dusting.load(hand.auto);handSay();hud()};
 const HQ=new T.Quaternion(),HV2=new T.Vector3(),HN=new T.Vector3(),HR=new T.Quaternion();
 function handTick(dt){
   if(laying){laying.t-=dt;while(laying.t<=0&&laying.l.length){laying.t+=.042;const[,p,x,z]=laying.l.shift();Object.assign(p,{st:'on',x,z,y:6});p.tw={x0:x,z0:z,y0:6,t0:.12,x,z,y:0,t:.12}}dirty=true;if(!laying.l.length&&!pcs.some(p=>p.tw))laid();return}
   const page=document.querySelector('dialog[open]');
-  if(!hand){if(!prepDue||fresh||splash.on||page||phase!=='aim'||rp||swap||az!==azTo||pcs.some(p=>p.tw))return;if(trails.length||train||net&&S.turn!==net.seat){prepDue=false;return}
-    /* without powder the match simply begins; it can still be switched on until the first shot */
-    if(!opt.powder){if(prepDue===true){prepDue=1;powderUp();opening()}return}handBegin();return}
+  if(!hand)return;
   if(!opt.powder){handStart();return}if(!dustBuf)dustLoad();
   const h=hand,L=airD.uniforms,le=spot.intensity/7056/Math.PI,we=U.winI.value*.6;L.cpLampDir.value.copy(LAMP).normalize();L.cpWindowDir.value.copy(WIN);L.cpLampColor.value.set(spot.color.r,spot.color.g,spot.color.b).multiplyScalar(le*.95);L.cpWindowColor.value.set(WINC.r,WINC.g,WINC.b).multiplyScalar(we*.55);
   if(page&&h.drag)handUp();const run=!page&&(h.auto||h.drag||dusting.active());let pose=null,tool=h.tool,rub2='';h.v*=Math.exp(-dt*9);
