@@ -157,7 +157,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.00</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.01</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -2311,7 +2311,7 @@ const bird={st:'',k:'',t:0,next:1e9,mood:'',p:{f:1,yaw:1},at:[0,0],up:[1,0],x:0,
 function birdPerch(){const m=MOODS[mood],q=m.pane,b=BIRDS[mood],s=Math.atan2(m.win[2],m.win[0])+(q.turn||0),c=Math.cos(s),n=Math.sin(s),h=b.size*b.tall*.41;
   for(let i=0;i<400;i++){const Y=(Math.random()-.5)*110,X=(q.x||0)+(Math.floor(Math.random()*(q.n+1))-q.n/2)*(q.w+q.b)-q.b*.42;let near=99;for(let j=0;j<=q.m;j++)near=Math.min(near,Math.abs(Y-(q.y||0)-(j-q.m/2)*(q.h+q.b)));if(near<b.size*.45+q.b/2)continue;
     const x=X*c-Y*n,z=-(X*n+Y*c),mx=x-c*h,mz=z+n*h;if(Math.abs(mx)<27&&Math.abs(mz)<25&&Math.abs(x)<33&&Math.hypot(mx,mz)>14){bird.at=[x,z];bird.up=[-c,n];bird.lim=Math.max(0,near-b.size*.35-q.b/2);return true}}return false}
-function birdGone(){if(BIRD[7]){BIRD[7]=0;era++;flow=Math.max(flow,.8)}bird.st='';bird.next=clockV+(BIRDS[mood]?.gap||[70,150]).reduce((a,b)=>a+Math.random()*b)}
+function birdGone(){if(BIRD[7]){BIRD[7]=0;flow=Math.max(flow,.8)}bird.st='';bird.next=clockV+(BIRDS[mood]?.gap||[70,150]).reduce((a,b)=>a+Math.random()*b)}
 /* something loud: k from 0 to 1. It flinches, or it is off. */
 function birdFright(k){if(bird.st==='sit'&&!bird.scare&&Math.random()<k*1.15)bird.scare=.05+Math.random()*.12}
 function birdCome(kind){const b=bird,m=BIRDS[mood];if(!m)return false;b.k=mood;b.t=0;b.scare=0;b.act=null;b.dir=Math.random()<.85?1:-1;/* seen from the near seat it looks best facing away */b.beat=0;b.dv=0;b.p={f:-b.dir,yaw:1,puff:m.puff||0};
@@ -2375,7 +2375,7 @@ function birdTick(dt){
       else if(r<.73)b.act={w:'tail',t:0,n:.34};else if(r<.80)b.act={w:'bob',t:0,n:.22};
       else if(r<(wet?.86:.92))b.act={w:'preen',t:0,n:1.4+Math.random()*1.6,a:p.yaw};else if(r<(wet?.96:.94)&&b.t>1.5)b.act={w:'shake',t:0,n:.95,a:p.yaw};else{p.yaw=1;b.act={w:Math.random()<.5?'wipe':'peck',t:0,n:.9+Math.random()*.5}}}
       if(!go)return}}
-  if(go){birdDraw();flow=Math.max(flow,go);if(phase==='roll'||rp||moving||dirty)era++,dirty=true}}
+  if(go){birdDraw();flow=Math.max(flow,go);if(rp)dirty=true}}
 /* He has seen it too: three old lines fit, one of them word for word. */
 function birdWord(w){if(!speaks()||train||rp||net&&phase!=='aim'||vo.tale||voNow||vo.q.length)return;const at=vo.b.shots;
   if(w==='gone'){if(rawOf('zs6')&&Math.random()<.5&&choose(['zs6'],0,40))line('zs6',2.2,{till:clockV+9,when:()=>!bird.st&&phase!=='roll'})}
@@ -2387,7 +2387,7 @@ function newDrop(){
   const k=Math.random(),far=Math.random()<.58,x=(Math.random()-.5)*66,z=(far?-1:1)*(1+Math.random()*33),l=Math.hypot(GOBO[0],GOBO[1]*1.25),ex=GOBO[0]/l,ez=-GOBO[1]*1.25/l,at=x*ex+z*ez,s=at-6-Math.random()*24;
   drip.l.push({u:z*ex-x*ez,s,s0:s,end:at+8+Math.random()*40,max:12+Math.random()*24,a:0,on:.8+Math.random()*.2,ph:Math.random()*6.3,f:.05+Math.random()*.06,w:.06+Math.random()*.16,r:(.32+k*.26)*(far?1.3:1),b:4+k*k*17+Math.random()*7,v:0,to:0,hold:.2+Math.random()*.5})}
 function dripTick(dt){
-  if(mood!=='rain'||calm||drip.off){if(drip.l.length||GOBO[3]){drip.l=[];GOBO[3]=0;era++}return}
+  if(mood!=='rain'||calm||drip.off){if(drip.l.length||GOBO[3]){drip.l=[];GOBO[3]=0;flow=Math.max(flow,.8)}return}
   /* they cling to the glass while coins or the striker move, so the kept sharp picture stays valid */
   if(!rp&&(phase==='roll'||moving||dirty||splash.on))return;
   if(rp)dt*=.4;drip.t+=dt;
@@ -2404,7 +2404,7 @@ function glare(v){const m=MOODS.rain,k=Math.min(1,v*.8),z=Math.min(1,v*3.2);DROP
   U.winI.value=m.winI*(1+1.85*v);WINC.setRGB(...m.winC.map((c,i)=>c+(SKY[i]-c)*k));U.amb.value.set(...m.amb.map((c,i)=>c*(1+.16*v*SKY[i])));wl.color.copy(WINC);wl.intensity=U.winI.value*Math.PI*.6;scene.environmentIntensity=m.env*(1+.14*v);R.toneMappingExposure=m.exp*(1-.16*k);era++;flow=.8}
 function boltTick(dt){if(!bolt)return;if(mood!=='rain'){bolt=null;DROPS[ZAP]=0;return}const b=bolt;b.t+=Math.min(dt,.05);let v=0;const up=calm?.35:.022,down=calm?.5:.085;
   for(const[t0,a]of b.p){const t=b.t-t0;if(t>0)v=Math.max(v,a*(t<up?t/up:Math.exp(-(t-up)/(t0===b.e?down*2.9:down))))}
-  if(b.t>b.e+(calm?3:1.6)){bolt=null;v=0}glare(v*b.a)}
+  if(b.t>b.e+(calm?3:1.15)){bolt=null;v=0}glare(v*b.a)}
 /* Lightning, thunder, and sometimes a word about it. Now and then he counts the seconds after the flash, and the clap comes on the beat after three. */
 /* A storm has no clock: sometimes one flash chases another, then it goes quiet for a while. Seconds until the next. */
 const lull=()=>Math.random()<.3?3.5+Math.random()*9:Math.min(100,11-Math.log(1-Math.random())*24);
@@ -2434,7 +2434,7 @@ function windSound(a){if(!wind.buf||!air.g||!airy()||air.k!=='evening')return nu
   s.buffer=wind.buf;s.playbackRate.value=rate;f.type='lowpass';f.Q.value=.2;f.frequency.value=1300+a*1900;g.gain.value=.16*Math.min(1,a/1.6)**1.6/AIR.evening.vol;s.connect(f).connect(g);let o=g;if(ac.createStereoPanner){o=ac.createStereoPanner();o.pan.value=.15+Math.random()*.3;g.connect(o)}o.connect(air.g);s.start(ac.currentTime+.02,p,n);air.hits.push(s);s.onended=()=>{air.hits=air.hits.filter(q=>q!==s)};return{n:n/rate,e}}
 function gust(a){const q=a>.62?windSound(a):null;if(q)a=Math.max(a,.95);const n=q?.n||3.5+Math.random()*4+a*2;wind.l.push({t:wind.t,a,n,e:q?.e});if(q)air.next=Math.max(air.next,clockV+n+3);return n}
 function windTick(dt){
-  if(mood!=='evening')return;if(calm||drip.off){if(wind.live){windReset();DROPS.fill(0,0,16);era++;flow=Math.max(flow,.8)}return}
+  if(mood!=='evening')return;if(calm||drip.off){if(wind.live){windReset();DROPS.fill(0,0,16);flow=Math.max(flow,.8)}return}
   windLoad();wind.t+=dt;const T=wind.t;
   if(T>wind.next&&!splash.on&&phase!=='roll'&&!rp&&!document.hidden){
     const big=T-wind.strong>70&&Math.random()<.36;if(big&&voNow){wind.next=T+1.5;return}
@@ -2450,7 +2450,7 @@ function windTick(dt){
     const W=B*2.8;b.u+=(((r+w)*e(3.3)*.75*G-b.y)*W*W-.5*W*b.u)*h;b.y+=b.u*h;const Z=B*1.37;b.q+=(((r+w)*e(1.1)*1.3*G-b.z)*Z*Z-.7*Z*b.q)*h;b.z+=b.q*h;
     most=Math.max(most,Math.abs(b.x),Math.abs(b.y),Math.abs(b.z),Math.abs(b.v)*.5)})}
   wind.live=wind.l.length>0||most>.06;if(!wind.live)for(const b of BOUGH)b.x=b.v=b.y=b.u=b.z=b.q=0;
-  BOUGH.forEach((b,i)=>DROPS.set([b.x,b.y,b.z,0],i*4));flow=Math.max(flow,wind.keep?.4:.24);if(busy){era++;dirty=true}}
+  BOUGH.forEach((b,i)=>DROPS.set([b.x,b.y,b.z,0],i*4));flow=Math.max(flow,wind.keep?.4:.24)}
 function airTick(){
   const k=AIR[mood]?mood:'';if(air.k!==k){airStop();air.k=k}if(!k)return;const a=AIR[k];
   if(!air.buf){airLoad(k);return}if(!air.g)airStart();const t=AC.currentTime,on=!splash.on;
@@ -2884,14 +2884,31 @@ void main(){float r0=coc(u);vec3 s=min(ok(textureLod(c,u,0.).rgb),vec3(8.));floa
   vec3 b=vec3(0.);float j=h1(gl_FragCoord.xy+seed);vec2 q=vec2(v.x,-v.y)/sz;for(int n=0;n<32;n++){float f=float(n),a=f*2.39996+j*.5;b+=min(ok(textureLod(c,u+q*(fract(f*.61803+j*.06)-.5)+vec2(cos(a),sin(a))*sqrt((f+.5)/32.)*cr*px,clamp(log2(max(cr,1.)/2.2),0.,3.)).rgb),vec3(8.));}s=mix(s,b/32.,m);}
  vec3 g=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*.785+seed;vec2 o=vec2(cos(a),sin(a))*px;g+=min(ok(textureLod(c,u+o*20.,4.).rgb),vec3(60.))*.6+min(ok(textureLod(c,u+o*70.,6.).rgb),vec3(60.))*.4;}
  s=ok(mix(s,g/8.,.032));gl_FragColor=vec4(s,k);}`});
-const film=new T.ShaderMaterial({depthTest:false,uniforms:{c:{value:null},base:{value:null},now:{value:null},path:{value:null},on:{value:0},iv:{value:new T.Matrix4()},powder,worn,powderK},vertexShader:'varying vec2 u;varying vec4 n,f;uniform mat4 iv;void main(){u=uv;n=iv*vec4(position.xy,-1.,1.);f=iv*vec4(position.xy,1.,1.);gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 u;varying vec4 n,f;uniform sampler2D c,base,now,path,powder;uniform float on,powderK;${NOISE}
+const film=new T.ShaderMaterial({depthTest:false,uniforms:{c:{value:null},base:{value:null},now:{value:null},path:{value:null},on:{value:0},l0:{value:null},l1:{value:null},lit:{value:0},iv:{value:new T.Matrix4()},powder,worn,powderK},vertexShader:'varying vec2 u;varying vec4 n,f;uniform mat4 iv;void main(){u=uv;n=iv*vec4(position.xy,-1.,1.);f=iv*vec4(position.xy,1.,1.);gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 u;varying vec4 n,f;uniform sampler2D c,base,now,path,powder,l0,l1;uniform float on,powderK,lit;${NOISE}
 void main(){vec2 e=(u-.5);vec2 o=e*dot(e,e)*.0022;float m=1.;
  if(on>.5){m=0.;vec3 a=n.xyz/n.w,d=f.xyz/f.w-a;if(d.y<0.){vec2 p=a.xz-d.xz*(a.y/d.y),q=vec2(p.x,p.y)/MW.+.5;if(max(abs(q.x-.5),abs(q.y-.5))<.5){m=texture2D(now,q).r;
    if(powderK>.5&&max(abs(p.x),abs(p.y))<37.)m=max(m,texture2D(path,q).r*smoothstep(.01,.04,texture2D(powder,vec2(p.x,-p.y)/PW.+.5).r));}}}
  vec3 s=vec3(0.);if(m>0.)s=vec3(texture2D(c,u-o).r,texture2D(c,u).g,texture2D(c,u+o).b);
  if(m<1.)s=mix(vec3(texture2D(base,u-o).r,texture2D(base,u).g,texture2D(base,u+o).b),s,m);
+ if(lit>.5)s*=clamp((texture2D(l1,u).rgb+.003)/(texture2D(l0,u).rgb+.003),0.,8.);
  s*=1.-.42*dot(e,e);
  gl_FragColor=vec4(s,1.);${TAIL} float l=dot(gl_FragColor.rgb,vec3(.3,.6,.1));gl_FragColor.rgb+=(h1(gl_FragCoord.xy)+h1(gl_FragCoord.xy+91.)-1.)*mix(.030,.012,l);}`.replace('MW.','124.').replace('PW.',PW+'.')});
+/* ---------- Light that moves ----------
+   Drops on the glass, leaves in the wind and birds change nothing but the light of the window. So the picture is drawn once without them, with every refinement, and stays. Two small pictures of the bare board and its surroundings, one without
+   and one with what moves, tell how much brighter or darker each spot is just now, and the finished picture is multiplied by that. Shadows out of focus lose nothing in the small size, and the device has a fraction of the work.
+   While the camera moves, in a replay and during lightning, everything is drawn directly. */
+/* the drops are the finest of them and get a little more */
+const LO=()=>mood==='rain'?.5:.4,lo={a:new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType}),b:new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType}),key:'',cam:'',d:new Float32Array(DROPS.length),stale:true};
+const alight=()=>GOBO[3]>0||wind.live||BIRD[7]>0;
+/* the window as it is with nothing moving at it, for as long as f takes */
+function calmly(f){const g=GOBO[3],b=BIRD[7];lo.d.set(DROPS);GOBO[3]=BIRD[7]=0;DROPS.fill(0,0,DROPS[ZAP+3]>.5?16:ZAP);try{f()}finally{DROPS.set(lo.d);GOBO[3]=g;BIRD[7]=b}}
+function relight(key){
+  const w=Math.max(8,fullW*LO()|0),h=Math.max(8,fullH*LO()|0),u=film.uniforms;if(lo.a.width!==w||lo.a.height!==h){lo.a.setSize(w,h);lo.b.setSize(w,h);lo.key=''}
+  const fresh=lo.key!==key;if(!fresh&&!lo.stale)return;
+  const shown=pcs.map(p=>p.mesh.visible),ds=discs.map(d=>d.w),dust=airD.object.visible,sd=seed.value;seed.value=0;airD.object.visible=false;pcs.forEach(p=>{p.mesh.visible=false});discs.forEach(d=>{d.w=-9});
+  if(fresh){calmly(()=>{R.setRenderTarget(lo.a);R.render(scene,cam)});lo.key=key}
+  R.setRenderTarget(lo.b);R.render(scene,cam);R.setRenderTarget(null);lo.stale=false;
+  pcs.forEach((p,i)=>{p.mesh.visible=shown[i]});discs.forEach((d,i)=>{d.w=ds[i]});airD.object.visible=dust;seed.value=sd;u.l0.value=lo.a.texture;u.l1.value=lo.b.texture}
 const pass=(m,t)=>{quad.material=m;R.setRenderTarget(t);R.autoClear=false;R.render(qs,cam);R.autoClear=true;R.setRenderTarget(null)};
 /* ---------- The still part of the picture ----------
    While the camera rests, only the surroundings of moving pieces change. The finished picture is kept at full sharpness and
@@ -3663,15 +3680,18 @@ function frame(now){
   if(azTo!==azGoal){azGoal=azTo;azFrom=az;camT=0}
   if(az!==azTo){dirty=true;camT=Math.min(1,camT+dt/1.5);az=camT>=1?azTo:azFrom+(azTo-azFrom)*ease(camT)}
   /* a lone change is drawn sharp at once; continuous motion uses the fast buffers */
-  if(dirty){if(flowed){flowed=false;if(!rp&&full.pose)keepBase(full.pose)}dirty=false;still=0;if(++moving>1||phase==='roll'&&film.uniforms.on.value){if(moving>4){sum+=raw;cnt++}draw(0,fast);return}}
+  const beam=flow>0&&!bolt;if(beam){flowT+=raw;if(flow>.5||flowT>.03){lo.tick=flowT;flowT=0;lo.stale=true}}
+  if(flowed&&(dirty||!bolt)){flowed=false;still=0;era++}
+  if(dirty){dirty=false;still=0;if(++moving>1||phase==='roll'&&film.uniforms.on.value){if(moving>4){sum+=raw;cnt++}draw(0,fast);return}}
   else{if(moving>1)judgeSpeed();moving=0;if(resizeFast){resizeFast=false;sizeSet(fast,fastK())}}
   /* Only the light at the window moves: the finished picture is kept, and every new moment is blended into it, so nothing loses its sharpness. Drops need no more than thirty pictures a second. */
-  if(flow&&still){flowT+=raw;if(flow>.5||flowT>.03){if(flow<.5){drip.sum+=flowT;if(++drip.n>90){if(drip.sum/drip.n>.06)drip.off=true;drip.sum=drip.n=0}}flowT=0;flowN=flowN%19+1;soak=Math.max(flow,1/(still+1));era++;draw(flowN,full);soak=0;flowed=true;still=Math.min(still+1,7)}
-    if(aimD){aimD=false;drawAim()}return}
+  if(bolt&&flow&&still){boltT+=raw;if(bolt.t>bolt.e+.2&&boltT<.03)return;boltT=0;flowN=flowN%19+1;soak=Math.max(flow,1/(still+1));era++;draw(flowN,full);soak=0;flowed=true;still=Math.min(still+1,7);if(aimD){aimD=false;drawAim()}return}
   if(still<20){draw(still++,full);if(still===20)keepBase()}
+  else if(beam&&lo.stale){if(flow<.5){drip.sum+=lo.tick;if(++drip.n>90){if(drip.sum/drip.n>.06)drip.off=true;drip.sum=drip.n=0}}
+    if(alight()){cam.setViewOffset(W,H,0,fitS.o,W,H);relight(lo.cam);film.uniforms.lit.value=1;lo.on=true;pass(film,null)}else{lo.stale=false;film.uniforms.lit.value=0;lo.on=false;pass(film,null)}}
   if(aimD){aimD=false;drawAim()}
 }
-let soak=0,flowN=0,flowT=0,flowed=false;
+let soak=0,flowN=0,flowT=0,flowed=false,lights=0,boltT=0;
 function draw(n,b){
   const pr=b.w/W,go=phase==='roll'&&!rp?acc:0;seed.value=n;cam.setViewOffset(W,H,n?(halton(n,2)-.5)/pr:0,(rp?0:fitS.o)+(n?(halton(n,3)-.5)/pr:0),W,H);lens.uniforms.k.value=soak||1/(n+1);lens.uniforms.fo.value=rp?rp.Z:fitS.d*orb.z;
   pcs.forEach((p,i)=>{const m=p.mesh;m.visible=p.st!=='off'||!!p.tw;const on=go&&(p.st==='on'||p.st==='fall'),own=p===striker&&phase==='aim'&&!rp,py=p.y+(own?slip.y:0),px=(on?p.x+p.vx*go:p.x)+(own?slip.x:0),pz=on?p.z+p.vz*go:p.z;m.position.set(px,py,pz);QA.setFromAxisAngle(YY,-p.a);if(p.tilt){AX.set(Math.sin(p.ta),0,-Math.cos(p.ta));QB.setFromAxisAngle(AX,-p.tilt);QA.premultiply(QB)}m.quaternion.copy(QA);
@@ -3682,19 +3702,23 @@ function draw(n,b){
   if(rp){const e=cam.matrixWorld.elements,o=cam.position;lens.uniforms.fo.value=Math.max(20,-((rp.fx-o.x)*e[8]+(.4-o.y)*e[9]+(rp.fz-o.z)*e[10]))}mir.projectionMatrix.copy(cam.projectionMatrix);mir.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
   /* the mirrored camera shares the lens, so its vertical shift is undone in the lookup matrix */
   mirM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(mir.projectionMatrix).multiply(mir.matrixWorldInverse);
+  const at=[A,E,Z,fitS.o,W,H,view,era].join(),live=alight(),direct=!!bolt||live&&(!!rp||b===fast&&at!==lo.cam),over=live&&!direct;lo.cam=at;
+  const scenes=()=>{
   room.visible=true;for(const u of under)u.visible=false;R.clippingPlanes=clipP;const tm=R.toneMapping;R.toneMapping=T.NoToneMapping;
   const dusty2=airD.object.visible;airD.object.visible=false;airD.uniforms.cpAirHeightPx.value=b.h;
   R.setRenderTarget(refl);R.render(scene,mir);airD.object.visible=dusty2;R.setRenderTarget(null);
-  R.toneMapping=tm;R.clippingPlanes=[];room.visible=false;for(const u of under)u.visible=true;
+  R.toneMapping=tm;R.clippingPlanes=[];room.visible=false;for(const u of under)u.visible=true};
+  if(over)calmly(scenes);else scenes();
   const lu=lens.uniforms;lu.c.value=b.hdr.texture;lu.d.value=b.hdr.depthTexture;lu.px.value.set(1/b.w,1/b.h);lu.ap.value=rp?b.h*.034:view===2?0:b.h*.021;lu.taps.value=rp?28:b===fast?14:28;lu.dz.value=rp?.035:.115;film.uniforms.c.value=b.acc.texture;
   let ns=0;if(phase==='roll'||rp)for(const p of pcs){if(p.st!=='on'&&!(p.st==='fall'&&p.y>-.6)||ns>=SW)continue;const f=beat*(train?.demo&&!rp?.14:.36),x=p.x+p.vx*go,z=p.z+p.vz*go,a=scr(x-p.vx*f,z-p.vz*f,.4),q=scr(x+p.vx*f,z+p.vz*f,.4);if(Math.hypot(a[0]-q[0],a[1]-q[1])<2.5)continue;
     const o=scr(x,z,.4),e=scr(x+Math.cos(A)*p.r,z-Math.sin(A)*p.r,.4);lu.sw.value[ns].set(a[0],a[1],q[0],q[1]);{const zz=z;{const m=cam.matrixWorld.elements,c=cam.position,z=-((x-c.x)*m[8]+(.4-c.y)*m[9]+(zz-c.z)*m[10]),ap=lu.ap.value;lu.sc.value[ns]=Math.min(ap*.36,Math.max(0,Math.abs(z-lu.fo.value)/z-lu.dz.value)*ap)}}lu.sr.value[ns++]=Math.hypot(o[0]-e[0],o[1]-e[1])}
   lu.sn.value=ns;
-  const key=[A,E,Z,fitS.o,W,H,view,era,b===fast?'':0].slice(0,8).join(),box=touched(b,key);
+  const key=direct?at+'!'+ ++lights:at,box=touched(b,key);
   let cut=null;if(box){const k=pr,m=4+Math.ceil(lu.ap.value*.36),x0=Math.max(0,Math.floor(box[0]*k)-m),y0=Math.max(0,Math.floor((H-box[3])*k)-m),x1=Math.min(b.w,Math.ceil(box[2]*k)+m),y1=Math.min(b.h,Math.ceil((H-box[1])*k)+m);cut=[x0,y0,Math.max(0,x1-x0),Math.max(0,y1-y0)]}
   if(!cut||cut[2]&&cut[3]){for(const t of[b.hdr,b.acc]){t.scissorTest=!!cut;if(cut)t.scissor.set(...cut)}
-    R.setRenderTarget(b.hdr);R.render(scene,cam);R.setRenderTarget(null);pass(lens,b.acc)}
+    const see=()=>{R.setRenderTarget(b.hdr);R.render(scene,cam);R.setRenderTarget(null)};if(over)calmly(see);else see();pass(lens,b.acc)}
   window.CUT=cut?cut[2]*cut[3]/b.w/b.h:1;
+  if(over){const v=cam.view,x=v.offsetX,y=v.offsetY;cam.setViewOffset(W,H,0,rp?0:fitS.o,W,H);relight(at);cam.setViewOffset(W,H,x,y,W,H)}film.uniforms.lit.value=over?1:0;lo.on=over;
   pass(film,null);if(!n)drawAim();
 }
 
