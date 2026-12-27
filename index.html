@@ -129,8 +129,9 @@ input:disabled{opacity:.45}.ck:has(:disabled){opacity:.45}.ck:has(:disabled) inp
 #bHey{position:fixed;left:16px;bottom:calc(46px + env(safe-area-inset-bottom));background:rgba(38,18,11,.64);border:1px solid rgba(247,234,210,.16);border-radius:22px;font-weight:500;font-size:14px;color:rgba(247,234,210,.9);padding:0 18px}
 #heys{position:fixed;left:16px;bottom:calc(98px + env(safe-area-inset-bottom));display:flex;flex-direction:column;background:rgba(38,18,11,.86);border:1px solid rgba(247,234,210,.16);border-radius:22px;padding:6px 0;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 #heys button{background:none;border:0;border-radius:0;font-weight:500;font-size:14px;text-align:left;padding:0 20px;color:rgba(247,234,210,.9)}#heys button:hover{color:#fff}#bHey[hidden],#heys[hidden],body.rep #bHey,body.rep #heys{display:none}
-.pl{position:relative}.hey{position:absolute;top:calc(100% + 10px);left:0;background:#f7ead2;color:#2a120c;font-weight:600;font-size:14px;line-height:1.2;white-space:nowrap;padding:9px 14px;border-radius:14px 14px 14px 4px;box-shadow:0 6px 20px rgba(0,0,0,.4);animation:hey .25s ease-out;pointer-events:none}.r .hey{left:auto;right:0;border-radius:14px 14px 4px 14px}@keyframes hey{from{opacity:0;transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){.hey{animation:none}}.pl:has(.hey){opacity:1}@media(max-width:760px){.hey{top:calc(100% + 66px)}#bHey{bottom:calc(92px + env(safe-area-inset-bottom))}#heys{bottom:calc(144px + env(safe-area-inset-bottom))}}
+.pl{position:relative}.hey{position:absolute;top:calc(100% + 38px);left:0;background:#f7ead2;color:#2a120c;font-weight:600;font-size:14px;line-height:1.2;white-space:nowrap;padding:9px 14px;border-radius:14px 14px 14px 4px;box-shadow:0 6px 20px rgba(0,0,0,.4);animation:hey .25s ease-out;pointer-events:none}.r .hey{left:auto;right:0;border-radius:14px 14px 4px 14px}@keyframes hey{from{opacity:0;transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){.hey{animation:none}}.pl:has(.hey){opacity:1}@media(max-width:760px){.hey{top:calc(100% + 92px)}#bHey{bottom:calc(92px + env(safe-area-inset-bottom))}#heys{bottom:calc(144px + env(safe-area-inset-bottom))}}
 #undo:not(.on),body.rep #undo,#again:not(.on),body.rep #again{opacity:0;visibility:hidden}
+body #msg.t0,body #msg.t1{position:fixed;top:86px;left:20px;right:auto;max-width:236px;min-height:0;text-align:left;font-size:15px;line-height:1.3;text-wrap:pretty}body #msg.t1{left:auto;right:20px;text-align:right}@media(max-width:760px){body #msg.t0,body #msg.t1{top:138px;max-width:180px}}
 body.rep,body.rep #gl{cursor:none}body.rep header,body.rep footer{visibility:hidden}body.rep nav,body.rep #place{visibility:hidden!important}
 body::before,body::after{content:"";position:fixed;z-index:1;left:0;right:0;height:9vh;background:#000;transition:transform .5s;pointer-events:none}
 body::before{top:0;transform:translateY(-101%)}body::after{bottom:0;transform:translateY(101%)}body.rep::before,body.rep::after{transform:none}
@@ -156,7 +157,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.99</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.00</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -1726,7 +1727,8 @@ function begin(msg){slidAt=null;slip.x=slip.y=0;slip.bar=false;
   azTo=turned()?Math.PI:0;if(calm)az=azTo;
   phase=net&&S.turn!==net.seat?'far':opt.cpu&&S.turn===1?'cpu':'aim';cpu=phase==='cpu'?{t:0,x:0}:null;if(cpu)cpu.g=think(cpu,opt.cpu);drag=null;aim=null;sunk=[];foul=false;if(phase==='far')netFar(msg);else{const back=net&&eye.away;lookTo(phase==='cpu');say(msg);hud();if(back&&net.met)myTurn('');if(net)net.met=true}save();dirty=true;
 }
-const say=t=>{$('msg').textContent=t};
+/* whose turn it is stands below that player's plate; instructions stay in the middle. p: the player a remark belongs to */
+const say=(t,p=!train&&/( to shoot| shoots again| to break with white)\.$/.test(t)&&!/let go/.test(t)?S.turn:-1)=>{const m=$('msg');m.textContent=t;m.classList.toggle('t0',p===0);m.classList.toggle('t1',p===1)};
 let noSlide=null;
 function hud(){$('bHey').hidden=!net||!net.here[1-net.seat]||!!train;if($('bHey').hidden)$('heys').hidden=true;
   $('tbar').hidden=!train;handBar();document.body.classList.toggle('train',!!train);if(train){trainHud();$('p0').classList.remove('two');$('p1').classList.remove('two')}else
@@ -1755,7 +1757,7 @@ function settle(){
   for(const p of pcs)if(p.st==='rail'){const t=railSlot(p);if(Math.hypot(t.x-p.x,t.z-p.z)>.01||p.y!==FH)send(p,t,'rail')}
   phase='wait';hud();
   const next=j.win>=0?'':j.again?nm(before)+' shoots again.':nm(S.turn)+(S.queen==='board'||S.queen===0||S.queen===1?' to shoot.':'');
-  say(j.msg||next);
+  say(j.msg||next,j.msg?before:undefined);
   ending={t:j.msg?1.5:.75,f:()=>j.win>=0?lastShot(j):begin((j.msg?j.msg+' ':'')+next)};
 }
 /* the winning strike is always shown again before the result; the result waits until the replay has ended or been skipped */
