@@ -149,7 +149,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.80</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.81</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -509,8 +509,8 @@ const BN=192,BIRD=new Float32Array(8),BT=new T.DataTexture(new Uint8Array(BN*BN*
 const BIRDS={
   day:{size:14,tall:1.25,dark:1,stay:[22,45],gap:[60,130],room:12},
   rain:{size:14,tall:1.25,dark:1,stay:[30,60],gap:[75,150],room:12,puff:.75},
-  palace:{size:17,tall:1,blur:.6,dark:.95,over:.75,gap:[35,85],beat:7.2},
-  golden:{size:17,tall:1,blur:.8,dark:.85,over:.4,gap:[35,90],beat:9.5}};
+  palace:{size:17,tall:1,blur:.6,dark:.95,over:.75,gap:[35,85],beat:4.4},
+  golden:{size:17,tall:1,blur:.8,dark:.85,over:.4,gap:[35,90],beat:5.6}};
 const PANE=(f,g)=>`uniform sampler2D ${g}Q;uniform vec4 ${g}B[2];uniform sampler2D ${g}T;uniform vec4 ${g}D[${ND*2+1}];float ${f}(vec3 p){if(${g}.z<=0.)return 1.;vec2 q=p.xz-${g}.xy*p.y;vec2 l2=texture2D(${g}T,q/${(GE*2).toFixed(1)}+.5).rg;float zp=${g}D[${ND*2}].x,l=mix(l2.r,l2.g,zp);
  if(${g}.w>.5){vec2 e=normalize(${g}.xy*vec2(1.,-1.25));float s=dot(q,e),u=dot(q,vec2(-e.y,e.x)),k=0.;
   for(int i=0;i<${ND};i++){vec4 a=${g}D[i*2],b=${g}D[i*2+1];float t=a.y-s;if(a.w<=0.||t<-4.||t>a.z+1.||abs(u-a.x)>5.)continue;
@@ -1452,10 +1452,11 @@ const thunder=(near=Math.random()**1.6,wait=0)=>airHit(near,wait);
    Now and then the shadow of a small bird lands on the frame of the window, looks about, hops, and leaves in a hurry when a coin drops. At golden hour and in the palace they only fly past, sometimes two or three together.
    Its picture is a small texture of its own, drawn afresh only when the bird moves: circles joined along the body, so that head, tail and wings can turn. Red is the soft shadow, green the hard one for lightning. */
 const bcv=document.createElement('canvas');bcv.width=bcv.height=BN;const bcx=bcv.getContext('2d',{willReadFrequently:true});
-/* One wing beat. f counts beats: the wing sweeps down fully spread and comes up faster, bent at the wrist, the tip always a little late. a: height of the arm, h: height of the hand, e: how far it is stretched */
-function wingBeat(f,amp=1){const q=(f%1+1)%1,d=.56,w=q<d?q/d*.5:.5+(q-d)/(1-d)*.5,s=t=>Math.cos(t*Math.PI*2),up=q<d?0:Math.sin((q-d)/(1-d)*Math.PI);return{a:(.12+.92*s(w))*amp,h:(.10+1.05*s(w-.09))*amp,e:1-.46*up*amp}}
-const GLIDE={a:.24,h:.16,e:.94};
-const mixW=(p,q,k)=>({a:p.a+(q.a-p.a)*k,h:p.h+(q.h-p.h)*k,e:p.e+(q.e-p.e)*k});
+/* One wing beat in twelve steps, after Marey's flying gull of 1882 and measured flight cycles: f=0 wings high, .58 lowest. a: angle of the arm, h: of the hand (degrees), e: how far it is stretched, s: how far the tip is ahead of the shoulder. The tips swim: forward on the way down, trailing behind the wrist on the way up */
+const WING=[[60,66,.88,-.24],[54,50,.95,-.13],[42,30,1,.02],[28,8,1,.15],[13,-18,1,.23],[-6,-38,1,.25],[-24,-49,.97,.22],[-33,-55,.90,.15],[-17,-47,.80,.04],[6,-26,.71,-.12],[26,6,.70,-.26],[48,46,.77,-.31]];
+function wingBeat(f,amp=1){const x=((f%1+1)%1)*12,i=x|0,t=x-i,v=k=>{const[p,q,r,s]=[11,0,1,2].map(d=>WING[(i+d)%12][k]);return q+.5*t*(r-p+t*(2*p-5*q+4*r-s+t*(3*(q-r)+s-p)))};return{a:v(0)*.01745*amp,h:v(1)*.01745*amp,e:v(2),s:v(3)}}
+const GLIDE={a:.16,h:.04,e:.97,s:-.03};
+const mixW=(p,q,k)=>{const o={};for(const n in q)o[n]=(p[n]??q[n])+(q[n]-(p[n]??q[n]))*k;return o};
 function birdShape(g,p){
   const hull=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1e-6,t=Math.atan2(dy,dx),q=Math.acos(Math.max(-1,Math.min(1,(a[2]-b[2])/d)));g.beginPath();g.arc(a[0],a[1],a[2],t+q,t-q+Math.PI*2);g.arc(b[0],b[1],b[2],t-q,t+q);g.fill()},
     chain=l=>{for(let i=1;i<l.length;i++)hull(l[i-1],l[i])},mix=(a,b,k)=>a+(b-a)*k,F=p.puff||0;
@@ -1463,9 +1464,13 @@ function birdShape(g,p){
   if(p.top){ /* in full flight, the beak along +y. The sun is low, so whatever is lifted throws its shadow further on: lx, ly is that shift, and it makes the wings swing */
     const w=p.w||GLIDE,lx=p.lx||0,ly=p.ly||0,fan=.075+.05*(p.fan||0);chain([[0,.39,.022],[0,.31,.070],[0,.20,.098],[0,.06,.108],[0,-.12,.070],[0,-.21,.042]]);
     g.beginPath();g.moveTo(-.045,-.14);g.lineTo(-fan-.03,-.47);g.quadraticCurveTo(0,-.53,fan+.03,-.47);g.lineTo(.045,-.14);g.fill();
-    for(const s of[-1,1]){const bank=(p.bank||0)*s,a=w.a+bank,h=w.h+bank,A=.30,H=.47*w.e,z1=Math.sin(a)*A,z2=z1+Math.sin(h)*H,x1=.05+Math.cos(a)*A*(.72+.28*w.e),x2=x1+Math.cos(h)*H,bk=1-w.e,
-        P=(x,y,z)=>[s*x+lx*z,y+ly*z],S=P(.04,.25,0),W=P(x1,.33-bk*.02,z1),T=P(x2,.17-bk*.72,z2),M=P(mix(x1,x2,.62),.31-bk*.22,mix(z1,z2,.6)),I=P(mix(x1,x2,.55),.015-bk*.42,mix(z1,z2,.5)),J=P(x1*.86,-.035-bk*.06,z1*.8),R=P(.04,-.12,0);
-      g.beginPath();g.moveTo(0,.24);g.lineTo(...S);g.quadraticCurveTo((S[0]+W[0])/2,(S[1]+W[1])/2+.035,...W);g.quadraticCurveTo(...M,...T);g.quadraticCurveTo((T[0]+I[0])/2-s*.01,(T[1]+I[1])/2-.035,...I);g.quadraticCurveTo((I[0]+J[0])/2,(I[1]+J[1])/2-.02,...J);g.lineTo(...R);g.lineTo(0,-.12);g.fill()}
+    for(const s of[-1,1]){const bank=(p.bank||0)*s,a=w.a+bank,h=w.h+bank,bk=1-w.e,A=.33,H=.56,z1=Math.sin(a)*A,z2=z1+Math.sin(h)*H,
+        wy=.25+bk*.16,x1=.05+Math.cos(a)*A*(1-bk*.55),ty=.21+w.s,dy=ty-wy,x2=x1+Math.sqrt(Math.max(.02,H*H-dy*dy))*Math.cos(h)*(1-bk*.25),
+        P=(x,y,z)=>[s*x+lx*z,y+ly*z],zm=mix(z1,z2,.55),c=.27; /* c: depth of the wing. The outer feathers fan out between the hand and straight back */
+      const L=[P(.03,.25,0),P(mix(.05,x1,.5),.265+bk*.03,z1*.5),P(x1,wy+.02,z1),P(mix(x1,x2,.5),mix(wy,ty,.5)+.045,mix(z1,z2,.5)),P(x2,ty,z2),P(mix(x1,x2,.80),mix(wy,ty,.80)-.115,mix(z1,z2,.8)),P(mix(x1,x2,.42),mix(wy,ty,.42)-.215,mix(z1,z2,.42)),P(mix(.05,x1,.85),mix(.20,wy,.6)-c,z1*.85),P(mix(.05,x1,.35),-.045,z1*.35),P(.03,-.10,0)];
+      g.beginPath();g.moveTo(0,.24);g.lineTo(...L[0]);
+      for(let i=0;i<9;i++){const q=L[Math.max(0,i-1)],r=L[i],t=L[i+1],u=L[Math.min(9,i+2)],k=i===3||i===4?.11:.17;g.bezierCurveTo(r[0]+(i===4?0:t[0]-q[0])*k,r[1]+(i===4?-.03:(t[1]-q[1])*k),t[0]-(i===3?0:u[0]-r[0])*k,t[1]-(i===3?-.01:(u[1]-r[1])*k),t[0],t[1])}
+      g.lineTo(0,-.12);g.fill()}
     g.restore();return}
   g.scale(p.f<0?-1:1,1);const a=p.fly||0,o=p.open||0,bend=p.bend||0,dip=p.dip||0,tilt=-.75*a+(p.lean||0)-bend*.55,pr=p.preen||0;
   /* the body turns about the hips; the hips sink and spring on the legs */
@@ -1478,8 +1483,8 @@ function birdShape(g,p){
   const s=ya<0?-1:1,L=R+.125*Math.abs(ya);if(Math.abs(ya)>.12){g.save();g.translate(hx,hy);g.rotate(s*(pt*.55-pr*.75-(p.nod||0)));g.beginPath();g.moveTo(s*R*.78,.055);g.quadraticCurveTo(s*(R+.03),.034,s*L,-.010);g.quadraticCurveTo(s*(R+.02),-.034,s*R*.78,-.056);g.fill();g.restore()}
   if(o<.45)hull([-.06,.36,.075],[mix(-.27,-.20,o*2),mix(.235,.40,o*2),.020]);
   if(o>.02){const w=p.w||GLIDE;for(const[ox,k]of[[.075,.88],[0,1]]){ /* two wings from the side; what is spread towards us or away from us is seen shortened */
-      const q=.42+.58*o,A=.31*k*q,H=.50*k*w.e*q,sx=.02+ox,sy=.47,y1=sy+Math.sin(w.a)*A,y2=y1+Math.sin(w.h)*H,bk=1-w.e;
-      g.beginPath();g.moveTo(sx+.12,sy-.03);g.quadraticCurveTo(sx+.20,mix(sy,y1,.6),sx+.15-bk*.05,y1);g.quadraticCurveTo(sx+.09-bk*.12,mix(y1,y2,.65),sx-.13-bk*.20,y2);g.quadraticCurveTo(sx-.20-bk*.14,mix(y1,y2,.45),sx-.19,mix(sy,y1,.75));g.quadraticCurveTo(sx-.24,mix(sy,y1,.3),sx-.20,sy-.08);g.fill()}}
+      const q=.42+.58*o,A=.31*k*q,H=.50*k*w.e*q,sx=.02+ox,sy=.47,y1=sy+Math.sin(w.a)*A,y2=y1+Math.sin(w.h)*H,bk=1-w.e,sw=(w.s||0)*.75*q;hull([sx-.15,.44,.045],[sx+.10,.475,.05]);
+      g.beginPath();g.moveTo(sx+.12,sy-.03);g.quadraticCurveTo(sx+.20,mix(sy,y1,.6),sx+.15+sw*.3,y1);g.quadraticCurveTo(sx+.12+sw*.75,mix(y1,y2,.65),sx-.02+sw,y2);g.quadraticCurveTo(sx-.16+sw*.6,mix(y1,y2,.45),sx-.19,mix(sy,y1,.75));g.quadraticCurveTo(sx-.24,mix(sy,y1,.3),sx-.20,sy-.08);g.fill()}}
   g.restore();
   /* legs: they stay on the bar while the body moves, reach forward to land and are drawn up in flight */
   const tk=p.tuck||0;if(tk<.95){g.save();g.scale(p.f<0?-1:1,1);g.lineCap='round';g.lineJoin='round';g.lineWidth=.042*(1-tk*.5);g.strokeStyle='#000';const rc=p.reach||0,fy=tk*.17;g.beginPath();
@@ -1532,11 +1537,13 @@ function birdTick(dt){
     const t=b.t-.085;if(t<0){p.dip=.10*sm(b.t/.085);p.lean=-.22*sm(b.t/.085);go=.85}
     else{const k=t/.66;b.beat+=dt*(15-3*k);b.x=b.x0+b.away*(k*k*88+k*9);b.y=k*50-k*k*10;Object.assign(p,{dip:.10*(1-lim(0,.08,k)),lean:0,open:ez(lim(0,.07,k)),w:wingBeat(b.beat),fly:-.1+.95*sm(lim(.02,.5,k)),fan:1-lim(.1,.5,k),tuck:sm(lim(.05,.3,k)),pitch:.2*(1-k)});go=.9;if(b.word&&k>.1){b.word=false;birdWord('gone')}if(k>=1.02){birdGone();return}}}
   else if(b.st==='over'){ /* along a gentle curve, a few beats, then a glide, a little faster with every downstroke */
-    const v=b.v,L=164;b.t0=b.t;b.far+=dt*v*(1+.10*Math.sin(b.beat*6.283));const u=b.far/L-.5,d=b.dir0,lat=b.turn*L/2*(u*u)-b.turn*L/8*0,a=b.turn*u;
+    const v=b.v,L=164;b.t0=b.t;b.far+=dt*v*(1+.04*Math.sin(b.beat*6.283));const u=b.far/L-.5,d=b.dir0,lat=b.turn*L/2*(u*u)-b.turn*L/8*0,a=b.turn*u;
     b.at=[b.org[0]+d[0]*b.far-d[1]*lat,b.org[1]+d[1]*b.far+d[0]*lat];b.up=[d[0]*Math.cos(a)-d[1]*Math.sin(a),d[1]*Math.cos(a)+d[0]*Math.sin(a)];b.x=b.y=0;
-    b.beat+=dt*m.beat;for(const c of p.birds){c.f+=dt*m.beat*c.r;c.t-=dt;if(c.t<0){c.gl=!c.gl;c.t=c.gl?.22+Math.random()*.35:.45+Math.random()*.7}c.g+=((c.gl?1:0)-c.g)*(1-Math.exp(-dt*14));c.w=mixW(wingBeat(c.f),GLIDE,c.g);c.X=c.x+.05*Math.sin(b.t*1.7+c.i*2);c.Y=c.y+.06*Math.sin(b.t*1.3+c.i*3.1)}
+    b.beat+=dt*m.beat;for(const c of p.birds){c.t-=dt; /* it stops beating only as the wings pass level on the way down, and goes on from there */
+      const q=c.f%1;if(!c.gl&&c.t<0&&q>.26&&q<.42){c.gl=1;c.t=.35+Math.random()*.55}else if(c.gl&&c.t<0){c.gl=0;c.t=.7+Math.random()*1.0}
+      if(!c.gl)c.f+=dt*m.beat*c.r*(1-c.g*.8);c.g+=((c.gl?1:0)-c.g)*(1-Math.exp(-dt*(c.gl?9:13)));c.w=mixW(wingBeat(c.f,.92),GLIDE,c.g);c.X=c.x+.05*Math.sin(b.t*1.7+c.i*2);c.Y=c.y+.06*Math.sin(b.t*1.3+c.i*3.1)}
     /* the light comes in from the window: what is lifted throws its shadow away from it */
-    const l=Math.hypot(GOBO[0],GOBO[1]),wx=-GOBO[0]/l*.42,wz=GOBO[1]/l*.42;p.lx=-b.up[1]*wx+b.up[0]*wz;p.ly=b.up[0]*wx+b.up[1]*wz;p.bank=-b.turn*.5;go=.9;if(b.far>L){birdGone();return}}
+    const l=Math.hypot(GOBO[0],GOBO[1]),wx=-GOBO[0]/l*.17,wz=GOBO[1]/l*.17;p.lx=-b.up[1]*wx+b.up[0]*wz;p.ly=b.up[0]*wx+b.up[1]*wz;p.bank=-b.turn*.5;go=.9;if(b.far>L){birdGone();return}}
   else if(!b.scare){const c=b.act;
     /* knees: whatever lands or hops sinks in and springs back */
     if(b.dv||p.dip){b.dv=(b.dv||0)+(-420*(p.dip||0)-26*(b.dv||0))*dt;p.dip=(p.dip||0)+b.dv*dt;if(Math.abs(p.dip)<.002&&Math.abs(b.dv)<.05)p.dip=b.dv=0;go=.7}
