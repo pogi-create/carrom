@@ -149,7 +149,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.84</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 1.85</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -427,6 +427,8 @@ function createCarromPowder(T, options = {}) {
     for(let i=0;i<65536;i++)noise[i]=2*rand()-1;
     for(let i=0;i<micro.length;i++)micro[i]=rand()*256;
     for(let i=0;i<lut.length;i++)lut[i]=Math.round(255*(1-Math.exp(-i/SCALE)));
+    /* powder is thrown on by hand: a few pinches land in different places on every board, get rubbed out in one direction each, and leave thin patches between them */
+    const pinch=Array.from({length:6+(rand()*3|0)},()=>{const w=rand()*6.283,L=170+rand()*330;return{x:(rand()-.5)*2500,y:(rand()-.5)*2500,c:Math.cos(w),s:Math.sin(w),L,W:L*(.26+rand()*.3),m:.10+.24*rand()*rand(),b:(rand()-.5)*.0016,o:rand()*200}});
     const M=N/2+1, a=new Float32Array(M*M), m=new Float32Array(M*M);
     for(let j=0,k=0;j<M;j++)for(let i=0;i<M;i++,k++) {
       const x=(i*.2-47)*82/2.065,y=(j*.2-47)*82/2.065;
@@ -453,6 +455,10 @@ function createCarromPowder(T, options = {}) {
       const rim=unit((Math.max(Math.abs(x),Math.abs(y))-edge)/100);
       a[k]=(.028+(.021+.044*(1+field(v/160,u/168))+.57*d*d+fade*flecks)*scatter+
         cfg.wipes*.25*fade*wipe*(.8+.2*scatter))*(1-.38*rim);
+      let heap=0;for(const p of pinch){const dx=A-p.x,dy=B-p.y,g=dx*p.c+dy*p.s,h=dy*p.c-dx*p.s+p.b*g*g,e=(g/p.L)**2+(h/p.W)**2;if(e>5)continue;
+        heap+=p.m*Math.exp(-1.3*e)*(.35+unit(.5+.6*field(h/15+p.o,g/210)+.35*field(h/6,g/90+p.o)))}
+      const thin=Math.exp(1.05*field(A/760+31,B/760+77)+.75*field(A/270+9,B/290+140)-.30);
+      a[k]=a[k]*thin+heap*(.5+.5*scatter)*(1-.38*rim);
       m[k]=unit(.48+.52*field(A/47+6,B/51)+.34*field(v/12,u/23));
     }
     function interp(map,k,s,t) {
@@ -536,13 +542,13 @@ function createCarromPowder(T, options = {}) {
     for(let row=lo;row<=hi;row++){
       const v=row*STEP+STEP/2-HALF-Y;
       const from=(X-v*B/A+HALF-STEP/2)/STEP;
-      const to=from+d2/(A*STEP);
+      const to=from+(d2+(r+STEP)*length)/(A*STEP);
       const last=Math.min(N-1,Math.ceil(Math.max(from,to)));
       for(let col=Math.max(0,Math.floor(Math.min(from,to)));col<=last;col++){
         const u=col*STEP+STEP/2-HALF-X,dot=u*A+v*B;
-        if(dot<0||dot>=d2)continue;
         const cross=(v*A-u*B)*(swap?-1:1);
         if(cross*cross>r*r*d2)continue;
+        const front=dot/length-Math.sqrt(r*r-cross*cross/d2);if(front<-STEP*.6||front>=length)continue;
         const i=swap?row:col,j=swap?col:row,k=j*N+i;
         if(!open[k]||visited[k]===s.key)continue;
         visited[k]=s.key;
@@ -654,18 +660,31 @@ const stride=(q,x,z)=>{const dx=x-q.ax,dz=z-q.az,l=Math.hypot(dx,dz);if(l<.002)r
   powderSim.apply(k,1,R3(x),R3(-z),0,0);q.ax=x;q.az=z};
 const putDown=q=>{stride(q,q.x,q.z);if(q.on2)powderSim.apply(slots.indexOf(q),2,0,0,0,0);q.on=q.on2=false};
 function layDown(){for(const q of slots)if(q.on)putDown(q)}
+/* while the striker is slid into place it brushes the baseline; that belongs to the shot that follows. A run of noughts stands for lifting it. */
+let slid={},slidAt=null;const RAISED=[0,0,0,0,0];
+const slidNow=()=>slid.t===trails&&slid.n===trails.length&&slid.d===dustSeed?slid.r:[],setSlid=l=>{slid={t:trails,n:trails.length,d:dustSeed,r:l}};
+const cleanRuns=l=>Array.isArray(l)&&l.length<=1000&&l.length%5===0&&l.every(Number.isFinite)?l:[];
+function rub(){
+  if(!opt.powder||rp||swap||phase!=='aim'&&phase!=='far'){slidAt=null;return}
+  const own=phase==='aim',x=+(striker.x+(own?slip.x:0)).toFixed(2),z=+striker.z.toFixed(2),l=slidNow();if(slid.r!==l){setSlid(l);slidAt=null}
+  if(own&&slip.y>.02||striker.y>.02){if(slidAt){layDown();if(l.length&&l[l.length-1])l.push(...RAISED)}slidAt=null;return}
+  if(!slidAt||slidAt.z!==z){slidAt={x,z};return}
+  const d=x-slidAt.x,n=l.length;if(Math.abs(d)<.08)return;
+  if(n<800){if(n&&l[n-1]===RS&&l[n-3]===slidAt.x&&l[n-2]===z&&(l[n-3]-l[n-5])*d>0)l[n-3]=x;else l.push(slidAt.x,z,x,z,RS);
+    wear([slidAt.x,z,x,z,RS]);powderSim.update(0);dirty=true}
+  slidAt={x,z}}
 /* always the same strides, however the way there was cut up: what is shorter waits for the next piece of the way */
 function wear(l){
-  for(let i=0;i<l.length;i+=5){const x0=l[i],z0=l[i+1],x1=l[i+2],z1=l[i+3],r=l[i+4];
+  for(let i=0;i<l.length;i+=5){const x0=l[i],z0=l[i+1],x1=l[i+2],z1=l[i+3],r=l[i+4];if(!r){layDown();continue}
     let q=slots.find(q=>q.on&&q.r===r&&Math.hypot(q.x-x0,q.z-z0)<.15);
     if(!q){q=slots.find(q=>!q.on);if(!q){if(slots.length<20)slots.push(q={});else{q=slots.reduce((a,b)=>b.n<a.n?b:a);putDown(q)}}Object.assign(q,{on:true,on2:false,ax:x0,az:z0,dx:0,dz:0,r})}
     for(;;){const dx=x1-q.ax,dz=z1-q.az,d=Math.hypot(dx,dz);if(d<STRIDE)break;stride(q,q.ax+dx/d*STRIDE,q.az+dz/d*STRIDE)}
     q.x=x1;q.z=z1;q.n=++slotN}}
 const keepPowder=n=>{kept=kept.filter(q=>q.n<n&&trails[q.n-1]===q.l);kept.push({n,l:trails[n-1],q:powderSim.keep()});if(kept.length>5)kept.splice(1,1)};
 /* the powder as it lay after the first n shots */
-function wearAll(n=trails.length){era++;liveW=null;if(!opt.powder||dustDone!==dustSeed)return;n=Math.min(n,trails.length);slots=[];
+function wearAll(n=trails.length,first){era++;liveW=slidAt=null;if(!opt.powder||dustDone!==dustSeed)return;n=Math.min(n,trails.length);slots=[];
   const c=kept.filter(q=>q.n<=n&&trails[q.n-1]===q.l).pop();if(c)powderSim.recall(c.q);else powderSim.reset();for(let i=c?c.n:0;i<n;i++){wear(trails[i]);layDown()}
-  if(n&&c?.n!==n&&n===trails.length)keepPowder(n);powderSim.update(0);dirty=true}
+  if(n&&c?.n!==n&&n===trails.length)keepPowder(n);const b=first||(n===trails.length?slidNow():[]);if(b.length){wear(b);layDown()}powderSim.update(0);dirty=true}
 /* turns recorded frames i0 to i1 into straight runs; `st` carries each piece's present run from one call to the next */
 function runs(f,i0,i1,st){
   const out=[],put=(q,r)=>{if(Math.hypot(q.x-q.X,q.z-q.Z)>.03)out.push(+q.X.toFixed(2),+q.Z.toFixed(2),+q.x.toFixed(2),+q.z.toFixed(2),r)};
@@ -1132,7 +1151,7 @@ function place(x){ /* nearest legal, unoccupied spot; screen right is the player
   const z=BASE*side();
   for(let d=0;d<44;d+=.1)for(const t of[x+d,x-d]){if(Math.abs(t)>BX+.001)continue;const l=legal(t);if(free(l,z,RS,striker)){striker.x=l;striker.z=z;dirty=true;return}}
 }
-function begin(msg){slip.x=slip.y=0;slip.bar=false;
+function begin(msg){slidAt=null;slip.x=slip.y=0;slip.bar=false;
   Object.assign(striker,{y:0,vx:0,vz:0,w:0,st:'on',tilt:0,tw:null});place(0);
   azTo=turned()?Math.PI:0;if(calm)az=azTo;
   phase=net&&S.turn!==net.seat?'far':opt.cpu&&S.turn===1?'cpu':'aim';cpu=phase==='cpu'?{t:0,x:0}:null;if(cpu)cpu.g=think(cpu,opt.cpu);drag=null;aim=null;sunk=[];foul=false;if(phase==='far')netFar(msg);else{const back=net&&eye.away;lookTo(phase==='cpu');say(msg);hud();if(back&&net.met)myTurn('');if(net)net.met=true}save();dirty=true;
@@ -2710,7 +2729,7 @@ function thin(v,tol){const o=[v[0]];let s=0,lo=-1e9,hi=1e9;
 const CH=[[100,1.5],[100,1.5],[100,2.5],[100,3],[100,3],[100,4]]; /* x, z, height, turn, tilt and its direction */
 function packShot(rec,inn,sunk,foul){const f=rec.f,t={};
   for(let i=0;i<20;i++){const ch=CH.map(([k,tol],c)=>{let w=0,o=0;return thin(f.map((q,n)=>{let v=q[i*6+c];if(c===5){if(q[i*6+4]<.004)v=n?o:0;else if(n){w=o+Math.atan2(Math.sin(v-o),Math.cos(v-o));v=w}o=v}return Math.round(v*k)}),tol)});if(ch.some(q=>q.length>1))t[i]=ch}
-  return{n:f.length,t,ev:rec.ev.map(([a,k,v,x])=>[Math.round(a*1e3),k,Math.round(v*100),Math.round(x)]),aim:net.aim,inn,sunk:[...sunk],foul}}
+  return{n:f.length,t,sl:rec.sl,ev:rec.ev.map(([a,k,v,x])=>[Math.round(a*1e3),k,Math.round(v*100),Math.round(x)]),aim:net.aim,inn,sunk:[...sunk],foul}}
 function unpackShot(s,first){const n=Math.min(s.n|0,12000),F=Array.from({length:n},()=>first.slice());
   for(const i in s.t)s.t[i].forEach((o,c)=>{const k=CH[c][0],j=i*6+c;let at=0,v=o[0];const put=(q,x)=>{if(q<n)F[q][j]=x/k};put(0,v);
     for(let q=1;q<o.length;q+=2){const d=o[q],e=o[q+1];for(let u=1;u<=d;u++)put(at+u,v+e*u/d);at+=d;v+=e}
@@ -2734,7 +2753,7 @@ const netBoard=(x={})=>sendState({tr:null,...x});
 /* The physics repeats exactly, so the whole shot is worked out the moment it is struck and sent ahead; the board after it follows when the pieces have come to rest. */
 let ahead=false;
 function foresee(pack=true){const K=[...KEEP,'f','vy'],old=pcs.map(p=>K.map(k=>p[k])),os=sunk,of=foul,or=rec;
-  rec={t:0,n:0,f:[or.f[0]],ev:[...or.ev]};sunk=[];foul=false;for(const p of pcs)if(p.f)p.f=structuredClone(p.f);sim=exact=ahead=true;let o;
+  rec={sl:or.sl,t:0,n:0,f:[or.f[0]],ev:[...or.ev]};sunk=[];foul=false;for(const p of pcs)if(p.f)p.f=structuredClone(p.f);sim=exact=ahead=true;let o;
   try{let mv=true;for(let i=0;mv&&i<24000;i++){mv=step();rec.t+=DT;if(++rec.n%REC===0)sample()}sample();if(pack)o=packShot(rec,pcs.flatMap((p,i)=>p.st==='in'?[i]:[]),sunk,foul);voAhead(sunk,foul)}
   finally{sim=exact=ahead=false;pcs.forEach((p,i)=>K.forEach((k,m)=>p[k]=old[i][m]));sunk=os;foul=of;rec=or}return o}
 function tell(o){const t=JSON.stringify({n:net.n+1,q:Date.now(),...o});return t.length>58000?Promise.resolve():patch(net.id,{'tr/live':t}).catch(()=>{})}
@@ -2756,7 +2775,7 @@ function netLoad(st,tr){const g=JSON.parse(st.d),t=tr?Object.keys(tr).filter(k=>
   if(fresh){powderUp();opening();const m=nm(S.brk)+' to break with white.';if(phase==='far'){net.line=m;netSay()}else say(m)}}
 /* the other player's shot: the striker slides into place and aims, then the recording runs */
 function netPlay(s,d,q){net.play={...s,d,q};net.wait=0;cpu={t:aim&&Math.abs(striker.x-s.aim.sx)<.8?1.6:0,x:striker.x,shot:{x:s.aim.sx,dx:s.aim.x,dz:s.aim.z,p:s.aim.p}};phase='cpu';drag=aim=null;say('');hud()}
-function netRoll(){net.run={F:unpackShot(net.play,rec.f[0]),e:0};voFar(net.run.F,net.play);acc=0;for(const p of pcs)p.vx=p.vz=p.vy=p.w=0}
+function netRoll(){rec.sl=cleanRuns(net.play.sl);setSlid(rec.sl);wearAll();net.run={F:unpackShot(net.play,rec.f[0]),e:0};voFar(net.run.F,net.play);acc=0;for(const p of pcs)p.vx=p.vz=p.vy=p.w=0}
 function netRun(dt){const q=net.run,s=net.play,F=q.F,h=DT*REC;dirty=true;rec.t+=dt;const k=Math.min(F.length-1,rec.t/h|0);while(rec.f.length<=k)rec.f.push(F[rec.f.length]);
   while(q.e<s.ev.length&&s.ev[q.e][0]<=rec.t*1e3){const e=s.ev[q.e++];snd(e[1],e[2]/100,e[3])}
   const a=F[k],b=F[Math.min(k+4,F.length-1)],o=Math.max(1,Math.min(4,F.length-1-k))*h;
@@ -2856,7 +2875,7 @@ function netStart(){if(!DB)return;const c=/play=/i.test(location.hash)?readCode(
 if(DB)addEventListener('hashchange',()=>{if(/play=/i.test(location.hash))location.reload()});
 
 /* ---------- Saved game ---------- */
-const snap=()=>({v:1,S,names,opt,view,dust:dustSeed,tr:trails.slice(-60),log,nb:log.nb||0,sx:striker.x,p:pcs.slice(0,19).map(p=>{const q=p.tw||p;return[+q.x.toFixed(3),+q.z.toFixed(3),p.st==='rail'?1:0,+p.a.toFixed(2)]})});
+const snap=()=>({v:1,S,names,opt,view,dust:dustSeed,tr:trails.slice(-60),sl:slidNow(),log,nb:log.nb||0,sx:striker.x,p:pcs.slice(0,19).map(p=>{const q=p.tw||p;return[+q.x.toFixed(3),+q.z.toFixed(3),p.st==='rail'?1:0,+p.a.toFixed(2)]})});
 let last=null;
 function save(){if(train||net){keep();return}last=JSON.parse(JSON.stringify(snap()));keep()}
 function keep(){if(!last)return;last.opt={...opt};last.view=eye.own;if(net)last.opt.cpu=net.home.cpu;else last.names=[...names];try{localStorage.setItem('carrom2',JSON.stringify(last))}catch{}}
@@ -2864,7 +2883,7 @@ window.claude?.hot?.snapshot(()=>last?{game:last}:{});
 const HINT=()=>names[0]+' breaks with white. Touch the striker, drag toward your target, let go to shoot.';
 function restore(g){
   log=JSON.parse(JSON.stringify(g.log||[]));log.nb=g.nb||0;note=null;
-  if(g.dust!=null)dustSeed=g.dust;trails=(g.tr||[]).map(a=>a.slice());dusted();
+  if(g.dust!=null)dustSeed=g.dust;trails=(g.tr||[]).map(a=>a.slice());setSlid(cleanRuns(g.sl).slice());dusted();
   S=JSON.parse(JSON.stringify(g.S));g.p.forEach(([x,z,r,a],i)=>Object.assign(pcs[i],{x,z,a,st:r?'rail':'on',y:r?FH:0}));
   if(S.over){S.over=false;if(net){netNext();return}Math.max(...S.score)>=25?newMatch():newBoard(1-S.brk)}
   else{begin(nm(S.turn)+' to shoot.');place(g.sx||0);hud();if(!net)line('back',1.5,{open:true})}}
@@ -2925,7 +2944,7 @@ function frame(now){
   if(wantRep&&phase!=='roll'&&!pcs.some(p=>p.tw)&&!document.querySelector('dialog[open]')){wantRep=false;startReplay()}
   sizeTick(now);flow=0;hallTick(raw);boltTick(raw);dripTick(raw);birdTick(raw);if(rp){replayTick(dt);return}
   if(phase==='cpu'&&!swap&&!splash.on)cpuTick(dt);
-  settleSlip(dt);if(train)trainTick();
+  settleSlip(dt);rub();if(train)trainTick();
   if(net)netTick(dt);if(phase==='roll'&&net?.run)netRun(dt);else if(phase==='roll'){dirty=true;const slow=train?.demo;if(slow)rateK=.7;acc+=slow?dt*.4:dt;let mv=true;while(acc>=DT&&mv){mv=step();acc-=DT;rec.t+=DT;if(++rec.n%REC===0)sample()}wearLive(rec.f,rec.f.length-1);if(!mv){acc=0;sample();shotDone();if(net)net.inn=pcs.flatMap((p,i)=>p.st==='in'?[i]:[]);settle();if(net)netShot()}}
   if(slideG&&live()){let v=0,m=0;if(phase==='roll')for(const p of pcs)if(p.st==='on'){const q=Math.hypot(p.vx,p.vz);v+=q*q;m=Math.max(m,q)}v=Math.sqrt(v);slideG.gain.setTargetAtTime(opt.mute?0:Math.min(.17,v*.00042),AC.currentTime,.025);slideF.frequency.setTargetAtTime(700+m*9,AC.currentTime,.03);slideS.playbackRate.setTargetAtTime(.7+Math.min(.6,m*.0013),AC.currentTime,.03)}
   let tw=false;for(const p of pcs)if(p.tw){const w=p.tw;tw=dirty=true;w.t=Math.min(1,w.t+dt/.7);const e=ease(w.t);p.x=w.x0+(w.x-w.x0)*e;p.z=w.z0+(w.z-w.z0)*e;p.y=w.y0+(w.y-w.y0)*ease(Math.min(1,w.t*1.8))+Math.sin(Math.PI*w.t)*5;p.tilt=w.t0*(1-e);if(w.t>=1){p.x=w.x;p.z=w.z;p.y=w.y;p.tilt=0;p.tw=null;snd('set',.5,p.x)}}
@@ -2973,9 +2992,9 @@ function draw(n,b){
    Every shot is recorded as positions and sounds. A replay plays them back through the same renderer; the game itself waits untouched. */
 const REC=3,mixf=(a,b,t)=>a+(b-a)*t,sstep=(a,b,t)=>ease(Math.max(0,Math.min(1,(t-a)/(b-a))));
 function sample(){const f=new Float32Array(120);pcs.forEach((p,i)=>f.set([p.x,p.z,p.y,p.a,p.tilt||0,p.ta||0],i*6));rec.f.push(f)}
-function newRec(){rec={t:0,n:0,f:[],ev:[],az,tn:trails.length};sample();$('again').classList.remove('on')}
+function newRec(){rec={sl:slidNow(),t:0,n:0,f:[],ev:[],az,tn:trails.length};sample();$('again').classList.remove('on')}
 function shotDone(){
-  const f=rec.f,last=f[f.length-1],dt=DT*REC;{const l=runs(f,0,f.length-1,[]);trails.push(l);wearLive(f,f.length-1);if(opt.powder&&dustDone===dustSeed){layDown();powderSim.update(0);keepPowder(trails.length)}}rec.falls=[];
+  const f=rec.f,last=f[f.length-1],dt=DT*REC;{const l=[...(rec.sl.length?[...rec.sl,...RAISED]:[]),...runs(f,0,f.length-1,[])];trails.push(l);wearLive(f,f.length-1);if(opt.powder&&dustDone===dustSeed){layDown();powderSim.update(0);keepPowder(trails.length)}}rec.falls=[];
   for(let i=0;i<20;i++)if(last[i*6+2]<0&&f[0][i*6+2]>=0&&pcs[i]!==striker)rec.falls.push([f.findIndex(q=>q[i*6+2]<0)*dt,i]);
   rec.falls.sort((a,b)=>a[0]-b[0]);nice=rec;
   $('bRep').hidden=false;
@@ -2993,11 +3012,11 @@ function takes(g,sp,one){
 function cue(n){
   const l=rp.takes[n],last=l[l.length-1],many=rp.takes.length>1,from=n?Math.max(0,l[0].wake-.05,l[0].t-3.2*rp.sp):0;
   Object.assign(rp,{n,list:l,from,t:from,c:0,end:last?Math.min(rp.len,last.t+(many?n<rp.takes.length-1?.3:.5:.75)):rp.stop,hold:0,cut:false,first:true,lead:n?0:.45,e:rp.g.ev.findIndex(e=>e[0]>=from)});if(rp.e<0)rp.e=rp.g.ev.length;
-  if(n){liveW=null;wearAll(rp.g.tn);const c=Math.cos(rp.g.az),s=Math.sin(rp.g.az);rp.side=Math.sign(l[0].x*c-l[0].z*s)||1;$('rtag').textContent='Another angle. '+SKIP}}
+  if(n){liveW=null;wearAll(rp.g.tn,rp.g.sl);const c=Math.cos(rp.g.az),s=Math.sin(rp.g.az);rp.side=Math.sign(l[0].x*c-l[0].z*s)||1;$('rtag').textContent='Another angle. '+SKIP}}
 function startReplay(){
   if(!nice||rp||swap)return;swap=true;$('veil').classList.add('on');$('again').classList.remove('on');aim=null;drag=null;
   setTimeout(()=>{swap=false;if(phase==='roll'){$('veil').classList.remove('on');return}
-    wearAll(nice.tn);liveW=null;const g=nice,dt=DT*REC,falls=g.falls,hit=g.ev.find(e=>e[1]==='hit'),keys=[...(hit?[hit[0]]:[]),...falls.map(q=>q[0])];
+    wearAll(nice.tn,nice.sl);liveW=null;const g=nice,dt=DT*REC,falls=g.falls,hit=g.ev.find(e=>e[1]==='hit'),keys=[...(hit?[hit[0]]:[]),...falls.map(q=>q[0])];
     const sk=pcs.indexOf(striker);
     const len=(g.f.length-1)*dt,end=Math.min(len,falls.length?falls[falls.length-1][0]+.75:(hit?hit[0]:0)+1.7);
     aim=null;const sp=Math.max(.11,Math.min(.2,end/11));rp={g,sp,keys,sk,len,stop:end,takes:takes(g,sp,calm),x:0,z:0,A:0,E:0,Z:0};cue(0);rateK=.52;document.body.classList.add('rep');$('veil').classList.remove('on')},calm?0:240)}
