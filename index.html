@@ -159,7 +159,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.05</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.06</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -1279,10 +1279,10 @@ const GW=1024,GE=150,goC=document.createElement('canvas');goC.width=goC.height=G
 const ND=8,DROPS=new Float32Array(ND*8+4),ZAP=ND*8; /* the last four: how far a flash of lightning has taken over the window. Lightning is a point of light, so everything it lights has a hard shadow; the painted picture keeps a soft version in red and a crisp one in green. */
 /* The bird on the windowsill: its shadow is a small picture of its own, laid into the light. BIRD: where it is and which way is up; then one over its width and height, how dark, and whether it is there. */
 const BN=256,BIRD=new Float32Array(8),BT=new T.DataTexture(new Uint8Array(BN*BN*4),BN,BN);BT.clone=()=>BT;BT.magFilter=BT.minFilter=T.LinearFilter;BT.needsUpdate=true;
-/* who comes to which scene. size in cm, tall: how much the slanting light draws the shadow out, blur of the edge in cm (a bird on the window has exactly the blur of the frame it sits on), stay and gap in seconds, room: how far it hops */
+/* who comes to which scene. size in cm, tall: how much the slanting light draws the shadow out, blur of the edge in cm (a bird on the window has exactly the blur of the frame it sits on), gap between two visits in seconds */
 const BIRDS={
-  day:{size:14,tall:1.25,dark:1,stay:[22,45],gap:[60,130],room:12},
-  rain:{size:14,tall:1.25,dark:1,stay:[30,60],gap:[75,150],room:12,puff:.75},
+  day:{size:20,tall:1.15,dark:1,gap:[60,130]},
+  rain:{size:20,tall:1.15,dark:1,gap:[75,150]},
   palace:{size:17,tall:1,blur:.42,dark:1,over:.75,gap:[35,85],beat:4.4},
   golden:{size:17,tall:1,blur:.8,dark:.85,over:.4,gap:[35,90],beat:5}};
 const PANE=(f,g)=>`uniform sampler2D ${g}Q;uniform vec4 ${g}B[2];uniform sampler2D ${g}T;uniform vec4 ${g}D[${ND*2+1}];float ${f}(vec3 p){if(${g}.z<=0.)return 1.;vec2 q=p.xz-${g}.xy*p.y;vec2 l2=texture2D(${g}T,q/${(GE*2).toFixed(1)}+.5).rg;vec4 sw=${g}D[${ND*2}];float zp=sw.x,l=mix(l2.r,l2.g,zp);
@@ -2282,44 +2282,1239 @@ function birdFly(g,p){const w=p.w||GLIDE,up=-w.ty*.05,hull=(a,b)=>{const dx=b[0]
   g.beginPath();g.moveTo(.235,-.038+hy);g.quadraticCurveTo(.30,-.052+hy,.328,-.108+hy);g.quadraticCurveTo(.285,-.108+hy,.24,-.118+hy);g.fill();
   const tf=.036+.02*(p.fan||0),ty=-.115-up*1.0;g.beginPath();g.moveTo(-.30,-.075);g.lineTo(-.68,ty+tf);g.quadraticCurveTo(-.715,ty,-.69,ty-tf*1.2);g.lineTo(-.30,-.15);g.fill();
   birdWings(g,w,p.turn??WK[3],p.bank||0);g.restore()}
-function birdShape(g,p){
-  const hull=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1e-6,t=Math.atan2(dy,dx),q=Math.acos(Math.max(-1,Math.min(1,(a[2]-b[2])/d)));g.beginPath();g.arc(a[0],a[1],a[2],t+q,t-q+Math.PI*2);g.arc(b[0],b[1],b[2],t-q,t+q);g.fill()},
-    chain=l=>{for(let i=1;i<l.length;i++)hull(l[i-1],l[i])},mix=(a,b,k)=>a+(b-a)*k,F=p.puff||0;
-  g.save();
-  g.scale(p.f<0?-1:1,1);const a=p.fly||0,o=p.open||0,bend=p.bend||0,dip=p.dip||0,tilt=-.75*a+(p.lean||0)-bend*.55,pr=p.preen||0;
-  /* the body turns about the hips; the hips sink and spring on the legs */
-  g.translate(0,.30-dip);g.rotate(tilt);g.translate(0,-.30);
-  const T0=mix(-.42,-.62,Math.max(0,a))+(p.tail||0)-(p.lean||0)*.6,tl=.36,tx=-.19,ty=.25,tp=[tx-Math.cos(T0)*tl,ty+Math.sin(T0)*tl],fan=1+(p.fan||0)*1.5;
-  chain([[.115,.47,.150+F*.02],[.035,.375,.172+F*.035],[-.10,.30,.125+F*.025],[tx,ty,.062]]);
-  hull([tx,ty,.055],[mix(tx,tp[0],.6),mix(ty,tp[1],.6),.036*fan]);hull([mix(tx,tp[0],.6),mix(ty,tp[1],.6),.036*fan],[tp[0],tp[1],.030*fan]);
-  /* head: yaw 1 looks ahead, 0 at us, -1 over its shoulder; pitch lifts the beak; for preening it is laid far back into the feathers */
-  const pt=p.pitch||0,ya=mix(p.yaw,-1,pr),R=.112,hx=mix(.185-F*.03+(ya<0?-.03:0)+(1-Math.abs(ya))*-.012+a*.05,-.015,pr),hy=mix(.70-F*.05-a*.03+(p.bob||0)+pt*.02,.545,pr);hull([mix(.115,.06,pr),.49,.128+F*.03],[hx,hy,R]);
-  const s=ya<0?-1:1,L=R+.125*Math.abs(ya);if(Math.abs(ya)>.12){g.save();g.translate(hx,hy);g.rotate(s*(pt*.55-pr*.75-(p.nod||0)));g.beginPath();g.moveTo(s*R*.78,.055);g.quadraticCurveTo(s*(R+.03),.034,s*L,-.010);g.quadraticCurveTo(s*(R+.02),-.034,s*R*.78,-.056);g.fill();g.restore()}
-  if(o<.45)hull([-.06,.36,.075],[mix(-.27,-.20,o*2),mix(.235,.40,o*2),.020]);
-  if(o>.02){g.save();g.translate(.06,.46);g.scale(.80*(.5+.5*o),.80*(.45+.55*o));birdWings(g,p.w||GLIDE,.40);g.restore()}
-  g.restore();
-  /* legs: they stay on the bar while the body moves, reach forward to land and are drawn up in flight */
-  const tk=p.tuck||0;if(tk<.95){g.save();g.scale(p.f<0?-1:1,1);g.lineCap='round';g.lineJoin='round';g.lineWidth=.042*(1-tk*.5);g.strokeStyle='#000';const rc=p.reach||0,fy=tk*.17;g.beginPath();
-    for(const x of[-.01,.075]){const hy=.25-dip,fx=x+.03+rc*.10,kx=x-.035-dip*.5+rc*.03,ky=mix(hy,fy,.52);g.moveTo(x-.02,hy);g.lineTo(kx,ky);g.lineTo(fx,fy);if(tk<.4){g.moveTo(fx-.05,fy+.004+rc*.0);g.lineTo(fx+.055,fy+.004+rc*.03)}}g.stroke();g.restore()}
-  g.restore()}
-const bA=new Float32Array(BN*BN),bB=new Float32Array(BN*BN);
-function birdBlur(a,cm,N=3){const n=Math.max(1,Math.round((cm*BN/bird.box-1)/2));for(let k=0;k<N;k++)for(const[u,v]of[[1,BN],[BN,1]]){for(let y=0;y<BN;y++){const o=y*v;let q=0;for(let x=0;x<n;x++)q+=a[o+x*u];for(let x=0;x<BN;x++){if(x+n<BN)q+=a[o+(x+n)*u];if(x-n-1>=0)q-=a[o+(x-n-1)*u];bB[o+x*u]=q/(2*n+1)}}a.set(bB)}}
+/* ---------- The bulbul on the windowsill ----------
+   A red-vented bulbul, drawn and animated by GPT Astra from measurements of real films of the bird. In centimetres and seconds. It decides by itself what the bird does next; birdTick passes on the time, the aiming and the noises. */
+const createCarromBird=(()=>{
+// Red-vented bulbul • drawing in centimetres, time in seconds.
+// The game projects the mask along the light at 1.15x. No projection here.
+// The drafting grid is 15 units/cm, x aft, y down, feet at (118,211).
+// Video landmark keys. Frame, head x/y, coverts x/y, tail x/y relative
+// to feet, yaw and pitch in degrees, crest and bill opening in percent.
+// See Bird animation notes.md for intervals, fitting and occlusion limits.
+const agra = [
+  341,-38,-146,23,-16,42,63,38,1,65,0,
+  342,-38,-146,26,-16,69,59,38,1,65,0,
+  343,-39,-146,30,-17,94,49,38,1,65,0,
+  344,-39,-146,34,-17,119,38,38,1,65,0,
+  345,-39,-146,37,-17,139,28,38,1,65,0,
+  346,-39,-146,43,-18,159,18,38,1,65,0,
+  347,-40,-144,48,-20,176,4,33,0,64,0,
+  348,-43,-143,52,-28,189,-28,33,0,64,0,
+  349,-46,-139,57,-35,199,-49,33,-5,64,0,
+  350,-49,-134,61,-43,207,-71,33,-5,64,0,
+  351,-52,-129,66,-50,209,-91,33,-9,57,0,
+  353,-58,-115,74,-66,210,-112,27,-9,57,0,
+  354,-61,-107,77,-68,210,-122,27,-20,57,0,
+  356,-63,-89,83,-74,210,-122,16,-25,49,0,
+  357,-61,-83,86,-77,210,-122,16,-25,49,0,
+  358,-60,-78,89,-76,210,-122,16,-25,49,0,
+  359,-60,-75,89,-76,210,-122,16,-25,49,0,
+  362,-60,-75,91,-71,209,-112,16,-19,49,0,
+  364,-60,-75,91,-71,215,-103,16,-15,49,0,
+  366,-60,-75,92,-67,220,-92,10,-15,49,0,
+  369,-59,-80,91,-61,223,-74,10,-15,49,0,
+  377,-58,-87,87,-47,223,-30,10,-15,49,0,
+  379,-58,-87,87,-44,218,-19,10,-15,55,0,
+  380,-59,-92,87,-44,218,-19,10,-15,55,0,
+  381,-59,-92,86,-41,215,-13,4,-15,55,0,
+  382,-59,-92,86,-41,215,-6,4,-6,55,0,
+  386,-54,-100,82,-35,214,-10,4,14,64,0,
+  388,-54,-105,82,-35,214,-14,4,9,64,0,
+  391,-54,-115,78,-31,214,-14,4,9,70,0,
+  395,-52,-119,78,-31,210,-3,11,0,70,0,
+  398,-52,-119,75,-27,210,-3,11,0,70,0,
+  399,-52,-119,75,-27,210,-3,11,5,70,22,
+  400,-52,-119,75,-27,213,3,17,5,76,56,
+  402,-52,-119,75,-27,208,16,17,5,76,78,
+  403,-52,-119,75,-27,208,16,17,5,76,67,
+  404,-52,-116,75,-27,207,21,17,5,76,100,
+  406,-52,-116,72,-24,204,26,17,9,76,78,
+  408,-52,-116,72,-24,204,26,17,9,76,33,
+  410,-52,-116,69,-22,204,26,17,9,82,22,
+  411,-52,-116,69,-22,200,33,17,9,82,0,
+  417,-49,-120,64,-19,195,49,17,5,82,0,
+  420,-49,-120,64,-19,195,53,17,5,82,0,
+  421,-49,-120,64,-19,195,53,17,5,82,0,
+  422,-49,-120,64,-19,195,53,17,5,82,22,
+  424,-49,-120,64,-19,184,59,17,9,82,84,
+  425,-46,-122,61,-17,181,64,17,9,82,100,
+  427,-46,-122,61,-17,179,69,17,9,82,84,
+  428,-46,-122,61,-17,179,69,17,9,88,56,
+  429,-46,-122,61,-17,179,69,17,14,88,50,
+  430,-46,-122,61,-17,184,68,17,14,88,25,
+  432,-45,-125,61,-17,184,68,17,14,88,22,
+  433,-45,-125,61,-17,179,71,17,14,88,0,
+  437,-45,-125,58,-14,171,81,17,9,88,0,
+  443,-44,-128,58,-14,171,81,17,9,88,0,
+  445,-44,-128,58,-14,164,81,23,9,88,0,
+  446,-44,-128,58,-14,158,80,23,9,88,0,
+  447,-44,-128,55,-13,158,80,23,9,88,22,
+  448,-44,-128,55,-13,158,80,23,9,88,22,
+  449,-44,-128,55,-13,158,80,23,9,88,53,
+  455,-44,-128,55,-13,149,89,23,9,95,44,
+  457,-44,-128,55,-13,149,89,23,9,95,44,
+  458,-44,-128,55,-13,149,89,23,9,95,22,
+  460,-44,-128,55,-13,149,89,23,9,88,11,
+  461,-44,-128,55,-13,149,89,23,5,88,0,
+  466,-44,-124,55,-13,145,92,23,0,80,0,
+  475,-46,-128,55,-13,147,88,23,0,80,0,
+  478,-46,-128,55,-13,147,88,23,0,80,0,
+  483,-46,-128,55,-13,144,84,23,0,74,0,
+  485,-46,-128,55,-13,144,84,23,0,74,0,
+  486,-47,-132,55,-13,151,83,23,0,74,0,
+];
+const forage = [
+  179,-54,-93,54,-52,142,29,67,19,84,0,
+  182,-59,-111,54,-52,150,24,54,19,84,0,
+  185,-60,-126,57,-49,156,21,45,9,84,0,
+  190,-61,-129,57,-49,150,27,45,9,84,0,
+  194,-61,-129,54,-49,145,30,45,9,84,0,
+  196,-61,-129,54,-49,141,29,45,9,84,0,
+  197,-61,-129,54,-49,141,29,45,9,78,0,
+  198,-61,-129,54,-49,147,31,45,9,78,0,
+  201,-61,-129,54,-49,147,31,45,9,78,0,
+  204,-61,-129,54,-49,139,29,45,9,78,0,
+  213,-61,-129,54,-49,139,29,45,9,78,0,
+  215,-61,-129,54,-49,139,29,45,9,72,0,
+  218,-58,-128,54,-49,145,32,54,9,72,0,
+  221,-58,-128,54,-49,145,32,54,9,72,0,
+  223,-58,-128,54,-49,145,32,54,16,72,0,
+  230,-58,-128,54,-49,145,32,54,16,72,0,
+  236,-58,-128,54,-49,142,36,54,16,65,0,
+  237,-58,-128,54,-49,142,36,54,16,65,0,
+  238,-58,-128,54,-49,142,36,54,0,65,0,
+  239,-58,-128,54,-49,142,36,54,0,65,0,
+  240,-64,-125,52,-44,142,36,47,-5,65,0,
+  242,-72,-126,52,-44,145,40,47,-10,65,0,
+  243,-75,-126,53,-41,145,40,47,-10,65,0,
+  246,-86,-126,53,-41,151,37,47,-19,65,0,
+  247,-86,-126,53,-41,158,37,47,-19,59,0,
+  249,-94,-125,57,-41,158,37,40,-25,52,0,
+  250,-94,-125,57,-38,158,37,40,-25,52,0,
+  252,-94,-125,57,-38,171,29,20,-25,52,0,
+  254,-93,-129,60,-38,171,29,12,-25,52,0,
+  255,-93,-129,60,-38,171,29,12,-25,52,0,
+  258,-93,-129,60,-38,161,35,12,-25,59,0,
+  262,-89,-132,60,-38,161,35,12,-25,67,0,
+  270,-89,-132,58,-41,151,39,12,-25,67,0,
+  287,-89,-132,58,-41,153,43,12,-25,67,0,
+  291,-89,-132,58,-41,153,43,12,-34,67,0,
+  302,-90,-128,58,-46,148,40,24,-34,67,0,
+  316,-90,-128,58,-46,148,40,24,-34,67,0,
+  322,-90,-128,61,-46,148,40,24,-38,67,0,
+  327,-90,-128,61,-46,153,40,24,-38,67,0,
+  332,-90,-128,61,-46,153,40,8,-38,67,0,
+  335,-93,-122,61,-46,153,40,8,-26,67,0,
+  340,-95,-119,61,-46,153,40,8,-26,67,0,
+  358,-103,-119,58,-50,148,31,8,-26,56,0,
+  360,-103,-119,58,-50,153,32,8,-26,56,0,
+  368,-103,-119,58,-50,153,32,8,-26,56,0,
+  380,-103,-116,58,-50,150,28,26,-26,66,0,
+  382,-103,-116,58,-50,150,28,32,-26,66,0,
+  388,-107,-114,58,-50,150,28,42,-26,73,0,
+  389,-107,-114,58,-50,150,28,42,-26,73,0,
+  391,-107,-114,58,-50,150,28,42,-26,73,0,
+  392,-107,-114,58,-50,155,29,42,-26,73,0,
+  395,-110,-112,58,-50,155,29,42,-26,73,0,
+  409,-110,-112,61,-54,155,29,42,-26,73,0,
+  410,-110,-112,61,-54,151,23,42,-26,73,0,
+  428,-110,-112,61,-54,156,28,42,-26,73,0,
+  429,-110,-112,61,-54,156,28,42,-26,73,0,
+  432,-109,-116,61,-54,156,28,42,-26,73,0,
+  434,-109,-119,61,-54,156,28,42,-26,73,0,
+  439,-109,-119,61,-54,156,28,28,-26,73,0,
+  445,-109,-119,61,-54,156,28,28,-26,73,0,
+  454,-109,-119,61,-54,156,28,28,-26,73,0,
+  456,-109,-119,61,-54,156,28,28,-26,79,0,
+  459,-109,-119,60,-50,156,28,28,-20,79,0,
+  461,-104,-119,60,-50,151,28,28,-20,79,0,
+  464,-101,-120,60,-50,155,29,22,-20,79,0,
+  478,-101,-120,60,-50,151,28,14,-20,87,0,
+  479,-101,-120,60,-50,151,28,14,-20,87,0,
+  480,-101,-120,60,-50,158,33,14,-20,87,0,
+  483,-93,-124,60,-50,158,33,14,-20,87,0,
+  486,-82,-131,60,-50,153,27,14,-10,87,0,
+  488,-78,-133,60,-50,153,27,32,-3,87,0,
+  489,-76,-137,60,-50,151,23,40,7,87,0,
+  490,-76,-137,60,-50,151,23,40,7,87,0,
+  492,-74,-140,57,-52,151,23,40,11,87,0,
+  493,-74,-140,57,-52,151,23,40,11,87,0,
+  494,-74,-140,57,-52,151,23,40,3,87,0,
+  495,-74,-140,57,-52,155,23,40,3,87,0,
+  496,-74,-140,58,-49,155,23,40,11,93,0,
+  499,-74,-140,58,-49,151,20,32,19,93,0,
+  500,-74,-140,58,-49,151,20,32,12,93,0,
+  501,-73,-143,58,-49,151,20,32,12,93,0,
+  505,-74,-146,55,-46,151,31,32,12,93,0,
+  507,-74,-146,55,-46,147,31,32,12,93,0,
+  512,-74,-146,55,-46,148,38,32,8,93,0,
+  522,-74,-146,55,-46,148,38,32,8,93,0,
+  527,-68,-147,55,-46,142,40,60,4,93,0,
+  528,-68,-147,55,-46,142,40,60,4,93,0,
+  529,-65,-145,55,-46,142,40,60,4,93,0,
+  540,-61,-145,55,-46,142,40,60,4,93,0,
+  558,-61,-145,55,-46,136,41,60,4,93,0,
+  560,-61,-145,52,-44,136,41,60,4,93,0,
+  562,-61,-145,52,-44,136,41,60,-5,93,0,
+  569,-58,-146,52,-44,136,41,46,-5,93,0,
+  574,-58,-146,52,-44,136,41,46,-5,93,0,
+  577,-58,-146,52,-44,136,41,46,-5,93,0,
+  597,-51,-143,55,-44,136,41,46,-5,83,0,
+  603,-51,-143,55,-44,136,41,46,-5,83,0,
+  612,-51,-143,55,-44,136,41,46,-5,83,0,
+  614,-51,-143,55,-44,136,41,46,-5,83,0,
+  618,-57,-145,55,-44,136,41,32,-9,77,0,
+  622,-68,-141,55,-44,147,44,15,-9,77,0,
+  624,-68,-141,58,-43,147,44,15,-9,77,0,
+  632,-68,-141,58,-43,142,44,15,-13,77,0,
+  642,-70,-144,58,-43,142,44,15,-13,77,0,
+];
+const scan = [
+  78,-27,-147,32,-33,71,57,73,-6,59,0,
+  79,-30,-146,32,-33,71,57,73,-6,59,0,
+  81,-30,-146,32,-28,71,68,73,-6,59,0,
+  83,-30,-146,32,-28,71,68,73,-6,59,0,
+  85,-30,-146,32,-28,71,68,73,-6,59,0,
+  86,-30,-146,26,-26,66,70,73,-6,59,0,
+  88,-26,-145,26,-26,59,71,73,-6,59,0,
+  90,-26,-145,26,-26,59,71,73,-6,59,0,
+  96,-32,-145,26,-26,64,73,60,-6,59,0,
+  109,-32,-145,26,-26,64,73,60,-6,59,0,
+  115,-32,-145,26,-23,64,73,60,-6,59,0,
+  120,-32,-145,26,-23,64,73,78,-6,59,0,
+  130,-29,-144,26,-23,64,73,85,-6,59,0,
+  147,-29,-144,26,-23,64,73,85,-6,59,0,
+  153,-29,-144,26,-23,64,73,85,-1,59,0,
+  154,-28,-147,26,-23,64,73,126,-1,59,0,
+  155,-25,-148,24,-20,61,77,160,-1,74,0,
+  156,-21,-148,24,-20,61,77,166,-1,74,0,
+  158,-21,-148,24,-20,61,77,166,-1,74,0,
+  162,-21,-148,22,-16,58,81,166,-1,74,0,
+  164,-21,-148,22,-16,58,81,166,-1,74,0,
+  167,-21,-148,22,-16,58,81,166,-1,74,0,
+  168,-21,-148,22,-16,58,81,166,-1,74,0,
+  177,-21,-148,22,-16,58,81,166,-1,74,0,
+  188,-21,-148,22,-16,58,85,166,-1,74,0,
+  190,-22,-145,22,-16,58,85,142,-7,74,0,
+  198,-22,-145,19,-14,58,85,142,-7,68,0,
+  200,-25,-145,19,-14,58,85,125,-7,68,0,
+  210,-25,-145,19,-14,58,85,125,-7,68,0,
+  212,-25,-145,19,-14,58,85,159,7,68,0,
+  214,-20,-143,19,-14,54,84,168,7,76,0,
+  235,-20,-143,19,-14,54,84,168,3,76,0,
+  236,-20,-143,19,-14,54,84,168,3,76,0,
+  239,-20,-143,19,-14,54,84,168,-6,76,0,
+  251,-20,-143,16,-15,54,84,168,-2,76,0,
+  259,-16,-144,16,-15,54,84,168,-2,76,0,
+  284,-16,-144,16,-15,54,84,168,-2,76,0,
+  290,-19,-142,16,-15,54,77,168,-2,76,0,
+  299,-19,-142,16,-15,54,77,168,-2,76,0,
+  300,-19,-142,16,-15,54,77,168,-2,76,0,
+  301,-19,-142,16,-15,54,77,168,-2,76,0,
+  302,-19,-139,16,-15,54,77,105,4,58,0,
+  303,-19,-139,16,-15,54,77,93,10,58,0,
+  304,-19,-139,16,-15,54,77,93,10,58,0,
+  308,-21,-136,16,-15,55,73,93,10,58,0,
+  314,-21,-136,16,-15,55,73,93,3,58,0,
+  315,-21,-136,16,-15,55,73,85,3,58,0,
+  317,-27,-138,16,-15,54,77,74,3,58,0,
+  318,-27,-138,16,-15,54,77,74,3,58,0,
+  331,-27,-138,18,-18,54,77,68,3,58,0,
+  335,-29,-141,18,-18,54,77,38,8,69,0,
+  361,-29,-141,18,-18,55,81,38,8,69,0,
+  364,-29,-141,18,-18,55,81,11,2,76,0,
+  366,-34,-140,18,-18,55,81,11,6,76,0,
+  369,-34,-140,18,-18,55,81,11,6,76,0,
+  379,-34,-140,18,-18,55,81,11,6,76,0,
+  382,-31,-139,18,-18,55,81,35,6,69,0,
+  393,-31,-139,18,-18,55,81,35,6,69,0,
+  395,-31,-139,18,-18,55,81,35,6,69,0,
+  408,-31,-139,18,-18,55,81,35,6,69,0,
+  410,-31,-139,18,-18,55,81,54,6,69,0,
+  437,-31,-139,18,-18,55,81,54,6,69,0,
+];
+const branch = [
+  0,-42,-142,50,-46,141,40,49,17,69,0,
+  1,-45,-134,50,-46,141,40,49,17,69,0,
+  2,-46,-130,50,-46,141,40,49,10,69,0,
+  3,-46,-130,50,-46,141,40,49,10,69,0,
+  5,-48,-125,50,-46,141,40,49,0,63,0,
+  8,-48,-120,50,-46,141,40,49,-10,63,0,
+  12,-49,-104,50,-46,144,34,49,-30,53,0,
+  13,-50,-95,53,-49,145,29,37,-36,53,0,
+  14,-50,-95,53,-49,145,29,18,-41,53,0,
+  15,-54,-90,53,-49,150,26,0,-47,53,0,
+  17,-57,-68,54,-52,150,26,0,-60,47,0,
+  18,-59,-56,54,-52,151,21,0,-66,47,0,
+  20,-60,-46,58,-57,156,10,0,-71,47,0,
+  22,-61,-40,58,-57,164,-2,0,-71,47,0,
+  24,-66,-41,59,-61,165,-12,0,-71,47,0,
+  26,-69,-43,59,-61,165,-12,0,-71,47,0,
+  27,-72,-44,59,-61,165,-12,0,-81,41,0,
+  30,-94,-49,59,-61,165,-12,0,-106,41,0,
+  31,-94,-49,59,-61,165,-12,0,-106,41,0,
+  32,-97,-49,59,-61,165,-12,0,-106,41,0,
+  33,-97,-49,59,-61,165,-12,0,-97,41,0,
+  34,-93,-45,59,-61,170,-15,0,-90,41,0,
+  36,-78,-42,59,-61,170,-15,0,-81,41,0,
+  37,-72,-42,59,-61,170,-15,0,-81,35,0,
+  39,-64,-43,59,-61,170,-15,0,-74,35,0,
+  41,-53,-47,55,-60,165,-14,0,-74,35,0,
+  43,-47,-52,55,-60,164,-8,0,-85,35,0,
+  45,-43,-56,52,-57,159,-3,0,-94,35,0,
+  46,-43,-56,52,-57,159,-3,0,-98,35,0,
+  48,-40,-58,52,-57,153,5,0,-98,28,0,
+  51,-40,-58,52,-57,153,5,0,-98,28,0,
+  52,-40,-55,52,-57,153,9,0,-98,28,0,
+  53,-42,-52,55,-55,153,9,0,-91,28,0,
+  55,-47,-46,58,-55,153,9,0,-84,28,0,
+  58,-59,-41,58,-55,155,15,0,-73,22,0,
+  60,-66,-40,58,-55,155,15,0,-66,22,0,
+  62,-72,-52,58,-55,158,11,0,-61,22,0,
+  63,-78,-70,58,-55,158,11,0,-61,22,0,
+  64,-87,-86,58,-55,158,11,0,-51,34,0,
+  65,-91,-98,58,-55,158,11,10,-42,41,0,
+  66,-91,-104,58,-55,158,11,10,-34,48,0,
+  68,-90,-113,58,-50,158,11,20,-34,63,0,
+  70,-90,-116,58,-50,161,18,20,-29,77,0,
+  72,-90,-116,58,-50,161,18,20,-29,77,0,
+  73,-90,-116,58,-50,161,18,20,-29,77,0,
+  86,-90,-116,58,-50,156,27,20,-29,77,0,
+  90,-90,-116,58,-47,156,27,20,-29,77,0,
+];
+
+const groom = [
+  0,-27,-85,12,-16,24,141,74,-120,15,0,
+  4,-24,-82,12,-16,24,141,74,-111,15,0,
+  6,-28,-83,12,-16,24,141,74,-106,15,0,
+  8,-37,-90,12,-16,20,142,67,-102,15,0,
+  10,-37,-90,12,-16,20,142,67,-97,15,0,
+  12,-36,-80,12,-16,20,142,67,-102,15,0,
+  13,-33,-79,12,-16,20,142,67,-102,15,0,
+  18,-30,-83,12,-16,20,142,67,-116,15,0,
+  27,-26,-82,8,-16,15,140,74,-116,15,0,
+  28,-30,-89,8,-16,15,140,74,-116,21,0,
+  29,-36,-106,8,-16,15,140,67,-79,41,0,
+  30,-39,-136,9,-12,18,144,58,-39,68,0,
+  31,-38,-149,9,-12,18,144,50,0,81,0,
+  32,-38,-149,9,-12,18,144,42,0,81,0,
+  38,-38,-146,12,-11,24,144,42,0,81,0,
+  39,-36,-142,12,-11,24,144,42,-26,71,0,
+  40,-39,-124,12,-11,24,144,50,-52,57,0,
+  41,-35,-99,10,-15,19,143,58,-78,31,0,
+  42,-33,-84,10,-15,19,143,67,-105,19,0,
+  43,-31,-77,10,-15,19,143,75,-105,19,0,
+  44,-28,-75,10,-15,19,143,75,-110,19,0,
+  46,-28,-75,10,-15,19,143,75,-114,19,0,
+  51,-31,-75,10,-15,19,143,75,-126,19,0,
+  59,-31,-75,10,-15,19,143,75,-117,19,0,
+  60,-33,-81,10,-15,19,143,75,-117,19,0,
+  61,-39,-100,10,-15,19,143,65,-78,40,0,
+  62,-43,-130,12,-12,24,142,55,-41,64,0,
+  63,-41,-146,12,-12,24,142,45,-3,81,0,
+  73,-40,-143,12,-12,24,142,45,-3,81,0,
+  74,-40,-143,12,-12,28,141,45,-3,81,0,
+  75,-39,-129,12,-12,28,141,53,-32,66,0,
+  76,-36,-112,12,-12,28,141,62,-61,52,0,
+  78,-33,-92,11,-16,22,139,82,-118,20,0,
+  79,-29,-84,11,-16,22,139,82,-118,20,0,
+  80,-24,-78,11,-16,22,139,82,-118,20,0,
+  81,-21,-78,11,-16,22,139,82,-118,20,0,
+  83,-22,-82,11,-16,22,139,82,-118,20,0,
+  85,-18,-74,8,-16,15,138,82,-118,20,0,
+  87,-18,-74,8,-16,15,138,82,-118,20,0,
+  88,-19,-77,8,-16,15,138,82,-118,20,0,
+  89,-19,-77,8,-16,15,138,82,-118,20,0,
+  90,-19,-77,5,-16,9,140,82,-118,20,0,
+  91,-19,-77,5,-16,9,140,82,-118,20,0,
+  92,-19,-77,5,-16,9,140,82,-118,20,0,
+  93,-22,-78,5,-16,9,140,82,-118,20,0,
+  94,-19,-76,5,-16,9,140,82,-118,20,0,
+  101,-24,-81,2,-16,4,136,82,-118,20,0,
+  102,-24,-81,2,-16,4,136,82,-118,20,0,
+  104,-24,-81,2,-16,4,136,82,-118,20,0,
+  105,-24,-76,2,-16,4,136,82,-118,20,0,
+  106,-24,-76,2,-16,4,136,82,-118,20,0,
+  110,-26,-73,2,-16,4,136,76,-118,20,0,
+  111,-29,-74,2,-16,4,136,76,-118,20,0,
+  112,-29,-74,2,-16,4,136,76,-118,20,0,
+  113,-29,-74,2,-16,4,136,76,-118,20,0,
+  114,-29,-74,2,-16,4,136,76,-118,20,0,
+  115,-34,-81,2,-16,4,136,66,-118,20,0,
+  116,-39,-92,6,-14,12,137,56,-83,35,0,
+  118,-47,-134,11,-11,22,140,38,-8,81,0,
+  123,-47,-129,14,-11,27,144,38,-8,81,0,
+  125,-47,-129,14,-11,27,144,38,-8,81,0,
+  126,-47,-129,14,-11,30,139,38,-8,81,0,
+  127,-48,-134,14,-11,30,139,28,-4,81,0,
+  128,-48,-134,14,-11,30,139,22,-4,81,0,
+  131,-48,-139,14,-11,30,139,16,-4,81,0,
+  142,-48,-139,14,-11,30,139,16,3,81,0,
+  148,-44,-138,14,-11,30,139,16,3,81,0,
+];
+
+const PI = Math.PI, TAU = 2 * PI;
+const {sin, cos, abs, min, max, sqrt, exp} = Math;
+const mix = (a,b,u) => a+(b-a)*u;
+const sat = t => min(1,max(0,t));
+function ramp(t,a,b) { const u=sat((t-a)/(b-a)); return u*u*(3-2*u) }
+function band(t,a,b,c,d) { return ramp(t,a,b)*(1-ramp(t,c,d)) }
+function pulse(t,a,b) { const s=sin(PI*sat((t-a)/(b-a))); return s*s }
+
+// FPUQ6D8. Roll and apparent yaw of the bill relative to the tracked
+// skull. At the three peaks it points upwards, then back at the perch.
+// frame, x and y corrections, projected bill angle, yaw, crest fraction
+const shakeKeys=[
+  240, 0, 0, -3,47,.65,
+  241, 0, 1, -9,36,.65,
+  242,-2, 1,-18,18,.71,
+  243,-1, 1,  2,29,.57,
+  244,-2, 6, 49,21,.27,
+  245,-2, 6, 14,57,.21,
+  246, 2, 1,-28,24,.74,
+  247, 4, 4, -8,76,.32,
+  248, 0, 6, 77,22,.16,
+  249, 7, 4,  5,70,.23,
+  250, 4, 0,-30,19,.81,
+  251,-5, 5, 48,17,.25,
+  252,-6, 6, 45,23,.22,
+  253,-1, 0,-35,33,.58,
+  254, 0, 0,-21,12,.66,
+  255, 0, 0,-21,12,.59,
+  257, 0, 0,-24,12,.56
+];
+
+// Flight coordinates in the source preview. Each row gives frame, feet,
+// head, vent, tail end, half fan width, two projected primary tips with
+// signed chord widths, wing extension, gaze angle, and retraction of feet.
+// The near and far tips travel separately as the bird banks to brake.
+// BP2EZVL. The red vent and the white tips remain visible below the twig.
+const landingKeys=[
+  5,167,397,161,342,151,446,106,519,13, 64,420, 25,221,336,-12,.80,35,1,
+  6,184,389,182,333,168,436,140,511,12, 77,390, 29,246,273,-21,.90,35,1,
+  7,206,381,201,325,191,427,166,499,14,105,378, 29,298,239,-30,1,34,1,
+  8,223,372,219,317,215,418,196,495,15,162,413, 24,335,250,-36,1,28,1,
+  9,239,363,236,309,238,407,236,490,18,203,414, 24,350,301,-42,1,25,.97,
+ 10,259,355,251,300,260,397,278,479,22,225,405, 20,373,330,-37,.94,22,.94,
+ 11,277,346,263,286,277,387,300,470,23,254,419, 16,360,354,-25,.84,20,.88,
+ 12,294,338,273,272,293,378,314,456,29,250,408, 22,336,355,-15,.69,19,.78,
+ 13,312,329,284,261,307,372,316,448,41,211,380, 33,310,251, 10,.71,22,.66,
+ 14,328,317,296,251,319,366,318,441,49,193,388, 38,298,206, 13,.88,24,.49,
+ 15,342,306,308,243,334,361,330,432,54,197,375, 42,314,167, 19,.96,23,.34,
+ 16,358,292,321,236,349,352,359,423,45,242,386, 37,369,151, 28,.99,18,.20,
+ 17,376,280,331,228,363,343,400,414,39,302,382, 24,425,166, 36,1,18,.08,
+ 18,386,273,342,224,372,331,410,405,35,350,348, 17,462,208, 39,.94,18,0,
+ 19,386,273,347,221,379,326,424,401,34,378,342, 15,476,259, 33,.80,17,0,
+ 20,386,273,351,219,385,324,434,405,42,366,348, 20,441,276, 25,.67,19,0,
+ 21,386,273,353,218,392,324,447,400,39,305,339, 22,415,290, 19,.72,23,0,
+ 22,386,273,355,215,396,323,451,397,31,277,335, 30,432,276, 24,.84,25,0,
+ 23,386,273,359,212,398,321,447,397,27,247,322, 42,436,222, 18,.94,28,0,
+ 24,386,273,363,209,399,320,436,394,18,249,340, 44,478,210, 29,.97,31,0,
+ 25,386,273,367,207,401,320,436,393,34,290,349, 38,500,238, 35,.91,32,0,
+ 26,386,273,372,206,404,320,437,397,39,328,340, 23,473,278, 23,.69,34,0,
+ 27,386,273,377,205,407,319,431,402,43,354,342, 13,439,311, 16,.39,37,0,
+ 28,386,273,382,205,407,317,425,402,32,362,335, 10,421,325,  9,.13,39,0,
+ 29,386,273,386,205,406,317,413,405,23,367,332,  6,420,327,  6,0,38,0,
+ 30,386,273,390,204,402,317,400,408,18,368,333,  5,419,327,  5,0,37,0,
+ 32,386,273,393,203,395,313,400,406,16,370,333,  5,418,328,  5,0,30,0,
+ 34,386,273,394,202,389,309,391,402,15,364,330,  5,414,325,  5,0,28,0,
+ 40,386,273,394,201,389,309,384,402,15,363,330,  5,411,325,  5,0,28,0
+];
+
+// AHL8KM4. The push and rising body are from the bird on the right.
+// Fractions between the blurred 25 fps frames are fitted using the order
+// of lift, wrist spread, downstroke and recovery in M7UHX2J (frames 115–126).
+const departureKeys=[
+ 90,796,405,759,264,831,380,899,415,13,862,369, 5,860,367,-5,0,31,0,
+ 91,796,405,763,264,833,378,902,411,13,862,367, 5,860,366,-5,0,30,0,
+ 91.6,796,405,765,264,833,376,901,405,15,865,352, 9,856,358,-8,.08,30,0,
+ 92,796,405,767,259,830,369,900,399,20,894,316, 22,799,326,-18,.34,30,0,
+ 92.28,796,405,773,249,829,350,915,390,26,923,236, 36,750,263,-30,.67,37,0,
+ 92.56,796,405,783,232,831,329,925,386,30,930,142, 44,674,159,-41,.97,45,0,
+ 92.80,796,405,795,211,837,317,934,383,33,973,178, 50,625,165,-49,1,48,0,
+ 93,796,405,806,195,844,306,942,380,35,997,241, 53,612,176,-52,1,50,0,
+ 93.26,804,383,811,178,851,291,946,370,37,985,312, 54,623,248,-51,1,48,0,
+ 93.53,820,341,818,152,859,263,949,350,39,948,337, 43,676,295,-47,.90,42,0,
+ 93.78,838,301,824,124,868,236,950,342,42,929,254, 33,747,264,-32,.68,39,.02,
+ 94,852,269,829,96,878,209,944,330,39,1006,95, 38,867,162,-18,.79,35,.05,
+ 94.25,868,241,837,78,888,184,942,310,37,1000,-10, 44,827,3,-29,.94,33,.13,
+ 94.55,882,207,846,53,896,154,947,286,34,1040,-29, 47,742,-16,-42,1,33,.28,
+ 95,902,169,860,18,931,112,1008,223,30,1092,98, 54,680,86,-55,1,30,.47,
+ 95.5,924,133,874,-22,960,63,1064,132,26,1002,176, 39,792,152,-46,.85,27,.69,
+ 96,947,93,890,-59,978,7,1103,72,19,1030,0, 23,983,85,-21,.62,26,.90
+];
+
+// Hermite interpolation on nonuniform source frame intervals. The harmonic
+// tangent is zero at a reversal and cannot overshoot a measured extremum.
+function landmark(a,i,stride,col,t){
+  const j=i+stride,h=a[j]-a[i],u=sat((t-a[i])/h);
+  const x=a[i+col],y=a[j+col],d=(y-x)/h;
+  if(d===0)return x;
+  const b=i?(x-a[i-stride+col])/(a[i]-a[i-stride]):0;
+  const c=j+stride<a.length?(a[j+stride+col]-y)/(a[j+stride]-a[j]):0;
+  const m=b*d>0?2*b*d/(b+d):0,n=c*d>0?2*c*d/(c+d):0;
+  return mix(x,y,u*u*(3-2*u))+h*u*(1-u)*((1-u)*m-u*n)
+}
+function interval(a,stride,t){
+  let i=0;
+  while(i+2*stride<a.length&&t>a[i+stride])i+=stride;
+  return i
+}
+function shake(p,t){
+  const a=shakeKeys,i=interval(a,6,t),w=band(t,240,241.7,254,257);
+  p.headX+=w*landmark(a,i,6,1,t);
+  p.headY+=w*landmark(a,i,6,2,t);
+  const yaw=landmark(a,i,6,4,t)*PI/180;
+  p.yaw=mix(p.yaw,yaw,w);
+  p.pitch*=1-w;
+  p.roll=w*landmark(a,i,6,3,t)*PI/180;
+  p.crest=mix(p.crest,landmark(a,i,6,5,t),w)
+}
+
+// Project the filmed axis into the same 15-unit/cm coordinates as the
+// seated bird. The two public previews use different camera scales.
+function flightPose(p,a,t,m){
+  const land=a===landingKeys,s=land?1.21:.88,d=land?-s:s;
+  const i=interval(a,19,t);
+  const x=landmark(a,i,19,1,t),y=landmark(a,i,19,2,t);
+  p.filmX=x;p.filmY=y;
+  p.track=m;p.air=m;
+  p.headX=d*(landmark(a,i,19,3,t)-x);
+  p.headY=s*(landmark(a,i,19,4,t)-y);
+  p.rootX=d*(landmark(a,i,19,5,t)-x);
+  p.rootY=s*(landmark(a,i,19,6,t)-y);
+  p.tailX=d*(landmark(a,i,19,7,t)-x);
+  p.tailY=s*(landmark(a,i,19,8,t)-y);
+  p.plume=s*landmark(a,i,19,9,t);
+  p.nearX=d*(landmark(a,i,19,10,t)-x);
+  p.nearY=s*(landmark(a,i,19,11,t)-y);
+  p.nearWidth=d*landmark(a,i,19,12,t);
+  p.farX=d*(landmark(a,i,19,13,t)-x);
+  p.farY=s*(landmark(a,i,19,14,t)-y);
+  p.farWidth=d*landmark(a,i,19,15,t);
+  p.open=mix(p.open,landmark(a,i,19,16,t),m);
+  p.yaw=mix(p.yaw,landmark(a,i,19,17,t)*PI/180,m);
+  p.pitch=mix(p.pitch,land?.04:-.06-.38*ramp(t,92,94),m);
+  p.tuck=mix(p.tuck,landmark(a,i,19,18,t),m);
+  p.crest=mix(p.crest,land?.36+.42*ramp(t,16,29):.84-.66*ramp(t,91.8,94),m);
+  p.puff*=1-m;
+  p.depth=land?.86:.44
+}
+
+function pose(){
+  return {
+    air:0,filmX:0,filmY:0,plume:0,nearX:0,nearY:0,farX:0,farY:0,nearWidth:0,farWidth:0,
+    hopping:0,toeX:0,toeY:0,otherX:0,otherY:0,fold:0, track:0, headLead:0, tailLag:0, headX:0, headY:0, rootX:0, rootY:0, tailX:0, tailY:0, depth:0,
+    puff:0, crest:.65, yaw:0, pitch:0, roll:0, shift:0, dip:0, lean:0,
+    hx:0, hy:0, steady:0, throat:0, gape:0, tail:0, fan:0, sweep:0,
+    flight:0, phase:0, open:0, brake:0, shrug:0, stretch:0,
+    scratch:0, rake:0, turn:0, lift:0, reach:0, tuck:0, push:0, spread:0
+  };
+}
+
+// Anatomical coordinates at the hips, after flexing and rotating the trunk.
+function rig(){
+  let c,s,ox,oy,v,front,hx,hy;
+  function X(x,y){return ox+c*(x-118)-s*(y-149)}
+  function Y(x,y){return oy+s*(x-118)+c*(y-149)}
+
+  // The axis runs from the cervical joint to the upper tail coverts.
+  // Cross sections are asymmetric. The keel is deeper than the mantle.
+  let rx,ry,tx,ty,bx,by,axis,len,depth;
+  function trunk(g,p){
+    const f=p.puff, L=len, D=depth, up=p.shrug;
+    const b=30+11*f+3*D, keel=45+10*f+3*D;
+    const throat=24+4*p.throat+6*f;
+    g.save();g.translate(bx,by);g.rotate(axis);
+    if(v<0)g.scale(1,-1);
+    g.beginPath();
+    g.moveTo(-7,-14);
+    g.bezierCurveTo(8,-23,21,-19-5*f,L*.24,-b+4);
+    g.lineTo(L*.24-2,-b+3.5);
+    g.bezierCurveTo(L*.35,-b+2,L*.42,-b-3,L*.56,-b);
+    g.lineTo(L*.56-2,-b-1);
+    g.quadraticCurveTo(L*.69,-b+1,L*.78,-b+6);
+    g.lineTo(L*.78-2,-b+5);
+    g.quadraticCurveTo(L*.92,-18-6*f,L+15,-11);
+    g.lineTo(L+12,-10);g.lineTo(L+21,-6);
+    g.lineTo(L+11,8);
+    g.quadraticCurveTo(L+9,13,L+11,16.3);
+    g.lineTo(L+8,16);g.lineTo(L+10,18);
+    g.quadraticCurveTo(L,17,L-8,22);
+    g.lineTo(L-5,22);g.lineTo(L-16,26);
+    g.bezierCurveTo(.81*L,31+6*f,.72*L,keel-5,L*.63,keel-3);
+    g.lineTo(L*.65,keel-2.1);
+    g.quadraticCurveTo(.52*L,keel+1,.46*L,keel);
+    g.lineTo(L*.47,keel+1);
+    g.bezierCurveTo(.32*L,keel,.21*L,throat+4,.165*L,throat+3);
+    g.lineTo(.18*L,throat+5);g.lineTo(.12*L,throat+2);
+    g.lineTo(.13*L,throat+4);
+    g.quadraticCurveTo(2,throat+1,-9,16);
+    g.quadraticCurveTo(-21,1,-7,-14);g.closePath();g.fill();
+    // Folded primaries sit above the tail shaft. The two tips part slightly.
+    if(p.open<.99){
+      const k=1-p.open, lift=up*40, end=L*.54+(L*.46+26-25*D)*k;
+      g.translate(.45*L,0);g.rotate(-up*.26);g.translate(-.45*L,0);
+      const edge=-b-5*k, tip=-k*(16+4*D)-lift*.4;
+      g.beginPath();g.moveTo(.255*L,-b*.5);
+      g.bezierCurveTo(.35*L,-b-.4,.5*L,edge-1,.63*L,edge+2);
+      g.quadraticCurveTo(.77*L,edge+3,end-12,tip-4);
+      g.lineTo(end-5,tip-3);g.lineTo(end-9,tip-2.7);
+      g.quadraticCurveTo(end+2,tip-1,end+4,tip+1);
+      g.lineTo(end-6,tip+.5);g.lineTo(end,tip+3);
+      g.quadraticCurveTo(.75*L,tip+6,.55*L,11);
+      g.lineTo(.31*L,11);g.fill()
+    }
+    g.restore();
+    // Flexible base of the neck for grooming and head retraction.
+    const dx=hx-bx,dy=hy-by;
+    if(dx*dx+dy*dy>1){
+      const d=Math.atan2(dy,dx),n=sqrt(dx*dx+dy*dy);
+      g.save();g.translate(bx,by);g.rotate(d);
+      g.beginPath();g.moveTo(-3,-19);g.quadraticCurveTo(.55*n,-20,n,-16);
+      g.lineTo(n,17);g.quadraticCurveTo(.38*n,24,-4,19);
+      g.bezierCurveTo(-25,18,-25,-18,-3,-19);g.fill();g.restore()
+    }
+  }
+
+  // Culmen, forehead, raised rear crown, short occipital tufts and bib.
+  // The bill rotates behind the cheek when the head is seen end-on.
+  function head(g,p){
+    const f=cos(p.yaw+PI*p.turn), view=abs(f), dir=f<0?-1:1;
+    const turn=ramp(view,0,.41);
+    g.save();g.translate(hx,hy);g.scale(dir,1);g.rotate(p.pitch*view+p.roll*ramp(view,0,.125));
+    // Both cheeks meet at the midline. Keep the bill on its own yaw axis.
+    crown(g,p,view);
+    if(turn<1){
+      g.save();g.scale(-(1-.53*turn),1-.33*turn);crown(g,p,view);g.restore()
+    }
+    bill(g,p,view);
+    g.restore()
+  }
+  function crown(g,p,view){
+    const peak=p.crest, throat=3*p.throat, a=6*view, r=10*peak;
+    g.beginPath();g.moveTo(-19,-3);
+    g.quadraticCurveTo(-18,-8,-15,-12);
+    g.lineTo(-15.6,-11);g.quadraticCurveTo(-10,-18,-6,-19-r*.32);
+    g.lineTo(-7,-18-r*.28);
+    g.quadraticCurveTo(-3,-21-r*.41,a-2,-21-r);
+    g.lineTo(a-2.8,-20-r*.65);g.lineTo(a-1,-21-r*.9);
+    g.lineTo(a-1.4,-20-r*.69);
+    g.quadraticCurveTo(a+1,-21-r,a+5,-20-r*.92);
+    g.lineTo(a+4,-19-r*.85);g.lineTo(a+10,-18-r*.8);
+    g.lineTo(a+8,-18-r*.67);
+    g.quadraticCurveTo(a+11,-18-r*.56,a+13,-15-r*.55);
+    g.lineTo(a+11,-15-r*.39);g.lineTo(a+16,-11-r*.38);
+    g.lineTo(a+14,-11-r*.22);
+    g.bezierCurveTo(23,-9,24,1,23,9);
+    g.quadraticCurveTo(19,21,7,25+throat);
+    g.lineTo(8,27+throat);g.lineTo(2,24+throat);
+    g.lineTo(3,28+throat);g.lineTo(-3,24+throat);
+    g.lineTo(-3,26+throat);g.lineTo(-7,22+throat);
+    g.lineTo(-9,24+throat);g.lineTo(-11,19+throat);
+    g.lineTo(-14,21+throat);
+    g.quadraticCurveTo(-13,15,-17,11);g.lineTo(-18,13);
+    g.quadraticCurveTo(-17,6,-21,3);g.lineTo(-19,-3);g.fill();
+  }
+  function bill(g,p,view){
+    const end=-44*view;
+    g.beginPath();g.moveTo(-14*view,-10);
+    g.bezierCurveTo(-20*view,-3,-39*view,-6,end,3);
+    g.lineTo(end+.2,4.4);
+    g.quadraticCurveTo(-39*view,.5,-16*view,.6);g.fill();
+    const gape=12*p.gape;
+    g.beginPath();g.moveTo(-14*view,-1);
+    g.quadraticCurveTo(-33*view,0+gape*.74,end+1,3+gape);
+    g.quadraticCurveTo(-35*view,2.8+gape*.83,-16*view,4.8+gape*.25);g.fill();
+  }
+
+  // Twelve overlapping shafts. Outer vanes end short of the central pair.
+  function tail(g,p){
+    const a=tx-rx,b=ty-ry, L=sqrt(a*a+b*b);
+    const width=mix(5.8+depth*9+p.fan*(20+24*front)+7*abs(sin(p.sweep)),p.plume,p.air);
+    g.save();g.translate(rx,ry);g.rotate(Math.atan2(b,a));
+    for(let i=0;i<12;i++){
+      const j=i/5.5-1, y=j*width, w=max(2.35+p.fan*3.8+depth,width*.137);
+      const end=L-(10+12*p.fan+width*.12*p.air)*j*j-(i%3)*1.9+(i===9?3:0);
+      g.beginPath();g.moveTo(-8,j*(8+3*depth)-w);
+      g.quadraticCurveTo(.64*L,j*(4.6+6*depth+width*.30*p.air)-w-.7,end-4,y-w);
+      g.quadraticCurveTo(end+2,y-w+.3,end,y+w*.42);
+      g.quadraticCurveTo(end-1,y+w,end-6,y+w);
+      g.quadraticCurveTo(.5*L,j*(5+6*depth+width*.30*p.air)+w,-8,j*(8+3*depth)+w);
+      g.fill()
+    }
+    g.restore()
+  }
+
+  // Hand and arm project differently as the bird banks. Chord sign
+  // selects the trailing edge. Tips can pass one another in projection.
+  function flightWing(g,p,side){
+    const open=p.open;
+    if(open<.015)return;
+    const near=side<0,m=p.air;
+    const rootX=mix(bx,rx,.33)+side*(8+10*depth);
+    const rootY=mix(by,ry,.33);
+    const ex=118+(near?p.nearX:p.farX);
+    const ey=211+(near?p.nearY:p.farY);
+    const dx=ex-rootX,dy=ey-rootY;
+    const L=sqrt(dx*dx+dy*dy)*ramp(open,.012,.32);
+    if(L<1)return;
+    const chord=near?p.nearWidth:p.farWidth;
+    const flip=chord<0?-1:1;
+    const width=min(L*.51,abs(chord)+3)*min(1,open*3.6);
+    const wrist=L*.39;
+    g.save();g.translate(rootX,rootY);g.rotate(Math.atan2(dy,dx));g.scale(1,flip);
+    // Bent leading edge, layered secondaries, narrow underarm.
+    g.beginPath();g.moveTo(-6,-8);
+    g.bezierCurveTo(.14*L,-width*.28,wrist*.59,-width*.91,wrist,-width*.81);
+    g.bezierCurveTo(.58*L,-width*.76,.64*L,-width*.72,.82*L,-width*.51);
+    g.lineTo(.65*L,width*.65);
+    for(let j=7;j>0;j--){
+      const u=j/7,z=(j-1)/7;
+      g.quadraticCurveTo(.65*L*(u-.35/7),width*(.64+.49*sin(u*PI)),
+        .65*L*z,width*(.53+.50*sin(z*PI)))
+    }
+    g.lineTo(-9,7);g.fill();
+    // The longest vanes form a sloping, softly broken tip.
+    for(let j=0;j<9;j++){
+      const u=j/8;
+      const length=1-.365*u*u-(j===0?.115:j===1?.033:j===2?0:j===3?-.012:.015);
+      const a=wrist*(1-.21*u),b=width*(-.67+1.09*u);
+      const x=L*length,y=width*(1.46*u-.56);
+      const r=width*(.143+.075*u)+1.15;
+      g.beginPath();g.moveTo(a,b-r);
+      g.bezierCurveTo(a+(x-a)*.38,b-r*.88,x-L*.10,y-r*1.12,x-1,y-1);
+      g.quadraticCurveTo(x+2,y+1,x-.072*L,y+.52*r);
+      g.quadraticCurveTo(a+(x-a)*.27,b+r*1.45,a,b+r);g.fill()
+    }
+    g.restore()
+  }
+
+  function leg(g,p,side){
+    const near=side*v<0, scratch=near?p.scratch:0, stretch=near?p.stretch:0;
+    const free=max(scratch,stretch,p.tuck,p.lift,p.reach);
+    const extended=p.air*ramp(p.open,.20,.76)*ramp(-p.rootY,25,74);
+    const root=118+v*5+side*(10+6*front);
+    const x=mix(X(root,157+p.puff*7),mix(bx,rx,.61-.13*p.air+.28*extended)+side*(10+5*extended)-10+8*p.air,p.track);
+    const y=mix(Y(root,157+p.puff*7),mix(by,ry,.61-.13*p.air+.28*extended)+12-20*p.air+14*extended,p.track);
+    let ankleX=X(root+v*7,185+p.puff*6);
+    let ankleY=Y(root+v*7,185+p.puff*6);
+    const restX=118+side*(15+7*front);
+    let fx=restX-28*p.reach+8*p.lift*v,fy=211-p.lift*13-p.reach*5;
+    ankleX=mix(ankleX,fx+v*(near?15:8),.63+.46*p.push);
+    ankleY=mix(ankleY,fy-(near?21:24),.64+.46*p.push);
+    if(near){fx-=18*extended;fy-=13*extended}
+    ankleX=mix(ankleX,mix(x,fx,.48)+v*8,p.air);
+    ankleY=mix(ankleY,mix(y,fy,.55)-4,p.air);
+    ankleX=mix(ankleX,x+12*v,p.tuck);ankleY=mix(ankleY,y+6,p.tuck);
+    fx=mix(fx,x+39*v,p.tuck);fy=mix(fy,y+4,p.tuck);
+    if(p.hopping){
+      fx=mix(fx,118+(near?p.otherX:p.toeX),p.hopping);
+      fy=mix(fy,211+(near?p.otherY:p.toeY),p.hopping);
+      ankleX=mix(ankleX,mix(x,fx,.58)+6,p.hopping);
+      ankleY=mix(ankleY,mix(y,fy,.58)+4,p.hopping)
+    }
+    // Feathered upper leg and tapered hock.
+    g.beginPath();g.moveTo(x-9,y-6);
+    g.quadraticCurveTo(x-7,y+9,ankleX-2,ankleY+1);
+    g.quadraticCurveTo(ankleX+.5,ankleY+3,ankleX+2.4,ankleY);g.quadraticCurveTo(x+8,y+8,x+9,y-5);g.fill();
+    // Keep the projected shin perpendicular to its segment at full reach.
+    if(p.hopping){
+      const dx=fx-ankleX,dy=fy-ankleY,r=2.0*p.hopping/max(1,sqrt(dx*dx+dy*dy));
+      g.beginPath();g.moveTo(ankleX-r*dy,ankleY+r*dx);
+      g.lineTo(ankleX+r*dy,ankleY-r*dx);
+      g.lineTo(fx+r*dy,fy-r*dx);g.lineTo(fx-r*dy,fy+r*dx);g.fill()
+    }
+    g.beginPath();g.moveTo(ankleX-1.85,ankleY-2);
+    g.lineTo(ankleX+1.96,ankleY-1);g.lineTo(fx+1.6,fy+1);g.lineTo(fx-1.55,fy+1);g.fill();
+    g.save();g.translate(fx,fy);g.rotate(-stretch*2.65-scratch*4.55-.66*p.reach-2.6*p.tuck);
+    // The three forward claws partly coincide in side view. Opposing hallux.
+    for(let j=0;j<4;j++){
+      const q=(j===3?1:-1)*(v<0?-1:1);
+      const reach=(j===3?9:j===1?(near?18:14):10)*abs(v)+(j===3?0:j-1)*3.5;
+      const end=reach*q,hook=(near?4:3)+3*(j===1)-4*free;
+      g.beginPath();g.moveTo(-q*3,1);
+      g.quadraticCurveTo(end*.74,near?-5:-4,end,-1);
+      g.quadraticCurveTo(end+q*4,1,end+q*.7,hook);
+      g.quadraticCurveTo(end+q,0,end*.73,1);
+      g.lineTo(0,2);g.fill()
+    }
+    g.restore()
+  }
+
+  return function render(g,p,face){
+    c=cos(p.lean);s=sin(p.lean);v=cos(PI*p.turn);front=1-abs(v);
+    ox=118+p.shift;oy=149+p.dip;
+    const m=p.track, skull=sat(m+p.headLead), plume=sat(m+p.tailLag), P=p.puff, j=118+v*(-44-6*P), k=77+32*P;
+    const h=j+p.hx*v+front*9*sin(p.yaw);
+    hx=mix(mix(X(h,k+p.hy),h,p.steady),118+p.headX,skull);
+    hy=mix(mix(Y(h,k+p.hy),k+p.hy,p.steady),211+p.headY,skull);
+    bx=mix(X(j,k),118+p.headX,m);by=mix(Y(j,k),211+p.headY,m);
+    const bend=sat((abs(hx-bx)+abs(hy-by)-7)/37);
+    bx=mix(bx,hx,.34*bend);by+=bend*min(37,max(8,hy-by)*.69+10);
+    bx+=p.fold*17;by-=p.fold*34;
+    rx=mix(X(118+v*(55+4*P),184-6*P),118+p.rootX,m);
+    ry=mix(Y(118+v*(55+4*P),184-6*P),211+p.rootY,m);
+    const angle=.84-.24*P+p.tail+p.lean;
+    tx=rx+mix((132-6*P)*cos(angle)*cos(PI*p.turn+p.sweep),p.tailX-p.rootX,plume);
+    ty=ry+mix((132-6*P)*sin(angle),p.tailY-p.rootY,plume);
+    depth=max(front,p.depth*m);
+    axis=Math.atan2(ry-by,rx-bx);
+    len=sqrt((rx-bx)**2+(ry-by)**2);
+    g.scale(face,1);g.translate(-118,-211);
+    tail(g,p);
+    if(p.tuck<.97-.32*p.air){leg(g,p,1);leg(g,p,-1)}
+    flightWing(g,p,1);trunk(g,p);head(g,p);flightWing(g,p,-1)
+  }
+}
+
+// AHL8KM4, 25 fps. Left bird on the ledge, measured in a 392 px crop
+// starting at (400,140) of the 960 px preview. Feet, head, rump, tail,
+// projected bill yaw, pitch, depth, near/far toe offsets and lift.
+// The tail disappears behind the body after frame 120. Its foreshortened
+// tip is fitted to the visible contour. The frame ends facing the camera.
+const ledge=[
+ 116,178,198,208, 86,122,176, 18,223,78,  0,.50, 14, 0,-14, 0,0,
+ 117,178,198,213, 91,126,162, 36,181,52, -3,.52, 14, 0,-14, 0,0,
+ 118,178,198,228, 75,149,136, 44,114,51,  0,.55, 15, 0, -8, 0,0,
+ 119,264,166,252, 67,191,131,109,127,74, -6,.64, 12, 0,-20,-13,.89,
+ 120,303,194,279, 86,245,145,173,112,64, -7,.80, 29, 0,-29,-11,.22,
+ 121,307,194,297,100,269,160,250,155,86,-13,.98, 30, 0,-30, 0,0,
+ 122,307,194,299,109,288,165,264,147,77,-19,1,   30, 0,-30, 0,0,
+ 125,307,194,300,110,289,166,265,148,79,-19,1,   30, 0,-30, 0,0
+];
+function ledgePose(p,f){
+ const i=interval(ledge,17,f),k=1.08;
+ const x=landmark(ledge,i,17,1,f),y=landmark(ledge,i,17,2,f);
+ p.track=p.hopping=1;p.filmX=x;p.filmY=y;
+ p.headX=k*(x-landmark(ledge,i,17,3,f));p.headY=k*(landmark(ledge,i,17,4,f)-y);
+ p.rootX=k*(x-landmark(ledge,i,17,5,f));p.rootY=k*(landmark(ledge,i,17,6,f)-y);
+ p.tailX=k*(x-landmark(ledge,i,17,7,f));p.tailY=k*(landmark(ledge,i,17,8,f)-y);
+ p.yaw=landmark(ledge,i,17,9,f)*PI/180;p.pitch=landmark(ledge,i,17,10,f)*PI/180;
+ p.depth=landmark(ledge,i,17,11,f);
+ p.toeX=k*landmark(ledge,i,17,12,f);p.toeY=k*landmark(ledge,i,17,13,f);
+ p.otherX=k*landmark(ledge,i,17,14,f);p.otherY=k*landmark(ledge,i,17,15,f);
+ p.lift=landmark(ledge,i,17,16,f);p.crest=.72
+}
+// Source intervals are inclusive, measured on the preview clock. The same
+// tables feed exact replay, live cues and complete visits.
+const NTSC=24000/1001;
+const takes={
+ sky:[agra,341,486,NTSC,'HFNXGGQ'],
+ watch:[scan,90,435,30,'WF8K9WF'],
+ inspect:[forage,185,642,NTSC,'FPUQ6D8'],
+ clean:[branch,0,90,NTSC,'FPUQ6D8'],
+ groom:[groom,0,148,30000/1001,'KXBF3FW'],
+ shake:[forage,230,268,NTSC,'FPUQ6D8'],
+ call:[agra,394,462,NTSC,'HFNXGGQ'],
+ tail:[agra,341,379,NTSC,'HFNXGGQ'],
+ look:[scan,330,369,30,'WF8K9WF'],
+ lookBack:[scan,147,167,30,'WF8K9WF'],
+ glance:[scan,299,319,30,'WF8K9WF'],
+ // Uninterrupted passages with two or more visible changes of direction.
+ survey:[scan,296,383,30,'WF8K9WF'],
+ turnHead:[scan,184,222,30,'WF8K9WF'],
+ scanShake:[forage,217,269,NTSC,'FPUQ6D8'],
+ rise:[forage,453,534,NTSC,'FPUQ6D8'],
+ check:[scan,360,368,30,'WF8K9WF'],
+ lift:[forage,477,509,NTSC,'FPUQ6D8'],
+ breast:[groom,32,73,30000/1001,'KXBF3FW'],
+ wipe:[branch,11,76,NTSC,'FPUQ6D8'],
+ arrive:[landingKeys,5,40,30,'BP2EZVL'],
+ depart:[departureKeys,90,96,25,'AHL8KM4'],
+ hop:[ledge,116,125,25,'AHL8KM4'],
+ flinch:[scan,300,305,30,'WF8K9WF'],
+ fright:[scan,152,156,30,'WF8K9WF']
+};
+// Every long film is available in one uninterrupted review. The shake
+// happens inside Low scan, so it does not play a second time.
+const reel=['watch','groom','hop','clean','inspect','sky','depart'];
+// Keep complete active takes and interleave them with shorter source ranges.
+// Avoid replaying the same frames through a second cue with another name.
+const openers=['lookBack','glance','turnHead','lift','shake','tail'];
+const bouts=['sky','clean','groom','survey','rise','scanShake'];
+const links=['lookBack','glance','look','turnHead','lift','shake','tail','breast','hop'];
+const closing=['call','wipe','tail','shake','breast','lift','lookBack','glance','check'];
+function seconds(a){const c=takes[a];return (c[2]-c[1])/c[3]}
+
+function createCarromBird({random=Math.random}={}){
+  const paint=rig(),p=pose(),zero=pose(),before=pose(),after=pose(),last=pose();
+  const fields=Object.keys(p);
+  const state={state:'away',x:0,y:0,changed:false,event:null,action:'away',remaining:0,awayFor:0};
+  const R=(a,b)=>mix(a,b,random());
+  let wet=false,face=1,left=0,right=0,auto=true,held=false,dirty=false;
+  let action='away',mode='away',t=0,duration=0,age=0,stay=0,idle=0;
+  let clip=null,first=0,fps=0,frame=0,anchor=0,delta=0,waiting='',urgent=false;
+  let index=-1,step=0,hasHopped=false,transitionTo='',previousOpen='';
+  const recent=Array(7).fill(null);
+  const radians=PI/180;
+  // A centred triangular filter on the source clock. For each change of
+  // slope, the integral of the triangle contributes a local cubic correction.
+  // This rounds corners without lag, overshoot or a running filter state.
+  // Flat intervals beyond the radius stay exactly flat, even after a seek.
+  const lastSample=pose();
+  function channel(a,i,frame,f,column,radius){
+    const j=i+column;
+    let value=mix(a[j],a[j+11],f);
+    let k=i;
+    while(k>=11 && a[k-11]>frame-radius)k-=11;
+    for(;k<a.length && a[k]<frame+radius;k+=11){
+      const weight=1-abs(frame-a[k])/radius;
+      if(weight<=0||k===0||k+11>=a.length)continue;
+      const n=k+column;
+      const before=(a[n]-a[n-11])/(a[k]-a[k-11]);
+      const after=(a[n+11]-a[n])/(a[k+11]-a[k]);
+      value+=(after-before)*radius*weight*weight*weight/6
+    }
+    return value
+  }
+  function follow(a,frame,p){
+    let i=0;
+    while(i+22<a.length&&frame>a[i+11])i+=11;
+    const f=sat((frame-a[i])/(a[i+11]-a[i]));
+    // Radii are measured in source frames. The head makes faster corrections
+    // than the body. A separate short window preserves individual calls.
+    const headRadius=a===groom?1.55:a===branch?2.05:2.20;
+    const bodyRadius=a===groom?2.25:2.85;
+    const tailRadius=a===agra?2.30:3.05;
+    p.track=1;p.depth=a===scan?.89:a===forage||a===branch?.31:.06;
+    p.headX=channel(a,i,frame,f,1,headRadius);
+    p.headY=channel(a,i,frame,f,2,headRadius);
+    p.rootX=channel(a,i,frame,f,3,bodyRadius);
+    p.rootY=channel(a,i,frame,f,4,bodyRadius);
+    p.tailX=channel(a,i,frame,f,5,tailRadius);
+    p.tailY=channel(a,i,frame,f,6,tailRadius);
+    p.yaw=channel(a,i,frame,f,7,a===scan?1.15:1.7)*radians;
+    p.pitch=channel(a,i,frame,f,8,a===groom?1.32:1.90)*radians;p.roll=0;
+    p.crest=channel(a,i,frame,f,9,2.05)/100;
+    p.throat=p.gape=channel(a,i,frame,f,10,.85)/100;
+    p.puff=wet?.59:.035;
+    if(wet){p.crest*=.32;p.headY+=12;p.rootY-=4}
+    if(a===forage&&frame>=240&&frame<=257)shake(p,frame);
+    if(a===groom){
+      p.depth=1;
+      p.fold=sat((-p.pitch-.16)/1.72);
+      p.roll=p.pitch*p.fold*.75;p.pitch*=1-p.fold;
+      p.puff+=.27*p.fold
+    }
+    if(a===branch){
+      const down=band(frame,13,22,60,67);
+      p.puff*=1-down;
+      // Replace the inclined twig with the horizontal sill.
+      const contact=44*sin(p.pitch)-4*cos(p.pitch);
+      p.headY=mix(p.headY,contact,
+        down*max(band(frame,18,21,25,29),band(frame,32,35,40,44),band(frame,53,57,61,64)))
+      // Ease into the contact constraint over the last two drafting units.
+      const gap=contact-p.headY;
+      if(gap<2)p.headY=gap<=-2?contact:p.headY-(2-gap)*(2-gap)/8
+    }
+    if(a===agra&&frame<349)p.depth=.06+.58*(349-frame)/8;
+  }
+  function sampleTake(out,data,f){
+    Object.assign(out,zero);
+    if(data===landingKeys||data===departureKeys)flightPose(out,data,f,1);
+    else if(data===ledge)ledgePose(out,f);
+    else follow(data,f,out)
+  }
+  // The splice has its own clock. It ends on frame zero of the requested
+  // interval. It never consumes an opening head turn or tail movement.
+  function splice(q,out){
+    const body=ramp(q,.045,.84),gaze=ramp(q,0,.48),head=ramp(q,0,.72);
+    const tail=ramp(q,.14,1);
+    for(let i=0;i<fields.length;i++){
+      const k=fields[i];
+      const a=k==='pitch'||k==='roll'||k==='yaw'?gaze:
+       k==='headX'||k==='headY'?head:
+       k==='tailX'||k==='tailY'||k==='plume'?tail:body;
+      out[k]=mix(before[k],after[k],a)
+    }
+  }
+  function evaluate(u,out,pos,preview){
+    if(mode==='join'){splice(sat(u/duration),out);return}
+    if(mode!=='film')return;
+    const f=min(clip[2],first+u*fps);
+    sampleTake(out,clip[0],f);
+    if(clip===takes.arrive){
+      pos.x=face*(386-out.filmX)*1.21/15;pos.y=(273-out.filmY)*1.21/15
+    }else if(clip===takes.depart){
+      pos.x=anchor+face*(out.filmX-796)*.88/15;pos.y=(405-out.filmY)*.88/15
+    }else if(clip===takes.hop){
+      pos.x=anchor+delta*(out.filmX-178)/129;
+      pos.y=max(0,(198-out.filmY-4*ramp(f,119,120))*1.08/15)
+    }
+    if(preview)return;
+    if(clip===takes.arrive&&frame<18&&f>=18-1e-9){
+      state.x=state.y=0;state.state='sit';action=state.action='land';state.event='land'
+    }else if(clip[0]===agra&&((frame<399&&f>=399)||(frame<422&&f>=422)||(frame<447&&f>=447))){
+      state.event='call'
+    }else if(clip===takes.depart&&frame<91.6&&f>=91.6)state.event='leave';
+    else if((clip===takes.arrive&&((frame<7&&f>=7)||(frame<16&&f>=16)||(frame<24&&f>=24)))||
+      (clip===takes.depart&&((frame<92.56&&f>=92.56)||(frame<94.55&&f>=94.55))))state.event='wing';
+    frame=f
+  }
+  function play(){
+    mode='film';action=state.action=transitionTo;
+    t=0;first=frame=clip[1];fps=clip[3];duration=seconds(action);
+    if(action==='depart')state.state='out';
+    evaluate(0,p,state,false)
+  }
+  function start(name,direct=false){
+    anchor=state.x;
+    if(name==='hop'){
+      const room=face===1?anchor-left:right-anchor;
+      if(room<2.8)return false;
+      delta=-face*min(room,5.38);hasHopped=true
+    }
+    transitionTo=name;clip=takes[name];dirty=true;
+    if(direct){play();return true}
+    Object.assign(before,p);sampleTake(after,clip[0],clip[1]);
+    const travel=abs(after.headX-p.headX)+abs(after.headY-p.headY)+
+      .46*(abs(after.tailX-p.tailX)+abs(after.tailY-p.tailY));
+    duration=urgent?.065:min(.41,.105+.00135*travel+.027*abs(p.yaw-after.yaw));
+    mode='join';action=state.action='join';t=0;
+    return true
+  }
+  function rest(delay){
+    mode=action=state.action='rest';idle=delay;t=0;clip=null;urgent=false
+  }
+  function setup({mood='day',from=1,room=[12,12],stay:seconds}={}){
+    wet=mood==='rain';face=from<0?-1:1;
+    left=-abs(room[0]);right=abs(room[1]);age=0;
+    stay=seconds??(wet?R(30,60):R(22,45));
+    state.remaining=stay;state.awayFor=0;state.event=null;state.x=state.y=0;
+    state.changed=dirty=true;anchor=0;index=-1;waiting='';urgent=false;
+    step=0;hasHopped=false;recent.fill(null)
+  }
+  function arrive(params){
+    setup(params);
+    state.state='in';mode='entry';action=state.action='arrive';transitionTo='arrive';
+    clip=takes.arrive;duration=.47;t=0;
+    sampleTake(p,landingKeys,5);placeEdge(0,state);
+    return state
+  }
+  // Outside the photographed interval only the window position changes.
+  // Keep the first/last measured silhouette until it is outside the light.
+  function placeEdge(u,pos){
+    if(mode==='entry'){
+      const r=1-u/duration;
+      pos.x=face*((386-167)*1.21/15+19.4*r+33*r*r);
+      pos.y=(273-397)*1.21/15-9*r-32*r*r
+    }else{
+      const r=u/duration;
+      pos.x=anchor+face*((947-796)*.88/15+14*r+8*r*r);
+      pos.y=(405-93)*.88/15+31*r+20*r*r
+    }
+  }
+  function perch(params){
+    setup(params);state.state='sit';sampleTake(p,scan,90);rest(.18);return state
+  }
+  // Score only at a cut. A view of the same source is fine if it
+  // covers different frames, but prefer a different take immediately.
+  function pick(list,room){
+    let best=-Infinity,winner='';
+    for(let i=0;i<list.length;i++){
+      const name=list[i],c=takes[name];
+      if(seconds(name)+.57>room)continue;
+      if(name==='hop'&&(hasHopped||(face===1?state.x-left:right-state.x)<2.8))continue;
+      if(!step&&name===previousOpen)continue;
+      let score=random();
+      if(wet?(name==='groom'||name==='scanShake'):(name==='sky'||name==='survey'))score+=.16;
+      if(name==='hop')score+=.12;
+      for(let j=0;j<recent.length;j++){
+        const old=recent[j];
+        if(!old||old[0]!==c[0])continue;
+        if(!j)score-=1.1;
+        if(c[1]<=old[2]&&old[1]<=c[2])score-=2-.24*j
+      }
+      if(score>best){best=score;winner=name}
+    }
+    return winner
+  }
+  function choose(){
+    const room=stay-age;
+    const list=!step?openers:step%2?bouts:links;
+    const name=pick(list,room)||pick(closing,room);
+    if(!name){start('depart');return}
+    if(!step)previousOpen=name;
+    for(let i=recent.length-1;i>0;i--)recent[i]=recent[i-1];
+    recent[0]=takes[name];step++;
+    start(name)
+  }
+  function finish(){
+    if(clip===takes.depart){mode='exit';duration=.39;t=0;return}
+    if(clip===takes.fright){urgent=true;start('depart');return}
+    if(clip===takes.hop){state.x=anchor+delta;state.y=0}
+    const landed=clip===takes.arrive;
+    if(index>=0){
+      if(waiting){index=-1}
+      else{rest(landed?.26:.22);return}
+    }
+    // Only the silence between takes is shortened. Keep the settling
+    // frames after touchdown and the pauses within the measured tracks.
+    const gap=landed?R(.06,.15):clip===takes.hop?R(.08,.18):
+      duration<1.8?R(.07,.23):R(.13,wet?.40:.33);
+    rest(gap);if(waiting==='fright'||waiting==='flinch')urgent=true
+  }
+  function cue(name){
+    if(name==='preen')name='groom';
+    if(!Object.hasOwn(takes,name)||name==='arrive'||state.state!=='sit')return false;
+    if(name==='hop'&&(face===1?state.x-left:right-state.x)<2.8)return false;
+    index=-1;
+    if(mode==='film'&&(clip===takes.hop||clip===takes.arrive)){
+      if(name==='fright'||name==='flinch')urgent=true;
+      waiting=name;return true
+    }
+    waiting='';urgent=name==='fright'||name==='flinch';return start(name)
+  }
+  function startle(value){
+    if(state.state!=='sit'||value<=0||urgent)return;
+    cue(random()<sat(value*(wet?.74:1.04))?'fright':'flinch')
+  }
+  function canStop(){
+    // Never suspend the hop between toe release and the next grip.
+    return !urgent&&clip!==takes.depart&&!(mode==='film'&&clip===takes.hop&&frame>118&&frame<120)
+  }
+  function hold(value){held=!!value}
+  function update(dt){
+    dt=max(0,min(.05,dt));
+    state.changed=dirty;state.event=null;dirty=false;
+    if(mode==='away'){state.awayFor=max(0,state.awayFor-dt);return state}
+    if(state.state==='sit'){
+      if(held&&canStop())return state;
+      if(!held){age+=dt;state.remaining=max(0,stay-age)}
+    }
+    if(mode==='rest'){
+      idle-=dt;
+      if(waiting){const n=waiting;waiting='';urgent=n==='fright'||n==='flinch';start(n)}
+      else if(index>=0&&idle<=0)start(reel[index++]);
+      else if(index<0&&auto&&(idle<=0||stay-age<=.39))choose();
+      if(mode==='rest')return state
+    }
+    if(dt===0)return state;
+    const oldX=state.x,oldY=state.y;
+    Object.assign(last,p);
+    if(mode==='entry'||mode==='exit'){
+      t=min(duration,t+dt);placeEdge(t,state);
+      if(t>=duration-1e-9){
+        if(mode==='entry')play();
+        else{
+          mode=action=state.action=state.state='away';state.awayFor=R(60,240);
+          state.remaining=state.x=state.y=0;clip=null;index=-1
+        }
+      }
+      state.changed=true;return state
+    }
+    if(mode==='join'){
+      t=min(duration,t+dt);evaluate(t,p,state,false);
+      if(t>=duration-1e-9)play();
+      state.changed=true;return state
+    }
+    t=min(duration,t+dt);evaluate(t,p,state,false);
+    state.changed=state.changed||state.event!==null||oldX!==state.x||oldY!==state.y;
+    for(let j=0;!state.changed&&j<fields.length;j++){
+      const key=fields[j];state.changed=p[key]!==last[key]
+    }
+    if(t>=duration-1e-9)finish();
+    return state
+  }
+  // Integrate opaque silhouettes, so overlapping feathers and limbs cannot
+  // build up extra density. The game clock, scheduler and events never advance.
+  const samplePose=pose(),sampleJoin=pose(),samplePos={x:0,y:0};
+  let buffer=null,detail=null;
+  function layer(g){
+    const w=g.canvas.width,h=g.canvas.height;
+    let ctx=w>384?detail:buffer;
+    if(!ctx||ctx.canvas.width!==w||ctx.canvas.height!==h){
+      const canvas=typeof OffscreenCanvas==='function'?new OffscreenCanvas(w,h):
+        g.canvas.ownerDocument.createElement('canvas');
+      canvas.width=w;canvas.height=h;
+      ctx=canvas.getContext('2d',{alpha:false,willReadFrequently:true});
+      if(w>384)detail=ctx;else buffer=ctx
+    }
+    return ctx
+  }
+  function draw(g,{pxPerCm,originX,originY,shutter=0,samples=8,tracking=false}){
+    const w=g.canvas.width,h=g.canvas.height,a=pxPerCm/15;
+    const still=mode==='away'||mode==='rest'||t<=0||
+      (held&&state.state==='sit'&&canStop());
+    const half=still?0:min(shutter*.5,1/120,t,duration-t);
+    const limit=max(1,min(40,samples|0));
+    const flight=clip===takes.arrive||clip===takes.depart;
+    const quick=clip===takes.hop||clip&&clip[0]===forage&&frame>=240&&frame<=257;
+    const n=half>0?min(limit,flight?limit:quick?9:4):1;
+    g.save();
+    g.setTransform(1,0,0,1,0,0);
+    g.globalAlpha=1;g.globalCompositeOperation='source-over';
+    if(n===1){
+      g.fillStyle='#fff';g.fillRect(0,0,w,h);
+      if(state.state!=='away'){
+        g.setTransform(a,0,0,a,originX,originY);
+        g.fillStyle='#000';paint(g,p,face)
+      }
+    }else{
+      const b=layer(g);
+      for(let i=0;i<n;i++){
+        const u=t+half*((2*i+1)/n-1);
+        samplePos.x=state.x;samplePos.y=state.y;
+        if(mode==='entry'||mode==='exit'){
+          Object.assign(samplePose,p);placeEdge(u,samplePos)
+        }else evaluate(u,samplePose,samplePos,true);
+        const x=tracking?0:(samplePos.x-state.x)*pxPerCm;
+        const y=tracking?0:(state.y-samplePos.y)*pxPerCm;
+        b.setTransform(1,0,0,1,0,0);
+        b.fillStyle='#fff';b.fillRect(0,0,w,h);
+        b.setTransform(a,0,0,a,originX+x,originY+y);
+        b.fillStyle='#000';paint(b,samplePose,face);
+        g.globalAlpha=1/(i+1);
+        g.drawImage(b.canvas,0,0)
+      }
+    }
+    g.restore()
+  }
+
+  return {arrive,startle,hold,update,draw,cue,perch,
+    sourceFrame(){return mode==='film'?frame:null},
+    sourceId(){return mode==='film'?clip[4]:null},
+    joining(){return mode==='join'?transitionTo:null},
+    sequence(params){arrive(params);index=0;return state},
+    flightFrame(name,f){
+      const landing=name==='landing';
+      mode='rest';face=landing?-1:1;state.state=landing?'in':'out';
+      sampleTake(p,landing?landingKeys:departureKeys,f);return p
+    },
+    replay(name,params){
+      if(!Object.hasOwn(takes,name)||name==='arrive'||name==='depart')return false;
+      perch(params);return start(name,true)
+    },
+    automatic(value){auto=!!value;if(!auto)index=-1}
+  }
+}
+const ACTIONS=Object.keys(takes).filter(n=>n!=='arrive');
+return createCarromBird})();
+const bulbul=createCarromBird(),BOX=42,FOOT=158/256;
+const bA=new Float32Array(BN*BN),bB=new Float32Array(BN*BN),bC=new Float32Array(BN*BN);
+function birdBlur(a,cm,N=3,Q=[0,0,BN,BN]){const n=Math.max(1,Math.round((cm*BN/bird.box-1)/2));for(let k=0;k<N;k++)for(const[u,v,x0,x1,y0,y1]of[[1,BN,Q[0],Q[2],Q[1],Q[3]],[BN,1,Q[1],Q[3],Q[0],Q[2]]]){for(let y=y0;y<y1;y++){const o=y*v;let q=0;for(let x=x0;x<x0+n;x++)q+=a[o+x*u];for(let x=x0;x<x1;x++){if(x+n<x1)q+=a[o+(x+n)*u];if(x-n-1>=x0)q-=a[o+(x-n-1)*u];bB[o+x*u]=q/(2*n+1)}}for(let y=y0;y<y1;y++)for(let x=x0,o=y*v;x<x1;x++)a[o+x*u]=bB[o+x*u]}}
 function birdDraw(){
-  const b=bird,p=b.p,g=bcx,m=BIRDS[b.k];const fl=p.top&&p.flock>1;b.box=m.size*2.1*(fl?2.4:1);g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';g.fillRect(0,0,BN,BN);const K=BN/2.1;g.setTransform(K,0,0,K,BN/2,p.top?BN/2:BN*.30);g.fillStyle='#000';if(p.top)for(const c of p.birds){g.save();if(fl){g.scale(1/2.4,1/2.4);g.translate(c.X,c.Y)}g.scale(c.k*.95,c.k*.95);birdFly(g,{f:p.f,w:c.w,turn:p.view,bank:.06+c.g*.30,fan:c.g*.8});g.restore()}else birdShape(g,p);
-  const d=g.getImageData(0,0,BN,BN).data,o=BT.image.data;
-  const px=GW/(GE*2),as=e=>(2*Math.max(1,Math.round(e*px/2))+1)/px/1.1,soft=m.blur??as(MOODS[b.k].edge);for(const[c,r]of[[0,soft],[1,Math.min(soft,as(.5))]]){for(let i=0;i<bA.length;i++)bA[i]=255-d[i*4];birdBlur(bA,r,c||!m.blur&&MOODS[b.k].edge<=.5?1:3);for(let i=0;i<bA.length;i++)o[i*4+c]=bA[i]}BT.needsUpdate=true;
+  const b=bird,p=b.p,g=bcx,m=BIRDS[b.k],top=p.top,fl=top&&p.flock>1;b.box=top?m.size*2.1*(fl?2.4:1):BOX;
+  if(top){g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';g.fillRect(0,0,BN,BN);const K=BN/2.1;g.setTransform(K,0,0,K,BN/2,BN/2);g.fillStyle='#000';for(const c of p.birds){g.save();if(fl){g.scale(1/2.4,1/2.4);g.translate(c.X,c.Y)}g.scale(c.k*.95,c.k*.95);birdFly(g,{f:p.f,w:c.w,turn:p.view,bank:.06+c.g*.30,fan:c.g*.8});g.restore()}}
+  else bulbul.draw(g,{pxPerCm:BN/BOX,originX:BN/2,originY:BN*FOOT,shutter:1/160,samples:b.st!=='sit'?8:b.quick?4:1});
+  /* its picture, bottom row first as the light reads it, and the part of it that is not empty */
+  const d=g.getImageData(0,0,BN,BN).data,o=BT.image.data;let x0=BN,x1=0,y0=BN,y1=0;
+  for(let j=0;j<BN;j++){const q=(top?j:BN-1-j)*BN;for(let i=0;i<BN;i++){const v=255-d[(q+i)*4];bC[j*BN+i]=v;if(v){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;y1=j}}}
+  const px=GW/(GE*2),as=e=>(2*Math.max(1,Math.round(e*px/2))+1)/px/1.1,soft=m.blur??as(MOODS[b.k].edge),e=Math.ceil(soft*BN/b.box*1.5)+4,Q=[Math.max(0,x0-e),Math.max(0,y0-e),Math.min(BN,x1+e+1),Math.min(BN,y1+e+1)];
+  o.fill(0);if(x1>=x0)for(const[c,r]of[[0,soft],[1,Math.min(soft,as(.5))]]){bA.set(bC);birdBlur(bA,r,c||!m.blur&&MOODS[b.k].edge<=.5?1:3,Q);for(let y=Q[1];y<Q[3];y++)for(let i=y*BN+Q[0],n=y*BN+Q[2];i<n;i++)o[i*4+c]=bA[i]}BT.needsUpdate=true;
   /* where it falls on the table: along the bar and up from it */
-  const ux=b.up[0],uz=b.up[1],h=b.y+(p.top?0:.20*b.box*m.tall),x=b.x;BIRD.set([b.at[0]-uz*x+ux*h,b.at[1]+ux*x+uz*h,ux,uz, 1/b.box,1/(b.box*(p.top?1:m.tall)),m.dark,1])}
-/* Its life. st: '' away, in, sit, out, over (flying past). Everything it does is short and sudden, with stillness between, so most of the time nothing needs drawing. */
-const bird={st:'',k:'',t:0,next:1e9,mood:'',p:{f:1,yaw:1},at:[0,0],up:[1,0],x:0,y:0,act:null,left:0,box:1,scare:0,seen:0};
+  const ux=b.up[0],uz=b.up[1],h=top?b.y:m.tall*(b.y+(FOOT-.5)*BOX),x=b.x;BIRD.set([b.at[0]-uz*x+ux*h,b.at[1]+ux*x+uz*h,ux,uz, 1/b.box,1/(b.box*(top?1:m.tall)),m.dark,1])}
+/* Its life. st: '' away, in, sit, out, over (flying past) */
+const bird={st:'',k:'',t:0,next:1e9,mood:'',p:{},at:[0,0],up:[1,0],x:0,y:0,box:1,room:[9,9],scared:-99,quick:false,need:false};
 /* A bar to sit on, so that the whole bird falls on the playing surface. The painted window lies mirrored on the table; down, for the bird as for the raindrops, is towards the window. */
-function birdPerch(){const m=MOODS[mood],q=m.pane,b=BIRDS[mood],s=Math.atan2(m.win[2],m.win[0])+(q.turn||0),c=Math.cos(s),n=Math.sin(s),h=b.size*b.tall*.41;
-  for(let i=0;i<400;i++){const Y=(Math.random()-.5)*110,X=(q.x||0)+(Math.floor(Math.random()*(q.n+1))-q.n/2)*(q.w+q.b)-q.b*.42;let near=99;for(let j=0;j<=q.m;j++)near=Math.min(near,Math.abs(Y-(q.y||0)-(j-q.m/2)*(q.h+q.b)));if(near<b.size*.45+q.b/2)continue;
-    const x=X*c-Y*n,z=-(X*n+Y*c),mx=x-c*h,mz=z+n*h;if(Math.abs(mx)<27&&Math.abs(mz)<25&&Math.abs(x)<33&&Math.hypot(mx,mz)>14){bird.at=[x,z];bird.up=[-c,n];bird.lim=Math.max(0,near-b.size*.35-q.b/2);return true}}return false}
+function birdPerch(){const m=MOODS[mood],q=m.pane,s=Math.atan2(m.win[2],m.win[0])+(q.turn||0),c=Math.cos(s),n=Math.sin(s),h=7.5;
+  for(let i=0;i<400;i++){const Y=(Math.random()-.5)*110,X=(q.x||0)+(Math.floor(Math.random()*(q.n+1))-q.n/2)*(q.w+q.b)-q.b*.47;let lo=99,hi=99;for(let j=0;j<=q.m;j++){const d=(q.y||0)+(j-q.m/2)*(q.h+q.b)-Y;if(d<0)lo=Math.min(lo,-d);else hi=Math.min(hi,d)}if(Math.min(lo,hi)<9+q.b/2)continue;
+    const x=X*c-Y*n,z=-(X*n+Y*c),mx=x-c*h,mz=z+n*h;if(Math.abs(mx)<27&&Math.abs(mz)<25&&Math.abs(x)<33&&Math.hypot(mx,mz)>14){bird.at=[x,z];bird.up=[-c,n];bird.room=[lo,hi].map(v=>Math.min(9,v-q.b/2-6));return true}}return false}
 function birdGone(){if(BIRD[7]){BIRD[7]=0;flow=Math.max(flow,.8)}bird.st='';bird.next=clockV+(BIRDS[mood]?.gap||[70,150]).reduce((a,b)=>a+Math.random()*b)}
 /* something loud: k from 0 to 1. It flinches, or it is off. */
-function birdFright(k){if(bird.st==='sit'&&!bird.scare&&Math.random()<k*1.15)bird.scare=.05+Math.random()*.12}
-function birdCome(kind){const b=bird,m=BIRDS[mood];if(!m)return false;b.k=mood;b.t=0;b.scare=0;b.act=null;b.dir=Math.random()<.85?1:-1;/* seen from the near seat it looks best facing away */b.beat=0;b.dv=0;b.p={f:-b.dir,yaw:1,puff:m.puff||0};
+function birdFright(k){if(bird.st==='sit'){bird.scared=clockV;bulbul.startle(k)}}
+function birdCome(kind){const b=bird,m=BIRDS[mood];if(!m)return false;b.k=mood;b.t=b.beat=0;b.need=false;b.p={};
   if((kind||(m.over?'over':'in'))==='over'){const q=MOODS[mood],s=Math.atan2(q.win[2],q.win[0]),c=Math.cos(s),n=Math.sin(s),f=Math.random()<.5?1:-1,k=Math.random()<m.over?2+(Math.random()*2|0):1,
       /* The light comes in low through an upright window, so what passes outside is seen from the side. Between two walls it comes out from behind one and is gone behind the other. */
       Y=q.arch?q.y+q.off:0,X=(Math.random()-.5)*(q.arch?36:44);
@@ -2327,7 +3522,7 @@ function birdCome(kind){const b=bird,m=BIRDS[mood];if(!m)return false;b.k=mood;b
     b.p={top:1,f,flock:k,view:.34+Math.random()*.22,birds:(()=>{ /* no two alike: a small one beats faster than a large one, each has its own pace, so they overtake one another */
       const mixed=l=>l.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]),R=(a,b)=>a+Math.random()*(b-a),size=mixed([.68,.88,1.08]),pace=mixed([-1.05,.1,1.05]),lane=mixed(k>2?[.94,0,-.94]:[.6,-.6]),along=mixed(k>2?[-.72,0,.72]:[-.6,.6]);
       return Array.from({length:k},(_,i)=>{const z=size[i]+R(-.05,.05);return{x:k>1?along[i]+R(-.15,.15):0,y:k>1?lane[i]+R(-.12,.12):0,k:z,dv:k>1?pace[i]+R(-.15,.15):0,q:R(0,6),X:0,Y:0,f:Math.random(),r:R(.92,1.08)/z**1.15,g:0,gl:false,t:R(.3,1.8),w:GLIDE}})})()};return true}
-  if(!birdPerch())return false;b.st='in';b.stay=m.stay[0]+Math.random()*m.stay[1];flutter(.5);return true}
+  if(!birdPerch())return false;/* seen from the near seat it looks best facing away */bulbul.hold(false);bulbul.arrive({mood,from:Math.random()<.85?1:-1,room:b.room});b.st='in';b.x=b.y=0;flutter(.5);return true}
 /* wing beats: soft puffs of air, made here */
 function flutter(v,n=7){if(!AC||!air.g||!airy())return;const t0=AC.currentTime+.02,len=AC.sampleRate*.7|0,u=AC.createBuffer(1,len,AC.sampleRate),d=u.getChannelData(0);let l=0;for(let i=0;i<len;i++){const t=i/AC.sampleRate,q=t*(15.5-t*3),e=Math.pow(Math.max(0,Math.sin(q*6.283)),3)*Math.exp(-t*3.2)*Math.min(1,t/.02)*Math.min(1,(.7-t)/.1);l+=(Math.random()*2-1-l)*.35;d[i]=l*e}
   const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=u;f.type='bandpass';f.frequency.value=950;f.Q.value=.6;g.gain.value=v*1.5;s.connect(f).connect(g).connect(air.g);s.start(t0);s.onended=()=>g.disconnect()}
@@ -2337,21 +3532,19 @@ function birdTick(dt){
   if(!m||calm||drip.off){if(BIRD[7])birdGone();return}
   const quiet=phase==='aim'&&!drag&&!moving&&!dirty&&!rp&&!splash.on&&!document.hidden&&still>5;
   if(!b.st){if(quiet&&clockV>b.next&&!$('menu').open){if(!birdCome())b.next=clockV+20}return}
-  dt=Math.min(dt,.05)*(rp?.4:1);const p=b.p,ez=k=>1-(1-k)**3,sm=k=>k*k*(3-2*k),lim=(a,b,x)=>Math.max(0,Math.min(1,(x-a)/(b-a)));
-  /* while a shot is lined up it keeps still, and so does the kept sharp picture; only flight goes on */
-  if(b.st==='sit'&&!b.scare&&(phase==='roll'||moving||dirty||splash.on))return;
-  b.t+=dt;let go=0;
-  if(b.scare){b.scare-=dt; /* it freezes, slim and tall, ducks, and springs */
-    if(b.scare<=0){b.scare=0;b.st='out';b.t=0;b.beat=.0;b.away=Math.random()<.75?p.f:-p.f;p.f=b.away;p.yaw=1;b.x0=b.x;Object.assign(p,{bend:0,tail:0,preen:0,nod:0,bob:0,pitch:.2,puff:-.2,lean:0});b.word=!b.quietly;flutter(1)}
-    else{p.preen=0;p.bend=0;p.puff=Math.min(p.puff||0,-.1);p.bob=.03;p.yaw=.55;p.pitch=.25;go=.6}}
-  if(b.st==='in'){ /* a slanting glide with quick beats, then it rears up, brakes with spread wings and tail, and reaches for the bar */
-    const T=.86,k=Math.min(1,b.t/T),fl=sm(lim(.52,.84,k));b.beat+=dt*(12.5+4.5*fl);b.x=b.dir*62*(1-k)**1.9;b.y=26*(1-k)**1.7+2.6*Math.sin(Math.PI*lim(.5,1,k));
-    Object.assign(p,{w:wingBeat(b.beat,.85+.15*fl),open:1,fly:.75-1.12*fl+.25*lim(.9,1,k),fan:fl,tuck:1-sm(lim(.55,.8,k)),reach:fl*(1-lim(.9,1,k)),yaw:1,pitch:.25*fl});go=.9;
-    if(k>=1){b.st='sit';b.t=0;b.x=b.y=0;b.dv=1.5;b.left=.45;Object.assign(p,{fly:0,tuck:0,reach:0,pitch:0});b.act={w:'fold',t:0,n:.26};birdWord('here')}}
-  else if(b.st==='out'){ /* down into the knees, a push, and with the first hard beat it is in the air */
-    const t=b.t-.085;if(t<0){p.dip=.10*sm(b.t/.085);p.lean=-.22*sm(b.t/.085);go=.85}
-    else{const k=t/.66;b.beat+=dt*(15-3*k);b.x=b.x0+b.away*(k*k*88+k*9);b.y=k*50-k*k*10;Object.assign(p,{dip:.10*(1-lim(0,.08,k)),lean:0,open:ez(lim(0,.07,k)),w:wingBeat(b.beat),fly:-.1+.95*sm(lim(.02,.5,k)),fan:1-lim(.1,.5,k),tuck:sm(lim(.05,.3,k)),pitch:.2*(1-k)});go=.9;if(b.word&&k>.1){b.word=false;birdWord('gone')}if(k>=1.02){birdGone();return}}}
-  else if(b.st==='over'){ /* across the window on a gentle curve, a few beats, then a glide */
+  dt=Math.min(dt,.05)*(rp?.4:1);const p=b.p;let go=0;
+  if(b.st!=='over'){
+    /* while a shot is lined up or played it keeps still, and so does the kept sharp picture; a landing, a hop or a fright is always finished */
+    const now=flowT+dt;bulbul.hold(b.st==='sit'&&b.act!=='land'&&(phase==='roll'||!!drag||moving>0||dirty||splash.on));
+    const s=bulbul.update(dt);b.act=s.action;
+    if(s.event==='land')birdWord('here');else if(s.event==='leave'){flutter(1);if(clockV-b.scared<4)birdWord('gone')}
+    if(s.state==='away'){birdGone();return}
+    b.st=s.state;b.x=s.x;b.y=s.y;if(s.changed)b.need=true;if(!b.need)return;
+    /* sitting, it is filmed at 24 to 30 pictures a second like the drops; flying, hopping and shaking it needs all of them */
+    b.quick=/hop|shake/i.test(s.action);const all=b.st!=='sit'||b.quick||b.act==='land';flow=Math.max(flow,all?.9:.45);
+    if(all||now>.03){b.need=false;birdDraw();if(rp)dirty=true}return}
+  b.t+=dt;
+  { /* across the window on a gentle curve, a few beats, then a glide */
     b.far+=dt*b.v*(1+.04*Math.sin(b.beat*6.283));b.beat+=dt*m.beat;const L=b.len,u=b.far/L-.5,e=b.rise+b.turn*u,al=b.far-L/2,lat=al*Math.tan(b.rise)+b.turn*L/2*u*u,U=b.up0,F=[-U[1]*p.f,U[0]*p.f];
     b.at=[b.mid[0]+F[0]*al+U[0]*lat,b.mid[1]+F[1]*al+U[1]*lat];const a=e*.7;b.up=[U[0]*Math.cos(a)-F[0]*Math.sin(a),U[1]*Math.cos(a)-F[1]*Math.sin(a)];b.x=b.y=0;
     for(const c of p.birds){c.t-=dt; /* it stops beating only as the wings pass level on the way down, and goes on from there */
@@ -2359,27 +3552,6 @@ function birdTick(dt){
       if(!c.gl)c.f+=dt*m.beat*c.r*(1-c.g*.8);c.g+=((c.gl?1:0)-c.g)*(1-Math.exp(-dt*(c.gl?9:13)));c.w=mixW(wingBeat(c.f,.97),GLIDE,c.g);
       c.X=p.f*(c.x+c.dv*u*1.15+.05*Math.sin(b.t*1.7+c.q));c.Y=c.y+.09*Math.sin(b.t*(1.0+c.r*.4)+c.q*2)}
     go=.9;if(b.far>L){birdGone();return}}
-  else if(!b.scare){const c=b.act;
-    /* knees: whatever lands or hops sinks in and springs back */
-    if(b.dv||p.dip){b.dv=(b.dv||0)+(-420*(p.dip||0)-26*(b.dv||0))*dt;p.dip=(p.dip||0)+b.dv*dt;if(Math.abs(p.dip)<.002&&Math.abs(b.dv)<.05)p.dip=b.dv=0;go=.7}
-    if(c){c.t+=dt;const k=Math.min(1,c.t/c.n),env=Math.sin(k*Math.PI),pl=lim(0,.16,k)*(1-lim(.84,1,k));go=Math.max(go,.6);
-      if(c.w==='look'){const e=ez(k);p.yaw=c.a+(c.b-c.a)*e;p.pitch=c.p+(c.q-c.p)*e}
-      else if(c.w==='fold'){const e=sm(k);p.open=1-e;c.w0??=p.w||GLIDE;p.w=mixW(c.w0,{wx:.02,wy:.22,tx:-.42,ty:.06,d:-.10,e:.35},e);p.fan=1-e;p.tail=.22*env;go=.85}
-      else if(c.w==='hop'){const q=lim(.22,.9,k);if(k<.22)p.dip=.05*k/.22;else{p.dip=.05*(1-lim(.22,.4,k));b.x=c.a+(c.b-c.a)*q;b.y=Math.sin(q*Math.PI)*2.6;p.tuck=.35*Math.sin(q*Math.PI)}p.lean=-.10*env;go=.85;if(k>=1){b.y=p.tuck=p.lean=0;b.dv=.9}}
-      else if(c.w==='tail')p.tail=Math.max(0,Math.sin(k*Math.PI*4))*.42*(1-k*.4);
-      else if(c.w==='peck'){p.bend=pl*(.80+.20*Math.cos(c.t*30));p.nod=.45*pl}
-      else if(c.w==='wipe'){ /* cleans its beak on the bar, left and right */p.bend=pl*.95;p.nod=.35*pl;p.yaw=1-pl*(.5-.5*Math.cos(c.t*17))*1.6}
-      else if(c.w==='bob'){p.dip=.055*env;p.tail=-.14*env}
-      else if(c.w==='preen'){p.preen=sm(lim(0,.12,k)*(1-lim(.9,1,k)));p.nod=.22*Math.sin(c.t*31)*(.5+.5*Math.sin(c.t*4.3))*p.preen;p.puff=(m.puff||0)+.35*pl;p.lean=.05*pl;p.yaw=c.a+(-1-c.a)*lim(0,.1,k)}
-      else if(c.w==='shake'){ /* fluffs up and shakes the rain off, head first */const e=sm(lim(0,.3,k))*(1-sm(lim(.8,1,k))),sh=lim(.25,.38,k)*(1-lim(.72,.85,k));p.puff=(m.puff||0)+e*1.0;p.lean=Math.sin(c.t*82)*.085*sh;p.yaw=c.a*(1-sh)+Math.sin(c.t*60)*.9*sh;p.tail=Math.sin(c.t*82+1.2)*.12*sh;p.dip=.02*e;go=.85}
-      if(k>=1){b.act=null;Object.assign(p,{bend:0,nod:0,lean:0,preen:0,tail:0,open:0,fan:0,puff:m.puff||0});b.left=c.w==='look'?.18+Math.random()**2*2.4:.35+Math.random()*1.5}}
-    else{b.left-=dt;if(b.left<=0){const r=Math.random(),wet=mood==='rain';
-      if(b.t>b.stay){b.scare=.01;b.quietly=true;return}b.quietly=false;
-      if(r<.52){const o=[[1,0],[1,.75],[.55,.1],[.1,0],[-.55,.15],[-.95,0],[1,-.5]].filter(v=>Math.abs(v[0]-p.yaw)+Math.abs(v[1]-(p.pitch||0))>.35),v=o[Math.random()*o.length|0];b.act={w:'look',t:0,n:.06+Math.random()*.05,a:p.yaw,b:v[0],p:p.pitch||0,q:v[1]}}
-      else if(r<.64){const d=Math.random()<(p.f<0?.85:.3)?p.f:-p.f,to=b.x+d*(2.5+Math.random()*2.5);p.f=d;p.yaw=1;if(Math.abs(to)<Math.min(m.room,b.lim))b.act={w:'hop',t:0,n:.24,a:b.x,b:to};else{b.dv=.7;b.left=.4}go=.85}
-      else if(r<.73)b.act={w:'tail',t:0,n:.34};else if(r<.80)b.act={w:'bob',t:0,n:.22};
-      else if(r<(wet?.86:.92))b.act={w:'preen',t:0,n:1.4+Math.random()*1.6,a:p.yaw};else if(r<(wet?.96:.94)&&b.t>1.5)b.act={w:'shake',t:0,n:.95,a:p.yaw};else{p.yaw=1;b.act={w:Math.random()<.5?'wipe':'peck',t:0,n:.9+Math.random()*.5}}}
-      if(!go)return}}
   if(go){birdDraw();flow=Math.max(flow,go);if(rp)dirty=true}}
 /* He has seen it too: three old lines fit, one of them word for word. */
 function birdWord(w){if(!speaks()||train||rp||net&&phase!=='aim'||vo.tale||voNow||vo.q.length)return;const at=vo.b.shots;
