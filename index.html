@@ -159,7 +159,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.07</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.08</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -1276,7 +1276,7 @@ let mood='club';const FLAME={k:430},ROOM={a:{value:new T.Vector3(1,1,1)},b:{valu
 const GW=1024,GE=150,goC=document.createElement('canvas');goC.width=goC.height=GW;const GOT=new T.CanvasTexture(goC);GOT.clone=()=>GOT;GOT.generateMipmaps=true;GOT.minFilter=T.LinearMipmapLinearFilter;
 /* Drops that run down the window pane, up to eight at once: where each is across and along the fall of the light, how long its trail is and how strong; then the shape of its path and its size.
    A drop is a small soft shadow, and behind it runs a thin wet trail with a few beads, along the path it has taken. The painted picture lies mirrored on the table, so the drops run mirrored too, parallel to its streaks and a touch steeper, which looks right to the eye. Each drop has its own sharpness (sh), from very soft to fairly clear. */
-const ND=8,DROPS=new Float32Array(ND*8+4),ZAP=ND*8; /* the last four: how far a flash of lightning has taken over the window. Lightning is a point of light, so everything it lights has a hard shadow; the painted picture keeps a soft version in red and a crisp one in green. */
+const ND=14,DROPS=new Float32Array(ND*8+4),ZAP=ND*8; /* the last four: how far a flash of lightning has taken over the window. Lightning is a point of light, so everything it lights has a hard shadow; the painted picture keeps a soft version in red and a crisp one in green. */
 /* The bird on the windowsill: its shadow is a small picture of its own, laid into the light. BIRD: where it is and which way is up; then one over its width and height, how dark, and whether it is there. */
 const BN=256,BIRD=new Float32Array(8),BT=new T.DataTexture(new Uint8Array(BN*BN*4),BN,BN);BT.clone=()=>BT;BT.magFilter=BT.minFilter=T.LinearFilter;BT.needsUpdate=true;
 /* who comes to which scene. size in cm, tall: how much the slanting light draws the shadow out, blur of the edge in cm (a bird on the window has exactly the blur of the frame it sits on), gap between two visits in seconds */
@@ -1290,11 +1290,11 @@ const PANE=(f,g)=>`uniform sampler2D ${g}Q;uniform vec4 ${g}B[2];uniform sampler
  if(sw.w>.5){vec2 o[4];for(int i=0;i<4;i++){vec4 a=${g}D[i],b=${g}D[i+4];vec2 d=q-b.xy;float L=length(d)+.01,r=L/b.z;d/=L;o[i]=(q-vec2(-d.y,d.x)*(pow(r,1.5)*a.x+r*r*r*a.y)-d*r*a.z)/${(GE*2).toFixed(1)}+.5;}
   l=l2.r*texture2D(${g}T,o[0]).g*texture2D(${g}T,o[1]).b*texture2D(${g}Q,o[2]).r*texture2D(${g}Q,o[3]).g;}
  if(${g}.w>.5){vec2 e=normalize(${g}.xy*vec2(1.,-1.25));float s=dot(q,e),u=dot(q,vec2(-e.y,e.x)),k=0.;
-  for(int i=0;i<${ND};i++){vec4 a=${g}D[i*2],b=${g}D[i*2+1];float t=a.y-s;if(a.w<=0.||t<-4.||t>a.z+1.||abs(u-a.x)>5.)continue;
+  for(int i=0;i<${ND};i++){vec4 a=${g}D[i*2],b=${g}D[i*2+1];float t=a.y-s;if(a.w<=0.)break;if(t<-4.||t>a.z+1.||abs(u-a.x)>5.)continue;
    float c=u-a.x-b.z*(sin(s*b.y+b.x)+.45*sin(s*b.y*2.7+b.x*1.9)),m=length(vec2(c,t*(t>0.?.46:.85)))/b.w,sh=mix(fract(b.x*7.31),1.,zp),w=b.w*mix(.95,.55,sh);
    float y=s*1.5+b.x*7.,cell=floor(y),rn=fract(sin(cell*12.9898+b.x*78.2)*43758.5),bw=b.w*(.22+.34*rn*rn),fade=smoothstep(.3,1.2,t)*pow(max(0.,1.-t/max(a.z,.1)),.45);
    float bead=1.-smoothstep(mix(.25,.55,sh),mix(1.8,1.25,sh),length(vec2(c+(rn-.5)*b.w*.35,(fract(y)-.5)/1.5))/bw);
-   k+=a.w*(mix(exp(-m*m*.8),1.-smoothstep(.45,1.45,m),sh)+fade*(.55*bead*step(.45,rn)+.30*exp(-c*c/(w*w))));}
+   k+=a.w*(mix(min(1.,1.25*exp(-m*m*.7)),1.-smoothstep(.45,1.45,m),sh)+fade*(.75*bead*step(.45,rn)+.42*exp(-c*c/(w*w))));}
   l*=1.-clamp(k,-.85,.96);}
  if(${g}B[1].w>.5){vec2 d=q-${g}B[0].xy,b=vec2(dot(d,vec2(-${g}B[0].w,${g}B[0].z)),dot(d,${g}B[0].zw))*${g}B[1].xy+.5;if(b.x>0.&&b.x<1.&&b.y>0.&&b.y<1.){vec2 t=texture2D(${g}Q,b).rg;l*=1.-${g}B[1].z*mix(t.r,t.g,zp);}}
  return mix(1.,.03+.97*l,${g}.z);}`;
@@ -3557,18 +3557,18 @@ function birdTick(dt){
 function birdWord(w){if(!speaks()||train||rp||net&&phase!=='aim'||vo.tale||voNow||vo.q.length)return;const at=vo.b.shots;
   if(w==='gone'){if(rawOf('zs6')&&Math.random()<.5&&choose(['zs6'],0,40))line('zs6',2.2,{till:clockV+9,when:()=>!bird.st&&phase!=='roll'})}
   else if(phase==='aim'&&Math.random()<.55){const both=pair(),k=[ZOLI.test(nm(S.turn))&&!(opt.cpu&&S.turn)&&'zolt1',both&&'duo1',both&&'duo3'].filter(k=>k&&TALK[k]&&vo.seq-said(k)>60)[0];if(k)setTimeout(()=>{if(bird.st==='sit'&&phase==='aim'&&!drag&&!voNow&&!vo.tale&&!vo.q.length&&vo.b.shots===at)tellTale(k)},2600)}}
-/* The drops themselves: each starts somewhere on the pane, hesitates, runs, sticks and runs on, big ones faster than small ones. Some come in pairs, and at times none comes for a while. */
-const drip={l:[],t:0,next:3,off:false,sum:0,n:0};let flow=0;
+/* The drops themselves: each starts somewhere on the pane, hesitates, runs, sticks and runs on, big ones faster than small ones. Some come in pairs, and now and then there is a short pause. About eleven are on their way at a time. */
+const drip={l:[],t:0,next:1,off:false,sum:0,n:0};let flow=0;
 function newDrop(){
   /* each is aimed at a point of the board it will pass, a little more often in the far half, where the lamp and the distance hide them; there they are a little larger too */
   const k=Math.random(),far=Math.random()<.58,x=(Math.random()-.5)*66,z=(far?-1:1)*(1+Math.random()*33),l=Math.hypot(GOBO[0],GOBO[1]*1.25),ex=GOBO[0]/l,ez=-GOBO[1]*1.25/l,at=x*ex+z*ez,s=at-6-Math.random()*24;
-  drip.l.push({u:z*ex-x*ez,s,s0:s,end:at+8+Math.random()*40,max:12+Math.random()*24,a:0,on:.8+Math.random()*.2,ph:Math.random()*6.3,f:.05+Math.random()*.06,w:.06+Math.random()*.16,r:(.32+k*.26)*(far?1.3:1),b:4+k*k*17+Math.random()*7,v:0,to:0,hold:.2+Math.random()*.5})}
+  drip.l.push({u:z*ex-x*ez,s,s0:s,end:at+8+Math.random()*40,max:12+Math.random()*24,a:0,on:.8+Math.random()*.2,ph:Math.random()*6.3,f:.05+Math.random()*.06,w:.06+Math.random()*.16,r:(.55+k*.50)*(far?1.25:1),b:4+k*k*17+Math.random()*7,v:0,to:0,hold:.2+Math.random()*.5})}
 function dripTick(dt){
   if(mood!=='rain'||calm||drip.off){if(drip.l.length||GOBO[3]){drip.l=[];GOBO[3]=0;flow=Math.max(flow,.8)}return}
   /* they run on during a shot, too: like the bird they are in the separate picture of the light */
   if(splash.on)return;
   if(rp)dt*=.4;drip.t+=dt;
-  if(drip.t>drip.next&&!rp&&!document.hidden&&drip.l.length<ND){newDrop();const q=Math.random();drip.next=drip.t+(q<.3?.15+Math.random()*.7:q<.88?1.3+Math.random()**2*6.5:5+Math.random()*6)}
+  if(drip.t>drip.next&&!rp&&!document.hidden&&drip.l.length<ND){newDrop();const q=Math.random();drip.next=drip.t+(q<.35?.08+Math.random()*.32:q<.93?.3+Math.random()**2*1.2:1.2+Math.random()*1.3)}
   for(const d of drip.l){d.hold-=dt;if(d.hold<=0){d.hold=.25+Math.random()*1.1;d.to=d.b*(Math.random()<.28?.05:.5+Math.random()*1.1)}d.v+=(d.to-d.v)*(1-Math.exp(-dt*6));d.s+=d.v*dt;d.a=d.s>d.end?d.a-dt/1.3*d.on:Math.min(d.on,d.a+dt*1.6)}
   drip.l=drip.l.filter(d=>d.a>0||d.s<d.end);const n=drip.l.length;if(!n&&!GOBO[3])return;
   for(let i=0;i<ND;i++){const d=drip.l[i],o=i*8;if(!d){DROPS[o+3]=0;continue}DROPS.set([d.u,d.s,Math.min(d.max,d.s-d.s0+.1),d.a,d.ph,d.f,d.w,d.r],o)}
