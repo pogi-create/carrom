@@ -159,7 +159,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.06</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.07</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -3534,8 +3534,8 @@ function birdTick(dt){
   if(!b.st){if(quiet&&clockV>b.next&&!$('menu').open){if(!birdCome())b.next=clockV+20}return}
   dt=Math.min(dt,.05)*(rp?.4:1);const p=b.p;let go=0;
   if(b.st!=='over'){
-    /* while a shot is lined up or played it keeps still, and so does the kept sharp picture; a landing, a hop or a fright is always finished */
-    const now=flowT+dt;bulbul.hold(b.st==='sit'&&b.act!=='land'&&(phase==='roll'||!!drag||moving>0||dirty||splash.on));
+    /* it goes on living while a shot is lined up and while the coins roll: its shadow is in the separate picture of the light, so the kept sharp picture stays valid */
+    const now=flowT+dt;bulbul.hold(splash.on);
     const s=bulbul.update(dt);b.act=s.action;
     if(s.event==='land')birdWord('here');else if(s.event==='leave'){flutter(1);if(clockV-b.scared<4)birdWord('gone')}
     if(s.state==='away'){birdGone();return}
@@ -3565,10 +3565,10 @@ function newDrop(){
   drip.l.push({u:z*ex-x*ez,s,s0:s,end:at+8+Math.random()*40,max:12+Math.random()*24,a:0,on:.8+Math.random()*.2,ph:Math.random()*6.3,f:.05+Math.random()*.06,w:.06+Math.random()*.16,r:(.32+k*.26)*(far?1.3:1),b:4+k*k*17+Math.random()*7,v:0,to:0,hold:.2+Math.random()*.5})}
 function dripTick(dt){
   if(mood!=='rain'||calm||drip.off){if(drip.l.length||GOBO[3]){drip.l=[];GOBO[3]=0;flow=Math.max(flow,.8)}return}
-  /* they cling to the glass while coins or the striker move, so the kept sharp picture stays valid */
-  if(!rp&&(phase==='roll'||moving||dirty||splash.on))return;
+  /* they run on during a shot, too: like the bird they are in the separate picture of the light */
+  if(splash.on)return;
   if(rp)dt*=.4;drip.t+=dt;
-  if(drip.t>drip.next&&!splash.on&&phase!=='roll'&&!rp&&!document.hidden&&drip.l.length<ND){newDrop();const q=Math.random();drip.next=drip.t+(q<.3?.15+Math.random()*.7:q<.88?1.3+Math.random()**2*6.5:5+Math.random()*6)}
+  if(drip.t>drip.next&&!rp&&!document.hidden&&drip.l.length<ND){newDrop();const q=Math.random();drip.next=drip.t+(q<.3?.15+Math.random()*.7:q<.88?1.3+Math.random()**2*6.5:5+Math.random()*6)}
   for(const d of drip.l){d.hold-=dt;if(d.hold<=0){d.hold=.25+Math.random()*1.1;d.to=d.b*(Math.random()<.28?.05:.5+Math.random()*1.1)}d.v+=(d.to-d.v)*(1-Math.exp(-dt*6));d.s+=d.v*dt;d.a=d.s>d.end?d.a-dt/1.3*d.on:Math.min(d.on,d.a+dt*1.6)}
   drip.l=drip.l.filter(d=>d.a>0||d.s<d.end);const n=drip.l.length;if(!n&&!GOBO[3])return;
   for(let i=0;i<ND;i++){const d=drip.l[i],o=i*8;if(!d){DROPS[o+3]=0;continue}DROPS.set([d.u,d.s,Math.min(d.max,d.s-d.s0+.1),d.a,d.ph,d.f,d.w,d.r],o)}
@@ -3618,7 +3618,7 @@ function windTick(dt){
     const a=big?1.25+Math.random()*.6:.28+Math.random()**1.3*.62,n=gust(a);if(big)wind.strong=T;
     else if(Math.random()<.3)wind.l.push({t:T+n*(.6+Math.random()*.3),a:a*(.4+Math.random()*.5),n:3+Math.random()*3});
     wind.next=T+n+11+Math.random()*34}
-  /* like the drops, the boughs wait while coins or the striker move, so the kept sharp picture stays valid */
+  /* the boughs wait while coins or the striker move, so the kept sharp picture stays valid */
   const busy=!rp&&(phase==='roll'||dirty||drag);if(splash.on||!rp&&(busy||moving)&&windLoud(T)<.06&&!wind.keep)return;
   wind.l=wind.l.filter(g=>T<g.t+g.n+2);if(!wind.l.length&&!wind.live)return;
   const m=3,h=Math.min(.05,dt)*(rp?.4:1)/m;let most=0;wind.keep=windLoud(T-1.5)>.06; /* a gust that is heard goes on moving the leaves during a shot, too */
