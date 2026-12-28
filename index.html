@@ -158,7 +158,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.03</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.04</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -2888,13 +2888,16 @@ void main(){float r0=coc(u);vec3 s=min(ok(textureLod(c,u,0.).rgb),vec3(8.));floa
   vec3 b=vec3(0.);float j=h1(gl_FragCoord.xy+seed);vec2 q=vec2(v.x,-v.y)/sz;for(int n=0;n<32;n++){float f=float(n),a=f*2.39996+j*.5;b+=min(ok(textureLod(c,u+q*(fract(f*.61803+j*.06)-.5)+vec2(cos(a),sin(a))*sqrt((f+.5)/32.)*cr*px,clamp(log2(max(cr,1.)/2.2),0.,3.)).rgb),vec3(8.));}s=mix(s,b/32.,m);}
  vec3 g=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*.785+seed;vec2 o=vec2(cos(a),sin(a))*px;g+=min(ok(textureLod(c,u+o*20.,4.).rgb),vec3(60.))*.6+min(ok(textureLod(c,u+o*70.,6.).rgb),vec3(60.))*.4;}
  s=ok(mix(s,g/8.,.032));gl_FragColor=vec4(s,k);}`});
-const film=new T.ShaderMaterial({depthTest:false,uniforms:{c:{value:null},base:{value:null},now:{value:null},path:{value:null},on:{value:0},l0:{value:null},l1:{value:null},lit:{value:0},iv:{value:new T.Matrix4()},powder,worn,powderK},vertexShader:'varying vec2 u;varying vec4 n,f;uniform mat4 iv;void main(){u=uv;n=iv*vec4(position.xy,-1.,1.);f=iv*vec4(position.xy,1.,1.);gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 u;varying vec4 n,f;uniform sampler2D c,base,now,path,powder,l0,l1;uniform float on,powderK,lit;${NOISE}
+const film=new T.ShaderMaterial({depthTest:false,uniforms:{c:{value:null},c0:{value:null},on0:{value:0},lit0:{value:0},kn:{value:1},base:{value:null},now:{value:null},path:{value:null},on:{value:0},l0:{value:null},l1:{value:null},lit:{value:0},iv:{value:new T.Matrix4()},powder,worn,powderK},vertexShader:'varying vec2 u;varying vec4 n,f;uniform mat4 iv;void main(){u=uv;n=iv*vec4(position.xy,-1.,1.);f=iv*vec4(position.xy,1.,1.);gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 u;varying vec4 n,f;uniform sampler2D c,c0,base,now,path,powder,l0,l1;uniform float on,powderK,lit,on0,lit0,kn;${NOISE}
+vec3 pic(sampler2D t,vec2 o,float m){vec3 s=vec3(0.);if(m>0.)s=vec3(texture2D(t,u-o).r,texture2D(t,u).g,texture2D(t,u+o).b);
+ if(m<1.)s=mix(vec3(texture2D(base,u-o).r,texture2D(base,u).g,texture2D(base,u+o).b),s,m);return s;}
 void main(){vec2 e=(u-.5);vec2 o=e*dot(e,e)*.0022;float m=1.;
- if(on>.5){m=0.;vec3 a=n.xyz/n.w,d=f.xyz/f.w-a;if(d.y<0.){vec2 p=a.xz-d.xz*(a.y/d.y),q=vec2(p.x,p.y)/MW.+.5;if(max(abs(q.x-.5),abs(q.y-.5))<.5){m=texture2D(now,q).r;
+ if(on>.5||kn<1.&&on0>.5){m=0.;vec3 a=n.xyz/n.w,d=f.xyz/f.w-a;if(d.y<0.){vec2 p=a.xz-d.xz*(a.y/d.y),q=vec2(p.x,p.y)/MW.+.5;if(max(abs(q.x-.5),abs(q.y-.5))<.5){m=texture2D(now,q).r;
    if(powderK>.5&&max(abs(p.x),abs(p.y))<37.)m=max(m,texture2D(path,q).r*smoothstep(.01,.04,texture2D(powder,vec2(p.x,-p.y)/PW.+.5).r));}}}
- vec3 s=vec3(0.);if(m>0.)s=vec3(texture2D(c,u-o).r,texture2D(c,u).g,texture2D(c,u+o).b);
- if(m<1.)s=mix(vec3(texture2D(base,u-o).r,texture2D(base,u).g,texture2D(base,u+o).b),s,m);
- if(lit>.5)s*=clamp((texture2D(l1,u).rgb+.003)/(texture2D(l0,u).rgb+.003),0.,8.);
+ vec3 s=pic(c,o,on>.5?m:1.),li=vec3(1.);
+ if(lit>.5){li=clamp((texture2D(l1,u).rgb+.003)/(texture2D(l0,u).rgb+.003),0.,8.);s*=li;}
+ /* when a movement ends, its last picture stays and gives way to the still one as that settles */
+ if(kn<1.)s=mix(pic(c0,o,on0>.5?m:1.)*(lit0>.5?li:vec3(1.)),s,kn);
  s*=1.-.42*dot(e,e);
  gl_FragColor=vec4(s,1.);${TAIL} float l=dot(gl_FragColor.rgb,vec3(.3,.6,.1));gl_FragColor.rgb+=(h1(gl_FragCoord.xy)+h1(gl_FragCoord.xy+91.)-1.)*mix(.030,.012,l);}`.replace('MW.','124.').replace('PW.',PW+'.')});
 /* ---------- Light that moves ----------
@@ -3719,8 +3722,8 @@ function frame(now){
   /* a lone change is drawn sharp at once; continuous motion uses the fast buffers */
   const beam=flow>0&&!bolt;if(beam){flowT+=raw;if(flow>.5||flowT>.03){lo.tick=flowT;flowT=0;lo.stale=true}}
   if(flowed&&(dirty||!bolt)){flowed=false;still=0;era++}
-  if(dirty){dirty=false;still=0;if(++moving>1||phase==='roll'&&film.uniforms.on.value){if(moving>4){sum+=raw;cnt++}draw(0,fast);return}}
-  else{if(moving>1)judgeSpeed();moving=0;if(resizeFast){resizeFast=false;sizeSet(fast,fastK())}}
+  if(dirty){dirty=false;still=0;fade=false;if(++moving>1||phase==='roll'&&film.uniforms.on.value){if(moving>4){sum+=raw;cnt++}draw(0,fast);return}}
+  else{if(moving>1)judgeSpeed();moving=0;if(!still)fade=lastFast;else if(still>7)fade=false;if(resizeFast&&!fade){resizeFast=false;sizeSet(fast,fastK())}}
   /* Only the light at the window moves: the finished picture is kept, and every new moment is blended into it, so nothing loses its sharpness. Drops need no more than thirty pictures a second. */
   if(bolt&&flow&&still){boltT+=raw;if(bolt.t>bolt.e+.2&&boltT<.03)return;boltT=0;flowN=flowN%19+1;soak=Math.max(flow,1/(still+1));era++;draw(flowN,full);soak=0;flowed=true;still=Math.min(still+1,7);if(aimD){aimD=false;drawAim()}return}
   /* just after a shot the pieces are about to move again, so the last refinements wait */
@@ -3729,6 +3732,8 @@ function frame(now){
     if(alight()){cam.setViewOffset(W,H,0,fitS.o,W,H);relight(lo.cam);film.uniforms.lit.value=1;lo.on=true;pass(film,null)}else{lo.stale=false;film.uniforms.lit.value=0;lo.on=false;pass(film,null)}}
   if(aimD){aimD=false;drawAim()}
 }
+/* A single sample of the full picture is sharper and grainier than both the moving picture before it and the settled one after it, which showed as a flash of contrast in the powder. So for the first eight samples the moving picture fades out over it. */
+let lastFast=false,fade=false;
 let soak=0,flowN=0,flowT=0,flowed=false,lights=0,boltT=0;
 function draw(n,b){
   const pr=b.w/W,go=phase==='roll'&&!rp?acc:0;seed.value=n;cam.setViewOffset(W,H,n?(halton(n,2)-.5)/pr:0,(rp?0:fitS.o)+(n?(halton(n,3)-.5)/pr:0),W,H);lens.uniforms.k.value=soak||1/(n+1);lens.uniforms.fo.value=rp?rp.Z:fitS.d*orb.z;
@@ -3740,6 +3745,7 @@ function draw(n,b){
   if(rp){const e=cam.matrixWorld.elements,o=cam.position;lens.uniforms.fo.value=Math.max(20,-((rp.fx-o.x)*e[8]+(.4-o.y)*e[9]+(rp.fz-o.z)*e[10]))}mir.projectionMatrix.copy(cam.projectionMatrix);mir.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
   /* the mirrored camera shares the lens, so its vertical shift is undone in the lookup matrix */
   mirM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(mir.projectionMatrix).multiply(mir.matrixWorldInverse);
+  if(b===fast)lastFast=true;else{if(lastFast){film.uniforms.on0.value=film.uniforms.on.value;film.uniforms.lit0.value=film.uniforms.lit.value;film.uniforms.c0.value=fast.acc.texture}lastFast=false}film.uniforms.kn.value=fade&&b===full&&!soak&&!rp&&n<7?ease(Math.max(0,n-1)/6):1;
   const at=[A,E,Z,fitS.o,W,H,view,era].join(),live=alight(),direct=!!bolt||live&&(!!rp||b===fast&&at!==lo.cam),over=live&&!direct;lo.cam=at;
   const scenes=()=>{
   room.visible=true;for(const u of under)u.visible=false;R.clippingPlanes=clipP;const tm=R.toneMapping;R.toneMapping=T.NoToneMapping;
