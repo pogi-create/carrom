@@ -159,7 +159,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.10</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.11</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -2808,7 +2808,7 @@ function pose(){
     puff:0, crest:.65, yaw:0, pitch:0, roll:0, shift:0, dip:0, lean:0,
     hx:0, hy:0, steady:0, throat:0, gape:0, tail:0, fan:0, sweep:0,
     flight:0, phase:0, open:0, brake:0, shrug:0, stretch:0,
-    scratch:0, rake:0, turn:0, lift:0, reach:0, tuck:0, push:0, spread:0
+    scratch:0, rake:0, turn:0, nose:0, lift:0, reach:0, tuck:0, push:0, spread:0
   };
 }
 
@@ -3121,7 +3121,7 @@ const takes={
  breast:[groom,32,73,30000/1001,'KXBF3FW'],
  wipe:[branch,11,76,NTSC,'FPUQ6D8'],
  arrive:[landingKeys,5,40,30,'BP2EZVL'],
- depart:[departureKeys,90,96,25,'AHL8KM4'],
+ depart:[departureKeys,90,95.5,25,'AHL8KM4'],
  hop:[ledge,116,125,25,'AHL8KM4'],
  flinch:[scan,300,305,30,'WF8K9WF'],
  fright:[scan,152,156,30,'WF8K9WF']
@@ -3136,6 +3136,31 @@ const bouts=['sky','clean','groom','survey','rise','scanShake'];
 const links=['lookBack','glance','look','turnHead','lift','shake','tail','breast','hop'];
 const closing=['call','wipe','tail','shake','breast','lift','lookBack','glance','check'];
 function seconds(a){const c=takes[a];return (c[2]-c[1])/c[3]}
+
+// The way out: a leap, up at first, which bends forward at once into fast
+// level flight in the direction the bird faces. Seconds since the feet let go.
+const wayOut=(T,face,pos,from)=>{
+  pos.x=from-face*(60*T+450*T*T);
+  pos.y=70*T+150*.08*(1-exp(-T/.08))
+};
+// After the film ends the wings go on beating: its own upstroke, then its own
+// downstroke, 12.7 beats a second. The body is steadier than the wings.
+const UP=[93.53,94.25],DOWN=[94.25,95.5],BEAT=UP[1]-UP[0]+DOWN[1]-DOWN[0];
+const beatFrame=c=>{c%=BEAT;return c<UP[1]-UP[0]?UP[0]+c:DOWN[0]+c-UP[1]+UP[0]};
+const trunkKeys=['headX','headY','rootX','rootY','tailX','tailY','yaw','plume'];
+let steady=null;
+function flyPose(out,u,zero){
+  if(!steady){const q=pose();steady={};for(const k of trunkKeys)steady[k]=0;
+    for(let i=0;i<24;i++){Object.assign(q,zero);flightPose(q,departureKeys,beatFrame((i+.5)/24*BEAT),1);for(const k of trunkKeys)steady[k]+=q[k]/24}}
+  const c=u*25;Object.assign(out,zero);flightPose(out,departureKeys,beatFrame(c),1);
+  const n=c%BEAT;
+  if(n<.35){const q=flyPose.seam||=pose(),w=ramp(n,0,.35);Object.assign(q,zero);flightPose(q,departureKeys,95.5,1);for(const k in q)out[k]=mix(q[k],out[k],w)}
+  const calm=.7*ramp(u,0,.06),x=out.rootX,y=out.rootY;
+  for(const k of trunkKeys)out[k]=mix(out[k],steady[k],calm);
+  out.nearX+=out.rootX-x;out.farX+=out.rootX-x;out.nearY+=out.rootY-y;out.farY+=out.rootY-y;
+  out.tuck=mix(.69,1,ramp(u,0,.08));out.crest=.18;
+  out.nose=.10+.34*ramp(u,0,.16)
+}
 
 function createCarromBird({random=Math.random}={}){
   const paint=rig(),p=pose(),zero=pose(),before=pose(),after=pose(),last=pose();
@@ -3237,7 +3262,7 @@ function createCarromBird({random=Math.random}={}){
     if(clip===takes.arrive){
       pos.x=face*(386-out.filmX)*1.21/15;pos.y=(273-out.filmY)*1.21/15
     }else if(clip===takes.depart){
-      pos.x=anchor+face*(out.filmX-796)*.88/15;pos.y=(405-out.filmY)*.88/15
+      wayOut(max(0,f-93)/25,face,pos,anchor);out.nose=.10*ramp(f,93.5,95.5)
     }else if(clip===takes.hop){
       pos.x=anchor+delta*(out.filmX-178)/129;
       pos.y=max(0,(198-out.filmY-4*ramp(f,119,120))*1.08/15)
@@ -3300,9 +3325,7 @@ function createCarromBird({random=Math.random}={}){
       pos.x=face*((386-167)*1.21/15+19.4*r+33*r*r);
       pos.y=(273-397)*1.21/15-9*r-32*r*r
     }else{
-      const r=u/duration;
-      pos.x=anchor+face*((947-796)*.88/15+14*r+8*r*r);
-      pos.y=(405-93)*.88/15+31*r+20*r*r
+      wayOut(.1+u,face,pos,anchor)
     }
   }
   function perch(params){
@@ -3341,7 +3364,7 @@ function createCarromBird({random=Math.random}={}){
     start(name)
   }
   function finish(){
-    if(clip===takes.depart){mode='exit';duration=.39;t=0;return}
+    if(clip===takes.depart){mode='exit';duration=.33;t=0;return}
     if(clip===takes.fright){urgent=true;start('depart');return}
     if(clip===takes.hop){state.x=anchor+delta;state.y=0}
     const landed=clip===takes.arrive;
@@ -3394,7 +3417,7 @@ function createCarromBird({random=Math.random}={}){
     const oldX=state.x,oldY=state.y;
     Object.assign(last,p);
     if(mode==='entry'||mode==='exit'){
-      t=min(duration,t+dt);placeEdge(t,state);
+      t=min(duration,t+dt);placeEdge(t,state);if(mode==='exit')flyPose(p,t,zero);
       if(t>=duration-1e-9){
         if(mode==='entry')play();
         else{
@@ -3433,6 +3456,8 @@ function createCarromBird({random=Math.random}={}){
     }
     return ctx
   }
+  // In level flight the whole bird lies flatter than when it leaps.
+  function tilt(g,q){if(q.nose){const x=face*q.rootX,y=q.rootY;g.translate(x,y);g.rotate(-face*q.nose);g.translate(-x,-y)}}
   function draw(g,{pxPerCm,originX,originY,shutter=0,samples=8,tracking=false}){
     const w=g.canvas.width,h=g.canvas.height,a=pxPerCm/15;
     const still=mode==='away'||mode==='rest'||t<=0||
@@ -3449,7 +3474,7 @@ function createCarromBird({random=Math.random}={}){
       g.fillStyle='#fff';g.fillRect(0,0,w,h);
       if(state.state!=='away'){
         g.setTransform(a,0,0,a,originX,originY);
-        g.fillStyle='#000';paint(g,p,face)
+        g.fillStyle='#000';tilt(g,p);paint(g,p,face)
       }
     }else{
       const b=layer(g);
@@ -3457,14 +3482,14 @@ function createCarromBird({random=Math.random}={}){
         const u=t+half*((2*i+1)/n-1);
         samplePos.x=state.x;samplePos.y=state.y;
         if(mode==='entry'||mode==='exit'){
-          Object.assign(samplePose,p);placeEdge(u,samplePos)
+          if(mode==='exit')flyPose(samplePose,u,zero);else Object.assign(samplePose,p);placeEdge(u,samplePos)
         }else evaluate(u,samplePose,samplePos,true);
         const x=tracking?0:(samplePos.x-state.x)*pxPerCm;
         const y=tracking?0:(state.y-samplePos.y)*pxPerCm;
         b.setTransform(1,0,0,1,0,0);
         b.fillStyle='#fff';b.fillRect(0,0,w,h);
         b.setTransform(a,0,0,a,originX+x,originY+y);
-        b.fillStyle='#000';paint(b,samplePose,face);
+        b.fillStyle='#000';tilt(b,samplePose);paint(b,samplePose,face);
         g.globalAlpha=1/(i+1);
         g.drawImage(b.canvas,0,0)
       }
@@ -4067,21 +4092,24 @@ void main(){float r0=coc(u);vec3 s=min(ok(textureLod(c,u,0.).rgb),vec3(8.));floa
   for(int i=0;i<28;i++){if(i>=taps)break;float fi=float(i),r=sqrt((fi+.5)/float(taps))*R,a=fi*2.39996+a0;vec2 q=u+vec2(cos(a),sin(a))*r*px;float m=min(coc(q),max(r0,0.)+R*.15);float kk=smoothstep(r-.6,r+.6,m);
    s+=min(ok(textureLod(c,q,dz<.1?clamp(log2(max(R,1.)/3.6),0.,3.)*smoothstep(0.,R*.6,m):0.).rgb),vec3(8.))*kk;w+=kk;}}
  s/=w;
- /* open shutter: smear each fast piece along the path it covered during this frame, seen through the same lens: sc is the blur its own distance gives it */
+ /* open shutter: smear each fast piece along the path it covered during this frame, seen through the same lens: sc is the blur its own distance gives it.
+    Only what belongs to the piece is smeared: where the piece is, it stays solid, and before and behind it the smear lies over the board, which stays sharp */
  vec2 P=vec2(u.x,1.-u.y)*sz;for(int i=0;i<${SW};i++){if(i>=sn)break;vec2 a=sw[i].xy,v=sw[i].zw-a;float t=clamp(dot(P-a,v)/dot(v,v),0.,1.),e=length(P-a-v*t);float cr=sc[i],cs=cr*px.y*sz.y,m=1.-smoothstep(sr[i]*1.02+cs*.6,sr[i]*1.3+cs*1.5,e);if(m<=0.)continue;
-  vec3 b=vec3(0.);float j=h1(gl_FragCoord.xy+seed);vec2 q=vec2(v.x,-v.y)/sz;for(int n=0;n<32;n++){float f=float(n),a=f*2.39996+j*.5;b+=min(ok(textureLod(c,u+q*(fract(f*.61803+j*.06)-.5)+vec2(cos(a),sin(a))*sqrt((f+.5)/32.)*cr*px,clamp(log2(max(cr,1.)/2.2),0.,3.)).rgb),vec3(8.));}s=mix(s,b/32.,m);}
+  vec3 b=vec3(0.);float bw=0.,h0=1.-smoothstep(sr[i]*.94-cs*.3,sr[i]*1.04+cs,length(P-a-v*.5));vec2 mid=a+v*.5;float j=h1(gl_FragCoord.xy+seed);vec2 q=vec2(v.x,-v.y)/sz;for(int n=0;n<32;n++){float f=float(n),a=f*2.39996+j*.5;float g=fract(f*.61803+j*.06)-.5,e1=1.-smoothstep(sr[i]*.94-cs*.3,sr[i]*1.04+cs,length(P+v*g-mid));bw+=e1;b+=e1*min(ok(textureLod(c,u+q*g+vec2(cos(a),sin(a))*sqrt((f+.5)/32.)*cr*px,clamp(log2(max(cr,1.)/2.2),0.,3.)).rgb),vec3(8.));}if(bw>.01)s=mix(s,b/bw,m*max(h0,smoothstep(0.,.8,bw/32.)));}
  vec3 g=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*.785+seed;vec2 o=vec2(cos(a),sin(a))*px;g+=min(ok(textureLod(c,u+o*20.,4.).rgb),vec3(60.))*.6+min(ok(textureLod(c,u+o*70.,6.).rgb),vec3(60.))*.4;}
  s=ok(mix(s,g/8.,.032));gl_FragColor=vec4(s,k);}`});
-const film=new T.ShaderMaterial({depthTest:false,uniforms:{c:{value:null},c0:{value:null},on0:{value:0},lit0:{value:0},kn:{value:1},base:{value:null},now:{value:null},path:{value:null},on:{value:0},l0:{value:null},l1:{value:null},lit:{value:0},iv:{value:new T.Matrix4()},powder,worn,powderK},vertexShader:'varying vec2 u;varying vec4 n,f;uniform mat4 iv;void main(){u=uv;n=iv*vec4(position.xy,-1.,1.);f=iv*vec4(position.xy,1.,1.);gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 u;varying vec4 n,f;uniform sampler2D c,c0,base,now,path,powder,l0,l1;uniform float on,powderK,lit,on0,lit0,kn;${NOISE}
-vec3 pic(sampler2D t,vec2 o,float m){vec3 s=vec3(0.);if(m>0.)s=vec3(texture2D(t,u-o).r,texture2D(t,u).g,texture2D(t,u+o).b);
+const film=new T.ShaderMaterial({depthTest:false,uniforms:{c:{value:null},c0:{value:null},on0:{value:0},lit0:{value:0},kn:{value:1},sf:{value:new T.Vector3()},sf0:{value:new T.Vector3()},base:{value:null},now:{value:null},path:{value:null},on:{value:0},l0:{value:null},l1:{value:null},lit:{value:0},iv:{value:new T.Matrix4()},powder,worn,powderK},vertexShader:'varying vec2 u;varying vec4 n,f;uniform mat4 iv;void main(){u=uv;n=iv*vec4(position.xy,-1.,1.);f=iv*vec4(position.xy,1.,1.);gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 u;varying vec4 n,f;uniform sampler2D c,c0,base,now,path,powder,l0,l1;uniform float on,powderK,lit,on0,lit0,kn;uniform vec3 sf,sf0;${NOISE}
+/* The settled picture is the mean of twenty, each shifted by a part of a pixel. A single one is sharper and its grain is harder, which flashed up whenever the picture began anew. f: the reach that gives it the same softness, and how much of it is needed */
+vec3 one(sampler2D t,vec2 v,vec3 f){vec3 c=texture2D(t,v).rgb;if(f.z<=0.)return c;vec2 e=f.xy,g=vec2(e.x,-e.y);return mix(c,(texture2D(t,v+e).rgb+texture2D(t,v-e).rgb+texture2D(t,v+g).rgb+texture2D(t,v-g).rgb)*.25,f.z);}
+vec3 pic(sampler2D t,vec2 o,float m,vec3 f){vec3 s=vec3(0.);if(m>0.)s=vec3(one(t,u-o,f).r,one(t,u,f).g,one(t,u+o,f).b);
  if(m<1.)s=mix(vec3(texture2D(base,u-o).r,texture2D(base,u).g,texture2D(base,u+o).b),s,m);return s;}
 void main(){vec2 e=(u-.5);vec2 o=e*dot(e,e)*.0022;float m=1.;
  if(on>.5||kn<1.&&on0>.5){m=0.;vec3 a=n.xyz/n.w,d=f.xyz/f.w-a;if(d.y<0.){vec2 p=a.xz-d.xz*(a.y/d.y),q=vec2(p.x,p.y)/MW.+.5;if(max(abs(q.x-.5),abs(q.y-.5))<.5){m=texture2D(now,q).r;
    if(powderK>.5&&max(abs(p.x),abs(p.y))<37.)m=max(m,texture2D(path,q).r*smoothstep(.01,.04,texture2D(powder,vec2(p.x,-p.y)/PW.+.5).r));}}}
- vec3 s=pic(c,o,on>.5?m:1.),li=vec3(1.);
+ vec3 s=pic(c,o,on>.5?m:1.,sf),li=vec3(1.);
  if(lit>.5){li=clamp((texture2D(l1,u).rgb+.003)/(texture2D(l0,u).rgb+.003),0.,8.);s*=li;}
  /* when a movement ends, its last picture stays and gives way to the still one as that settles */
- if(kn<1.)s=mix(pic(c0,o,on0>.5?m:1.)*(lit0>.5?li:vec3(1.)),s,kn);
+ if(kn<1.)s=mix(pic(c0,o,on0>.5?m:1.,sf0)*(lit0>.5?li:vec3(1.)),s,kn);
  s*=1.-.42*dot(e,e);
  gl_FragColor=vec4(s,1.);${TAIL} float l=dot(gl_FragColor.rgb,vec3(.3,.6,.1));gl_FragColor.rgb+=(h1(gl_FragCoord.xy)+h1(gl_FragCoord.xy+91.)-1.)*mix(.030,.012,l);}`.replace('MW.','124.').replace('PW.',PW+'.')});
 /* ---------- Light that moves ----------
@@ -4929,7 +4957,7 @@ function draw(n,b){
   if(rp){const e=cam.matrixWorld.elements,o=cam.position;lens.uniforms.fo.value=Math.max(20,-((rp.fx-o.x)*e[8]+(.4-o.y)*e[9]+(rp.fz-o.z)*e[10]))}mir.projectionMatrix.copy(cam.projectionMatrix);mir.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
   /* the mirrored camera shares the lens, so its vertical shift is undone in the lookup matrix */
   mirM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(mir.projectionMatrix).multiply(mir.matrixWorldInverse);
-  if(b===fast)lastFast=true;else{if(lastFast){film.uniforms.on0.value=film.uniforms.on.value;film.uniforms.lit0.value=film.uniforms.lit.value;film.uniforms.c0.value=fast.acc.texture}lastFast=false}film.uniforms.kn.value=fade&&b===full&&!soak&&!rp&&n<7?ease(Math.max(0,n-1)/6):1;
+  if(b===fast)lastFast=true;else{if(lastFast){film.uniforms.on0.value=film.uniforms.on.value;film.uniforms.lit0.value=film.uniforms.lit.value;film.uniforms.c0.value=fast.acc.texture;film.uniforms.sf0.value.copy(film.uniforms.sf.value)}lastFast=false}film.uniforms.sf.value.set(.35/b.w,.35/b.h,rp?0:.42*(b===fast?Math.max(0,1-(1-b.w/full.w)*7):soak||Math.max(0,1-n/5)));film.uniforms.kn.value=fade&&b===full&&!soak&&!rp&&n<7?ease(Math.max(0,n-1)/6):1;
   const at=[A,E,Z,fitS.o,W,H,view,era].join(),live=alight(),direct=!!bolt||live&&(!!rp||b===fast&&at!==lo.cam),over=live&&!direct;lo.cam=at;
   const scenes=()=>{
   room.visible=true;for(const u of under)u.visible=false;R.clippingPlanes=clipP;const tm=R.toneMapping;R.toneMapping=T.NoToneMapping;
@@ -4938,7 +4966,7 @@ function draw(n,b){
   R.toneMapping=tm;R.clippingPlanes=[];room.visible=false;for(const u of under)u.visible=true};
   if(over)calmly(scenes);else scenes();
   const lu=lens.uniforms;lu.c.value=b.hdr.texture;lu.d.value=b.hdr.depthTexture;lu.px.value.set(1/b.w,1/b.h);lu.ap.value=rp?b.h*.034:view===2?0:b.h*.021;lu.taps.value=rp?28:b===fast?14:28;lu.dz.value=rp?.035:.115;film.uniforms.c.value=b.acc.texture;
-  let ns=0;if(phase==='roll'||rp)for(const p of pcs){if(p.st!=='on'&&!(p.st==='fall'&&p.y>-.6)||ns>=SW)continue;const f=beat*(train?.demo&&!rp?.14:.36),x=p.x+p.vx*go,z=p.z+p.vz*go,a=scr(x-p.vx*f,z-p.vz*f,.4),q=scr(x+p.vx*f,z+p.vz*f,.4);if(Math.hypot(a[0]-q[0],a[1]-q[1])<2.5)continue;
+  let ns=0;if(phase==='roll'||rp)for(const p of pcs){if(p.st!=='on'&&!(p.st==='fall'&&p.y>-.6)||ns>=SW)continue;const f=Math.min(beat,.0167)*(train?.demo&&!rp?.14:.30),x=p.x+p.vx*go,z=p.z+p.vz*go,a=scr(x-p.vx*f,z-p.vz*f,.4),q=scr(x+p.vx*f,z+p.vz*f,.4);if(Math.hypot(a[0]-q[0],a[1]-q[1])<2.5)continue;
     const o=scr(x,z,.4),e=scr(x+Math.cos(A)*p.r,z-Math.sin(A)*p.r,.4);lu.sw.value[ns].set(a[0],a[1],q[0],q[1]);{const zz=z;{const m=cam.matrixWorld.elements,c=cam.position,z=-((x-c.x)*m[8]+(.4-c.y)*m[9]+(zz-c.z)*m[10]),ap=lu.ap.value;lu.sc.value[ns]=Math.min(ap*.36,Math.max(0,Math.abs(z-lu.fo.value)/z-lu.dz.value)*ap)}}lu.sr.value[ns++]=Math.hypot(o[0]-e[0],o[1]-e[1])}
   lu.sn.value=ns;
   const key=direct?at+'!'+ ++lights:at,box=touched(b,key);
