@@ -159,7 +159,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.20</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.21</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -1526,21 +1526,17 @@ const watch=new T.Group(),hands=[],tea=new T.Group(),bottle=new T.Group();
       /* the seam of the turned shape must not show */
       const n=g.attributes.normal,m=a.count/(N+1);for(let j=0;j<m;j++){const p=j,q=N*m+j,v=new T.Vector3(n.getX(p)+n.getX(q),n.getY(p)+n.getY(q),n.getZ(p)+n.getZ(q)).normalize();n.setXYZ(p,v.x,v.y,v.z);n.setXYZ(q,v.x,v.y,v.z)}return g};
     const turn=(l,on)=>cut(new T.LatheGeometry(l.map(q=>new T.Vector2(...q)),N),on);
-    /* boric powder from the players' fingers: a thumb on the near side, fingertips round the back. Never a clean stamp: the skin rolls and slips on the glass, so each is a thin soft film, rubbed out to one side.
-       x angle, y height, z tilt, w size; strength; how far it slipped */
-    const PRINTS=[[1.80,4.55,.42,1.38,.80,.55],[1.24,7.2,-.70,.95,.60,.35],[.70,5.0,-.25,1.12,.78,1.1],[2.72,6.9,.55,.95,.55,.4],[-.50,5.9,.25,1.08,.75,.5],[-1.02,4.7,.10,1.12,.70,.8],[-1.50,3.5,.2,1.02,.60,.4],[-2.3,6.5,-.35,1.08,.65,1.]];
-    const DUST=`float print1(float A,vec3 p,vec4 c,float k,float sl){float da=A-c.x;da-=6.28319*floor(da/6.28319+.5);vec2 q=vec2(da*length(p.xz),p.y-c.y);if(abs(q.x)>2.3||abs(q.y)>3.2)return 0.;
-      q=mat2(cos(c.z),sin(c.z),-sin(c.z),cos(c.z))*q/c.w;q+=.09*vec2(vn(q*1.2+c.x*7.),vn(q*1.2+c.x*7.+9.))-.045;
-      /* the touch itself, fading out softly; below it the trail of the slip, thinner and thinner */
-      float t=clamp(-q.y/(.6+sl),0.,1.),e=length(vec2(q.x*1.62,q.y>0.?q.y*1.22:q.y/(.85+.55*sl))),ed=e+.05*(vn(q*4.2+c.yx*3.)-.5),m=smoothstep(1.04,mix(.70,.22,smoothstep(0.,.6,t)),ed)*mix(1.,.42,t);
-      /* the pad presses hardest a little inside its outline */
-      m*=.70+.42*smoothstep(.35,.78,ed)*(1.-t);
-      /* rubbed: broad soft bands along the movement, uneven pressure, the barest trace of skin */
-      float sx=q.x+.10*vn(vec2(q.y*1.4,c.x)),rub=.50+.50*vn(vec2(sx*6.+c.x*3.,q.y*.8))+mix(.30,.60,t)*(vn(vec2(sx*19.+c.y,q.y*1.1+4.))+.6*vn(vec2(sx*41.+c.y,q.y*1.6))-.7),press=.42+.78*smoothstep(.2,.8,vn(q*1.5+c.xy*3.));
-      float l=length((q-vec2(.05,-.12))*vec2(1.3,.86))+.12*vn(q*2.6+c.y*5.),ph=l/.062,skin=1.+.30*sin(ph*6.28319)*(1.-t)*smoothstep(.6,.2,fwidth(ph))*smoothstep(.45,.75,vn(q*1.9+c.yx));
-      return m*max(rub,0.)*press*skin*(.93+.14*vn(q*46.))*k*.86;}
-      float dust(vec3 p){float A=atan(p.z,p.x),d=0.;${PRINTS.map(q=>`d=max(d,print1(A,p,vec4(${q.slice(0,4).map(v=>v.toFixed(3)).join()}),${q[4].toFixed(2)},${q[5].toFixed(2)}));`).join('')}
-      return clamp(d,0.,.8);}
+    /* boric powder from the players' hands: the glass has been gripped, turned and put down all evening, so no single touch is left, only a rubbed haze where hands hold it.
+       Skin rides on the ridges between the cuts and leaves more there; the hollows keep only a breath of it */
+    const DUST=`float swipe(vec2 q,float a,float k){float c=cos(a),s=sin(a);q=mat2(c,s,-s,c)*q;q.y+=.22*vn(q*vec2(.5,.8)+k);
+        float body=smoothstep(.46,.86,vn(q*vec2(.42,1.05)+k*3.1)),hair=.75*vn(q*vec2(.5,3.2)+k)+.50*vn(q*vec2(.7,8.)+k*2.)+.20*vn(q*vec2(1.,21.)+k);return body*smoothstep(.25,1.15,hair);}
+      float rubbed(float A,float y){vec2 q=vec2(A*2.75,y);
+        float haze=.02+.16*smoothstep(.35,.85,vn(q*vec2(.55,.7)+3.))*(.5+vn(q*vec2(1.3,2.6)+8.));
+        return haze+.62*swipe(q,.16,1.)+.55*swipe(q,-.42,5.)+.48*swipe(q,1.05,9.)+.34*swipe(q,-.05,14.);}
+      float dust(vec3 p){float A=atan(p.z,p.x),d=rubbed(A,p.y);if(A>2.3)d=mix(d,rubbed(A-6.28319,p.y),smoothstep(2.3,3.14159,A));
+        float up=p.y+.9*(vn(vec2(cos(A),sin(A))*1.6+4.)-.5),grip=smoothstep(1.5,3.9,up)*smoothstep(8.1,6.3,up);
+        float u=A*1.909859,r=abs(u-floor(u+.5))*2.,touch=mix(1.,mix(.62,1.22,smoothstep(.35,.95,r)),smoothstep(6.6,5.8,p.y));
+        d*=grip*touch*(.94+.12*vn(vec2(A*90.,p.y*33.)));return .55*(1.-exp(-.95*d));}
 `;
     const VS=s=>{s.vertexShader='attribute vec3 sN;varying vec3 oP,wN;varying float vL;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\noP=position;wN=normalize(normalMatrix*sN);vL=uv.y;');s.fragmentShader='varying vec3 oP,wN;varying float vL;\n'+NOISE+DUST+s.fragmentShader};
     /* --- the tea, seen through the side */
