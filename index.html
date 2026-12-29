@@ -159,7 +159,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.17</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.18</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -1515,19 +1515,73 @@ const watch=new T.Group(),hands=[],tea=new T.Group(),bottle=new T.Group();
     if(q.k.startsWith('hand')){let far=0,an=0;for(let i=0;i<q.p.length;i+=3){const l=Math.hypot(q.p[i],q.p[i+1]);if(l>far){far=l;an=Math.atan2(q.p[i],q.p[i+1])}}{const p=g.attributes.position,c=Math.cos(an),s=Math.sin(an);for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),w=(x*c-y*s)*.85;p.setX(i,x+w*c);p.setY(i,y-w*s)}} /* a little broader, to be read from the player's seat */
       hands.push({m,an,h:q.k.endsWith('hours')})}}
   watch.scale.setScalar(WATCH[3]);watch.rotation.y=-WATCH[2];
-  /* ribbed tea glass: opaque tea inside a thin reflective shell */
-  const prof=y=>2.35+.085*y+.12*Math.sin(y*.7);
-  const liq=[[.01,.9]];for(let y=.9;y<=6.2;y+=.25)liq.push([prof(y)-.16,y]);const top=[[prof(6.2)-.16,6.2],[prof(6.2)-.5,6.13],[.01,6.12]];
-  const tm=new T.MeshPhysicalMaterial({color:new T.Color(.42,.165,.045),roughness:.5,clearcoat:.6,clearcoatRoughness:.08});
-  tm.onBeforeCompile=s=>{s.vertexShader='varying vec3 oP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\noP=position;');
-    s.fragmentShader='varying vec3 oP;\n'+NOISE+s.fragmentShader.replace('#include <map_fragment>',`float rr=length(oP.xz);if(oP.y>6.05){float b=smoothstep(.45,.75,fbm(oP.xz*1.4))*.5+smoothstep(2.1,2.65,rr);float cell=smoothstep(.55,.85,vn(oP.xz*7.));diffuseColor.rgb=mix(diffuseColor.rgb*1.15,vec3(.66,.42,.20),clamp(b*(.5+.5*cell),0.,1.));}`)
-     .replace('#include <opaque_fragment>','outgoingLight*=.55+.45*smoothstep(.5,5.5,oP.y);\n#include <opaque_fragment>')};
-  tea.add(L([...liq,...top],tm));
-  const gl0=[[.01,.0],[2.2,.0]];for(let y=.05;y<=8.2;y+=.15)gl0.push([prof(y),y]);gl0.push([prof(8.2)-.07,8.3],[prof(8.2)-.16,8.2]);for(let y=8;y>=6.1;y-=.3)gl0.push([prof(y)-.16,y]);
-  const shell=L(gl0,new T.MeshPhysicalMaterial({color:0x1c1f1e,roughness:.04,transparent:true,opacity:.16,side:T.DoubleSide,depthWrite:false}),180);
-  {const a=shell.geometry.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),k=1+.022*Math.cos(Math.atan2(z,x)*20)*T.MathUtils.smoothstep(y,.4,1.2)*(1-T.MathUtils.smoothstep(y,5.6,6.4));a.setX(i,x*k);a.setZ(i,z*k)}shell.geometry.computeVertexNormals()}
-  shell.material.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','float fz=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);diffuseColor.a=clamp(.07+.5*fz+dot(outgoingLight,vec3(.25)),0.,1.);\n#include <opaque_fragment>')};
-  tea.add(shell);
+  /* A cutting-chai glass: twelve hollow-cut panels, a heavy clear foot, milky tea with a little froth.
+     Seen from outside the glass bends the light so far that the tea seems to reach its outer skin; so the tea is drawn there, under a polished coat that carries the cuts. Only the empty part above it and the foot are really transparent. */
+  {
+    const LV=6.35,FT=.95,N=small?144:240,out=y=>2.28+.095*y+.05*Math.sin(y*.75),inn=y=>out(y)-.19;
+    /* each panel is a shallow hollow with a crisp ridge on both sides and an arch at the top */
+    const cut=(g,on)=>{const a=g.attributes.position,s=new Float32Array(a.count*3);for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),r=Math.hypot(x,z)||1e-6,A=Math.atan2(z,x)*12/6.28319,u=(A-Math.round(A))*2;
+        s[i*3]=x/r;s[i*3+1]=-.11;s[i*3+2]=z/r;if(!on||!on(i))continue;const top=6.9-1.15*u*u,k=T.MathUtils.smoothstep(top-y,0,.55)*T.MathUtils.smoothstep(y,.12,.5),d=.135*Math.pow(1-u*u,.8)*k;a.setX(i,x*(1-d/r));a.setZ(i,z*(1-d/r))}
+      g.setAttribute('sN',new T.BufferAttribute(s,3));g.computeVertexNormals();
+      /* the seam of the turned shape must not show */
+      const n=g.attributes.normal,m=a.count/(N+1);for(let j=0;j<m;j++){const p=j,q=N*m+j,v=new T.Vector3(n.getX(p)+n.getX(q),n.getY(p)+n.getY(q),n.getZ(p)+n.getZ(q)).normalize();n.setXYZ(p,v.x,v.y,v.z);n.setXYZ(q,v.x,v.y,v.z)}return g};
+    const turn=(l,on)=>cut(new T.LatheGeometry(l.map(q=>new T.Vector2(...q)),N),on);
+    const VS=s=>{s.vertexShader='attribute vec3 sN;varying vec3 oP,wN;varying float vL;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\noP=position;wN=normalize(normalMatrix*sN);vL=uv.y;');s.fragmentShader='varying vec3 oP,wN;varying float vL;\n'+NOISE+s.fragmentShader};
+    /* --- the tea, seen through the side */
+    const side=[];for(let i=0;i<=44;i++){const y=FT+(LV-FT)*i/44;side.push([out(y),y])}
+    const body=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.85,specularIntensity:.25,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.5});
+    body.onBeforeCompile=s=>{VS(s);s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`float an=atan(oP.z,oP.x)*1.909859,pu=(an-floor(an+.5))*2.;
+        vec3 tea=mix(vec3(.385,.112,.020),vec3(.490,.168,.034),smoothstep(1.,5.8,oP.y));tea*=.93+.14*fbm(vec2(an*.7,oP.y*.5));
+        tea=mix(tea,vec3(.60,.34,.15),.35*smoothstep(${(LV-.42).toFixed(2)},${(LV-.05).toFixed(2)},oP.y+.10*vn(vec2(an*5.,2.))));
+        diffuseColor.rgb=tea;`)
+      /* milky tea scatters the light: soft across the whole glass, while the coat stays sharp */
+      .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nvec3 cutN=normal;normal=normalize(mix(normalize(wN)*faceDirection,normal,.22)+vec3(0.,.16,0.));')
+      .replace('#include <opaque_fragment>',`vec3 Vv=normalize(vViewPosition);float gz=1.-abs(dot(normalize(wN),Vv)),slip=dot(cutN-normalize(wN),normalize(vec3(1.,.35,0.)));
+        /* the cuts work as small lenses: one side of each gathers light, the other loses it; the wall itself shows as a dark seam at the outline */
+        outgoingLight*=1.+1.5*slip;outgoingLight*=mix(1.,.52,smoothstep(.62,.97,gz));outgoingLight*=mix(.40,1.,smoothstep(${FT.toFixed(2)},${(FT+1.5).toFixed(2)},oP.y));outgoingLight+=vec3(.05,.026,.010)*smoothstep(.86,1.,abs(pu))*smoothstep(1.2,2.5,oP.y)*smoothstep(6.,5.2,oP.y)*dot(outgoingLight,vec3(2.));
+        /* what stands below is dark cloth, which the picture of the room does not know */
+        outgoingLight+=-clearcoatSpecularIndirect*.62*smoothstep(.95,.5,gz)+clearcoatSpecularDirect*.8;float rg=smoothstep(.90,.985,abs(pu))*smoothstep(1.1,1.8,oP.y)*smoothstep(6.05,5.3,oP.y);outgoingLight+=(iblIrradiance+irradiance)*vec3(.040,.034,.027)*rg*(.4+.6*smoothstep(.2,.7,fbm(vec2(an*2.,oP.y*.6))));
+        #include <opaque_fragment>`)};
+    tea.add(new T.Mesh(turn(side,()=>true),body));
+    /* --- its surface: a dark, faintly swirled drink, froth along the glass and in small rafts, all of it drawn as heights */
+    const Q=small?256:512,HT=new Float32Array(Q*Q),CO=new Float32Array(Q*Q*3),RG=new Float32Array(Q*Q);let sd=4711;const rn=()=>(sd=sd*16807%2147483647)/2147483647,RI=inn(LV)+.02,hs=(x,y)=>{const v=Math.sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v)},vn=(x,y)=>{const a=Math.floor(x),b=Math.floor(y),f=x-a,g=y-b,u=f*f*(3-2*f),v=g*g*(3-2*g);return(hs(a,b)*(1-u)+hs(a+1,b)*u)*(1-v)+(hs(a,b+1)*(1-u)+hs(a+1,b+1)*u)*v},fb=(x,y)=>vn(x,y)*.5+vn(x*2.03+9,y*2.03+3)*.25+vn(x*4.1+4,y*4.1+7)*.15+vn(x*8.3,y*8.3)*.1;
+    const px=Q/2/RI;
+    /* the swirls are broad, so a coarse grid of them is enough */
+    const S=97,SW=new Float32Array(S*S);for(let j=0;j<S;j++)for(let i=0;i<S;i++){const x=(i/(S-1)*2-1)*RI,y=(j/(S-1)*2-1)*RI,r=Math.hypot(x,y),a=Math.atan2(y,x)+r*.55,wx=r*Math.cos(a),wy=r*Math.sin(a);SW[j*S+i]=fb(wx*.9+2*fb(wx*.6+5,wy*.6),wy*.9+2*fb(wx*.6,wy*.6+8))}
+    const swirlAt=(u,v)=>{const x=u*(S-1),y=v*(S-1),i=Math.min(S-2,x|0),j=Math.min(S-2,y|0),f=x-i,g=y-j,k=j*S+i;return(SW[k]*(1-f)+SW[k+1]*f)*(1-g)+(SW[k+S]*(1-f)+SW[k+S+1]*f)*g};
+    for(let j=0;j<Q;j++)for(let i=0;i<Q;i++){const x=(i+.5)/px-RI,y=(j+.5)/px-RI,r=Math.hypot(x,y),a=Math.atan2(y,x)+r*.55,q=swirlAt((i+.5)/Q,(j+.5)/Q),e=RI-r,k=j*Q+i;
+      const swirl=Math.min(1,Math.max(0,(q-.42)*4)),ring=Math.max(0,1-e/(.20+.42*vn(a*1.7+3,1.5)**2));let f=Math.max(swirl*.24,Math.min(1,ring*1.5));f=Math.min(1,f);
+      CO[k*3]=.375+.27*f;CO[k*3+1]=.140+.245*f;CO[k*3+2]=.043+.150*f;RG[k]=.10+.30*f;HT[k]=.012*q+.02*Math.min(1,ring*2)}
+    /* bubbles: many small, few large; they gather at the glass and hold on to each other */
+    const B=[],rafts=[[-.9,.7,.75],[1.15,-.5,.5],[.35,1.35,.42]],put=(x,y,r)=>{if(Math.hypot(x,y)+r*.7<RI)B.push([x,y,r])};
+    for(let i=0;i<1500;i++){const a=rn()*6.2832,m=vn(a*1.7+3,1.5)**2,w=.10+.55*m,e=Math.pow(rn(),1.7)*w,r=.018+.10*Math.pow(rn(),5);put((RI-e-r*.6)*Math.cos(a),(RI-e-r*.6)*Math.sin(a),r)}
+    for(const[x,y,w]of rafts)for(let i=0;i<120*w;i++){const a=rn()*6.2832,q=w*Math.sqrt(rn())*(.45+.55*vn(a*1.3+x*9,y));put(x+q*Math.cos(a)*1.25,y+q*Math.sin(a)*.7,.016+.13*Math.pow(rn(),5))}
+    for(let i=0;i<40;i++){const a=rn()*6.2832,q=RI*Math.sqrt(rn());put(q*Math.cos(a),q*Math.sin(a),.018+.03*rn())}
+    B.sort((a,b)=>a[2]-b[2]);
+    for(const[x,y,r]of B){const c=(x+RI)*px,d=(y+RI)*px,R0=Math.max(1.1,r*px),n=Math.ceil(R0+1);for(let j=Math.max(0,d-n|0);j<=Math.min(Q-1,d+n);j++)for(let i=Math.max(0,c-n|0);i<=Math.min(Q-1,c+n);i++){const t=Math.hypot(i+.5-c,j+.5-d)/R0,k=j*Q+i;if(t<1){const h=Math.sqrt(1-t*t),w=t*t*t;HT[k]=.02+h*r*.62;/* a clear window in the middle, a pale skin towards the edge */
+        CO[k*3]=.40+.30*w;CO[k*3+1]=.17+.30*w;CO[k*3+2]=.060+.20*w;RG[k]=.07+.1*w}else if(t<1.28){const w=1-(t-1)/.28;for(let v=0;v<3;v++)CO[k*3+v]*=1-.38*w}}}
+    const cD=new Uint8Array(Q*Q*4),nD=new Uint8Array(Q*Q*4),g8=v=>255*Math.pow(Math.min(1,Math.max(0,v)),1/2.2);
+    for(let j=0;j<Q;j++)for(let i=0;i<Q;i++){const k=j*Q+i,l=HT[j*Q+Math.max(0,i-1)],r=HT[j*Q+Math.min(Q-1,i+1)],u=HT[Math.max(0,j-1)*Q+i],d=HT[Math.min(Q-1,j+1)*Q+i];let x=(l-r)*px*.5,y=(u-d)*px*.5;const z=1/Math.hypot(x,y,1);x*=z;y*=z;cD[k*4]=g8(CO[k*3]);cD[k*4+1]=g8(CO[k*3+1]);cD[k*4+2]=g8(CO[k*3+2]);cD[k*4+3]=255;nD[k*4]=127.5+127.5*x;nD[k*4+1]=127.5+127.5*y;nD[k*4+2]=127.5+127.5*z;nD[k*4+3]=RG[k]*255}
+    const dt=(d,c)=>{const t=new T.DataTexture(d,Q,Q);if(c)t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=Math.min(8,aniso);t.needsUpdate=true;return t};
+    const top=[];for(let i=0;i<=26;i++){const r=RI*Math.pow(i/26,.6),e=RI-r;top.push([Math.max(.001,r),LV+.10*Math.exp(-e/.09)])}
+    top.push([out(LV)-.012,LV+.012]);const tg=new T.LatheGeometry(top.reverse().map(q=>new T.Vector2(...q)),96),tp=tg.attributes.position,tu=tg.attributes.uv;for(let i=0;i<tp.count;i++)tu.setXY(i,.5+tp.getX(i)/RI/2,.5+tp.getZ(i)/RI/2);
+    const sm=new T.MeshPhysicalMaterial({map:dt(cD,1),roughness:.2,envMapIntensity:1.15,ior:1.36}),nt={value:dt(nD)};
+    sm.onBeforeCompile=s=>{s.uniforms.nt=nt;s.vertexShader='varying vec2 tU;varying vec3 tX,tY,tZ;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntU=uv;tX=normalMatrix*vec3(1.,0.,0.);tY=normalMatrix*vec3(0.,1.,0.);tZ=normalMatrix*vec3(0.,0.,1.);');
+      s.fragmentShader='uniform sampler2D nt;varying vec2 tU;varying vec3 tX,tY,tZ;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','vec4 nq=texture2D(nt,tU);float roughnessFactor=max(.07,nq.a);').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n{vec3 q=nq.xyz*2.-1.;float rr=length(tU-.5)*2.;vec2 rd=(tU-.5)/max(length(tU-.5),1e-4);vec2 m=-rd*1.1*smoothstep(.955,1.,rr);q=normalize(vec3(q.xy*.85+m,q.z));normal=normalize(tX*q.x+tY*q.z+tZ*q.y);}')
+        /* the wall of the glass shades the drink a little; near the glass light also comes through from the side */
+        .replace('#include <opaque_fragment>','{float rr=length(tU-.5)*2.;outgoingLight*=mix(1.,.80,smoothstep(.55,.93,rr))*mix(1.,1.12,smoothstep(.90,.97,rr))*mix(1.,.62,smoothstep(.985,1.05,rr));}\n#include <opaque_fragment>')};
+    const surf=new T.Mesh(tg,sm);sm.side=T.DoubleSide;tea.add(surf);
+    /* --- clear glass: what it mirrors is added in full, what it swallows is little */
+    const clear=(o,f,a)=>{const m=new T.MeshPhysicalMaterial({color:0x000000,roughness:.03,envMapIntensity:1.5,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,...o});m.customProgramCacheKey=()=>f+a;m.onBeforeCompile=s=>{VS(s);s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','float film=0.;'+f).replace('#include <opaque_fragment>',`float gz=1.-abs(dot(normal,normalize(vViewPosition)));${a}\n#include <opaque_fragment>`)};return m};
+    const ed=8.35,wall=[];for(let i=0;i<=16;i++){const y=LV+(ed-.12-LV)*i/16;wall.push([out(y),y])}const no=wall.length,re=out(ed)-.095;for(let i=1;i<10;i++){const a=i/10*Math.PI;wall.push([re+.095*Math.cos(a),ed-.12+.105*Math.sin(a)])}const nr=wall.length;for(let i=0;i<=16;i++){const y=ed-.12-(ed-.12-LV)*i/16;wall.push([out(y)-.19,y])}const nw=wall.length;
+    const rim=new T.Mesh(turn(wall,i=>i%nw<no),clear({},`float in_=step(${((nr-.5)/(nw-1)).toFixed(4)},vL);if(in_>.5){float an=atan(oP.z,oP.x),h=oP.y-${LV.toFixed(2)};
+        /* where the drink has stood: a thin milky film with a ragged upper edge, a few runs and drying specks */
+        float hi=.50+.42*fbm(vec2(an*2.2,1.))+.55*pow(max(0.,cos(an-2.2)),6.);float run=smoothstep(.62,.9,vn(vec2(an*13.,h*.35)));film=smoothstep(hi,hi-.10,h)*(.05+.20*run+.09*fbm(vec2(an*9.,h*4.)))+.30*smoothstep(.05,0.,abs(h-hi+.03))*vn(vec2(an*30.,3.))+.5*smoothstep(.16,.0,h);film+=.35*smoothstep(.80,.86,vn(vec2(an*22.,h*7.)))*smoothstep(hi+.3,hi,h);film=clamp(film,0.,.8);}
+        diffuseColor.rgb=vec3(.52,.29,.125)*film;`,`diffuseColor.a=clamp(.035+.30*pow(gz,3.)+film,0.,1.);float lip=smoothstep(${(ed-.20).toFixed(2)},${(ed-.06).toFixed(2)},oP.y);diffuseColor.a=max(diffuseColor.a,.30*lip);outgoingLight+=vec3(.020,.024,.022)*(pow(gz,2.)+lip);`));rim.renderOrder=2;tea.add(rim);
+    /* the foot: solid glass, the tea glowing down into it from above, the cloth seen through it */
+    const foot=[[.01,.10],[1.5,.09],[1.95,.02],[2.08,.0],[2.2,.05],[2.27,.16]];for(let i=1;i<=9;i++){const y=.16+(FT+.02-.16)*i/9;foot.push([out(y),y])}
+    const fm=new T.Mesh(turn(foot,i=>i%foot.length>5),clear({envMapIntensity:1.7},'',`float up=smoothstep(.15,${FT.toFixed(2)},oP.y),an=atan(oP.z,oP.x)*1.909859;float w=.5+.5*sin(oP.y*9.+.8*cos(an*6.2832)+1.5*vn(vec2(an*2.,oP.y*2.)));diffuseColor.a=clamp(.30+.62*up*up+.25*pow(gz,2.),0.,1.);vec3 lit=irradiance*.32;outgoingLight+=mix(vec3(.035,.040,.038),vec3(.20,.070,.020),up*up)*(.35+1.1*w*w*w)*(.25+lit);`));fm.renderOrder=2;tea.add(fm);
+  }
   watch.position.set(WATCH[0],FH,WATCH[1]);tea.position.y=FLOOR;scene.add(watch,tea);
   /* a round-headed brush for sweeping the board: hog bristle, steel ferrule, red collar, beech handle with a cord */
   {
