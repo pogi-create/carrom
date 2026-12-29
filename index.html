@@ -159,7 +159,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.18</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.19</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -1526,7 +1526,24 @@ const watch=new T.Group(),hands=[],tea=new T.Group(),bottle=new T.Group();
       /* the seam of the turned shape must not show */
       const n=g.attributes.normal,m=a.count/(N+1);for(let j=0;j<m;j++){const p=j,q=N*m+j,v=new T.Vector3(n.getX(p)+n.getX(q),n.getY(p)+n.getY(q),n.getZ(p)+n.getZ(q)).normalize();n.setXYZ(p,v.x,v.y,v.z);n.setXYZ(q,v.x,v.y,v.z)}return g};
     const turn=(l,on)=>cut(new T.LatheGeometry(l.map(q=>new T.Vector2(...q)),N),on);
-    const VS=s=>{s.vertexShader='attribute vec3 sN;varying vec3 oP,wN;varying float vL;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\noP=position;wN=normalize(normalMatrix*sN);vL=uv.y;');s.fragmentShader='varying vec3 oP,wN;varying float vL;\n'+NOISE+s.fragmentShader};
+    /* boric powder from the players' fingers: a thumb on the near side, fingertips round the back, one that slipped.
+       x angle, y height, z tilt, w size; the skin's ridges show up close and melt into a soft print from afar */
+    const PRINTS=[[1.80,4.45,.30,1.38,1.25,0],[1.22,7.25,-.60,.95,1.1,0],[.70,4.95,-.22,1.12,1.15,1],[2.72,6.9,.5,.95,1.0,0],[-.50,5.9,.25,1.08,1.15,0],[-1.02,4.7,.18,1.12,1.1,0],[-1.50,3.5,.1,1.02,1.0,0],[-2.3,6.5,-.3,1.08,1.0,1]];
+    const DUST=`float print1(float A,vec3 p,vec4 c,float k,float sl){float da=A-c.x;da-=6.28319*floor(da/6.28319+.5);vec2 q=vec2(da*length(p.xz),p.y-c.y);if(abs(q.x)>1.9||abs(q.y)>2.9)return 0.;
+      q=mat2(cos(c.z),sin(c.z),-sin(c.z),cos(c.z))*q/c.w;vec2 w=q+.10*vec2(vn(q*3.+c.x*7.),vn(q*3.+c.x*7.+9.))-.05;
+      float e=length(w*vec2(1.62,1.16)),m=smoothstep(1.,.80,e+.22*(vn(q*7.+c.y)-.5));
+      /* a loop: arches above, a core slightly off the middle */
+      float l=length((w-vec2(.05,-.16))*vec2(1.3,.86))+.16*w.x*w.y+.085*vn(q*2.6+c.y*5.),ph=l/.056,fw=fwidth(ph),rg=mix(.55,smoothstep(.22,.62,abs(fract(ph)-.5)*2.),smoothstep(.75,.25,fw));
+      float press=.46+.50*smoothstep(.25,.72,fbm(q*2.3+c.xy*3.))+.28*smoothstep(.55,.9,e);
+      float d=m*rg*press*(.72+.5*vn(q*38.));
+      /* where the finger slid, the powder is drawn out in streaks */
+      if(sl>.5){float t=clamp(-q.y/1.5,0.,1.);d=max(d*.75,smoothstep(.62,.35,abs(q.x+.12*t))*smoothstep(-.1,.25,-q.y)*smoothstep(1.55,.5,-q.y+.5*vn(vec2(q.x*11.,2.)))*(.12+.62*smoothstep(.35,.8,vn(vec2(q.x*17.+c.x,q.y*.8)))));}
+      /* loose grains, only right around the print */
+      d+=.55*smoothstep(.80,.90,vn(q*c.w*21.))*smoothstep(1.55,.85,e);return d*k;}
+      float dust(vec3 p){float A=atan(p.z,p.x),d=0.;${PRINTS.map(q=>`d=max(d,print1(A,p,vec4(${q.slice(0,4).map(v=>v.toFixed(3)).join()}),${q[4].toFixed(2)},${q[5].toFixed(1)}));`).join('')}
+      return clamp(d,0.,.92);}
+`;
+    const VS=s=>{s.vertexShader='attribute vec3 sN;varying vec3 oP,wN;varying float vL;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\noP=position;wN=normalize(normalMatrix*sN);vL=uv.y;');s.fragmentShader='varying vec3 oP,wN;varying float vL;\n'+NOISE+DUST+s.fragmentShader};
     /* --- the tea, seen through the side */
     const side=[];for(let i=0;i<=44;i++){const y=FT+(LV-FT)*i/44;side.push([out(y),y])}
     const body=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.85,specularIntensity:.25,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.5});
@@ -1541,6 +1558,7 @@ const watch=new T.Group(),hands=[],tea=new T.Group(),bottle=new T.Group();
         outgoingLight*=1.+1.5*slip;outgoingLight*=mix(1.,.52,smoothstep(.62,.97,gz));outgoingLight*=mix(.40,1.,smoothstep(${FT.toFixed(2)},${(FT+1.5).toFixed(2)},oP.y));outgoingLight+=vec3(.05,.026,.010)*smoothstep(.86,1.,abs(pu))*smoothstep(1.2,2.5,oP.y)*smoothstep(6.,5.2,oP.y)*dot(outgoingLight,vec3(2.));
         /* what stands below is dark cloth, which the picture of the room does not know */
         outgoingLight+=-clearcoatSpecularIndirect*.62*smoothstep(.95,.5,gz)+clearcoatSpecularDirect*.8;float rg=smoothstep(.90,.985,abs(pu))*smoothstep(1.1,1.8,oP.y)*smoothstep(6.05,5.3,oP.y);outgoingLight+=(iblIrradiance+irradiance)*vec3(.040,.034,.027)*rg*(.4+.6*smoothstep(.2,.7,fbm(vec2(an*2.,oP.y*.6))));
+        float du=dust(oP);outgoingLight=mix(outgoingLight,(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(.01))*vec3(.90,.91,.92),du);
         #include <opaque_fragment>`)};
     tea.add(new T.Mesh(turn(side,()=>true),body));
     /* --- its surface: a dark, faintly swirled drink, froth along the glass and in small rafts, all of it drawn as heights */
@@ -1577,7 +1595,7 @@ const watch=new T.Group(),hands=[],tea=new T.Group(),bottle=new T.Group();
     const rim=new T.Mesh(turn(wall,i=>i%nw<no),clear({},`float in_=step(${((nr-.5)/(nw-1)).toFixed(4)},vL);if(in_>.5){float an=atan(oP.z,oP.x),h=oP.y-${LV.toFixed(2)};
         /* where the drink has stood: a thin milky film with a ragged upper edge, a few runs and drying specks */
         float hi=.50+.42*fbm(vec2(an*2.2,1.))+.55*pow(max(0.,cos(an-2.2)),6.);float run=smoothstep(.62,.9,vn(vec2(an*13.,h*.35)));film=smoothstep(hi,hi-.10,h)*(.05+.20*run+.09*fbm(vec2(an*9.,h*4.)))+.30*smoothstep(.05,0.,abs(h-hi+.03))*vn(vec2(an*30.,3.))+.5*smoothstep(.16,.0,h);film+=.35*smoothstep(.80,.86,vn(vec2(an*22.,h*7.)))*smoothstep(hi+.3,hi,h);film=clamp(film,0.,.8);}
-        diffuseColor.rgb=vec3(.52,.29,.125)*film;`,`diffuseColor.a=clamp(.035+.30*pow(gz,3.)+film,0.,1.);float lip=smoothstep(${(ed-.20).toFixed(2)},${(ed-.06).toFixed(2)},oP.y);diffuseColor.a=max(diffuseColor.a,.30*lip);outgoingLight+=vec3(.020,.024,.022)*(pow(gz,2.)+lip);`));rim.renderOrder=2;tea.add(rim);
+        diffuseColor.rgb=vec3(.52,.29,.125)*film;if(in_<.5){float du=dust(oP);diffuseColor.rgb=vec3(.90,.91,.92)*du;film=du;}`,`diffuseColor.a=clamp(.035+.30*pow(gz,3.)+film,0.,1.);float lip=smoothstep(${(ed-.20).toFixed(2)},${(ed-.06).toFixed(2)},oP.y);diffuseColor.a=max(diffuseColor.a,.30*lip);outgoingLight+=vec3(.020,.024,.022)*(pow(gz,2.)+lip);`));rim.renderOrder=2;tea.add(rim);
     /* the foot: solid glass, the tea glowing down into it from above, the cloth seen through it */
     const foot=[[.01,.10],[1.5,.09],[1.95,.02],[2.08,.0],[2.2,.05],[2.27,.16]];for(let i=1;i<=9;i++){const y=.16+(FT+.02-.16)*i/9;foot.push([out(y),y])}
     const fm=new T.Mesh(turn(foot,i=>i%foot.length>5),clear({envMapIntensity:1.7},'',`float up=smoothstep(.15,${FT.toFixed(2)},oP.y),an=atan(oP.z,oP.x)*1.909859;float w=.5+.5*sin(oP.y*9.+.8*cos(an*6.2832)+1.5*vn(vec2(an*2.,oP.y*2.)));diffuseColor.a=clamp(.30+.62*up*up+.25*pow(gz,2.),0.,1.);vec3 lit=irradiance*.32;outgoingLight+=mix(vec3(.035,.040,.038),vec3(.20,.070,.020),up*up)*(.35+1.1*w*w*w)*(.25+lit);`));fm.renderOrder=2;tea.add(fm);
