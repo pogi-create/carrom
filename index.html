@@ -159,7 +159,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.15</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.16</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -2221,8 +2221,8 @@ const HALLN={"chair":[[0,12600,1.74,0.72],[12600,19152,2.69,0.72],[31752,16128,2
   HUSHED=new Set(['cough','throat','creak','wrapper','coat','nose','heels','seat','chair','drop','door','tiptoe','door_bang']),
   noise={raw:null,ask:0,next:0,last:[],took:{},seat:{},plan:[],word:-99,busy:0,mood:''};
 function noiseLoad(){if(noise.ask)return;noise.ask=1;fetch('assets/noises-1.mp3').then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).then(b=>{noise.raw=b}).catch(()=>{setTimeout(()=>{noise.ask=0},20000)})}
-/* Somebody ten metres away is heard mostly through the room: a weak direct sound, a moment later the first walls, then the hall. How long it rings (seconds), how much comes straight, how much by way of the walls, the first wall (seconds), how bright the direct sound still is (Hz), and how much of the hall applause and calls get. */
-const FAR={arena:[1.8,.55,.86,.021,4400,.42],club:[1.05,.6,.76,.012,5000,.4],palace:[2,.55,.86,.024,4400,.42],rain:[.5,.7,.5,.007,6000,.2],open:[.35,.95,.16,.02,5200,0]};
+/* Somebody ten metres away brings some of the room along. The recordings were made in a hall and ring by themselves for half a second to a second, so only a hint is added; more of it sounds like two halls at once. How long it rings (seconds), how much comes straight, how much by way of the walls, the first wall (seconds), how bright the direct sound still is (Hz), and how much of the hall applause and calls get. */
+const FAR={arena:[1,.92,.3,.02,6500,.55],club:[.7,.95,.24,.012,7000,.5],palace:[1.1,.92,.32,.022,6500,.55],rain:[.4,.95,.18,.007,7000,.3],open:[.3,.95,.08,.02,5200,0]};
 let farIn,farCv,farG,farOf='';
 function farHall(){const q=FAR[mood]||FAR.open;if(farOf===mood)return q;if(!farIn){farIn=AC.createGain();farG=AC.createGain();farG.connect(hallSoft)}farOf=mood;if(farCv){farIn.disconnect();farCv.disconnect()}
   const sr=AC.sampleRate,[len,,wet,gap]=q,n=sr*(gap+len)|0,ir=AC.createBuffer(2,n,sr);
@@ -2235,7 +2235,7 @@ function farHall(){const q=FAR[mood]||FAR.open;if(farOf===mood)return q;if(!farI
 function noisy(k,from,to){const l=HALLN[k],n=l.length,was=noise.took[k]??=[];let c=l.map((_,i)=>i).filter(i=>!was.includes(i));const i=c[Math.random()*c.length|0]??0,[p,m,d,v]=l[i];noise.took[k]=[i,...was].slice(0,n>>1);
   const at=noise.seat[k+i]??={x:/^(door|heels)/.test(k)?.5:Math.random()*1.1-.55,far:Math.random()};let o=AC;try{o=new OfflineAudioContext(1,1,32000)}catch{}
   noise.busy=clockV+d;o.decodeAudioData(noise.raw.slice(p,p+m),b=>{if(!crowded()||rp||train)return;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime+.02,[,near,,,tone]=farHall(),low=AC.createBiquadFilter();s.buffer=b;s.playbackRate.value=.97+Math.random()*.06;
-    f.type='lowpass';f.Q.value=.2;f.frequency.value=tone*(1.2-.4*at.far);/* closeness is also a matter of bass */low.type='lowshelf';low.frequency.value=220;low.gain.value=-5;g.gain.value=v*1.12*(.94+Math.random()*.12);s.connect(low).connect(g);let q=g;
+    f.type='lowpass';f.Q.value=.2;f.frequency.value=tone*(1.2-.4*at.far);/* closeness is also a matter of bass */low.type='lowshelf';low.frequency.value=220;low.gain.value=-4;g.gain.value=v*.95*(.94+Math.random()*.12);s.connect(low).connect(g);let q=g;
     if(AC.createStereoPanner){q=AC.createStereoPanner();q.pan.setValueAtTime(from??at.x,t);if(to!==undefined)q.pan.linearRampToValueAtTime(to,t+d);g.connect(q)}
 q.connect(farIn);const dry=AC.createGain();dry.gain.value=near*(1.2-.4*at.far);q.connect(f).connect(dry).connect(hallSoft);s.start(t);noise.n=(noise.n||0)+1},()=>{});return d}
 /* what follows from it: somebody hisses, somebody else has to cough as well, a latecomer looks for a seat */
