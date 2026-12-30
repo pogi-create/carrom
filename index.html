@@ -168,7 +168,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.27</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.28</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -2205,10 +2205,14 @@ function* makePos(lv,k){
 const SPR={"click":[[0,4851],[5251,4851],[10502,3969],[14871,4410]],"tick":[[19681,1984],[22065,1984],[24449,1984],[26833,1984]],"body":[[29217,7056],[36673,6615],[43688,5733]],"wall":[[49821,7497],[57718,7497],[65615,7938],[73953,9702]],"net":[[84055,11466],[95921,13230],[109551,11466]],"rattle":[[121417,18522],[140339,14994]],"slide":[[155733,220500]]};
 let rateK=1,AC,master,wet,slideG,slideF,slideS,lastS={},lastN={};
 /* Is sound really coming out? Tablets hold it back until a finished tap, and after a call or a pause. Nothing may be played meanwhile: it would queue up and burst out all at once. */
-let out,stall=0,lastT=-1,powderDue=0;const live=()=>!!AC&&AC.state==='running'&&stall<.7;
+let heal=0,out,stall=0,lastT=-1,powderDue=0;const live=()=>!!AC&&AC.state==='running'&&stall<.7;
 /* Everything is loaded behind the opening picture. The room fades in as the picture fades out; after an interruption it is back at once. */
 let greeted=false;splash.off=()=>{audio();if(AC?.state==='running')woke()};
 function woke(){const t=AC.currentTime,g=out.gain;g.cancelScheduledValues(t);g.setValueAtTime(0,t);if(AC.state==='running'&&!splash.on){g.linearRampToValueAtTime(1,t+(greeted?.12:1.4));bedA=1;bedB=Math.max(bedB,greeted?.4:.85);greeted=true}hud()}
+/* a file that could not be fetched or unpacked is tried again until it arrives; without the first three the game would stay silent */
+const bring=(f,wait=3)=>f().catch(()=>new Promise(k=>setTimeout(k,wait*1e3)).then(()=>bring(f,Math.min(30,wait*2)))),load=f=>fetch('assets/'+f).then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()});
+/* After a call, another app, or a change of loudspeaker the sound can claim to run while nothing is heard; stopping and starting it cures that. */
+function kick(){if(!AC||!greeted||AC.state==='closed')return;stall=0;AC.suspend().catch(()=>{});AC.resume().catch(()=>{})}
 function audio(){
   if(AC){if(stall>=.7&&AC.state==='running'){stall=0;AC.suspend().catch(()=>{});AC.resume().catch(()=>{})}else if(AC.state!=='running')AC.resume?.()?.catch?.(()=>{});return}
   try{AC=splash.ctx||new(window.AudioContext||webkitAudioContext)()}catch{return}
@@ -2218,7 +2222,7 @@ function audio(){
   /* the room: a few early reflections, then a short soft tail */
   const sr=AC.sampleRate,ir=AC.createBuffer(2,sr*.5|0,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<d.length;i++){const t=i/sr;lp+=((Math.random()*2-1)-lp)*(.55*Math.exp(-t*5)+.06);d[i]=lp*Math.exp(-t*11)*(t<.012?0:.5)}for(const[t,g]of[[.0071,.5],[.0113,.38],[.0167,.33],[.0241,.24],[.0352,.17]])d[(t*(c?1.09:1)*sr)|0]+=g*(c?.9:1)}
   const cv=AC.createConvolver();cv.normalize=false;cv.buffer=ir;wet=AC.createGain();wet.gain.value=.13;wet.connect(cv).connect(master);
-  fetch('assets/sounds.wav').then(q=>q.arrayBuffer()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(buf=>{
+  bring(()=>load('sounds.wav').then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no)))).then(buf=>{
     const k=buf.sampleRate/44100,src=buf.getChannelData(0),clip=([a,n])=>{const L=n*k|0,o=ac.createBuffer(1,L,buf.sampleRate);o.getChannelData(0).set(src.subarray(a*k|0,(a*k|0)+L));return o};
     for(const n in SPR)SPR[n]=SPR[n].map(clip);
     slideS=ac.createBufferSource();slideS.buffer=SPR.slide[0];slideS.loop=true;slideF=ac.createBiquadFilter();slideF.type='lowpass';slideF.frequency.value=1500;slideG=ac.createGain();slideG.gain.value=0;
@@ -2287,9 +2291,9 @@ function hallOpen(){ /* called once, when the sound starts */
   hallWet=tail(6.4);hallNear=tail(17);spaceOf='';spaceSet();
   bedF=ac.createBiquadFilter();bedF.type='lowpass';bedF.frequency.value=3200;bedG=ac.createGain();bedG.gain.value=0;bedF.connect(bedG).connect(hallIn);
   /* the murmur is three audiences of different lengths, each drifting on its own, so the mixture does not come round again; kept at a lower sampling rate to save memory */
-  (splash.hall||Promise.reject()).catch(()=>fetch('assets/hall-18.mp3').then(q=>q.arrayBuffer())).then(b=>new Promise((ok,no)=>{let o=ac;try{o=new OfflineAudioContext(2,1,16000)}catch{}o.decodeAudioData(b,ok,no)})).then(b=>{
+  let early=splash.hall;bring(()=>{const f=early||load('hall-18.mp3');early=null;return f.then(b=>new Promise((ok,no)=>{let o=ac;try{o=new OfflineAudioContext(2,1,16000)}catch{}o.decodeAudioData(b,ok,no)}))}).then(b=>{
     beds=HALLS.beds.map(([a,n])=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=a+n;g.gain.value=0;s.connect(g).connect(bedF);s.start(0,a+Math.random()*n);return g})}).catch(()=>{});
-  fetch('assets/crowd-20.mp3').then(q=>q.arrayBuffer()).then(b=>new Promise((ok,no)=>{let o=ac;try{o=new OfflineAudioContext(2,1,32000)}catch{}o.decodeAudioData(b,ok,no)})).then(b=>{hallBuf=b;}).catch(()=>{})}
+  bring(()=>load('crowd-20.mp3').then(b=>new Promise((ok,no)=>{let o=ac;try{o=new OfflineAudioContext(2,1,32000)}catch{}o.decodeAudioData(b,ok,no)}))).then(b=>{hallBuf=b;}).catch(()=>{})}
 /* called every frame: the murmur sinks over about five seconds while a shot is lined up or running, and takes about twelve to come back; it swells after a good one */
 let excite=0,bedA=0,bedB=0,spaceOf='',hallWet,hallNear,hallSoft;
 /* the place each scene is in: echo of the big hall, echo of a small room, how much of their own echo coins and striker keep, and how far the open air dulls the audience (dB) */
@@ -2297,7 +2301,9 @@ const SPACE={arena:[.42,0,1,0],club:[.32,0,.95,0],palace:[.21,0,.8,-1.5],rain:[0
 /* moves over about three seconds when the scene changes, at once when the sound starts */
 function spaceSet(){if(spaceOf===mood||!hallWet)return;const q=SPACE[mood]||SPACE.arena,t=AC.currentTime,go=(p,v)=>{if(spaceOf)p.setTargetAtTime(v,t,1);else p.value=v};go(hallWet.gain,q[0]);go(hallNear.gain,q[1]);go(wet.gain,.13*q[2]);go(hallSoft.gain,q[3]);spaceOf=mood}
 function hallTick(dt){
-  excite=Math.max(0,excite-dt*.09);voTick(dt);if(AC&&AC.state==='running')noiseTick();if(AC&&AC.state==='running'){airTick();tuneTick()}if(!bedG)return;const t=AC.currentTime,was=live();
+  excite=Math.max(0,excite-dt*.09);voTick(dt);if(AC&&AC.state==='running')noiseTick();if(AC&&AC.state==='running'){airTick();tuneTick()}if(!bedG)return;
+  if(greeted&&!document.hidden&&!live()&&clockV>heal){heal=clockV+4;audio()} /* paused by the device: try again by itself, not only at the next tap */
+ const t=AC.currentTime,was=live();
   stall=AC.state==='running'&&t===lastT&&!document.hidden?stall+Math.min(dt,.1):0;lastT=t;if(was!==live())hud();if(!live())return;
   if(powderDue&&hallBuf){const ok=performance.now()-powderDue<6000;powderDue=0;if(ok)powderUp()}
   spaceSet();const hush=train?.12:rp?.35:S.queen==='pending'?.2:drag&&drag.mode!=='slide'||phase==='roll'?.42:1;
@@ -4426,7 +4432,7 @@ gl.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;con
 function setAim(x,z,pw){const l=Math.hypot(x,z);if(l<1.2){aim=null;aimD=true;return}x/=l;z/=l;const s=side();if(-z*s<.05){if(-z*s<-.3){aim=null;aimD=true;return}z=-s*.05;const k=Math.hypot(x,z);x/=k;z/=k}aim={x,z,p:Math.min(1,pw)};aimD=true}
 /* any finished tap, anywhere, starts the sound or wakes it up again */
 for(const n of['touchend','pointerup','click','keydown'])addEventListener(n,()=>audio(),true);
-document.addEventListener('visibilitychange',()=>{if(AC&&!document.hidden)audio()});
+let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=performance.now();return}if(AC)performance.now()-hidAt>1500?kick():audio()});navigator.mediaDevices?.addEventListener?.('devicechange',()=>{if(!document.hidden)kick()});
 const up=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(d.mode==='slide'){save();return}if(e.type==='pointercancel'){aim=null;aimD=true;return}
   if(aim)shoot()};
 gl.addEventListener('pointerup',up);gl.addEventListener('pointercancel',up);
@@ -4490,7 +4496,7 @@ for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventLis
 for(const n of['touchstart','touchmove'])gl.addEventListener(n,e=>{if(e.cancelable&&(n==='touchmove'||e.touches.length>1))e.preventDefault()},{passive:false}); /* a plain tap has to stay one, it may switch the sound on */
 fsMode();
 let wasOff=false;$('bSnd').addEventListener('pointerdown',()=>{wasOff=!opt.mute&&!live()});
-$('bSnd').onclick=()=>{if(wasOff){wasOff=false;audio();return}opt.mute=!opt.mute;audio();hud();keep()};
+$('bSnd').onclick=()=>{if(wasOff){wasOff=false;audio();return}opt.mute=!opt.mute;if(!opt.mute)kick();audio();hud();keep()};
 $('bMenu').onclick=()=>{found=null;if(net?.here[net.seat])$('nn').value=names[net.seat]==='Player'?'':names[net.seat];const hm=net?.home,who=hm?hm.names:names,cp=hm?hm.cpu:opt.cpu;$('n0').value=who[0];$('n1').value=who[1];$('turnCam').checked=opt.turn;$('tellMe').checked=!!opt.tell&&canTell()&&Notification.permission==='granted';$('guide').checked=opt.guide;$('slide').checked=!!opt.slide;$('powder').checked=!!opt.powder;for(const e of $('moods').querySelectorAll('input'))e.checked=e.value===mood;levels();$('objs').checked=wantObjs();$('who'+(net?3:train?2:opt.cpu?1:0)).checked=true;pick(train?train.key:TR.lv);$('cpu'+(cp||opt.level||2)).checked=true;rivals();$('menu').showModal()};
 const rival=()=>$('who1').checked?+document.querySelector('[name=cpu]:checked').value:0;
 const rivals=()=>{const v=rival()>0,t=$('who2').checked,o=$('who3').checked;$('course').hidden=!t;$('online').hidden=!o;$('folk').hidden=$('bNew').hidden=$('bSaves').hidden=t||o;$('bClose').textContent=t?'Start practice':'Play';if(t)levelsShown();$('lvl').hidden=!v;$('far').hidden=v;$('nl0').textContent=v?'Your name':'Near side';$('turnCam').disabled=v||t||o;if(o)online()};
