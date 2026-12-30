@@ -168,7 +168,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.26</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.27</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -4353,15 +4353,22 @@ function sizeSet(b,k){const w=Math.max(8,fullW*k|0),h=Math.max(8,fullH*k|0);if(w
 let fullW=8,fullH=8;
 /* screens beyond 3.6 megapixels start motion slightly reduced */
 const fastK=()=>Math.min(1,Math.sqrt(3.6e6/(fullW*fullH)))*mq;
-let W=1,H=1,fitS={d:200,o:0},elev=1;
+let W=1,H=1,fitS={d:200,o:0,t:[]},elev=1;
+/* Distance and height of the picture for the present tilt. Each view is framed for its own slant; tilted up from there, the board moves to the middle and shows its whole frame, so no pocket is cut off from above. */
+function mx(a,b,t){return a+(b-a)*t}
+function frm(){const t=fitS.t,r=Math.PI/2-elev;if(!(orb.e>0)||r<.05||!t.length)return fitS;const x=Math.min(1,orb.e/r)*t.length,i=Math.min(t.length-1,x|0),k=x-i,a=i?t[i-1]:fitS,b=t[i];return{d:mx(a.d,b.d,k),o:mx(a.o,b.o,k)}}
 const place3=(c,a,d,e,ym)=>{c.position.set(Math.sin(a)*Math.cos(e)*d,ym*Math.sin(e)*d,Math.cos(a)*Math.cos(e)*d);c.up.set(-Math.sin(a)*Math.sin(e),ym*Math.cos(e),-Math.cos(a)*Math.sin(e));c.lookAt(0,0,0);c.updateMatrixWorld()};
 function fit(){
   const b=document.querySelector('header').getBoundingClientRect().bottom,tb=$('tbar').getBoundingClientRect();let f=Math.min($('place').getBoundingClientRect().top-24,tb.width>tb.height?tb.top-30:1e9);if(hand||laying){const d=$('dbar').getBoundingClientRect();f=d.width>d.height?d.top-(W>900?16:44):H-(W>900?20:hand?60:100)}
-  const wide=W>900,tall=W<H*.8,close=view===0,y0=(wide?(close?-14:16):b+(tall||!close?6:-50))/H,y1=(close&&!tall?H-6:f-(wide?0:4))/H,v=new T.Vector3(),q=HALF+FW,qx=close?HALF+1.4:q,qz=close&&!tall?HALF+6.2:q,qf=close&&!tall?HALF+3:q,table=view===3,qX=table?(tall?q+3:77):qx,qN=table?(tall?q+19:q+2):qz,qF=table?(tall?q+16:q+9):qf;let lo=90,hi=700,o=0;elev=view===2?Math.PI/2-.001:tall?(view?1.18:1.08):view?.93:.86;
+  const wide=W>900,tall=W<H*.8,close=view===0,y0=(wide?(close?-14:16):b+(tall||!close?6:-50))/H,v0=(wide?16:b+6)/H,v1=wide&&f>H-80?1-v0:(f-(wide?0:4))/H,y1=view===2?v1:(close&&!tall?H-6:f-(wide?0:4))/H,v=new T.Vector3(),q=HALF+FW,qx=close?HALF+1.4:q,qz=close&&!tall?HALF+6.2:q,qf=close&&!tall?HALF+3:q,table=view===3,qX=table?(tall?q+3:77):qx,qN=table?(tall?q+19:q+2):qz,qF=table?(tall?q+16:q+9):qf;let lo=90,hi=700,o=0;elev=view===2?Math.PI/2-.001:tall?(view?1.18:1.08):view?.93:.86;
   cam.clearViewOffset();cam.aspect=W/H;cam.updateProjectionMatrix();
-  const ext=d=>{place3(cam,0,d,elev,1);let x=0,a=9,b=-9;for(const sx of[-1,1])for(const sz of[-1,1])for(const y of[FH,FLOOR]){v.set(sx*qX,y,sz>0?qN:-qF).project(cam);x=Math.max(x,Math.abs(v.x));a=Math.min(a,v.y);b=Math.max(b,v.y)}return[x,a,b]};
+  const ext=(d,E=elev,X=qX,N=qN,F=qF)=>{place3(cam,0,d,E,1);let x=0,a=9,b=-9;for(const sx of[-1,1])for(const sz of[-1,1])for(const y of[FH,FLOOR]){v.set(sx*X,y,sz>0?N:-F).project(cam);x=Math.max(x,Math.abs(v.x));a=Math.min(a,v.y);b=Math.max(b,v.y)}return[x,a,b]};
   for(let i=0;i<24;i++){const d=(lo+hi)/2,[x,a,b]=ext(d);if(x<.985&&(b-a)/2<(y1-y0))hi=d;else lo=d}
-  const[,a,c]=ext(hi);o=(1-(a+c)/2)/2-(y0+y1)/2;cam.setViewOffset(W,H,0,o*H,W,H);fitS={d:hi,o:o*H};setProps();
+  const[,a,c]=ext(hi);o=(1-(a+c)/2)/2-(y0+y1)/2;fitS={d:hi,o:o*H,t:[]};
+  /* the same for five steeper tilts up to straight above: the first is half way between this view's framing and the centred one */
+  if(view!==2)for(let i=1;i<6;i++){const E=Math.min(Math.PI/2-.001,elev+(Math.PI/2-elev)*i/5);let l=90,h=700;if(table)h=hi;else for(let j=0;j<20;j++){const d=(l+h)/2,[x,a,b]=ext(d,E,q,q,q);if(x<.985&&(b-a)/2<v1-v0)h=d;else l=d}
+    const[,a,b]=ext(h,E,q,q,q),O=((1-(a+b)/2)/2-(v0+v1)/2)*H,k=i<2?.5:1;fitS.t.push({d:mx(hi,h,k),o:mx(o*H,O,k)})}
+  cam.setViewOffset(W,H,0,o*H,W,H);setProps();
 }
 /* A Home Screen app under a see-through status bar can be told a height that is too short by exactly that bar, which leaves an empty strip below. */
 const alone=navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches,strip=document.createElement('i');strip.style.cssText='position:fixed;visibility:hidden;pointer-events:none;width:0;height:env(safe-area-inset-top)';document.body.append(strip);
@@ -4441,8 +4448,8 @@ const viewTo=v=>{view=v;glide=null;resize();chosen();hud();dirty=true;keep()};
 $('bView').onclick=()=>{if(turnedBy()){home={a:orb.a,e:orb.e,z:orb.z,t:0};return}viewTo((view+1)%4)};
 /* against the computer and online, the camera steps back to the whole board while the opponent is at the table and returns for the next own turn */
 let glide=null;
-function lookTo(away){const v=away?eye.watch:eye.own;if(eye.away!==away){eye.away=away;if(turnedBy())home={a:orb.a,e:orb.e,z:orb.z,t:0}}if(view===v)return;const e=elev,d=fitS.d,o=fitS.o;view=v;fit();era++;dirty=true;glide=calm?null:{e,d,o,E:elev,D:fitS.d,O:fitS.o,t:0};if(glide)glideTo(0);hud()}
-function glideTo(k){const g=glide;elev=mixf(g.e,g.E,k);fitS={d:mixf(g.d,g.D,k),o:mixf(g.o,g.O,k)};dirty=true}
+function lookTo(away){const v=away?eye.watch:eye.own;if(eye.away!==away){eye.away=away;if(turnedBy())home={a:orb.a,e:orb.e,z:orb.z,t:0}}if(view===v)return;const e=elev,d=fitS.d,o=fitS.o;view=v;fit();era++;dirty=true;glide=calm?null:{e,d,o,E:elev,D:fitS.d,O:fitS.o,T:fitS.t,t:0};if(glide)glideTo(0);hud()}
+function glideTo(k){const g=glide;elev=mixf(g.e,g.E,k);fitS={d:mixf(g.d,g.D,k),o:mixf(g.o,g.O,k),t:g.T};dirty=true}
 /* the light can be changed at any time; the menu shows the effect behind it */
 const pickMood=k=>{if(k===mood)return;const was=mood;opt.mood=k;setMood(k);voMood(k,was);for(const e of $('moods').querySelectorAll('input'))e.checked=e.value===mood;levels();keep()};
 $('bMenu').addEventListener('click',()=>heyOpen(false));
@@ -5140,24 +5147,24 @@ function frame(now){
   /* just after a shot the pieces are about to move again, so the last refinements wait */
   if(still<20&&!(still>7&&ending&&phase==='wait'&&!hand)){draw(still++,full);if(still===20)keepBase()}
   else if(beam&&lo.stale){if(flow<.5){drip.sum+=lo.tick;if(++drip.n>90){if(drip.sum/drip.n>.06)drip.off=true;drip.sum=drip.n=0}}
-    if(alight()){cam.setViewOffset(W,H,0,fitS.o,W,H);relight(lo.cam);film.uniforms.lit.value=1;lo.on=true;pass(film,null)}else{lo.stale=false;film.uniforms.lit.value=0;lo.on=false;pass(film,null)}}
+    if(alight()){cam.setViewOffset(W,H,0,rp?0:frm().o,W,H);relight(lo.cam);film.uniforms.lit.value=1;lo.on=true;pass(film,null)}else{lo.stale=false;film.uniforms.lit.value=0;lo.on=false;pass(film,null)}}
   if(aimD){aimD=false;drawAim()}
 }
 /* A single sample of the full picture is sharper and grainier than both the moving picture before it and the settled one after it, which showed as a flash of contrast in the powder. So for the first eight samples the moving picture fades out over it. */
 let lastFast=false,fade=false;
 let soak=0,flowN=0,flowT=0,flowed=false,lights=0,boltT=0;
 function draw(n,b){
-  const pr=b.w/W,go=phase==='roll'&&!rp?acc:0;seed.value=n;cam.setViewOffset(W,H,n?(halton(n,2)-.5)/pr:0,(rp?0:fitS.o)+(n?(halton(n,3)-.5)/pr:0),W,H);lens.uniforms.k.value=soak||1/(n+1);lens.uniforms.fo.value=rp?rp.Z:fitS.d*orb.z;
+  const fr=frm(),pr=b.w/W,go=phase==='roll'&&!rp?acc:0;seed.value=n;cam.setViewOffset(W,H,n?(halton(n,2)-.5)/pr:0,(rp?0:fr.o)+(n?(halton(n,3)-.5)/pr:0),W,H);lens.uniforms.k.value=soak||1/(n+1);lens.uniforms.fo.value=rp?rp.Z:fr.d*orb.z;
   pcs.forEach((p,i)=>{const m=p.mesh;m.visible=p.st!=='off'||!!p.tw;const on=go&&(p.st==='on'||p.st==='fall'),own=p===striker&&phase==='aim'&&!rp,py=p.y+(own?slip.y:0),px=(on?p.x+p.vx*go:p.x)+(own?slip.x:0),pz=on?p.z+p.vz*go:p.z;m.position.set(px,py,pz);QA.setFromAxisAngle(YY,-p.a);if(p.tilt){AX.set(Math.sin(p.ta),0,-Math.cos(p.ta));QB.setFromAxisAngle(AX,-p.tilt);QA.premultiply(QB)}m.quaternion.copy(QA);
     const sr=p.y<0?p.r*(1+p.y*1.4):p.r;discs[i].set(px,pz,Math.max(.05,sr),sr<.06?-9:Math.max(0,py))});
-  const A=rp?rp.A:az+orb.a,E=rp?rp.E:Math.min(Math.PI/2-.001,elev+orb.e),Z=rp?rp.Z:fitS.d*orb.z;place3(cam,A,Z,E,1);place3(mir,A,Z,E,-1);
+  const A=rp?rp.A:az+orb.a,E=rp?rp.E:Math.min(Math.PI/2-.001,elev+orb.e),Z=rp?rp.Z:fr.d*orb.z;place3(cam,A,Z,E,1);place3(mir,A,Z,E,-1);
   if(rp)for(const c of[cam,mir]){c.position.x+=rp.x;c.position.z+=rp.z;c.updateMatrixWorld()}
   /* focus is pulled to the piece being followed */
   if(rp){const e=cam.matrixWorld.elements,o=cam.position;lens.uniforms.fo.value=Math.max(20,-((rp.fx-o.x)*e[8]+(.4-o.y)*e[9]+(rp.fz-o.z)*e[10]))}mir.projectionMatrix.copy(cam.projectionMatrix);mir.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
   /* the mirrored camera shares the lens, so its vertical shift is undone in the lookup matrix */
   mirM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(mir.projectionMatrix).multiply(mir.matrixWorldInverse);
   if(b===fast)lastFast=true;else{if(lastFast){film.uniforms.on0.value=film.uniforms.on.value;film.uniforms.lit0.value=film.uniforms.lit.value;film.uniforms.c0.value=fast.acc.texture;film.uniforms.sf0.value.copy(film.uniforms.sf.value)}lastFast=false}film.uniforms.sf.value.set(.35/b.w,.35/b.h,rp?0:.42*(b===fast?Math.max(0,1-(1-b.w/full.w)*7):soak||Math.max(0,1-n/5)));film.uniforms.kn.value=fade&&b===full&&!soak&&!rp&&n<7?ease(Math.max(0,n-1)/6):1;
-  const at=[A,E,Z,fitS.o,W,H,view,era].join(),live=alight(),direct=!!bolt||live&&(!!rp||b===fast&&at!==lo.cam),over=live&&!direct;lo.cam=at;
+  const at=[A,E,Z,fr.o,W,H,view,era].join(),live=alight(),direct=!!bolt||live&&(!!rp||b===fast&&at!==lo.cam),over=live&&!direct;lo.cam=at;
   const scenes=()=>{
   room.visible=true;for(const u of under)u.visible=false;R.clippingPlanes=clipP;const tm=R.toneMapping;R.toneMapping=T.NoToneMapping;
   const dusty2=airD.object.visible;airD.object.visible=false;airD.uniforms.cpAirHeightPx.value=b.h;
@@ -5175,7 +5182,7 @@ function draw(n,b){
       if(Math.max(...X)<cut[0]||Math.min(...X)>cut[0]+cut[2]||Math.max(...Y)<cut[1]||Math.min(...Y)>cut[1]+cut[3])m.visible=false} /* pieces beyond the part that is drawn */
     const see=()=>{R.setRenderTarget(b.hdr);R.render(scene,cam);R.setRenderTarget(null)};if(over)calmly(see);else see();pass(lens,b.acc)}
   window.CUT=cut?cut[2]*cut[3]/b.w/b.h:1;
-  if(over){const v=cam.view,x=v.offsetX,y=v.offsetY;cam.setViewOffset(W,H,0,rp?0:fitS.o,W,H);relight(at);cam.setViewOffset(W,H,x,y,W,H)}film.uniforms.lit.value=over?1:0;lo.on=over;
+  if(over){const v=cam.view,x=v.offsetX,y=v.offsetY;cam.setViewOffset(W,H,0,rp?0:fr.o,W,H);relight(at);cam.setViewOffset(W,H,x,y,W,H)}film.uniforms.lit.value=over?1:0;lo.on=over;
   pass(film,null);if(!n)drawAim();
 }
 
