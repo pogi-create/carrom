@@ -93,6 +93,16 @@ dialog h1:focus-visible{outline:0}
 #over2{text-align:center;padding:32px 28px 30px}#over2 p{text-wrap:balance}#over2 .acts{justify-content:center;margin-top:22px}
 dialog h3{margin:16px 0 4px;font-size:17px}
 /* the assessment after a board */
+/* the statistics that build up by themselves while the commentator talks after a match; --at is the second a part appears */
+#rShow{--p0:#c98f2c;--p1:#d8483a;margin:16px auto 0;max-width:720px}#rShow>*{animation:rin .7s calc(var(--at)*1s) both}#rShow :is(.p0,.p1)::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--p0);margin-right:8px}#rShow .p1::before{background:var(--p1)}
+#rShow svg{display:block;width:100%;overflow:visible;touch-action:manipulation}#rShow svg text{font:500 13px Montserrat,system-ui,sans-serif;fill:var(--dim);font-variant-numeric:tabular-nums}#rShow svg .e{font-size:15px;font-weight:700;fill:var(--ink)}#rShow .ch{animation:rwipe 5.5s calc(var(--at)*1s) cubic-bezier(.4,0,.5,1) both}#rShow .ln{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}#rShow .hit{fill:transparent;cursor:pointer}#rShow .hit:hover,#rShow .hit.on{fill:rgba(247,234,210,.08)}
+#rShow .say{min-height:22px;margin:8px 0 14px;font-size:15px;color:var(--dim)}
+#rShow .hd,#rShow .rw{display:grid;grid-template-columns:1fr 170px 1fr;align-items:center;column-gap:12px}#rShow .hd{font-weight:600;font-size:16px;padding-bottom:7px}#rShow .hd :last-child,#rShow .rw>:last-child{text-align:left}#rShow .hd :first-child{text-align:right;overflow-wrap:anywhere}#rShow .hd :last-child{overflow-wrap:anywhere}
+#rShow .rw{padding:6px 0;border-top:1px solid rgba(247,234,210,.12);font-variant-numeric:tabular-nums}#rShow .rw>b{font-size:14px;font-weight:500;color:var(--dim)}#rShow .v{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;font-size:16px;font-weight:500;color:var(--dim);white-space:nowrap}#rShow .rw>:last-child{grid-template-columns:auto 1fr}#rShow .v span{min-width:74px}#rShow .rw>:first-child span{text-align:right}#rShow .v.top{color:var(--ink);font-weight:700}
+#rShow .v i{display:block;height:8px;border-radius:4px;overflow:hidden}#rShow .v i::before{content:"";display:block;height:100%;width:calc(var(--w)*1%);border-radius:4px;background:var(--p1);animation:rbar 1.1s calc(var(--at)*1s + .25s) cubic-bezier(.2,.7,.2,1) both}#rShow .rw>:first-child i::before{margin-left:auto;background:var(--p0);--from:101%}
+#rShow.now,#rShow.now *,#rShow.now ::before{animation:none!important}
+@keyframes rin{from{opacity:0;transform:translateY(8px)}}@keyframes rwipe{from{clip-path:inset(-9px 100% -9px -30px)}to{clip-path:inset(-9px -30px -9px -30px)}}@keyframes rbar{from{transform:translateX(var(--from,-101%))}}
+@media(max-width:620px){#rShow svg text{font-size:20px}#rShow svg .e{font-size:21px}#rShow .hd,#rShow .rw{grid-template-columns:1fr 116px 1fr;column-gap:8px}#rShow .v{font-size:14px;gap:4px}#rShow .v span{min-width:58px}#rShow .rw>b{font-size:13px}}
 #over2.wide{width:min(860px,calc(100% - 32px));padding:26px 32px 0}#over2.wide #wP{margin-bottom:0}#over2 [hidden]{display:none}
 #over2.wide .acts{position:sticky;bottom:0;margin:22px -32px 0;padding:14px;background:#21130f;border-top:1px solid rgba(247,234,210,.18)}
 #rTab{width:100%;max-width:560px;margin:18px auto 0;border-collapse:collapse;font-variant-numeric:tabular-nums}#rTab caption{font-size:13px;font-weight:500;color:var(--dim);padding-bottom:4px}
@@ -159,7 +169,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.24</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:3/2)" srcset="assets/splash-wide.jpg"><img src="assets/splash-ipad.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.25</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -248,7 +258,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
   <div class="acts"><button class="go" id="appOk">Play</button></div></dialog>
 <dialog id="svD"><h1 tabindex="-1" autofocus>Saved matches</h1><p id="svT" role="status"></p><div id="svL"></div><div class="acts"><button class="go" id="svGo">Save this match</button><button id="svNo">Back</button></div></dialog>
 <dialog id="nmD"><h1 tabindex="-1" autofocus>Name this position</h1><label>Name<input type="text" id="nmIn" maxlength="28" autocomplete="off"></label><div class="acts"><button class="go" id="nmGo">Save and practise</button><button id="nmNo">Practise without saving</button><button id="nmDel">Delete</button></div></dialog>
-<dialog id="over2"><h1 id="wT" tabindex="-1" autofocus></h1><p id="wP"></p><div id="rep2" hidden><table id="rTab"></table><div id="rWho" aria-live="polite"></div></div><div class="acts"><button class="go" id="bNext">Next board</button><button id="bAss">Assessment</button></div></dialog>
+<dialog id="over2"><h1 id="wT" tabindex="-1" autofocus></h1><p id="wP"></p><div id="rep2" hidden><div id="rShow" hidden></div><table id="rTab"></table><div id="rWho" aria-live="polite"></div></div><div class="acts"><button class="go" id="bNext">Next board</button><button id="bAss">Assessment</button></div></dialog>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 <script>addEventListener('error',e=>{if(e.target.closest?.('#splash'))return;const m=document.getElementById('msg');if(!window.ready){splash.end();m.textContent='The 3D board could not load. Check your connection and that WebGL is on, then reload.'}},true)</script>
@@ -1867,7 +1877,7 @@ function finish(j){
   $('over2').showModal();save();
 }
 $('bNext').onclick=()=>$('over2').close();
-$('bAss').onclick=()=>{$('rep2').hidden=false;$('bAss').hidden=true;$('over2').classList.add('wide');$('over2').scrollTop=0;$('wT').focus()};
+$('bAss').onclick=()=>{$('bAss').hidden=true;if(!$('rShow').hidden){$('rShow').classList.add('now');$('rWho').hidden=false;$('rWho').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});return}$('rep2').hidden=false;$('over2').classList.add('wide');$('over2').scrollTop=0;$('wT').focus()};
 $('over2').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName!=='BUTTON'&&!e.repeat){e.preventDefault();$('over2').close()}};
 $('over2').onclose=()=>{study++;S.over=false;if(net)netNext();else if(Math.max(...S.score)>=25)newMatch();else newBoard(1-S.brk)};
 
@@ -4705,9 +4715,39 @@ function moment(s){const e=s.e,q=s.q,t=e.l[q.c],f=v=>v.toFixed(1),col=c=>c===2?'
     ln(q.x,BASE,q.g[0],q.g[1],'#fff3d2',1.5)+ln(t[1],t[2],q.k[0],q.k[1],'#fff3d2',1.5)+
     e.l.map(([c,x,z],i)=>`<circle cx="${f(x)}" cy="${f(z)}" r="${RC}" fill="${col(c)}" stroke="${i===q.c?'#fff3d2':'#3a2016'}" stroke-width="${i===q.c?.9:.3}"/>`).join('')+
     dash(w.run,'#a3150d')+(w.coin.length>1?dash(w.coin,'#a3150d'):'')+`<circle cx="${f(e.x)}" cy="${BASE}" r="${RS}" fill="none" stroke="#a3150d" stroke-width=".6" stroke-dasharray="1 1"/><circle cx="${f(q.x)}" cy="${BASE}" r="${RS}" fill="#fffaf0" stroke="#3a2016" stroke-width=".4"/><circle cx="${f(q.g[0])}" cy="${f(q.g[1])}" r="${RS}" fill="none" stroke="#fff3d2" stroke-width=".5"/></svg>`}
+/* The statistics of a whole match, shown without being asked for: first how the score grew board by board, then one comparison after another.
+   They take about half a minute, as he has a lot to say by then; a tap on them shows everything at once. */
+function showcase(q,es,esc){
+  const el=$('rShow'),h=S.hist||[],n=h.length,P=[[0,0],...h],who=[0,1].map(t=>esc(nm(t))),out=[];let at=.6;
+  const st=v=>`style="--at:${v.toFixed(2)}"`,many=(k,w)=>k+' '+w+(k===1?'':'s');let text='';
+  if(n>1){
+    const W=720,H=196,L=26,R=130,T=12,B=26,top=Math.max(25,...P.flat()),X=i=>L+(W-L-R)*i/n,Y=v=>T+(H-T-B)*(1-v/top),f=v=>v.toFixed(1);
+    let a=Y(P[n][0]),b=Y(P[n][1]);if(Math.abs(a-b)<22){const m=Math.min((a+b)/2,H-B-11),d=P[n][0]>=P[n][1]?-11:11;a=m+d;b=m-d}
+    const lab=t=>{const s=nm(t);return esc(s.length>9?s.slice(0,8)+'…':s)};
+    out.push(`<div class="ch" ${st(at)}><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The score after each board">`+
+      [0,10,20,25].map(v=>`<line x1="${L}" x2="${W-R}" y1="${f(Y(v))}" y2="${f(Y(v))}" stroke="rgba(247,234,210,${v===25?.4:.12})"${v===25?' stroke-dasharray="3 4"':''}/><text x="${L-8}" y="${f(Y(v)+4.5)}" text-anchor="end">${v===20?'':v}</text>`).join('')+
+      h.map((_,i)=>`<text x="${f(X(i+1))}" y="${H-5}" text-anchor="middle">${i+1}</text>`).join('')+
+      [0,1].map(t=>`<path class="ln" stroke="var(--p${t})" d="M${P.map((p,i)=>f(X(i))+' '+f(Y(p[t]))).join('L')}"/>`+
+        P.map((p,i)=>i?`<circle cx="${f(X(i))}" cy="${f(Y(p[t]))}" r="4.5" fill="var(--p${t})" stroke="#21130f" stroke-width="2"/>`:'').join('')+
+        `<text class="e" x="${W-R+16}" y="${f((t?b:a)+5)}">${P[n][t]} ${lab(t)}</text>`).join('')+
+      h.map((_,i)=>`<rect class="hit" data-i="${i}" x="${f(X(i+.5))}" y="${T}" width="${f((W-L-R)/n)}" height="${H-T-B}" rx="4"/>`).join('')+'</svg></div>');
+    let turns=0,last=-1,lead=[0,0];for(const p of h){const d=p[0]-p[1],l=d>0?0:d<0?1:-1;if(l>=0&&last>=0&&l!==last)turns++;if(l>=0)last=l;if(Math.abs(d)>lead[0])lead=[Math.abs(d),l]}
+    text=`${many(n,'board')}, ${many(es.length,'shot')}. ${turns?'The lead changed '+times(turns)+'.':who[lead[1]]+' led all the way.'} The largest lead was ${many(lead[0],'point')}.`;
+    if(!turns&&h.some(p=>p[0]===p[1]))text=text.replace(' led all the way',' was never behind');
+    out.push(`<p class="say" aria-live="polite" ${st(at+5.4)}>${text}</p>`);at+=6.6}
+  out.push(`<div class="hd" ${st(at)}><span class="p0">${who[0]}</span><span></span><span class="p1">${who[1]}</span></div>`);at+=.9;
+  const won=[0,1].map(t=>h.filter((p,i)=>p[t]>P[i][t]).length),row=(name,v,o={})=>{ /* o.less: fewer is better; o.pc: shares, out of 100 */
+      const m=o.pc?100:Math.max(...v,1),c=o.less?-1:1,d=(v[0]-v[1])*c,side=t=>{const w=v[t]==null?0:v[t]/m*100,bar=`<i style="--w:${w.toFixed(1)}"></i>`,x=`<span>${o.txt?o.txt[t]:v[t]}</span>`;return`<span class="v${(t?-d:d)>0?' top':''}">${t?x+bar:bar+x}</span>`};
+      out.push(`<div class="rw" ${st(at)}>${side(0)}<b>${name}</b>${side(1)}</div>`);at+=2.1},
+    share=(name,k)=>{const a=q.map(p=>p[k]);if(a[0][1]+a[1][1])row(name,a.map(p=>rate(p)*100),{pc:1,txt:a.map(p=>k==='acc'?(p[1]?Math.round(rate(p)*100)+'%':'–'):p[1]?p[0]+' of '+p[1]:'–')})},
+    count=(name,k,o)=>{const v=q.map(p=>p[k]);if(v[0]+v[1])row(name,v,o)};
+  if(n)row('Boards won',won);count('Coins pocketed','coins');share('Scoring shots','acc');count('Best run','best');count('Queens covered','cov');count('Two or more at once','multi');share('Long shots','far');share('Thin cuts','thin');share('Cushion shots','bank');count('Fouls','foul',{less:1});
+  el.innerHTML=out.join('');el.className=calm?'now':'';el.hidden=false;
+  el.onclick=e=>{el.classList.add('now');const c=e.target.closest('.hit'),say=el.querySelector('.say'),was=c?.classList.contains('on');for(const x of el.querySelectorAll('.hit.on'))x.classList.remove('on');if(!say)return;
+    if(!c||was){say.innerHTML=text;return}c.classList.add('on');const i=+c.dataset.i,g=[0,1].map(t=>P[i+1][t]-P[i][t]),w=g[1]>g[0]?1:0;say.innerHTML=`Board ${i+1}: ${who[w]} won ${many(g[w],'point')}. ${who[0]} ${P[i+1][0]}, ${who[1]} ${P[i+1][1]}.`}}
 function assess(win,match){
   const nb=log.nb??0,bd=log.filter(e=>e.b===nb),es=match?log:bd,people=opt.cpu?[0]:[0,1],esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-  $('bAss').hidden=!bd.length;$('over2').classList.remove('wide');$('rep2').hidden=true;if(!bd.length)return;
+  $('bAss').hidden=!bd.length;$('over2').classList.remove('wide');$('rep2').hidden=true;$('rShow').hidden=true;$('rTab').hidden=$('rWho').hidden=match;if(!bd.length)return;
   const q=[tally(es,0),tally(es,1)],pc=a=>a[1]?Math.round(rate(a)*100)+'%':'–',of=a=>a[1]?a[0]+' of '+a[1]:'–';
   const show=done=>{
     const op=t=>seen.filter(s=>s.e.t===t),rows=[['Shots',...q.map(a=>a.shots)],['Scoring shots',...q.map(a=>pc(a.acc))],['Best run',...q.map(a=>a.best)],['Long shots',...q.map(a=>of(a.far))],['Thin cuts',...q.map(a=>of(a.thin))],['Cushion shots',...q.map(a=>of(a.bank))],['Fouls',...q.map(a=>a.foul)]];
@@ -4717,6 +4757,7 @@ function assess(win,match){
     $('rWho').innerHTML=people.map(t=>{const o=op(t),[a,b]=advice(q[t],q[1-t],win===t,done&&!match?{open:o.length,other:o.filter(s=>!same(s)).length}:null),k=o.slice().sort((x,y)=>clearest(y)-clearest(x))[0];
       return`<section><div><h2>${esc(nm(t))}</h2><h3>Went well</h3><ul>${a.map(s=>`<li>${s}</li>`).join('')}</ul><h3>To work on</h3><ul>${b.map(s=>`<li>${s}</li>`).join('')}</ul></div>`+
         (k?`<figure>${moment(k)}<figcaption>${verdict(k,match?'On the last board, this':'This')}</figcaption></figure>`:done?'':'<figure class="wait"><figcaption>Looking through the misses…</figcaption></figure>')+'</section>'}).join('')};
+  if(match){showcase(q,es,esc);$('rep2').hidden=false;$('over2').classList.add('wide')}
   show(false);studyBoard(bd,()=>show(true))}
 
 /* ---------- Two devices ----------
