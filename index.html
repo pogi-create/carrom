@@ -168,7 +168,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.31</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.32</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -5005,6 +5005,7 @@ function restore(g){
   if(S.over){S.over=false;if(net){netNext();return}Math.max(...S.score)>=25?newMatch():newBoard(1-S.brk)}
   else{begin(nm(S.turn)+' to shoot.');place(g.sx||0);hud();if(!net)line('back',1.5,{open:true})}}
 function start(d){opt.mix=2;
+  setMood(mood); /* the scene the game starts with needs its colours and its light like any other */
   let g=d?.game;if(!g)try{g=JSON.parse(localStorage.getItem('carrom2'))}catch{}
   resize();
   if(g?.v===1&&g.S&&g.p?.length===19){
