@@ -168,7 +168,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.32</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.33</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -4782,6 +4782,7 @@ function showcase(q,es,esc){
   el.onclick=e=>{el.classList.add('now');const c=e.target.closest('.hit'),say=el.querySelector('.say'),was=c?.classList.contains('on');for(const x of el.querySelectorAll('.hit.on'))x.classList.remove('on');if(!say)return;
     if(!c||was){say.innerHTML=text;return}c.classList.add('on');const i=+c.dataset.i,g=[0,1].map(t=>P[i+1][t]-P[i][t]),w=g[1]>g[0]?1:0;say.innerHTML=`Board ${i+1}: ${who[w]} won ${many(g[w],'point')}. ${who[0]} ${P[i+1][0]}, ${who[1]} ${P[i+1][1]}.`}}
 function assess(win,match){
+  seen.length=0;study++; /* what was found on the board before is out of date: its positions are gone */
   const nb=log.nb??0,bd=log.filter(e=>e.b===nb),es=match?log:bd,people=opt.cpu?[0]:[0,1],esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
   $('bAss').hidden=!bd.length;$('over2').classList.remove('wide');$('rep2').hidden=true;$('rShow').hidden=true;$('rTab').hidden=$('rWho').hidden=match;if(!es.length)return;
   const q=[tally(es,0),tally(es,1)],pc=a=>a[1]?Math.round(rate(a)*100)+'%':'–',of=a=>a[1]?a[0]+' of '+a[1]:'–';
@@ -4794,7 +4795,8 @@ function assess(win,match){
       return`<section><div><h2>${esc(nm(t))}</h2><h3>Went well</h3><ul>${a.map(s=>`<li>${s}</li>`).join('')}</ul><h3>To work on</h3><ul>${b.map(s=>`<li>${s}</li>`).join('')}</ul></div>`+
         (k?`<figure>${moment(k)}<figcaption>${verdict(k,match?'On the last board, this':'This')}</figcaption></figure>`:done?'':'<figure class="wait"><figcaption>Looking through the misses…</figcaption></figure>')+'</section>'}).join('')};
   if(match){showcase(q,es,esc);$('rep2').hidden=false;$('over2').classList.add('wide')}
-  show(false);studyBoard(bd,()=>show(true))}
+  /* the statistics stay, whatever happens in the written part */
+  const tell=d=>{try{show(d)}catch(e){console.warn('assessment',e);$('rWho').textContent='';$('bAss').hidden=true}};tell(false);studyBoard(bd,()=>tell(true))}
 
 /* ---------- Two devices ----------
    Each player sees the board from their own side. The device that shoots decides the shot and stores its recording together with the board after it;
