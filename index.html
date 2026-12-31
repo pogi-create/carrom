@@ -168,7 +168,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.28</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.29</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -2272,7 +2272,8 @@ function react(done){if(train)return;
   const m=S.col[S.turn],near=done&&pcs.some((p,i)=>p.st==='on'&&(p.c===m||p.c===2&&S.left[m]<9)&&corner(p)<8&&Math.hypot(p.x-hall.from[i][0],p.z-hall.from[i][1])>8);
   const l=worth(S,sunk,foul,{banked:hall.banked,far:hall.far,run:hall.run,near,done});
   hall.near=near;if(done)hall.run=!foul&&sunk.includes(m)?hall.run+1:0;
-  if(l<0?hall.at>=0&&(l===-2||!hall.at):l>hall.at){hall.at=l;ovate(l)}}
+  if(l<0?hall.at>=0&&(l===-2||!hall.at):l>hall.at){hall.at=l;ovate(l,{n:foul?0:sunk.filter(c=>c===m).length,far:hall.far,bank:hall.banked,run:hall.run,cover:S.queen==='pending'||sunk.includes(2)})}
+  else if(!l&&!done&&!foul&&sunk[sunk.length-1]===2&&!hall.at)tooSoon('catch',.35,.25)} /* the queen is down but not covered yet, and not everybody knows the rules */
 /* one file: the murmur loops, the rest are single takes, all levelled alike */
 const HALLS={"beds":[[0.5,108],[109.5,101],[211.5,94]],"1":[[0.1,4.0],[4.22,4.6],[8.94,4.2]],"2":[[13.26,4.6],[17.98,2.059],[20.159,2.499],[22.777,3.919],[26.816,5.199],[32.134,4.119],[36.373,4.159]],"3":[[40.651,11.599],[52.37,11.819],[64.308,11.399],[75.827,11.239]],"4":[[87.185,12.0],[99.305,11.819],[111.244,11.779],[123.143,11.819],[135.081,11.319],[146.52,11.779]],"5":[[158.418,16.3],[174.838,14.809],[189.768,14.639],[204.527,14.899],[219.547,14.819]],"ooh":[[234.486,3.379],[237.985,3.879],[241.983,2.589],[244.692,3.979],[248.79,3.779]],"oh":[[252.689,5.519],[258.327,5.179],[263.626,4.979],[268.725,4.899],[273.743,2.799],[276.662,3.259],[280.04,2.959],[283.119,2.259],[285.497,2.159]],"shake":[[287.776,1.72],[289.616,1.45]],"sweep":[[291.186,1.3],[292.606,1.35],[294.076,1.4],[295.596,1.35],[297.066,1.5],[298.686,1.4]]},HV={1:.27,2:.5,3:.78,4:1,5:1.08,'-1':.42,'-2':.55};
 let beds=[],hallBuf,hallOut,hallIn,bedG,bedF,cheers=[],lastTake={};
@@ -2311,7 +2312,7 @@ function hallTick(dt){
   /* smoothed twice, so every change starts as softly as it ends */
   const want=hush*(1+excite)*(AIR[mood]?.room||1),k=1-Math.exp(-dt/(want<bedB?1.3:3));bedA+=(want-bedA)*k;bedB+=(bedA-bedB)*k;
   bedG.gain.setTargetAtTime(.2*bedB,t,.06);beds.forEach((g,i)=>g.gain.setTargetAtTime([.62,.58,.5][i]+.2*Math.sin(t/[17,23,31][i]+i*2.1),t,.5));bedF.frequency.setTargetAtTime(700+2500*Math.min(1,bedB),t,.06)}
-function hallQuiet(d=.8){if(AC)for(const c of cheers){c.g.gain.cancelScheduledValues(AC.currentTime);c.g.gain.setTargetAtTime(0,AC.currentTime,d)}cheers=[]}
+function hallQuiet(d=.8){clap.seq++;if(AC)for(const c of cheers){c.g.gain.cancelScheduledValues(AC.currentTime);c.g.gain.setTargetAtTime(0,AC.currentTime,d)}cheers=[]}
 function take(k,vol,when=0){
   const set=HALLS[k];let i=Math.random()*set.length|0;if(i===lastTake[k]&&set.length>1)i=(i+1)%set.length;lastTake[k]=i;
   const s=AC.createBufferSource(),g=AC.createGain(),[a,n]=set[i],c={s,g};s.buffer=hallBuf;s.playbackRate.value=.97+Math.random()*.06;g.gain.value=vol*(.9+Math.random()*.2);
@@ -2356,7 +2357,7 @@ function noiseWord(k,d){if(!NWORD[k]||!voRaw6||!speaks()||phase!=='aim'||drag||v
   if(k==='wrapper'&&(!vo.heard.hall3||vo.seq-vo.heard.hall3>170)){noise.word=clockV;setTimeout(()=>{if(phase==='aim'&&!drag&&!vo.tale&&!voNow&&!vo.q.length&&vo.b.shots===shots)tellTale('hall3')},d*700);return}
   const l=choose(NWORD[k].filter(q=>q!=='noi6'||vo.still<9),0,90);if(l){noise.word=clockV;const w=k==='wrapper'?d*.7:k==='trolley'?d*.5:d*.8+.3;line(l,w,{till:clockV+w+4,when:()=>phase==='aim'&&vo.b.shots===shots})}}
 function noiseTick(){
-  if(!hallIn||!crowded()||train||rp||splash.on){noise.plan=[];return}if(!noise.raw){if(beds.length&&!noise.ask)noiseLoad();return}
+  if(!hallIn||!crowded()||train||rp||splash.on){noise.plan=[];return}if(!noise.raw){if(beds.length&&!noise.ask)noiseLoad();return}if(!clap.raw&&!clap.ask)clapLoad();
   const big=mood==='arena',odds=NODDS[mood]||NODDS.few,aiming=!!drag&&drag.mode!=='slide'||phase==='far',R=(a,b)=>a+Math.random()*(b-a),pace=big?1:mood==='club'?1.35:2.4;
   if(noise.mood!==mood){noise.mood=mood;noise.plan=[];noise.next=clockV+R(7,16)*pace}
   const due=noise.plan.findIndex(q=>clockV>=q.t);if(due>=0){const q=noise.plan.splice(due,1)[0];if(phase!=='roll'&&clockV-q.t<2){const d=noisy(q.k,...q.x);if(q.k==='shh')noiseWord('shh',d)}return}
@@ -2385,10 +2386,33 @@ function powderUp(){
   const takes=mix([0,1,2,3,4,5]);let n=0,hand=Math.random()<.5?1:-1;
   for(const p of mix(PHRASE).slice(0,2+(Math.random()<.4)))for(const[l,rate,v,rest]of p){if(n>5)break;const d=l*R(.85,1.15);one('sweep',takes[n++],t,d,rate*R(.95,1.05),.165*v*R(.85,1.1),hand*R(.12,.4));hand=-hand;t+=d+Math.max(-.08,rest*R(.6,1.5))}}
 function prepStop(){for(const g of prep){g.gain.cancelScheduledValues(AC.currentTime);g.gain.setTargetAtTime(0,AC.currentTime,.08)}prep=[]}
-function ovate(l){
+/* ---- How people clap ----
+   Between the old applause: careful, polite, tired, from one side to the other, or one single connoisseur. And now and then somebody is too early.
+   Where each begins in the file, how many bytes, how many seconds, how loud; only the one that is needed is unpacked. */
+const CLAPS={"catch":[[0,34560,2.88,0.3],[34560,36720,3.06,0.36],[71280,36288,3.02,0.33],[107568,59616,4.97,0.29],[167184,59616,4.97,0.3]],"early":[[226800,24480,3.06,1.18],[251280,13248,1.66,1.15],[264528,19008,2.38,1.06],[283536,23328,2.92,0.9],[306864,17568,2.2,1.13],[324432,12384,1.55,1.18],[336816,17280,2.16,1.17],[354096,21888,2.74,1.13]],"expert":[[375984,31392,3.92,1.51],[407376,36288,4.54,1.41],[443664,38592,4.82,1.63],[482256,23328,2.92,1.53]],"few":[[505584,36720,3.06,0.39],[542304,36288,3.02,0.39],[578592,34992,2.92,0.28],[613584,36288,3.02,0.27],[649872,35856,2.99,0.29],[685728,36720,3.06,0.29]],"gloves":[[722448,34272,4.28,0.94],[756720,29664,3.71,0.96],[786384,36000,4.5,0.96],[822384,35424,4.43,0.91]],"last":[[857808,58320,4.86,0.29],[916128,55728,4.64,0.27],[971856,58752,4.9,0.32]],"polite":[[1030608,53568,4.46,0.27],[1084176,55728,4.64,0.27],[1139904,58752,4.9,0.24],[1198656,55728,4.64,0.25]],"quick":[[1254384,52704,4.39,0.35],[1307088,55296,4.61,0.31],[1362384,54864,4.57,0.4],[1417248,57024,4.75,0.33]],"ripple":[[1474272,59616,4.97,0.38],[1533888,58752,4.9,0.36],[1592640,59616,4.97,0.37],[1652256,59616,4.97,0.35]],"sparse":[[1711872,57456,4.79,0.23],[1769328,56592,4.72,0.26],[1825920,56592,4.72,0.21],[1882512,55728,4.64,0.24]],"tired":[[1938240,60048,5.0,0.24],[1998288,56592,4.72,0.24],[2054880,58752,4.9,0.23],[2113632,58320,4.86,0.25]],"warm":[[2171952,57456,4.79,0.42],[2229408,57888,4.82,0.44],[2287296,59616,4.97,0.39],[2346912,58752,4.9,0.39]]},SOLO=new Set(['early','expert','gloves']);
+const clap={raw:null,ask:0,took:{},seq:0,last:[],soon:-400,shots:0};
+function clapLoad(){if(clap.ask)return;clap.ask=1;load('claps-1.mp3').then(b=>{clap.raw=b}).catch(()=>{setTimeout(()=>{clap.ask=0},20000)})}
+/* 0 awake to 1 tired: it comes with the shots of a long match and goes when it gets close */
+function weary(){const n=log.length,hi=Math.max(...S.score),gap=Math.abs(S.score[0]-S.score[1]);if(hi>=20||Math.min(...S.left)<=2||S.queen==='pending')return 0;return Math.max(0,Math.min(1,(n-110)/160))*(gap<=3?.6:1)}
+function clapHow(l,c){ /* what kind of applause this shot gets; '' for the well known ones */
+  const w=weary(),q=l===1?{'':3,sparse:2,polite:c.run?1.4:2.4,gloves:1.1,tired:5*w,last:.3}
+    :l===2?{'':2.6,quick:c.n>1?3:.8,ripple:c.far?3:.4,expert:c.bank?2.2:.25,polite:.8,last:.7,tired:2.2*w,warm:c.run>2?1.5:.3}
+    :l===3?{'':3.4,warm:c.cover?3.4:2,ripple:c.far?2:.5,quick:c.n>1?1.2:.3,expert:c.bank?.7:0,last:.8}:{'':1};
+  const a=Object.entries(q).filter(([k])=>!k||CLAPS[k]&&!clap.last.includes(k));let x=Math.random()*a.reduce((t,e)=>t+e[1],0);for(const[k,v]of a)if((x-=v)<0)return k;return''}
+function clapPlay(k,when=0,vol=1){const l=CLAPS[k],was=clap.took[k]??=[],free=l.map((_,i)=>i).filter(i=>!was.includes(i)),i=free[Math.random()*free.length|0]??0,[p,m,,v]=l[i],id=++clap.seq,solo=SOLO.has(k),t0=AC.currentTime+when;clap.took[k]=[i,...was].slice(0,l.length>>1);clap.last=[k,...clap.last].slice(0,2);
+  let o=AC;try{o=new OfflineAudioContext(solo?1:2,1,32000)}catch{}
+  o.decodeAudioData(clap.raw.slice(p,p+m),b=>{if(id!==clap.seq||!crowded()||train)return;const s=AC.createBufferSource(),g=AC.createGain(),c={s,g},F=farHall();s.buffer=b;s.playbackRate.value=.97+Math.random()*.06;g.gain.value=v*vol*(.92+Math.random()*.16);
+    if(solo){const f=AC.createBiquadFilter(),n=AC.createGain(),e=AC.createGain();let q=g;f.type='lowpass';f.Q.value=.2;f.frequency.value=F[4];s.connect(g);if(AC.createStereoPanner){q=AC.createStereoPanner();q.pan.value=Math.random()*1.1-.55;g.connect(q)}n.gain.value=F[1]*F[7];e.gain.value=F[7]*(k==='early'?.45:.9);q.connect(f).connect(n).connect(hallSoft);q.connect(e).connect(farIn)}
+    else{s.connect(g).connect(hallIn);const e=F[5];if(e){const h=AC.createGain();h.gain.value=e;g.connect(h).connect(farIn)}}
+    s.start(Math.max(t0,AC.currentTime));cheers.push(c);s.onended=()=>{cheers=cheers.filter(q=>q!==c)}},()=>{})}
+/* claps for something that did not happen: rare, or the joke wears off */
+function tooSoon(k,p,when){if(!clap.raw||!live()||!crowded()||train||rp||clockV-clap.soon<150||Math.random()>p)return false;clap.soon=clockV;clapPlay(k,when);return true}
+function ovate(l,c){
   if(l>0)excite=Math.max(excite,l*.16);if(!hallBuf||!live()||!crowded())return;const v=HV[l],w=.12+Math.random()*.14;
-  if(l<0){hallQuiet(.6);take(l===-1?'ooh':'oh',v,w*.5);return}
-  hallQuiet(1.3);if(l===1&&Math.random()<.35)return;const i=take(l,v,w);if(l===5&&!i)take(4,.75,w+.3)} /* the first ovation is a thinner recording and gets a cheer underneath */
+  if(!clap.raw)clapLoad();
+  if(l<0){hallQuiet(.6);const s=l===-1&&c&&tooSoon(Math.random()<.55?'early':'few',.22,w*.3);take(l===-1?'ooh':'oh',v,s?1.1+w:w*.5);return}
+  hallQuiet(1.3);const k=c&&clap.raw?clapHow(l,c):'';if(k){clapPlay(k,w);return}
+  if(l===1&&Math.random()<.35)return;const i=take(l,v,w);if(l===5&&!i)take(4,.75,w+.3)} /* the first ovation is a thinner recording and gets a cheer underneath */
 
 /* ---------- The air of each scene ----------
    Every scene but the club and the championship has its own surroundings: rain, birds, cicadas and palm, a fountain, crickets, the fire. Three loops of different lengths drift against each other, and now and then something happens by itself:
