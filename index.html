@@ -168,7 +168,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.29</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.30</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -4753,8 +4753,9 @@ function moment(s){const e=s.e,q=s.q,t=e.l[q.c],f=v=>v.toFixed(1),col=c=>c===2?'
     dash(w.run,'#a3150d')+(w.coin.length>1?dash(w.coin,'#a3150d'):'')+`<circle cx="${f(e.x)}" cy="${BASE}" r="${RS}" fill="none" stroke="#a3150d" stroke-width=".6" stroke-dasharray="1 1"/><circle cx="${f(q.x)}" cy="${BASE}" r="${RS}" fill="#fffaf0" stroke="#3a2016" stroke-width=".4"/><circle cx="${f(q.g[0])}" cy="${f(q.g[1])}" r="${RS}" fill="none" stroke="#fff3d2" stroke-width=".5"/></svg>`}
 /* The statistics of a whole match, shown without being asked for: first how the score grew board by board, then one comparison after another.
    They take about half a minute, as he has a lot to say by then; a tap on them shows everything at once. */
-function showcase(q,es,esc){
-  const el=$('rShow'),h=S.hist||[],n=h.length,P=[[0,0],...h],who=[0,1].map(t=>esc(nm(t))),out=[];let at=.6;
+/* Against the computer it comes after every board, for that board alone and at twice the pace, as few people play the computer up to 25. */
+function showcase(q,es,esc,match){
+  const el=$('rShow'),h=match?S.hist||[]:[],n=h.length,pace=match?2.1:1,P=[[0,0],...h],who=[0,1].map(t=>esc(nm(t))),out=[];let at=.6;
   const st=v=>`style="--at:${v.toFixed(2)}"`,many=(k,w)=>k+' '+w+(k===1?'':'s');let text='';
   if(n>1){
     const W=720,H=196,L=26,R=130,T=12,B=26,top=Math.max(25,...P.flat()),X=i=>L+(W-L-R)*i/n,Y=v=>T+(H-T-B)*(1-v/top),f=v=>v.toFixed(1);
@@ -4771,10 +4772,11 @@ function showcase(q,es,esc){
     text=`${many(n,'board')}, ${many(es.length,'shot')}. ${turns?'The lead changed '+times(turns)+'.':who[lead[1]]+' led all the way.'} The largest lead was ${many(lead[0],'point')}.`;
     if(!turns&&h.some(p=>p[0]===p[1]))text=text.replace(' led all the way',' was never behind');
     out.push(`<p class="say" aria-live="polite" ${st(at+5.4)}>${text}</p>`);at+=6.6}
+  if(!match){text=`This board took ${many(es.length,'shot')}.`;out.push(`<p class="say" ${st(at)}>${text}</p>`);at+=.6}
   out.push(`<div class="hd" ${st(at)}><span class="p0">${who[0]}</span><span></span><span class="p1">${who[1]}</span></div>`);at+=.9;
   const won=[0,1].map(t=>h.filter((p,i)=>p[t]>P[i][t]).length),row=(name,v,o={})=>{ /* o.less: fewer is better; o.pc: shares, out of 100 */
       const m=o.pc?100:Math.max(...v,1),c=o.less?-1:1,d=(v[0]-v[1])*c,side=t=>{const w=v[t]==null?0:v[t]/m*100,bar=`<i style="--w:${w.toFixed(1)}"></i>`,x=`<span>${o.txt?o.txt[t]:v[t]}</span>`;return`<span class="v${(t?-d:d)>0?' top':''}">${t?x+bar:bar+x}</span>`};
-      out.push(`<div class="rw" ${st(at)}>${side(0)}<b>${name}</b>${side(1)}</div>`);at+=2.1},
+      out.push(`<div class="rw" ${st(at)}>${side(0)}<b>${name}</b>${side(1)}</div>`);at+=pace},
     share=(name,k)=>{const a=q.map(p=>p[k]);if(a[0][1]+a[1][1])row(name,a.map(p=>rate(p)*100),{pc:1,txt:a.map(p=>k==='acc'?(p[1]?Math.round(rate(p)*100)+'%':'–'):p[1]?p[0]+' of '+p[1]:'–')})},
     count=(name,k,o)=>{const v=q.map(p=>p[k]);if(v[0]+v[1])row(name,v,o)};
   if(n)row('Boards won',won);count('Coins pocketed','coins');share('Scoring shots','acc');count('Best run','best');count('Queens covered','cov');count('Two or more at once','multi');share('Long shots','far');share('Thin cuts','thin');share('Cushion shots','bank');count('Fouls','foul',{less:1});
@@ -4782,8 +4784,8 @@ function showcase(q,es,esc){
   el.onclick=e=>{el.classList.add('now');const c=e.target.closest('.hit'),say=el.querySelector('.say'),was=c?.classList.contains('on');for(const x of el.querySelectorAll('.hit.on'))x.classList.remove('on');if(!say)return;
     if(!c||was){say.innerHTML=text;return}c.classList.add('on');const i=+c.dataset.i,g=[0,1].map(t=>P[i+1][t]-P[i][t]),w=g[1]>g[0]?1:0;say.innerHTML=`Board ${i+1}: ${who[w]} won ${many(g[w],'point')}. ${who[0]} ${P[i+1][0]}, ${who[1]} ${P[i+1][1]}.`}}
 function assess(win,match){
-  const nb=log.nb??0,bd=log.filter(e=>e.b===nb),es=match?log:bd,people=opt.cpu?[0]:[0,1],esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-  $('bAss').hidden=!bd.length;$('over2').classList.remove('wide');$('rep2').hidden=true;$('rShow').hidden=true;$('rTab').hidden=$('rWho').hidden=match;if(!bd.length)return;
+  const nb=log.nb??0,bd=log.filter(e=>e.b===nb),es=match?log:bd,auto=match||opt.cpu>0&&!net,people=opt.cpu?[0]:[0,1],esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+  $('bAss').hidden=!bd.length;$('over2').classList.remove('wide');$('rep2').hidden=true;$('rShow').hidden=true;$('rTab').hidden=$('rWho').hidden=auto;if(!es.length)return;
   const q=[tally(es,0),tally(es,1)],pc=a=>a[1]?Math.round(rate(a)*100)+'%':'–',of=a=>a[1]?a[0]+' of '+a[1]:'–';
   const show=done=>{
     const op=t=>seen.filter(s=>s.e.t===t),rows=[['Shots',...q.map(a=>a.shots)],['Scoring shots',...q.map(a=>pc(a.acc))],['Best run',...q.map(a=>a.best)],['Long shots',...q.map(a=>of(a.far))],['Thin cuts',...q.map(a=>of(a.thin))],['Cushion shots',...q.map(a=>of(a.bank))],['Fouls',...q.map(a=>a.foul)]];
@@ -4793,7 +4795,7 @@ function assess(win,match){
     $('rWho').innerHTML=people.map(t=>{const o=op(t),[a,b]=advice(q[t],q[1-t],win===t,done&&!match?{open:o.length,other:o.filter(s=>!same(s)).length}:null),k=o.slice().sort((x,y)=>clearest(y)-clearest(x))[0];
       return`<section><div><h2>${esc(nm(t))}</h2><h3>Went well</h3><ul>${a.map(s=>`<li>${s}</li>`).join('')}</ul><h3>To work on</h3><ul>${b.map(s=>`<li>${s}</li>`).join('')}</ul></div>`+
         (k?`<figure>${moment(k)}<figcaption>${verdict(k,match?'On the last board, this':'This')}</figcaption></figure>`:done?'':'<figure class="wait"><figcaption>Looking through the misses…</figcaption></figure>')+'</section>'}).join('')};
-  if(match){showcase(q,es,esc);$('rep2').hidden=false;$('over2').classList.add('wide')}
+  if(auto){showcase(q,es,esc,match);$('rep2').hidden=false;$('over2').classList.add('wide')}
   show(false);studyBoard(bd,()=>show(true))}
 
 /* ---------- Two devices ----------
