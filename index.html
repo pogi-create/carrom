@@ -198,7 +198,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.46</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.47</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -349,7 +349,7 @@ function judge(s,sunk,foul){
 
 /* ---------- Photographs and recordings, all CC0 ----------
    Wood, cloth, the room, the pocket watch and the other scanned objects: Poly Haven. Wood, chip and card recordings: OpenGameArt and Kenney. */
-const FILES=['board.jpg','frame.jpg','frame-normal.jpg','coin.jpg','cloth.jpg','rough.jpg','room.jpg','room-bright.jpg','watch-color-2.jpg','watch-surface-2.jpg','watch-normal.jpg','watch.json'],BYTES=9.1e6,IMG={};
+const FILES=['board.jpg','frame.jpg','rosewood-1.jpg','rosewood-data-1.jpg','coin.jpg','cloth.jpg','rough.jpg','room.jpg','room-bright.jpg','watch-color-2.jpg','watch-surface-2.jpg','watch-normal.jpg','watch.json'],BYTES=12.4e6,IMG={};
 {let got=0;const grab=async n=>{const q=await fetch('assets/'+n);if(!q.ok)throw Error(n);const rd=q.body.getReader(),b=[];for(;;){const{done,value}=await rd.read();if(done)break;b.push(value);got+=value.length;$('msg').textContent='Setting up the board… '+Math.min(99,got/BYTES*100|0)+'%'}
   if(n.endsWith('json')){IMG[n]=JSON.parse(await new Blob(b).text());return}
   const im=new Image();im.src=URL.createObjectURL(new Blob(b,{type:'image/jpeg'}));await im.decode();IMG[n]=im};
@@ -429,7 +429,7 @@ void main(){vec2 p=(u-.5)*74.;vec2 q=u+vec2(0.,.07);
  float ro=texture2D(rg,q).r*.7+texture2D(rg,q*3.7+.31).r*.3;
  gl_FragColor=vec4(sqrt(c),clamp(.96-.53*ro-.4*dust-.25*scr-.15*k.a,0.,1.));}`,{rg:{value:roughP},m:{value:marks},wd:{value:boardP}});boardP.dispose();roughP.dispose();
 /* photographed walnut veneer stained to rosewood, ash for the coins, handwoven linen for the cloth */
-const roseT=photo('frame.jpg'),roseN=photo('frame-normal.jpg'),coinT=photo('coin.jpg',T.MirroredRepeatWrapping),clothT=photo('cloth.jpg');
+const roseT=photo('rosewood-1.jpg'),roseN=photo('rosewood-data-1.jpg'),coinT=photo('coin.jpg',T.MirroredRepeatWrapping),clothT=photo('cloth.jpg');
 
 /* ---------- Boric powder ----------
    Carrom · Medium Web v1, by GPT Astra. One seeded map holds the loose powder, a second the faint film that stays behind. A sliding piece takes up what lies in its way, carries it a few centimetres and drops it again, so every shot works on what the shots before it have left. */
@@ -1491,23 +1491,25 @@ for(const sx of[-1,1])for(const sz of[-1,1]){
   const pr=[];const arc=(cx,cy,r,a0,a1,n)=>{for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;pr.push([cx+r*Math.cos(a),cy+r*Math.sin(a),Math.cos(a),Math.sin(a)])}};
   pr.push([0,-.1,-1,0]);arc(.42,FH-.42,.42,Math.PI,Math.PI/2,10);arc(FW-.8,FH-.8,.8,Math.PI/2,0,14);pr.push([FW,FLOOR,1,0]);
   const P=[],Nn=[],V=[],I=[];let vl=0;
+  /* one sheet of rosewood, 91 cm by 38.4: every rail is cut from another part of it [upper edge of the strip, turned end for end, turned over] */
+  const CUT=[[.585,0,0],[.19,1,0],[.03,0,1],[.33,0,0]],all=pr.reduce((a,q,i)=>i?a+Math.hypot(q[0]-pr[i-1][0],q[1]-pr[i-1][1]):0,0);
   for(let k=0;k<4;k++){const a=k*Math.PI/2,c=Math.cos(a),s=Math.sin(a),b0=P.length/3;vl=0;
     pr.forEach(([d,y,nd,ny],i)=>{if(i)vl+=Math.hypot(d-pr[i-1][0],y-pr[i-1][1]);
-      for(const e of[-1,1]){const x=e*(HALF+d),z=HALF+d;P.push(x*c+z*s,y,-x*s+z*c);Nn.push(nd*s,ny,nd*c);V.push(x/62+.5+k*.37,(vl+k*13.7)/62)}
+      for(const e of[-1,1]){const x=e*(HALF+d),z=HALF+d;P.push(x*c+z*s,y,-x*s+z*c);Nn.push(nd*s,ny,nd*c);{const[y0,fh,fv]=CUT[k],u=x/91+.5;V.push(fh?1-u:u,1-y0-(fv?all-vl:vl)/38.4)}}
       if(i){const j=b0+i*2;I.push(j-2,j,j-1,j-1,j,j+1)}});
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(Nn,3));g.setAttribute('uv',new T.Float32BufferAttribute(V,2));g.setIndex(I);
   const m=new T.MeshPhysicalMaterial({roughness:.42,clearcoat:.75,clearcoatRoughness:.19});
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{brushK,wood:{value:roseT},wn:{value:roseN},rg:{value:photo('rough.jpg')},powder,worn,seamT,powderK,toolA,toolB,toolC,cpCloudShadow});
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{brushK,wood:{value:roseT},wn:{value:roseN},powder,worn,seamT,powderK,toolA,toolB,toolC,cpCloudShadow});
     s.vertexShader='varying vec3 wP;varying vec2 wU;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwP=position;wU=uv;');
-    s.fragmentShader='varying vec3 wP;varying vec2 wU;uniform sampler2D wood,wn,rg;uniform float brushK;\n'+NOISE+SHADE+CLOCK+POWDER+SEAMG+s.fragmentShader
-     .replace('#include <map_fragment>','vec3 wd=texture2D(wood,wU).rgb;float ro=texture2D(rg,wU).g,hz=fbm(wP.xz*.35+9.);ro=clamp(.5+(ro-.5)*.5+(hz-.5)*.18,0.,1.);float seam=smoothstep(.015,.07,abs(abs(wP.x)-abs(wP.z)));diffuseColor.rgb=wd*wd*(.82+.36*fbm(wP.xz*.09))*mix(.25,1.,seam);float pw=wP.y>.05?dust(wP.xz)*smoothstep(.2,1.7,wP.y):0.;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.81,.79),min(.92,pw*1.25));if(wP.y>.05){vec2 h=toolShade(wP.xz,1.9);diffuseColor.rgb*=mix(1.,mix(h.x,h.y,toolB.y),.85);}ro=mix(ro,1.,min(1.,pw*2.2));if(wP.y>-.05&&wP.y<1.5&&max(abs(wP.x),abs(wP.z))<37.4){vec3 rg2=ridge(wP.xz,max(wP.y,0.)*2.1,41.);float hz2=.55*rg2.z*exp(-max(wP.y,0.)*1.9)*(.35+.9*fbm(vec2(wP.x+wP.z,wP.y*1.3)*1.4));float cv=max(rg2.x,hz2);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.83,.81),cv);ro=mix(ro,1.,cv);}')
+    s.fragmentShader='varying vec3 wP;varying vec2 wU;uniform sampler2D wood,wn;uniform float brushK;\n'+NOISE+SHADE+CLOCK+POWDER+SEAMG+s.fragmentShader
+     .replace('#include <map_fragment>','/* wn: red the pores of the wood, green the haze on the lacquer, blue its hair-fine scratches. The lacquer lies over the grain and knows nothing of it */ vec3 wd=texture2D(wood,wU).rgb,dt=texture2D(wn,wU).rgb;float ro=clamp(.34+(dt.g-.5)*.30+.30*dt.b+.16*dt.r,0.,1.); vec3 oW=abs(wP.x)>abs(wP.z)?vec3(sign(wP.x),0.,0.):vec3(0.,0.,sign(wP.z));float sv=oW.z<-.5?1.:-1.; float dP=texture2D(wn,wU+vec2(0.,sv*.00035)).r-texture2D(wn,wU-vec2(0.,sv*.00035)).r;float seam=smoothstep(.015,.07,abs(abs(wP.x)-abs(wP.z)));diffuseColor.rgb=wd*wd*(.82+.36*fbm(wP.xz*.09))*mix(.25,1.,seam);float pw=wP.y>.05?dust(wP.xz)*smoothstep(.2,1.7,wP.y):0.;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.81,.79),min(.92,pw*1.25));if(wP.y>.05){vec2 h=toolShade(wP.xz,1.9);diffuseColor.rgb*=mix(1.,mix(h.x,h.y,toolB.y),.85);}ro=mix(ro,1.,min(1.,pw*2.2));if(wP.y>-.05&&wP.y<1.5&&max(abs(wP.x),abs(wP.z))<37.4){vec3 rg2=ridge(wP.xz,max(wP.y,0.)*2.1,41.);float hz2=.55*rg2.z*exp(-max(wP.y,0.)*1.9)*(.35+.9*fbm(vec2(wP.x+wP.z,wP.y*1.3)*1.4));float cv=max(rg2.x,hz2);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.83,.81),cv);ro=mix(ro,1.,cv);}')
      .replace('#include <opaque_fragment>','if(wP.y>1.6){vec2 tr=toolRing(wP.xz);outgoingLight=mix(outgoingLight*(1.-.4*tr.y),vec3(.62,.56,.44),tr.x*.85);}\n#include <opaque_fragment>')
      .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.24,.78,ro);')
-     .replace('#include <normal_fragment_maps>','{vec2 tn2=texture2D(wn,wU).xy*2.-1.;vec3 al=abs(wP.x)>abs(wP.z)?vec3(0.,0.,1.):vec3(1.,0.,0.),ac=abs(wP.x)>abs(wP.z)?vec3(1.,0.,0.):vec3(0.,0.,1.);normal=normalize(normal+(viewMatrix*vec4(al*tn2.x+ac*tn2.y,0.)).xyz*.55);}')
+     .replace('#include <normal_fragment_maps>','normal=normalize(normal+(viewMatrix*vec4(oW*dP,0.)).xyz*.45);')
      .replace('#include <clearcoat_normal_fragment_begin>',`#include <clearcoat_normal_fragment_begin>
        {vec2 q=wP.xz*.42;clearcoatNormal=normalize(clearcoatNormal+(viewMatrix*vec4(vn(q)-.5,0.,vn(q+30.)-.5,0.)).xyz*.014);
-        vec2 gr=vec2(texture2D(rg,wU+vec2(.0012,0.)).g,texture2D(rg,wU+vec2(0.,.0012)).g)-texture2D(rg,wU).g;vec3 al=abs(wP.x)>abs(wP.z)?vec3(0.,0.,1.):vec3(1.,0.,0.),ac=abs(wP.x)>abs(wP.z)?vec3(1.,0.,0.):vec3(0.,0.,1.);clearcoatNormal=normalize(clearcoatNormal-(viewMatrix*vec4(al*gr.x+ac*gr.y,0.)).xyz*.08);}`)
+        clearcoatNormal=normalize(clearcoatNormal+(viewMatrix*vec4(oW*dP,0.)).xyz*.07);}`)
      .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
        material.clearcoat*=mix(1.15,.30,ro)*(1.-.9*min(1.,pw*1.8));material.clearcoatRoughness=mix(.09,.42,ro);`)
      .replace('#include <opaque_fragment>',`float sh=1.;if(wP.y>${(FH-.1).toFixed(2)}){vec3 q=discShade(wP.xz,${FH.toFixed(2)})*clockShade(wP.xz,${FH.toFixed(2)});sh=dot(shw,q);
@@ -1922,7 +1924,7 @@ async function showObjs(){era++;
   const on=wantObjs();if(on){try{if(opt.objs)localStorage.removeItem('carromLite')}catch{}}
   if(on&&objState===0){try{await loadObjs()}catch(e){objState=0;while(objs.children.length)objs.remove(objs.children[0]);return}}
   if(objState===1)return;const v=wantObjs()&&objState===2;
-  if(v&&!objs.visible&&R.compileAsync){for(const g of objs.children)g.visible=true;objs.visible=true;try{await R.compileAsync(objs,cam,scene)}catch{}}
+  if(v&&!objs.visible&&R.compileAsync){setProps();for(const g of objs.children)g.visible=true;objs.visible=true;try{await R.compileAsync(objs,cam,scene)}catch{}}
   objs.visible=v;setProps()}
 /* a device that cannot keep up puts them away again, unless they were asked for by hand */
 function dropObjs(){era++;if(!objs.visible||opt.objs)return false;lite=true;try{localStorage.setItem('carromLite','1')}catch{}objs.visible=false;setProps();return true}
