@@ -175,7 +175,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.34</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.35</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -4876,9 +4876,10 @@ function filmTick(dt){const m=mv,h=DT*REC;if(!m.on||$('veil').classList.contains
     const k=Math.min(F.length-1,m.t/h),i=Math.min(F.length-2,k|0);filmPut(F[i],F[i+1],k-i,1/h);wearLive(F,i+(k>=F.length-1?1:0));
     if(m.t>=m.len){if(opt.powder){trails.push(filmWay(m.l[m.i],F));layDown();powderSim.update(0);spill.flush(R);keepPowder(trails.length)}for(const p of pcs)p.vx=p.vz=0;filmHud(true)}return}
   const nx=m.l[m.i+1];if(!nx){if((m.gap+=dt)>.4)filmPlay(false);return}
-  const fresh=nx.b!==m.l[m.i].b,hold=fresh?1.5:.25,go=fresh?1.1:.75,was=m.gap;m.gap+=dt*m.sp;if(m.gap<hold)return;
+  const fresh=nx.b!==m.l[m.i].b,hold=fresh?1.5:.25,go=fresh?1.1:.75,rest=!fresh&&nx.t===m.l[m.i].t?1.5:.7; /* the same player goes on: the striker lies still for a moment, so the next strike is seen coming */
+  m.gap+=dt*m.sp;if(m.gap<hold)return;
   if(!m.from){m.from=pcs.flatMap(p=>[p.x,p.z,p.y,p.a,p.tilt||0,p.ta||0]);m.to=nx.i}
-  if(m.gap<hold+go){filmGap((m.gap-hold)/go);return}filmTo(m.i+1,true)}
+  if(m.gap<hold+go+rest){filmGap(Math.min(1,(m.gap-hold)/go));return}filmTo(m.i+1,true)}
 const filmGo=d=>{const m=mv,l=m.l;if(d===-1&&m.t>.7||l.length<2)filmTo(m.i);else filmTo(m.i+d)},filmBoard=d=>{const m=mv,l=m.l,first=i=>{while(i&&l[i-1].b===l[i].b)i--;return i};
   if(d>0){const k=l.findIndex((q,i)=>i>m.i&&q.b!==l[m.i].b);if(k>0)filmTo(k)}else{const k=first(m.i);filmTo(k===m.i&&k&&m.t<1.5?first(k-1):k)}};
 $('fPlay').onclick=()=>{audio();filmPlay(!mv.on)};$('fS0').onclick=()=>filmGo(-1);$('fS1').onclick=()=>filmGo(1);$('fB0').onclick=()=>filmBoard(-1);$('fB1').onclick=()=>filmBoard(1);$('fEnd').onclick=filmClose;$('fSc').onclick=()=>nextMood(1);
