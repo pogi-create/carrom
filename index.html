@@ -175,7 +175,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.35</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.36</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -4861,7 +4861,7 @@ function filmHud(z){const m=mv,q=m.l[m.i];S={due:[0,0],brk:0,...JSON.parse(JSON.
   $('fT').textContent=`Board ${q.b+1} of ${m.m.b}`;$('fN').textContent=`Shot ${m.i+1} of ${m.l.length}`;$('fPos').setAttribute('aria-valuetext',$('fT').textContent+', '+$('fN').textContent)}
 /* begins shot i; `flow` when the film simply went on: then the powder is already as it should be, unless a new board starts */
 function filmTo(i,flow){const m=mv,q=m.l[m.i=Math.max(0,Math.min(m.l.length-1,i))],p0=m.l[m.i-1];
-  m.F=filmF(q);m.len=(m.F.length-1)*DT*REC;m.t=0;m.e=0;m.gap=0;m.from=null;
+  m.F=filmF(q);m.len=(m.F.length-1)*DT*REC;m.t=0;m.e=0;m.gap=0;m.from=null;m.lead=flow?0:1.5; /* after a jump the striker lies still first, as it does between two strikes */
   if(!flow||p0?.b!==q.b){trails=[];for(let k=m.i-1;k>=0&&m.l[k].b===q.b;k--)if(opt.powder)trails.unshift(filmWay(m.l[k],filmF(m.l[k])));dustSeed=q.dz;if(opt.powder)dusted()}
   const l=cleanRuns(q.sh.sl);if(opt.powder&&l.length){wear(l);layDown();powderSim.update(0);spill.flush(R)}liveW=null;
   filmPut(m.F[0],m.F[0],0);filmHud()}
@@ -4872,6 +4872,7 @@ function filmPut(a,b,u,v=0){pcs.forEach((p,n)=>{const o=n*6,s0=a[o+2],t0=a[o+5],
 function filmGap(u){const a=mv.from,b=mv.to;pcs.forEach((p,n)=>{const o=n*6,d=Math.hypot(a[o]-b[o],a[o+1]-b[o+1],a[o+2]-b[o+2]),e=ease(u);p.vx=p.vz=0;if(d<.02&&!a[o+4])return;
     p.x=mixf(a[o],b[o],e);p.z=mixf(a[o+1],b[o+1],e);p.y=mixf(a[o+2],b[o+2],ease(Math.min(1,u*1.8)))+Math.sin(Math.PI*u)*(p===striker&&a[o+2]>-.01?1.6:5);p.a=mixf(a[o+3],b[o+3],e);p.tilt=a[o+4]*(1-e);p.st=p.y<0?'fall':'on'});dirty=true}
 function filmTick(dt){const m=mv,h=DT*REC;if(!m.on||$('veil').classList.contains('on')&&!dim)return;
+  if(m.lead>0){m.lead-=dt*m.sp;return}
   if(m.t<m.len){const F=m.F,ev=m.l[m.i].sh.ev;m.t=Math.min(m.len,m.t+dt*m.sp);while(m.e<ev.length&&ev[m.e][0]<=m.t*1e3){const e=ev[m.e++];snd(e[1],e[2]/100,e[3])}
     const k=Math.min(F.length-1,m.t/h),i=Math.min(F.length-2,k|0);filmPut(F[i],F[i+1],k-i,1/h);wearLive(F,i+(k>=F.length-1?1:0));
     if(m.t>=m.len){if(opt.powder){trails.push(filmWay(m.l[m.i],F));layDown();powderSim.update(0);spill.flush(R);keepPowder(trails.length)}for(const p of pcs)p.vx=p.vz=0;filmHud(true)}return}
