@@ -179,7 +179,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.39</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.40</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -1672,25 +1672,70 @@ const watch=new T.Group(),hands=[],tea=new T.Group(),bottle=new T.Group();
   watch.position.set(WATCH[0],FH,WATCH[1]);tea.position.y=FLOOR;scene.add(watch,tea);
   /* a round-headed brush for sweeping the board: hog bristle, steel ferrule, red collar, beech handle with a cord */
   {
-    const metal=new T.MeshPhysicalMaterial({color:new T.Color(.62,.62,.60),metalness:1,roughness:.27,envMapIntensity:1.4}),red=new T.MeshPhysicalMaterial({color:new T.Color(.46,.020,.018),roughness:.35,clearcoat:.5,clearcoatRoughness:.15});
+    /* Used for years: every part carries its own unevenness, drawn in the space of the brush. `rgh` is the photographed roughness of worn lacquer, `pd` how much powder sticks: on the side that lies up, in the grooves,
+       as prints and wipes of powdery fingers on the handle. When it lies on the frame, its -z looks up. */
+    const used=(m,key,body)=>{m.customProgramCacheKey=()=>'brush'+key;m.onBeforeCompile=s=>{s.uniforms.rgh={value:photo('rough.jpg')};
+      s.vertexShader='varying vec3 bP,bN;varying vec2 bU;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nbP=position;bN=normal;bU=uv;\n#ifdef USE_INSTANCING\nbP=(instanceMatrix*vec4(position,1.)).xyz;\n#endif');
+      s.fragmentShader='varying vec3 bP,bN;varying vec2 bU;uniform sampler2D rgh;\n'+s.fragmentShader.replace('#include <common>','#include <common>\n'+NOISE+`
+float t3(float f,float k){vec2 q=vec2(f,f*k);return mix(vn(bP.zy*q+7.3),vn(bP.xy*q+2.1),smoothstep(.25,.75,bN.z*bN.z));}
+float t4(float f,float k){return .62*t3(f,k)+.38*t3(f*2.7,k);}
+/* the print of a finger: an oval with fine ridges, d is the place on the skin of the handle */
+float print_(float a,float y,float a0,float y0,float w,float l){float da=a-a0;da-=6.28318*floor(da/6.28318+.5);vec2 q=vec2(da*.85/w,(y-y0)/l);float e=dot(q,q)+.9*(vn(vec2(a*4.+y0,y*3.3))-.5),k=smoothstep(1.05,.1,e);return k*(.80+.20*sin(length(vec2(da*.85+.12*vn(vec2(a*5.,y*5.)),y-y0+.6))*108.)*smoothstep(.1,.5,k))*(.45+.75*vn(vec2(a*3.+9.,y*2.6+y0)));}
+vec3 dent(vec3 N,float h){vec3 X=dFdx(-vViewPosition),Y=dFdy(-vViewPosition),a=cross(Y,N),b=cross(N,X);float d=dot(X,a);return normalize(abs(d)*N-sign(d)*(dFdx(h)*a+dFdy(h)*b));}
+`)
+        .replace('#include <color_fragment>',`#include <color_fragment>
+float pd=0.,hh=0.,rf=.5,up=clamp(.5-.5*bN.z,0.,1.),an=atan(bP.z,bP.x),y=bP.y,ph=clamp(.5+(texture2D(rgh,vec2(bU.x*.5,y*.05)).g-.5)*1.5,0.,1.);
+${body}
+#ifndef USE_INSTANCING
+{/* dust lies in grains and lets through what is below; where it is thick it closes */
+float gg=.45*vn(vec2(an*15.,y*17.))+.30*vn(vec2(an*37.+3.,y*41.))+.25*ph;pd=clamp(pd,0.,1.);pd=pd*pd*.45+pd*.62*smoothstep(.25,.75,gg+.25*pd);}
+#endif
+pd=clamp(pd,0.,.86);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.79,.77),pd);`)
+        .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(clamp(rf,.08,1.),1.,min(1.,pd*1.7));')
+        .replace('#include <metalnessmap_fragment>','float metalnessFactor=metalness*(1.-min(1.,pd*1.4));')
+        .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=dent(normal,hh);')
+        .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat*=(1.-min(1.,pd*1.8))*coat;material.clearcoatRoughness=clamp(.06+.55*ph,.05,1.);\n#endif')};return m};
+    const metal=new T.MeshPhysicalMaterial({color:new T.Color(.60,.59,.56),metalness:1,roughness:.3,envMapIntensity:1.35}),red=new T.MeshPhysicalMaterial({color:new T.Color(.46,.020,.018),roughness:.35,clearcoat:.5,clearcoatRoughness:.15});
+    used(metal,'m',`float tn=t4(1.1,1.),gr=0.;for(int i=0;i<4;i++){float c0=i==0?5.47:i==1?5.70:i==2?6.37:6.60;gr+=exp(-pow((y-c0)/.055,2.));}
+     float sc=vn(vec2(an*1.5,y*46.))*.6+vn(vec2(an*3.,y*95.+4.))*.4;rf=.17+.34*ph+.20*sc+.18*smoothstep(.5,.8,tn);
+     diffuseColor.rgb*=mix(vec3(1.),vec3(.66,.55,.42),.62*smoothstep(.48,.85,tn)+.35*gr)*(.84+.26*sc);hh=.005*t3(1.2,1.)-.0007*sc;
+     pd=.75*gr*smoothstep(.30,.66,t4(1.9,1.))*(.3+.9*up)+.55*smoothstep(5.75,5.2,y)*smoothstep(.34,.72,t4(2.2,.8))+(.06+.34*up)*smoothstep(.52,.90,t4(1.3,.55));`);
+    used(red,'r',`float coat=1.;float ch=t4(4.2,1.),ed=smoothstep(.10,.0,abs(y-7.20))+smoothstep(.16,.0,abs(y-7.95)),cp=smoothstep(.70,.76,ch*.8+.28*ed);rf=.22+.42*ph;
+     diffuseColor.rgb*=vec3(.72,.85,.9)*(.55+.62*t3(1.4,1.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.20,.10)*(.7+.5*t3(9.,.3)),cp);rf=mix(rf,.85,cp);coat=1.-cp;hh=-.014*cp+.005*t3(2.5,1.);
+     pd=(.08+.36*up)*smoothstep(.48,.90,t4(1.7,.7))+.6*smoothstep(.12,.0,abs(y-7.98))*smoothstep(.3,.6,t3(3.,1.))+.5*smoothstep(.12,.0,abs(y-7.13))*t3(2.4,1.);`);
     const c=document.createElement('canvas');c.width=512;c.height=1024;const g=c.getContext('2d');g.save();g.rotate(-Math.PI/2);g.drawImage(IMG['frame.jpg'],0,0,1024,300,-1024,0,1024,512);g.restore();
     g.globalCompositeOperation='screen';g.fillStyle='#8a5a30';g.fillRect(0,0,512,1024);g.globalCompositeOperation='multiply';g.fillStyle='#ffe2b4';g.fillRect(0,0,512,1024);g.globalCompositeOperation='source-over';
     for(const u of[.02,.52]){g.save();g.translate(512*u+118,700);g.rotate(-Math.PI/2);g.fillStyle='rgba(38,18,8,.85)';g.font='600 44px Georgia,serif';g.scale(1,1.7);g.fillText('No. 16   PURE BRISTLE',0,0);g.restore()}
     const ht=new T.CanvasTexture(c);ht.colorSpace=T.SRGBColorSpace;ht.anisotropy=aniso;
     const wood=new T.MeshPhysicalMaterial({map:ht,roughness:.42,clearcoat:.55,clearcoatRoughness:.22});
+    /* the lacquer is rubbed dull where the hand holds it and has gone at the end of the handle; there the bare wood has turned grey */
+    used(wood,'w',`float coat=1.;float grip=exp(-pow((y-12.6)/3.4,2.)),wr=t4(.55,.45)+.16*grip+.34*smoothstep(20.2,21.1,y)+.16*smoothstep(8.9,8.1,y),bare=smoothstep(.66,.76,wr+.16*(vn(vec2(an*5.,y*.9))-.5));
+     float fg=vn(vec2(an*16.,y*.55))*.6+vn(vec2(an*37.,y*1.1+5.))*.4;rf=.24+.46*ph+.12*grip;
+     {float lu=dot(diffuseColor.rgb,vec3(.3,.5,.2));diffuseColor.rgb=mix(vec3(lu)*vec3(1.34,.96,.58),diffuseColor.rgb,.58);}diffuseColor.rgb*=(.66+.62*t4(.34,.5))*(.72+.50*fg)*mix(vec3(1.),vec3(.74,.64,.54),grip*.8);
+     float lm=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(lm),diffuseColor.rgb,.55)*vec3(1.30,1.22,1.12)*(.72+.5*fg),bare);rf=mix(rf,.80,bare);coat=1.-.95*bare;
+     float nk=smoothstep(.90,.97,vn(vec2(an*5.5+9.,y*4.3)));diffuseColor.rgb*=1.-.40*nk;hh=-.010*nk-.004*fg*(.4+bare)+.006*t3(1.1,.5);
+     {vec2 q=vec2(bP.x,y-19.6);float ho=length(q);diffuseColor.rgb*=mix(.10,1.,smoothstep(.13,.20,ho));hh-=.03*smoothstep(.24,.13,ho);}
+     float fp=print_(an,y,-1.75,11.1,.44,.62)+.85*print_(an,y,-1.05,12.5,.40,.58)+.75*print_(an,y,-2.45,13.3,.40,.60)+.55*print_(an,y,-1.5,15.0,.38,.55)+.9*print_(an,y,1.3,12.0,.52,.75);
+     float wi=vn(vec2(an*7.+y*.6,y*.45+3.));pd=.50*fp+(.12+.40*up)*smoothstep(.52,.90,t4(.75,.32)-.05+.12*smoothstep(13.,8.5,y))*(.35+.9*wi)+.62*smoothstep(1.5,.0,y-8.0)*smoothstep(.34,.78,t4(1.9,.6)+.10*wi)*(.35+.7*up)+.09*up;pd=mix(pd,pd*1.3,nk);`);
     /* everything is turned around the y axis, bristle tip at the bottom */
     const hp=[];for(let i=0;i<=60;i++){const t=i/60,y=8+t*13.2;hp.push([Math.max(.001,(t<.12?1.02-.10*Math.sin(t/.12*1.57):.92-.12*Math.sin((t-.12)/.88*3.14)*1.-.30*((t-.12)/.88)**2)*(t>.94?Math.sqrt(Math.max(0,1-((t-.94)/.06)**2)):1)),y])}
     const h=L(hp,wood,48),f=L([[1.22,5.2],[1.28,5.22],[1.30,5.5],[1.37,5.58],[1.30,5.66],[1.30,6.4],[1.37,6.48],[1.30,6.56],[1.29,7.1],[1.22,7.14]],metal,64),k=L([[1.0,7.05],[1.24,7.06],[1.27,7.2],[1.22,7.75],[1.10,8.02],[.9,8.05]],red,64);
-    const core=L([[.001,.9],[.9,1.],[1.38,2.6],[1.30,4.4],[1.16,5.4]],new T.MeshStandardMaterial({color:new T.Color(.30,.20,.10),roughness:1}),32);
-    const n=small?1100:2200,hair=new T.InstancedMesh(new T.CylinderGeometry(.032,.012,1,4,4),new T.MeshPhysicalMaterial({roughness:.55,sheen:.4}),n),m=new T.Matrix4(),v=new T.Vector3(),qn=new T.Quaternion(),up=new T.Vector3(0,1,0),co=new T.Color();
+    const core=L([[.001,2.1],[.5,2.3],[.86,3.2],[.98,4.4],[1.10,5.4]],new T.MeshStandardMaterial({color:new T.Color(.13,.085,.045),roughness:1}),32);
+    const n=small?1600:3600,tuft=used(new T.MeshPhysicalMaterial({roughness:.5}),'h',`float t=clamp(bU.y,0.,1.),id=fract(vColor.b*97.3+vColor.r*41.7),rr=length(bP.xz)/mix(1.38,1.18,t);rf=.42+.3*id;
+     diffuseColor.rgb*=mix(vec3(1.22,1.16,1.05),vec3(.62,.52,.42),smoothstep(.25,1.,t))*mix(.30,1.,smoothstep(.45,.98,rr+.35*(1.-t)))*(.55+.45*smoothstep(1.,.86,t));
+     pd=pow(smoothstep(.55+.5*(id-.5),.0,t),1.5)*(.16+.52*id)+.20*smoothstep(.55,.85,vn(bP.xy*1.5+3.)*.6+vn(bP.zy*1.7)*.4)*smoothstep(.7,1.,rr)+.25*smoothstep(.90,1.,t)*id;pd*=mix(.45,1.,smoothstep(.5,.95,rr+.4*(1.-t)));`),
+      hair=new T.InstancedMesh(new T.CylinderGeometry(.027,.010,1,4,4),tuft,n),m=new T.Matrix4(),v=new T.Vector3(),qn=new T.Quaternion(),up=new T.Vector3(0,1,0),co=new T.Color();
     /* each hair bows outwards, then draws in at the tip */
     {const a=hair.geometry.attributes.position;for(let i=0;i<a.count;i++){const y=a.getY(i)+.5;a.setX(i,a.getX(i)+.16*Math.sin(y*3.14))}hair.geometry.computeVertexNormals()}
     let sd=7;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
-    for(let i=0;i<n;i++){const a=rn()*6.2832,q=Math.sqrt(rn()),r0=q*1.17,r1=q*1.30+(rn()-.5)*.22,y1=.15+q*q*.95+rn()*.5,a1=a+(rn()-.5)*.25,x0=r0*Math.cos(a),z0=r0*Math.sin(a),x1=r1*Math.cos(a1),z1=r1*Math.sin(a1);
+    /* bristles full of powder stick together in tufts; a few have been bent out of the bundle for good */
+    const tufts=Array.from({length:74},(_,i)=>{const q=Math.sqrt((i+.5)/74),a=i*2.39996+rn()*.3;return[q*1.34*Math.cos(a),q*1.34*Math.sin(a),(rn()-.5)*.26,.22+.40*rn()]});
+    for(let i=0;i<n;i++){const a=rn()*6.2832,q=Math.sqrt(rn()),stray=q>.75&&rn()<.022,r0=q*1.17,r1=q*1.30+(rn()-.5)*.16+(stray?.10+.28*rn():0),a1=a+(rn()-.5)*.25,x0=r0*Math.cos(a),z0=r0*Math.sin(a);let y1=.15+q*q*.95+rn()*.34+(stray?.5*rn():0),x1=r1*Math.cos(a1),z1=r1*Math.sin(a1);
+      if(!stray){let b=null,d=9;for(const t of tufts){const e=Math.hypot(t[0]-x1,t[1]-z1);if(e<d){d=e;b=t}}x1+=(b[0]-x1)*b[3];z1+=(b[1]-z1)*b[3];y1+=b[2]+d*.5}
       v.set(x0-x1,5.4-y1,z0-z1);const l=v.length();qn.setFromUnitVectors(up,v.normalize());const spin=new T.Quaternion().setFromAxisAngle(up,-a);qn.multiply(spin);m.compose(new T.Vector3((x0+x1)/2,(5.4+y1)/2,(z0+z1)/2),qn,new T.Vector3(1,l,1));hair.setMatrixAt(i,m);
       const w=.62+.38*rn(),tip=rn()<.35?.12:0;hair.setColorAt(i,co.setRGB(.60*w+tip,.45*w+tip,.25*w+tip))}
     hair.frustumCulled=false;
-    const cord=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[0,19.6,.45],[.5,19.9,.7],[1.4,18.6,.95],[2.2,16.6,.95],[2.5,14.9,.95],[1.9,14.6,.95],[1.5,16.2,.95],[1.1,18.2,.9],[.4,19.4,.7],[0,19.6,-.3]].map(q=>new T.Vector3(...q))),90,.10,8),new T.MeshStandardMaterial({color:new T.Color(.42,.035,.05),roughness:.95}));
+    const cord=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[0,19.6,.45],[.5,19.9,.7],[1.4,18.6,.95],[2.2,16.6,.95],[2.5,14.9,.95],[1.9,14.6,.95],[1.5,16.2,.95],[1.1,18.2,.9],[.4,19.4,.7],[0,19.6,-.3]].map(q=>new T.Vector3(...q))),90,.10,8),used(new T.MeshStandardMaterial({color:new T.Color(.40,.040,.05),roughness:.95}),'c',`float tw=sin(6.28318*(bU.x*64.+bU.y*2.));rf=.95;diffuseColor.rgb*=(.72+.34*tw)*(.65+.6*vn(bP.xy*1.3));hh=.012*tw;pd=.40*smoothstep(.52,.85,vn(bP.xy*1.9+5.)*.7+vn(bP.xy*6.)*.3)*(.5+.5*tw);`));
     const b=new T.Group();b.add(h,f,k,core,hair,cord);
     /* lie down along the left rail, resting on the ferrule and the end of the handle */
     b.rotation.set(Math.PI/2-.045,0,-.055,'YXZ');b.position.set(-42.35,FH+1.36,-21.2);b.visible=false;brushG=b;b.userData={p:b.position.clone(),q:b.quaternion.clone()};scene.add(b);
