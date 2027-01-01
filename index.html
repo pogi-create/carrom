@@ -179,7 +179,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.38</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.39</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -1921,7 +1921,7 @@ function finish(j){
 $('bNext').onclick=()=>$('over2').close();
 $('bAss').onclick=()=>{$('bAss').hidden=true;if(!$('rShow').hidden){$('rShow').classList.add('now');$('rWho').hidden=false;$('rWho').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});return}$('rep2').hidden=false;$('over2').classList.add('wide');$('over2').scrollTop=0;$('wT').focus()};
 $('over2').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName!=='BUTTON'&&!e.repeat){e.preventDefault();$('over2').close()}};
-$('over2').onclose=()=>{study++;if(mv)return;S.over=false;if(net)netNext();else if(Math.max(...S.score)>=25)newMatch();else newBoard(1-S.brk)};
+$('over2').onclose=()=>{study++;if(mv)return;S.over=false;if(net)netNext();else if(Math.max(...S.score)>=25){doneWith();newMatch()}else newBoard(1-S.brk)};
 
 /* ---------- Physics ---------- */
 /*PHYS-START*/
@@ -4586,7 +4586,7 @@ for(const[k,o]of[['vFx','fx'],['vEnv','env'],['vAud','aud'],['vVoi','voi']]){
   $(k).onchange=()=>{keep();clearTimeout(sampleT);if(o==='fx'){snd('hit',.55,0);sampleT=setTimeout(()=>snd('net',.4,.0),420)}else if(o==='env'){if(airy()&&AIR[mood]&&mood!=='rain'&&!air.hits.length)airHit(.8)}else if(o==='voi'){if(voRaw){voStop();sampleT=setTimeout(()=>utter('straight'),260)}}else if(hallBuf&&AUD()){hallQuiet(.15);take(3,HV[3],.1);sampleT=setTimeout(()=>hallQuiet(.7),2600)}}}
 levels();
 $('ver').textContent=document.querySelector('.ver').textContent;
-$('bNew').onclick=()=>{stash();if(train)leaveTrain(false);$('menu').close();ending=null;newMatch()};
+$('bNew').onclick=()=>{if(!mayLeave('new'))return;if(train)leaveTrain(false);$('menu').close();ending=null;newMatch()};
 
 /* ---------- Training: the course ----------
    Borrows the board while the match waits, untouched, in its last saved state. */
@@ -5141,21 +5141,29 @@ function save(){if(hand||laying){keep();return} /* the coins are off the board n
 function keep(){if(!last)return;last.opt={...opt};last.view=eye.own;if(net)last.opt.cpu=net.home.cpu;else last.names=[...names];try{localStorage.setItem('carrom2',JSON.stringify(last))}catch{}}
 /* ---------- Saved matches ----------
    The match in play is always kept by itself. Here others can be laid aside and taken up again; each is a copy of that same record, as it stood before the last shot. */
-const SAVES=12;let saves=[];try{const l=JSON.parse(localStorage.getItem('carromSaves'));if(Array.isArray(l))saves=l.filter(e=>e?.g?.v===1&&e.g.S&&Array.isArray(e.g.names)&&e.g.p?.length===19)}catch{}
+const SAVES=24;let saves=[];try{const l=JSON.parse(localStorage.getItem('carromSaves'));if(Array.isArray(l))saves=l.filter(e=>e?.g?.v===1&&e.g.S&&Array.isArray(e.g.names)&&e.g.p?.length===19)}catch{}
 const keepSaves=()=>{try{localStorage.setItem('carromSaves',JSON.stringify(saves));return true}catch{return false}};
 /* the match in play goes into its own place in the list; a match already there is brought up to date */
-function putBy(){if(!last)return false;const id=S.mid&&!train&&!net?S.mid:last.S.mid||Date.now().toString(36)+Math.random().toString(36).slice(2,6),was=saves;last.S.mid=id;if(!train&&!net)S.mid=id;keep();
-  saves=[{id,at:Date.now(),g:JSON.parse(JSON.stringify(last))},...saves.filter(e=>e.id!==id)];if(saves.length<=SAVES&&keepSaves())return true;saves=was;return false}
-/* before another match takes the board, a match from the list keeps what was played since */
-function stash(){if(last?.S.mid&&saves.some(e=>e.id===last.S.mid))putBy()}
+function putBy(auto){if(!last)return false;const id=S.mid&&!train&&!net?S.mid:last.S.mid||Date.now().toString(36)+Math.random().toString(36).slice(2,6),was=saves;last.S.mid=id;if(!train&&!net)S.mid=id;keep();
+  const old=saves.find(e=>e.id===id),e={id,at:Date.now(),g:JSON.parse(JSON.stringify(last))};if(auto&&(!old||old.auto))e.auto=1;saves=[e,...saves.filter(e=>e.id!==id)];
+  /* without room, the match that was laid aside by itself the longest time ago gives way, never one the players saved themselves */
+  for(;;){if(saves.length<=SAVES&&keepSaves())return true;const k=saves.findLastIndex((e,i)=>i&&e.auto);if(k<0)break;saves=saves.filter((e,i)=>i!==k)}
+  saves=was;keepSaves();return false}
+/* before another match takes the board, the one in play is laid aside, unless it is over or has hardly begun. False: there is no room for it */
+const begun=g=>Math.max(...g.S.score)<25&&((g.log?.length||0)>3||!!g.S.hist?.length||g.S.score.some(v=>v>0));
+function stash(){if(!last)return true;if(last.S.mid&&saves.some(e=>e.id===last.S.mid&&!e.auto))return putBy(true);if(begun(last))return putBy(true);doneWith();return true}
+/* a match that is over leaves the list, if it only got there by itself; its recording stays */
+function doneWith(){if(last&&Math.max(...last.S.score)>=25&&saves.some(e=>e.auto&&e.id===last.S.mid)){saves=saves.filter(e=>!(e.auto&&e.id===last.S.mid));keepSaves()}}
+let pressed=null; /* asked once already: the second time the match in play is given up */
+const mayLeave=k=>{if(stash()||pressed===k){pressed=null;return true}pressed=k;listSaves('There is no room to keep the match you are playing. Delete one here first, or choose the same again to go on without keeping it.');if(!$('svD').open)$('svD').showModal();return false};
 function openMatch(e){
-  const g=JSON.parse(JSON.stringify(e.g));if(!last||last.S.mid!==e.id)stash();opened=$('menu').open;$('svD').close();$('menu').close();if(net)leaveNet();if(train)leaveTrain(false); /* an online match stays where it is and can be joined again */
+  const g=JSON.parse(JSON.stringify(e.g));if((!last||last.S.mid!==e.id)&&!mayLeave(e.id))return;opened=$('menu').open;$('svD').close();$('menu').close();if(net)leaveNet();if(train)leaveTrain(false); /* an online match stays where it is and can be joined again */
   handOff();voStop();hallQuiet();hall.run=0;prepStop();ending=cpu=aim=drag=nice=rec=null;wantRep=false;past.length=0;$('bRep').hidden=true;for(const i of['undo','again'])$(i).classList.remove('on');
   for(const p of pcs)Object.assign(p,{vx:0,vz:0,vy:0,w:0,tilt:0,ta:0,tw:null,f:null});
   names.splice(0,2,...g.names);for(const k of['cpu','level','powder'])if(g.opt?.[k]!=null)opt[k]=g.opt[k];if(MOODS[g.opt?.mood]&&g.opt.mood!==mood){opt.mood=g.opt.mood;setMood(opt.mood);levels()}
   fresh=false;restore(g);az=azTo;resize();hud();save();dirty=true}
 function listSaves(t){
-  const L=$('svL');L.textContent='';$('svT').textContent=t||(saves.length?'Your current match is always kept by itself. Save it here to play another one in between.':'Nothing saved yet. Save this match to play another one in between, and come back to it whenever you like.');
+  const L=$('svL');L.textContent='';$('svT').textContent=t||(saves.length?'The match you are playing is always kept. When you start or open another one, it is laid aside here by itself.':'Nothing here yet. When you start a new match, the one you are playing is laid aside here by itself, and you can come back to it whenever you like.');
   const lv=['','Easy','Medium','Hard'];
   for(const e of saves){const g=e.g,q=g.S,o=g.opt||{},el=(k,x)=>{const n=document.createElement(k);n.textContent=x;return n},d=el('div',''),row=el('section',''),who=i=>o.cpu&&i?'Computer'+(lv[o.cpu]?' ('+lv[o.cpu]+')':''):g.names[i],
       left=i=>q.left[q.col[i]],scene=$('moods').querySelector(`[value="${MOODS[o.mood]?o.mood:'club'}"]+span`)?.textContent||'';
@@ -5163,7 +5171,7 @@ function listSaves(t){
     const go=el('button','Open'),del=el('button','Delete');go.setAttribute('aria-label','Open '+d.firstChild.textContent);go.onclick=()=>openMatch(e);
     del.onclick=()=>{if(del.textContent==='Delete'){del.textContent='Really?';setTimeout(()=>{del.textContent='Delete'},4000);return}saves=saves.filter(x=>x!==e);keepSaves();listSaves()};row.append(d,go,del);L.append(row)}
   listFilms(L)}
-$('bSaves').onclick=()=>{const b=$('svGo');b.disabled=!last;b.textContent=last?.S.mid&&saves.some(e=>e.id===last.S.mid)?'Save again':'Save this match';listSaves();$('svD').showModal()};
+$('bSaves').onclick=()=>{pressed=null;const b=$('svGo');b.disabled=!last;b.textContent=last?.S.mid&&saves.some(e=>e.id===last.S.mid)?'Save again':'Save this match';listSaves();$('svD').showModal()};
 $('svNo').onclick=()=>$('svD').close();
 $('svGo').onclick=()=>{if(!train&&!net)for(const i of opt.cpu?[0]:[0,1])names[i]=$('n'+i).value.trim()||'Player '+(i+1);
   if(putBy()){listSaves('Saved. You can go on playing, or open another match.');$('svGo').disabled=true;$('svGo').textContent='Saved';if(!train&&!net)hud()}else listSaves(saves.length>=SAVES?`The list holds ${SAVES} matches. Delete one to make room.`:'This device has no room left for another match. Delete one and try again.')};
