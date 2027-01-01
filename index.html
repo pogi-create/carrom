@@ -92,17 +92,22 @@ dialog h1:focus-visible{outline:0}
 #svD{width:min(560px,calc(100% - 32px))}#svT{color:var(--dim);font-size:14px}#svL section{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid rgba(247,234,210,.18)}#svL div{flex:1;min-width:0}#svL b,#svL small{display:block;overflow:hidden;text-overflow:ellipsis}#svL b{font-weight:600;white-space:nowrap}#svL small{font-size:13px;color:var(--dim);line-height:1.4}#svL button{flex:none}#svD .acts{position:sticky;bottom:-22px;margin:0 -22px -22px;padding:12px 22px;background:#21130f;border-top:1px solid rgba(247,234,210,.18)}#svD button:disabled{opacity:.55;cursor:default}
 #over2{text-align:center;padding:32px 28px 30px}#over2 p{text-wrap:balance}#over2 .acts{justify-content:center;margin-top:22px}
 dialog h3{margin:16px 0 4px;font-size:17px}
+/* the season book */
+#bkD{width:min(780px,calc(100% - 32px))}#bkD #bkS{max-width:none}#bkT{color:var(--dim);font-size:14px}#bkS[hidden],#bkP[hidden]{display:none}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.chips button{min-height:40px;padding:0 15px;border-radius:20px;font-size:14px;font-weight:600;background:none;border:1px solid var(--edge);color:var(--ink)}.chips [aria-pressed=true]{background:var(--red);border-color:var(--gold);color:#fdf3dd}
+#bkS .big{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;gap:18px;margin:14px 0 2px;font-size:20px;font-weight:600}#bkS .big>:first-child{text-align:right}#bkS .big b{font-size:46px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:normal}#bkS .big span{overflow-wrap:anywhere}#bkS>p{text-align:center;color:var(--dim);font-size:14px;margin:0 0 16px}#bkS h2,#bkL h2{font-size:17px;margin:22px 0 6px}
+#bkS dl{display:grid;grid-template-columns:auto 1fr;gap:7px 20px;margin:0;font-size:15px}#bkS dt{color:var(--dim)}#bkS dd{margin:0}#bkL section{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid rgba(247,234,210,.18)}#bkL div{flex:1;min-width:0}#bkL b,#bkL small{display:block}#bkL b{font-weight:600}#bkL small{font-size:13px;color:var(--dim);line-height:1.4}#bkL button{flex:none}
+#bkD .acts{position:sticky;bottom:-22px;margin:16px -22px -22px;padding:12px 22px;background:#21130f;border-top:1px solid rgba(247,234,210,.18)}#hcap .f{margin-bottom:6px}#hcap p{font-size:13px;color:var(--dim);margin:0 0 8px}#hcap[hidden]{display:none}
 /* the assessment after a board */
 /* the statistics that build up by themselves while the commentator talks after a match; --at is the second a part appears */
-#rShow{--p0:#c98f2c;--p1:#d8483a;margin:16px auto 0;max-width:720px}#rShow>*{animation:rin .7s calc(var(--at)*1s) both}#rShow :is(.p0,.p1)::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--p0);margin-right:8px}#rShow .p1::before{background:var(--p1)}
-#rShow svg{display:block;width:100%;overflow:visible;touch-action:manipulation}#rShow svg text{font:500 13px Montserrat,system-ui,sans-serif;fill:var(--dim);font-variant-numeric:tabular-nums}#rShow svg .e{font-size:15px;font-weight:700;fill:var(--ink)}#rShow .ch{animation:rwipe 5.5s calc(var(--at)*1s) cubic-bezier(.4,0,.5,1) both}#rShow .ln{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}#rShow .hit{fill:transparent;cursor:pointer}#rShow .hit:hover,#rShow .hit.on{fill:rgba(247,234,210,.08)}
-#rShow .say{min-height:22px;margin:8px 0 14px;font-size:15px;color:var(--dim)}
-#rShow .hd,#rShow .rw{display:grid;grid-template-columns:1fr 170px 1fr;align-items:center;column-gap:12px}#rShow .hd{font-weight:600;font-size:16px;padding-bottom:7px}#rShow .hd :last-child,#rShow .rw>:last-child{text-align:left}#rShow .hd :first-child{text-align:right;overflow-wrap:anywhere}#rShow .hd :last-child{overflow-wrap:anywhere}
-#rShow .rw{padding:6px 0;border-top:1px solid rgba(247,234,210,.12);font-variant-numeric:tabular-nums}#rShow .rw>b{font-size:14px;font-weight:500;color:var(--dim)}#rShow .v{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;font-size:16px;font-weight:500;color:var(--dim);white-space:nowrap}#rShow .rw>:last-child{grid-template-columns:auto 1fr}#rShow .v span{min-width:74px}#rShow .rw>:first-child span{text-align:right}#rShow .v.top{color:var(--ink);font-weight:700}
-#rShow .v i{display:block;height:8px;border-radius:4px;overflow:hidden}#rShow .v i::before{content:"";display:block;height:100%;width:calc(var(--w)*1%);border-radius:4px;background:var(--p1);animation:rbar 1.1s calc(var(--at)*1s + .25s) cubic-bezier(.2,.7,.2,1) both}#rShow .rw>:first-child i::before{margin-left:auto;background:var(--p0);--from:101%}
-#rShow.now,#rShow.now *,#rShow.now ::before{animation:none!important}
+:is(#rShow,#bkS){--p0:#c98f2c;--p1:#d8483a;margin:16px auto 0;max-width:720px}:is(#rShow,#bkS)>*{animation:rin .7s calc(var(--at)*1s) both}:is(#rShow,#bkS) :is(.p0,.p1)::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--p0);margin-right:8px}:is(#rShow,#bkS) .p1::before{background:var(--p1)}
+:is(#rShow,#bkS) svg{display:block;width:100%;overflow:visible;touch-action:manipulation}:is(#rShow,#bkS) svg text{font:500 13px Montserrat,system-ui,sans-serif;fill:var(--dim);font-variant-numeric:tabular-nums}:is(#rShow,#bkS) svg .e{font-size:15px;font-weight:700;fill:var(--ink)}:is(#rShow,#bkS) .ch{animation:rwipe 5.5s calc(var(--at)*1s) cubic-bezier(.4,0,.5,1) both}:is(#rShow,#bkS) .ln{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}:is(#rShow,#bkS) .hit{fill:transparent;cursor:pointer}:is(#rShow,#bkS) .hit:hover,:is(#rShow,#bkS) .hit.on{fill:rgba(247,234,210,.08)}
+:is(#rShow,#bkS) .say{min-height:22px;margin:8px 0 14px;font-size:15px;color:var(--dim)}
+:is(#rShow,#bkS) .hd,:is(#rShow,#bkS) .rw{display:grid;grid-template-columns:1fr 170px 1fr;align-items:center;column-gap:12px}:is(#rShow,#bkS) .hd{font-weight:600;font-size:16px;padding-bottom:7px}:is(#rShow,#bkS) .hd :last-child,:is(#rShow,#bkS) .rw>:last-child{text-align:left}:is(#rShow,#bkS) .hd :first-child{text-align:right;overflow-wrap:anywhere}:is(#rShow,#bkS) .hd :last-child{overflow-wrap:anywhere}
+:is(#rShow,#bkS) .rw{padding:6px 0;border-top:1px solid rgba(247,234,210,.12);font-variant-numeric:tabular-nums}:is(#rShow,#bkS) .rw>b{font-size:14px;font-weight:500;color:var(--dim)}:is(#rShow,#bkS) .v{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;font-size:16px;font-weight:500;color:var(--dim);white-space:nowrap}:is(#rShow,#bkS) .rw>:last-child{grid-template-columns:auto 1fr}:is(#rShow,#bkS) .v span{min-width:74px}:is(#rShow,#bkS) .rw>:first-child span{text-align:right}:is(#rShow,#bkS) .v.top{color:var(--ink);font-weight:700}
+:is(#rShow,#bkS) .v i{display:block;height:8px;border-radius:4px;overflow:hidden}:is(#rShow,#bkS) .v i::before{content:"";display:block;height:100%;width:calc(var(--w)*1%);border-radius:4px;background:var(--p1);animation:rbar 1.1s calc(var(--at)*1s + .25s) cubic-bezier(.2,.7,.2,1) both}:is(#rShow,#bkS) .rw>:first-child i::before{margin-left:auto;background:var(--p0);--from:101%}
+:is(#rShow,#bkS).now,:is(#rShow,#bkS).now *,:is(#rShow,#bkS).now ::before{animation:none!important}
 @keyframes rin{from{opacity:0;transform:translateY(8px)}}@keyframes rwipe{from{clip-path:inset(-9px 100% -9px -30px)}to{clip-path:inset(-9px -30px -9px -30px)}}@keyframes rbar{from{transform:translateX(var(--from,-101%))}}
-@media(max-width:620px){#rShow svg text{font-size:20px}#rShow svg .e{font-size:21px}#rShow .hd,#rShow .rw{grid-template-columns:1fr 116px 1fr;column-gap:8px}#rShow .v{font-size:14px;gap:4px}#rShow .v span{min-width:58px}#rShow .rw>b{font-size:13px}}
+@media(max-width:620px){:is(#rShow,#bkS) svg text{font-size:20px}:is(#rShow,#bkS) svg .e{font-size:21px}:is(#rShow,#bkS) .hd,:is(#rShow,#bkS) .rw{grid-template-columns:1fr 116px 1fr;column-gap:8px}:is(#rShow,#bkS) .v{font-size:14px;gap:4px}:is(#rShow,#bkS) .v span{min-width:58px}:is(#rShow,#bkS) .rw>b{font-size:13px}}
 #over2.wide{width:min(860px,calc(100% - 32px));padding:26px 32px 0}#over2.wide #wP{margin-bottom:0}#over2 [hidden]{display:none}
 #over2.wide .acts{position:sticky;bottom:0;margin:22px -32px 0;padding:14px;background:#21130f;border-top:1px solid rgba(247,234,210,.18)}
 #rTab{width:100%;max-width:560px;margin:18px auto 0;border-collapse:collapse;font-variant-numeric:tabular-nums}#rTab caption{font-size:13px;font-weight:500;color:var(--dim);padding-bottom:4px}
@@ -180,7 +185,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.42</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.43</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -248,8 +253,12 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
   <label class="ck"><input type="checkbox" id="slide"> Show a slider for the striker</label>
   </div>
   <div class="f vol"><label for="vFx">Game sounds<output id="oFx" for="vFx"></output><input type="range" id="vFx" min="0" max="150" step="5"></label><label for="vEnv">Surroundings<output id="oEnv" for="vEnv"></output><input type="range" id="vEnv" min="0" max="150" step="5"></label><label for="vAud">Audience<output id="oAud" for="vAud"></output><input type="range" id="vAud" min="0" max="150" step="5"></label><label for="vVoi">Commentary<output id="oVoi" for="vVoi"></output><input type="range" id="vVoi" min="0" max="150" step="5"></label></div>
+  <details name="help" id="hcap"><summary id="hcS">Handicap</summary>
+  <div class="f vol" style="grid-template-columns:1fr 1fr"><label for="hc0"><span id="hl0"></span><output id="ho0" for="hc0"></output><input type="range" id="hc0" min="0" max="15" step="1" value="0"></label><label for="hc1"><span id="hl1"></span><output id="ho1" for="hc1"></output><input type="range" id="hc1" min="0" max="15" step="1" value="0"></label></div>
+  <div class="opts" style="margin-top:0"><label class="ck"><input type="checkbox" id="ng0"><span id="gl0"></span></label><label class="ck" id="ngL"><input type="checkbox" id="ng1"><span id="gl1"></span></label></div>
+  <p>A head start counts from the next match, or at once if this one has not begun. The aiming guide changes straight away.</p></details>
   <details name="help"><summary>How to shoot</summary>
-  <ul><li>Slide the striker sideways with your finger, or tap the baseline. A slider can be switched on above.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. The first button switches the view; Table steps back to show everything around it. Pinch or scroll to zoom.</li><li>In full screen the buttons hide. Tap along the top edge to bring them back.</li><li>Let go by accident? Undo takes your last shot back, even while the pieces are moving. Against the computer, its reply is taken back too.</li><li>Replay shows the last strike in slow motion, whoever played it. The strike that wins a board is replayed by itself.</li><li>Every match on this device is recorded. Watch the match or its highlights at the end, or any earlier one under Saved matches.</li><li>When a board is won, Assessment shows what went well, what to work on and an open shot you missed.</li><li>Practice sets up positions that can always be solved. Shoot as often as you like; the coins go back each time. Show me plays a solution. Under My positions you can place the coins yourself and save them; Variation changes the position slightly. Your match waits where you left it.</li><li>While the computer or an online opponent is at the table, you see the whole board. Your own view returns for your turn.</li><li>Online, each player uses their own device and sees the board from their own side. Every shot is stored, so both can leave and carry on later. Shots can’t be taken back there.</li></ul>
+  <ul><li>Slide the striker sideways with your finger, or tap the baseline. A slider can be switched on above.</li><li>To shoot, start on the striker and push toward your target, or pull back like a slingshot. Further is stronger. Let go to shoot; return to the striker to cancel.</li><li>Drag anywhere else to turn and tilt the board. The first button switches the view; Table steps back to show everything around it. Pinch or scroll to zoom.</li><li>In full screen the buttons hide. Tap along the top edge to bring them back.</li><li>Let go by accident? Undo takes your last shot back, even while the pieces are moving. Against the computer, its reply is taken back too.</li><li>Replay shows the last strike in slow motion, whoever played it. The strike that wins a board is replayed by itself.</li><li>Every match on this device is recorded. Watch the match or its highlights at the end, or any earlier one under Saved matches.</li><li>When a board is won, Assessment shows what went well, what to work on and an open shot you missed.</li><li>The season book keeps the result and the statistics of every finished match. Handicap gives one player a head start, or takes the aiming guide away.</li><li>Practice sets up positions that can always be solved. Shoot as often as you like; the coins go back each time. Show me plays a solution. Under My positions you can place the coins yourself and save them; Variation changes the position slightly. Your match waits where you left it.</li><li>While the computer or an online opponent is at the table, you see the whole board. Your own view returns for your turn.</li><li>Online, each player uses their own device and sees the board from their own side. Every shot is stored, so both can leave and carry on later. Shots can’t be taken back there.</li></ul>
   </details><details name="help" id="keys"><summary>Keyboard shortcuts</summary>
   <dl><dt>← →</dt><dd>Move the striker</dd><dt>A D</dt><dd>Aim left and right (with Shift: finely)</dd><dt>↑ ↓</dt><dd>More or less power</dd><dt>Space</dt><dd>Shoot</dd><dt>R</dt><dd>Replay</dd><dt>U</dt><dd>Undo</dd><dt>V</dt><dd>Next view (with Shift: previous)</dd><dt>1 – 4</dt><dd>Close-up, whole board, top view, table</dd><dt>Q E</dt><dd>Turn the board</dd><dt>0</dt><dd>Reset the view</dd><dt>L</dt><dd>Next mood (with Shift: previous)</dd><dt>M</dt><dd>Mute</dd><dt>F</dt><dd>Full screen</dd><dt>H</dt><dd>Show these shortcuts</dd><dt>While watching</dt><dd>Space pauses, R replays in slow motion, ← → change the shot (with Shift: the board), Esc closes</dd></dl>
   </details><details name="help"><summary>Rules</summary>
@@ -260,7 +269,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
   <li>Clear your colour to win the board: one point per coin your opponent has left, plus 3 if you covered the queen and had fewer than 22 points. First to 25 wins.</li></ul>
   </details>
   <p id="cred">Audience, commentary and surroundings made with elevenlabs.io. Powder simulation by GPT Astra.</p>
-  <div class="acts"><button class="go" id="bClose">Play</button><button id="bNew">Start a new match</button><button id="bSaves">Saved matches</button><small id="ver"></small></div>
+  <div class="acts"><button class="go" id="bClose">Play</button><button id="bNew">Start a new match</button><button id="bSaves">Saved matches</button><button id="bBook">Season book</button><small id="ver"></small></div>
 </dialog>
 <dialog id="app"><h1 tabindex="-1" autofocus>Full screen on iPad</h1>
   <p>The buttons are tucked away now. Tap Menu at the top to bring them back.</p>
@@ -268,6 +277,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
   <ol id="appDo"><li>In Safari, tap Share, then Add to Home Screen. It may be under More.</li><li>Leave “Open as Web App” switched on, then tap Add.</li><li>Open Carrom from the new icon. If you had an older icon that opens Safari, delete that one.</li></ol>
   <div class="acts"><button class="go" id="appOk">Play</button></div></dialog>
 <dialog id="svD"><h1 tabindex="-1" autofocus>Saved matches</h1><p id="svT" role="status"></p><div id="svL"></div><div class="acts"><button class="go" id="svGo">Save this match</button><button id="svNo">Back</button></div></dialog>
+<dialog id="bkD"><h1 tabindex="-1" autofocus>Season book</h1><p id="bkT" role="status"></p><div id="bkP" class="chips" role="group" aria-label="Players"></div><div id="bkY" class="chips" role="group" aria-label="Season"></div><div id="bkS" class="now" hidden></div><div id="bkL"></div><div class="acts"><button class="go" id="bkNo">Back</button></div></dialog>
 <dialog id="nmD"><h1 tabindex="-1" autofocus>Name this position</h1><label>Name<input type="text" id="nmIn" maxlength="28" autocomplete="off"></label><div class="acts"><button class="go" id="nmGo">Save and practise</button><button id="nmNo">Practise without saving</button><button id="nmDel">Delete</button></div></dialog>
 <dialog id="over2"><h1 id="wT" tabindex="-1" autofocus></h1><p id="wP"></p><div id="rep2" hidden><div id="rShow" hidden></div><table id="rTab"></table><div id="rWho" aria-live="polite"></div></div><div class="acts"><button class="go" id="bNext">Next board</button><button id="bAss">Assessment</button><button id="bWatch" hidden>Watch the match</button><button id="bHigh" hidden>Highlights</button></div></dialog>
 
@@ -1542,7 +1552,7 @@ const scratchT=(()=>{const N=1024,c=document.createElement('canvas');c.width=c.h
     for(const ox of[-N,0,N])for(const oy of[-N,0,N]){const X=x+ox,Y=y+oy;if(X<-450||X>N+450||Y<-450||Y>N+450)continue;g.beginPath();g.moveTo(X,Y);g.quadraticCurveTo(X+Math.cos(a)*l/2-Math.sin(a)*b,Y+Math.sin(a)*l/2+Math.cos(a)*b,X+Math.cos(a)*l,Y+Math.sin(a)*l);g.stroke()}}
   const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=aniso;return t})();
 /* how much powder handling has left on the pieces: a little from the start, more as the match goes on */
-const soil={value:0},soilNow=()=>{soil.value=opt.powder&&S?Math.min(1,.3+(S.score[0]+S.score[1])/30+trails.length/60):0};
+const soil={value:0},soilNow=()=>{soil.value=opt.powder&&S?Math.min(1,.3+(S.score[0]+S.score[1]-headOf(S)[0]-headOf(S)[1])/30+trails.length/60):0};
 const TINT=[[.80,.55,.27],[.030,.021,.018],[.56,.028,.018],[1,1,1]];
 function pieceMesh(c,i){
   const st=c===3,m=new T.MeshPhysicalMaterial({roughness:st?.16:c===1?.36:.44,clearcoat:st?1:.45,clearcoatRoughness:st?.03:.2,ior:1.5});
@@ -1921,7 +1931,11 @@ function rack(){
   for(const[x,z,c]of spots)Object.assign(by[c][k[c]++],{x,z,y:0,vx:0,vz:0,w:0,st:'on',tilt:0,tw:null});
 }
 function newBoard(breaker,first){handOff();if(first)dress=null;newNotes(false);wantRep=false;past.length=0;trails=[];dustSeed=Math.random()*1e9|0;dusted();S.turn=breaker;S.brk=breaker;S.col=breaker?[1,0]:[0,1];S.left=[9,9];S.queen='board';S.due=[0,0];rack();powderUp();begin(nm(breaker)+' to break with white.');opening()}
-function newMatch(){newNotes(true);S={turn:0,brk:0,col:[0,1],left:[9,9],queen:'board',due:[0,0],score:[0,0],hist:[]};newBoard(0,true)}
+/* a handicap: points one side has before the first board, and who plays without the aiming guide */
+const head=()=>{const h=net||train?0:opt.hc;return Array.isArray(h)?[0,1].map(i=>Math.max(0,Math.min(15,h[i]|0))):[0,0]},headOf=s=>s.hc||[0,0],untouched=()=>!net&&!train&&!mv&&!log.length&&!S.hist?.length&&S.score.every((v,i)=>v===headOf(S)[i]);
+const guided=()=>opt.guide&&!(!net&&!train&&opt.ng?.[S.turn]);
+function giveHead(){const h=head();S.score=[...h];if(h[0]+h[1])S.hc=h;else delete S.hc}
+function newMatch(){newNotes(true);S={turn:0,brk:0,col:[0,1],left:[9,9],queen:'board',due:[0,0],score:[0,0],hist:[]};giveHead();newBoard(0,true)}
 
 const free=(x,z,r,me)=>pcs.every(p=>p===me||p.st!=='on'||p===striker&&me!==striker||Math.hypot(p.tw?p.tw.x-x:p.x-x,p.tw?p.tw.z-z:p.z-z)>=p.r+r+.01);
 function legal(x){const s=Math.sign(x)||1;x=Math.min(BX,Math.abs(x));const d=BX-x,g=CR+RS;if(d<g)x=d<g/2?BX:BX-g;return x*s}
@@ -1992,6 +2006,7 @@ function finish(j){
   $('wP').textContent=`${j.pts} point${j.pts===1?'':'s'} this board${qn}. The score is ${nm(0)} ${S.score[0]}, ${nm(1)} ${S.score[1]}.`;
   $('bNext').textContent=m?'Play a new match':'Next board';$('bWatch').hidden=$('bHigh').hidden=!(m&&!net&&films.has(S.fid));S.over=true;
   /* the result must always appear, whatever happens in the assessment */
+  if(m)try{bookAdd()}catch(e){console.warn('book',e)}
   try{assess(w,m)}catch(e){console.warn('assessment',e);study++;$('bAss').hidden=true;$('rep2').hidden=true;$('over2').classList.remove('wide')}
   $('over2').showModal();save();
 }
@@ -4274,10 +4289,10 @@ function voCut(){const t=vo.tale,mid=!!voNow||!!voWait,left=vo.end-clockV-.25;
   if(t){const i=mid?(t.i===t.n-1&&left<.7?t.n:t.i):t.i+1;if(TALK[t.k].story&&i<t.n){vo.open={k:t.k,i,at:clockV,shot:vo.b.shots};if(!i)delete vo.heard[t.k]}}
   voStop();vo.end=clockV;return mid&&(!t||left>.5)}
 function opening(){
-  if(!train&&S.score[0]+S.score[1]>0){noise.stir=mood==='arena'?4:2;noise.next=Math.min(noise.next,clockV+.6)}
+  if(!train&&S.score.some((v,i)=>v>headOf(S)[i])){noise.stir=mood==='arena'?4:2;noise.next=Math.min(noise.next,clockV+.6)}
   /* praise that has not been spoken yet is still said before the next board begins; the rest of a long speech is dropped */
   const T=vo.talk;if(T){const due=T.o.slice(T.n).find(k=>/^(t[zrw]|cw|bd)\d/.test(k));if(!due||T.match&&T.n>T.o.indexOf(due))voStop();
-    if(due){if(T.o[T.n]!==due&&(voNow||voWait))voStop();vo.talk={...T,o:[due],n:0,i:T.o[T.n]===due?T.i:0,match:false,t:Math.max(clockV+.4,T.o[T.n]===due?T.t:0)}}}vo.q=[];hall.run=0;vo.b=newTable();vo.loud=0;const first=!S.score[0]&&!S.score[1];if(first)vo.mf=[0,0];if(!VOI()||train)return;
+    if(due){if(T.o[T.n]!==due&&(voNow||voWait))voStop();vo.talk={...T,o:[due],n:0,i:T.o[T.n]===due?T.i:0,match:false,t:Math.max(clockV+.4,T.o[T.n]===due?T.t:0)}}}vo.q=[];hall.run=0;vo.b=newTable();vo.loud=0;const first=!S.hist?.length&&S.score.every((v,i)=>v===headOf(S)[i]);if(first)vo.mf=[0,0];if(!VOI()||train)return;
   const z=names.findIndex(n=>ZOLI.test(n)),r=names.findIndex(n=>RICH.test(n)),vs=opt.cpu&&!net,b=S.brk,hi=Math.max(...S.score),lo=Math.min(...S.score),in0=mood,add=(k,w)=>line(k,w,{open:true,...(/^(sc\d+|sun|lamp|lights|club|full)$/.test(k)?{when:()=>mood===in0}:{})}),any=l=>choose(l.filter(Boolean)),brk=nm(b),bz=ZOLI.test(brk),br=RICH.test(brk),d=S.score[0]-S.score[1];
   const room=[SUNNY()&&'sun',mood==='evening'&&'lamp',mood==='arena'&&'lights'],here=SCENE[mood],scene=()=>here&&(first||mood!=='day')&&Math.random()<.65?any([here[1]]):'';
   if(first){add(vs?any(['machine'])||'hello':z>=0&&r>=0?'names':'hello',1.6);const k=scene()||any([net&&'online',mood==='arena'&&crowded()&&'full',mood==='club'&&'club',...room]);if(k&&(k===here?.[1]||Math.random()<.7))add(k,1.9);add(any([bz&&'zfirst',br&&'rfirst',opt.powder&&'powder'])||'white',2.6)}
@@ -4300,7 +4315,7 @@ function closing(j,said){
   vo.loud=0;
   if(!match){
     if(wc)return false;
-    const e=log.filter(q=>q.b===(log.nb??0)),wl=S.left[S.col[l]],who=whole&&h.map((q,i)=>q[0]-(h[i-1]?.[0]||0)>0?0:1),row=who&&who.length>=3&&who.slice(-3).every(q=>q===w)&&who.at(-4)!==w,
+    const e=log.filter(q=>q.b===(log.nb??0)),wl=S.left[S.col[l]],who=whole&&h.map((q,i)=>q[0]-(h[i-1]||headOf(S))[0]>0?0:1),row=who&&who.length>=3&&who.slice(-3).every(q=>q===w)&&who.at(-4)!==w,
       c=[wl>=5&&said!=='sweep'&&'bd1',wl===1&&!/^(single|last)$/.test(said)&&'bd2',e.length>=12&&!e.some(q=>q.foul)&&'bd3',S.queen===w&&'bd4',vo.b.low[w]>=4&&!/^(comeback|nobody|joy6)$/.test(said)&&'bd5',e.length>=45&&!vs&&'bd6',row&&!vs&&'bd7'].filter(Boolean);
     if(!put(choose(c,0,12)||c[0]||(vs?'human':'bd8')))return false;
     if(sc[w]===sc[l])o.push('levelm');
@@ -4642,13 +4657,22 @@ for(const n of['touchstart','touchmove'])gl.addEventListener(n,e=>{if(e.cancelab
 fsMode();
 let wasOff=false;$('bSnd').addEventListener('pointerdown',()=>{wasOff=!opt.mute&&!live()});
 $('bSnd').onclick=()=>{if(wasOff){wasOff=false;audio();return}opt.mute=!opt.mute;if(!opt.mute)kick();audio();hud();keep()};
-$('bMenu').onclick=()=>{if(mv)return;found=null;if(net?.here[net.seat])$('nn').value=names[net.seat]==='Player'?'':names[net.seat];const hm=net?.home,who=hm?hm.names:names,cp=hm?hm.cpu:opt.cpu;$('n0').value=who[0];$('n1').value=who[1];$('turnCam').checked=opt.turn;$('tellMe').checked=!!opt.tell&&canTell()&&Notification.permission==='granted';$('guide').checked=opt.guide;$('slide').checked=!!opt.slide;$('powder').checked=!!opt.powder;for(const e of $('moods').querySelectorAll('input'))e.checked=e.value===mood;levels();$('objs').checked=wantObjs();$('who'+(net?3:train?2:opt.cpu?1:0)).checked=true;pick(train?train.key:TR.lv);$('cpu'+(cp||opt.level||2)).checked=true;rivals();$('menu').showModal()};
+$('bMenu').onclick=()=>{if(mv)return;found=null;if(net?.here[net.seat])$('nn').value=names[net.seat]==='Player'?'':names[net.seat];const hm=net?.home,who=hm?hm.names:names,cp=hm?hm.cpu:opt.cpu;$('n0').value=who[0];$('n1').value=who[1];$('turnCam').checked=opt.turn;$('tellMe').checked=!!opt.tell&&canTell()&&Notification.permission==='granted';$('guide').checked=opt.guide;$('slide').checked=!!opt.slide;$('powder').checked=!!opt.powder;for(const e of $('moods').querySelectorAll('input'))e.checked=e.value===mood;levels();$('objs').checked=wantObjs();$('who'+(net?3:train?2:opt.cpu?1:0)).checked=true;pick(train?train.key:TR.lv);$('cpu'+(cp||opt.level||2)).checked=true;rivals();hcShow(true);$('menu').showModal()};
 const rival=()=>$('who1').checked?+document.querySelector('[name=cpu]:checked').value:0;
-const rivals=()=>{const v=rival()>0,t=$('who2').checked,o=$('who3').checked;$('course').hidden=!t;$('online').hidden=!o;$('folk').hidden=$('bNew').hidden=$('bSaves').hidden=t||o;$('bClose').textContent=t?'Start practice':'Play';if(t)levelsShown();$('lvl').hidden=!v;$('far').hidden=v;$('nl0').textContent=v?'Your name':'Near side';$('turnCam').disabled=v||t||o;if(o)online()};
+const rivals=()=>{const v=rival()>0,t=$('who2').checked,o=$('who3').checked;$('course').hidden=!t;$('online').hidden=!o;$('folk').hidden=$('bNew').hidden=$('bSaves').hidden=t||o;$('bClose').textContent=t?'Start practice':'Play';if(t)levelsShown();$('lvl').hidden=!v;$('far').hidden=v;$('nl0').textContent=v?'Your name':'Near side';$('turnCam').disabled=v||t||o;if(o)online();$('hcap').hidden=t||o;hcShow()};
 for(const i of['who0','who1','who2','who3'])$(i).onchange=rivals;
+/* the handicap in the menu; its line says what is set, so nobody is surprised while it is folded away */
+function hcShow(load){const h=Array.isArray(opt.hc)?opt.hc:[0,0];if(load)for(const i of[0,1]){$('hc'+i).value=h[i]|0;$('ng'+i).checked=!!opt.ng?.[i]}
+  const who=[0,1].map(i=>i&&rival()?oppName():$('n'+i).value.trim()||'Player '+(i+1)),l=[];
+  for(const i of[0,1]){const v=+$('hc'+i).value,g=$('ng'+i).checked&&!(i&&rival());$('hl'+i).textContent='Head start for '+who[i];$('ho'+i).textContent=v?v+(v===1?' point':' points'):'None';$('hc'+i).style.setProperty('--v',v/.15+'%');$('gl'+i).textContent=who[i]+' plays without the aiming guide';
+    if(v)l.push(who[i]+' starts with '+v);if(g)l.push(who[i]+' plays without the guide')}
+  $('ngL').hidden=!!rival();$('hcS').textContent='Handicap'+(l.length?': '+l.join(', '):'')}
+const oppName=()=>'Computer';
+for(const i of['hc0','hc1','ng0','ng1','n0','n1'])$(i).addEventListener('input',()=>hcShow());
+function hcTake(){const was=untouched()&&head().join();opt.hc=[+$('hc0').value,+$('hc1').value];opt.ng=[$('ng0').checked,$('ng1').checked];if(was!==false&&was!==head().join()){giveHead();if(phase==='aim')save()}}
 $('bClose').onclick=()=>$('menu').close();
 let opened=false;
-$('menu').onclose=()=>{if(opened){opened=false;return}const on=$('who3').checked;if(net&&on)rename();if(net&&(!on||!NT||NT.id!==net.id))leaveNet();const was=opt.cpu,pr=$('who2').checked;if(!pr&&!on){opt.cpu=rival();if(opt.cpu)opt.level=opt.cpu}for(const i of pr||on?[]:opt.cpu?[0]:[0,1])names[i]=$('n'+i).value.trim()||'Player '+(i+1);opt.turn=$('turnCam').checked;opt.guide=$('guide').checked;opt.slide=$('slide').checked;opt.powder=$('powder').checked;dusted();if(!opt.powder)prepStop();if($('objs').checked!==wantObjs()){opt.objs=$('objs').checked;showObjs()}azTo=turned()?Math.PI:0;
+$('menu').onclose=()=>{if(opened){opened=false;return}const on=$('who3').checked;if(net&&on)rename();if(net&&(!on||!NT||NT.id!==net.id))leaveNet();const was=opt.cpu,pr=$('who2').checked;if(!pr&&!on){opt.cpu=rival();if(opt.cpu)opt.level=opt.cpu}for(const i of pr||on?[]:opt.cpu?[0]:[0,1])names[i]=$('n'+i).value.trim()||'Player '+(i+1);if(!pr&&!on)hcTake();opt.turn=$('turnCam').checked;opt.guide=$('guide').checked;opt.slide=$('slide').checked;opt.powder=$('powder').checked;dusted();if(!opt.powder)prepStop();if($('objs').checked!==wantObjs()){opt.objs=$('objs').checked;showObjs()}azTo=turned()?Math.PI:0;
   if(on&&NT){fresh=false;keep();if(!net){netEnter();say('Connecting…');netJoin()}else netSay();hud();dirty=true;return}
   if(pr){fresh=false;keep();enterTrain(picked());hud();dirty=true;return}
   if(train){fresh=false;leaveTrain();dirty=true;return}
@@ -4663,7 +4687,7 @@ for(const[k,o]of[['vFx','fx'],['vEnv','env'],['vAud','aud'],['vVoi','voi']]){
   $(k).onchange=()=>{keep();clearTimeout(sampleT);if(o==='fx'){snd('hit',.55,0);sampleT=setTimeout(()=>snd('net',.4,.0),420)}else if(o==='env'){if(airy()&&AIR[mood]&&mood!=='rain'&&!air.hits.length)airHit(.8)}else if(o==='voi'){if(voRaw){voStop();sampleT=setTimeout(()=>utter('straight'),260)}}else if(hallBuf&&AUD()){hallQuiet(.15);take(3,HV[3],.1);sampleT=setTimeout(()=>hallQuiet(.7),2600)}}}
 levels();
 $('ver').textContent=document.querySelector('.ver').textContent;
-$('bNew').onclick=()=>{if(!mayLeave('new'))return;if(train)leaveTrain(false);$('menu').close();ending=null;newMatch()};
+$('bNew').onclick=()=>{if(!mayLeave('new'))return;if(train)leaveTrain(false);hcTake();$('menu').close();ending=null;newMatch()};
 
 /* ---------- Training: the course ----------
    Borrows the board while the match waits, untouched, in its last saved state. */
@@ -4875,7 +4899,7 @@ function moment(s){const e=s.e,q=s.q,t=e.l[q.c],f=v=>v.toFixed(1),col=c=>c===2?'
 /* The statistics of a whole match, shown without being asked for: first how the score grew board by board, then one comparison after another.
    They take about half a minute, as he has a lot to say by then; a tap on them shows everything at once. */
 function showcase(q,es,esc){
-  const el=$('rShow'),h=S.hist||[],n=h.length,P=[[0,0],...h],who=[0,1].map(t=>esc(nm(t))),out=[];let at=.6;
+  const el=$('rShow'),h=S.hist||[],n=h.length,P=[headOf(S),...h],who=[0,1].map(t=>esc(nm(t))),out=[];let at=.6;
   const st=v=>`style="--at:${v.toFixed(2)}"`,many=(k,w)=>k+' '+w+(k===1?'':'s');let text='';
   if(n>1){
     const W=720,H=196,L=26,R=130,T=12,B=26,top=Math.max(25,...P.flat()),X=i=>L+(W-L-R)*i/n,Y=v=>T+(H-T-B)*(1-v/top),f=v=>v.toFixed(1);
@@ -4919,6 +4943,64 @@ function assess(win,match){
   /* the statistics stay, whatever happens in the written part */
   const tell=d=>{try{show(d)}catch(e){console.warn('assessment',e);$('rWho').textContent='';$('bAss').hidden=true}};tell(false);studyBoard(bd,()=>tell(true))}
 
+/* ---------- The season book ----------
+   One short line for every match that was played to the end: who, when, how it went, and the counts of both players. Matches finished before the book existed are read from their recordings. */
+const BOOK=400,COUNTS=['shots','coins','best','cov','multi','foul'],SHARES=['acc','far','thin','bank'];
+let BK={m:[],no:[]};try{const b=JSON.parse(localStorage.getItem('carromBook'));if(b&&Array.isArray(b.m))BK={m:b.m.filter(e=>e&&Array.isArray(e.n)&&Array.isArray(e.s)),no:Array.isArray(b.no)?b.no:[]}}catch{}
+const keepBook=()=>{BK.m.sort((a,b)=>a.at-b.at);while(BK.m.length>BOOK)BK.m.shift();BK.no=BK.no.slice(-200);try{localStorage.setItem('carromBook',JSON.stringify(BK))}catch(e){console.warn('book',e)}};
+const brief=q=>Object.fromEntries([...COUNTS,...SHARES].map(k=>[k,q[k]]));
+function bookAdd(){if(train||mv)return;const id=net?'n'+(NT?.id||'')+(S.hist||[]).join('-'):S.fid||'m'+Date.now().toString(36);if(BK.no.includes(id))return;const old=BK.m.find(e=>e.id===id);
+  const e={id,at:old?.at||Date.now(),n:[nm(0),nm(1)],s:[...S.score],h:S.hist||[],q:log.length?[brief(tally(log,0)),brief(tally(log,1))]:null,sc:mood};
+  if(S.hc)e.hc=S.hc;if(opt.cpu&&!net)e.c=opt.cpu;if(net)e.net=1;BK.m=[...BK.m.filter(q=>q.id!==id),e];keepBook()}
+/* a finished match that is only known from its recording */
+async function bookFilm(m){const l=await filmGet(m.id);if(!l.length)return;const h=[];l.forEach((q,i)=>{if(!l[i+1]||l[i+1].b!==q.b)h.push(q.z.score)});
+  let q=null;if(!m.f){q=[0,1].map(()=>({shots:0,coins:0,best:0,cov:0,multi:0,foul:0,acc:[0,0]}));const run=[0,0];l.forEach((e,i)=>{const t=q[e.t],c=e.a.col[e.t],own=e.sh.sunk.filter(k=>k===c).length,f=!!e.sh.foul,hit=own>0&&!f;t.shots++;if(f)t.foul++;else t.coins+=own;if(hit&&own>1)t.multi++;
+    if(e.a.queen!==e.t&&e.z.queen===e.t)t.cov++;run[e.t]=hit?run[e.t]+1:0;t.best=Math.max(t.best,run[e.t]);if(i&&l[i-1].b===e.b){t.acc[1]++;if(hit)t.acc[0]++}})}
+  const e={id:m.id,at:m.end,n:[...m.names],s:[...m.score],h,q};if(m.names[1]==='Computer')e.c=9;BK.m.push(e)}
+let bookRead=null;const bookFilms=()=>bookRead??=(async()=>{let n=0;for(const m of films.values())if(m.done&&Math.max(...m.score)>=25&&!BK.no.includes(m.id)&&!BK.m.some(e=>e.id===m.id))try{await bookFilm(m);n++}catch(e){console.warn('book',e)}if(n)keepBook();bookRead=null})();
+let bkPair='',bkYear=0;
+const keyOf=e=>[...e.n].map(n=>n.trim().toLowerCase()).sort().join(' | '),yearOf=e=>new Date(e.at).getFullYear();
+function bookShow(t){
+  const H=(k,x,c)=>{const n=document.createElement(k);if(x!=null)n.textContent=x;if(c)n.className=c;return n},L=$('bkL'),B=$('bkS');L.textContent='';B.hidden=true;$('bkP').textContent=$('bkY').textContent='';
+  $('bkT').textContent=t||(BK.m.length?'Every match played to the end is entered by itself.':'Still empty. The first match that is played to the end will be entered here by itself.');if(!BK.m.length)return;
+  /* the pairs, the latest first; the colours belong to the players, in the order they first appeared */
+  const pairs=new Map();for(const e of[...BK.m].reverse()){const k=keyOf(e);if(!pairs.has(k))pairs.set(k,[]);pairs.get(k).push(e)}if(!pairs.has(bkPair))bkPair=pairs.keys().next().value;
+  const all=pairs.get(bkPair),who=all[all.length-1].n,low=who.map(n=>n.trim().toLowerCase()),years=[...new Set(all.map(yearOf))];if(!years.includes(bkYear))bkYear=0;
+  const chip=(box,x,on,f)=>{const b=H('button',x);b.setAttribute('aria-pressed',on);b.onclick=()=>{f();bookShow();box.querySelector('[aria-pressed=true]')?.focus()};box.append(b)};
+  if(pairs.size>1)for(const[k,l]of pairs)chip($('bkP'),l[l.length-1].n.join(' and '),k===bkPair,()=>{bkPair=k});
+  if(years.length>1){chip($('bkY'),'All seasons',!bkYear,()=>{bkYear=0});for(const y of years)chip($('bkY'),String(y),y===bkYear,()=>{bkYear=y})}
+  const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),day=e=>new Date(e.at).toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'}),many=(n,w,p=w+'s')=>n+' '+(n===1?w:p);
+  const l=all.filter(e=>!bkYear||yearOf(e)===bkYear).slice().reverse().map(e=>{const f=e.n[0].trim().toLowerCase()===low[0]?0:1,o=[f,1-f],h=e.h.map(p=>o.map(i=>p[i])),b=o.map(i=>(e.hc||[0,0])[i]);return{e,s:o.map(i=>e.s[i]),q:e.q&&o.map(i=>e.q[i]),h,b}});
+  const won=[0,0],bd=[0,0],pts=[0,0],sum=[0,1].map(()=>({})),best=[0,0];
+  for(const g of l){won[g.s[0]>g.s[1]?0:1]++;g.h.forEach((p,i)=>{const a=g.h[i-1]||g.b;for(const t of[0,1]){pts[t]+=p[t]-a[t];if(p[t]>a[t])bd[t]++}});if(g.q)for(const t of[0,1]){const q=g.q[t];best[t]=Math.max(best[t],q.best||0);for(const k of COUNTS)if(k!=='best')sum[t][k]=(sum[t][k]||0)+(q[k]||0);for(const k of SHARES)if(q[k]){const v=sum[t][k]??=[0,0];v[0]+=q[k][0];v[1]+=q[k][1]}}}
+  const out=[`<div class="big"><span class="p0">${esc(who[0])}</span><b>${won[0]} : ${won[1]}</b><span class="p1">${esc(who[1])}</span></div><p>${many(l.length,'match','matches')} played</p>`];
+  const row=(name,v,o={})=>{const m=o.pc?1:Math.max(...v,1e-9),d=(v[0]-v[1])*(o.less?-1:1),side=t=>{const bar=`<i style="--w:${(v[t]/m*100).toFixed(1)}"></i>`,x=`<span>${o.txt?o.txt[t]:v[t]}</span>`;return`<span class="v${(t?-d:d)>0?' top':''}">${t?x+bar:bar+x}</span>`};if(v[0]||v[1]||o.pc)out.push(`<div class="rw">${side(0)}<b>${name}</b>${side(1)}</div>`)},
+    share=(name,k)=>{const a=sum.map(s=>s[k]||[0,0]);if(a[0][1]+a[1][1])row(name,a.map(rate),{pc:1,txt:a.map(p=>p[1]?Math.round(rate(p)*100)+'%':'–')})},cnt=(name,k,o)=>row(name,sum.map(s=>s[k]||0),o);
+  row('Boards won',bd);row('Points',pts);cnt('Coins pocketed','coins');share('Scoring shots','acc');row('Best run',best);cnt('Queens covered','cov');cnt('Two or more at once','multi');share('Long shots','far');share('Thin cuts','thin');share('Cushion shots','bank');cnt('Fouls','foul',{less:1});
+  /* how the aim develops: the share of scoring shots, match by match */
+  const A=l.filter(g=>g.q&&g.q.every(q=>q.acc?.[1]>4)).slice(-24),n=A.length;
+  if(n>1){const W=720,HH=190,Lf=42,Rt=130,Tp=12,Bt=26,V=A.map(g=>g.q.map(q=>rate(q.acc)*100)),top=Math.min(100,Math.ceil((Math.max(...V.flat())+4)/20)*20),X=i=>Lf+(W-Lf-Rt)*(n>1?i/(n-1):0),Y=v=>Tp+(HH-Tp-Bt)*(1-v/top),f=v=>v.toFixed(1);let a=Y(V[n-1][0]),b=Y(V[n-1][1]);if(Math.abs(a-b)<22){const m=Math.min((a+b)/2,HH-Bt-11),d=a<=b?-11:11;a=m+d;b=m-d}
+    const lab=t=>esc(who[t].length>9?who[t].slice(0,8)+'…':who[t]),step=Math.ceil(n/8);
+    out.push(`<h2>Scoring shots, match by match</h2><div class="ch"><svg viewBox="0 0 ${W} ${HH}" role="img" aria-label="Share of scoring shots in each match">`+[0,top/2,top].map(v=>`<line x1="${Lf}" x2="${W-Rt}" y1="${f(Y(v))}" y2="${f(Y(v))}" stroke="rgba(247,234,210,.12)"/><text x="${Lf-8}" y="${f(Y(v)+4.5)}" text-anchor="end">${v}%</text>`).join('')+
+      A.map((g,i)=>i%step?'':`<text x="${f(X(i))}" y="${HH-5}" text-anchor="middle">${esc(new Date(g.e.at).toLocaleDateString([],{day:'numeric',month:'short'}))}</text>`).join('')+
+      [0,1].map(t=>`<path class="ln" stroke="var(--p${t})" d="M${V.map((v,i)=>f(X(i))+' '+f(Y(v[t]))).join('L')}"/>`+V.map((v,i)=>`<circle cx="${f(X(i))}" cy="${f(Y(v[t]))}" r="4.5" fill="var(--p${t})" stroke="#21130f" stroke-width="2"><title>${esc(who[t])}, ${esc(day(A[i].e))}: ${Math.round(v[t])}%</title></circle>`).join('')+`<text class="e" x="${W-Rt+16}" y="${f((t?b:a)+5)}">${Math.round(V[n-1][t])}% ${lab(t)}</text>`).join('')+'</svg></div>')}
+  /* records */
+  const R=[],max=(f)=>{let m=null;for(const g of l)for(const t of[0,1]){const v=f(g,t);if(v>0&&(!m||v>m.v))m={v,g,t}}return m},add=(name,m,x)=>{if(m)R.push(`<dt>${name}</dt><dd>${x(m,esc(who[m.t]))}, ${esc(day(m.g.e))}</dd>`)};
+  add('Longest run',max((g,t)=>g.q?.[t].best||0),(m,w)=>`${w}, ${m.v} scoring shots in a row`);
+  add('Clearest win',max((g,t)=>g.s[t]-g.s[1-t]),(m,w)=>`${w}, ${m.g.s[m.t]} to ${m.g.s[1-m.t]}`);
+  add('Greatest comeback',max((g,t)=>g.s[t]>g.s[1-t]?Math.max(0,...[g.b,...g.h].map(p=>p[1-t]-p[t])):0),(m,w)=>`${w}, from ${many(m.v,'point')} behind`);
+  add('Best aim',max((g,t)=>g.q?.[t].acc?.[1]>9?rate(g.q[t].acc):0),(m,w)=>`${w}, ${Math.round(m.v*100)}% of the shots scored`);
+  add('Most in one board',max((g,t)=>Math.max(0,...g.h.map((p,i)=>p[t]-(g.h[i-1]||g.b)[t]))),(m,w)=>`${w}, ${many(m.v,'point')}`);
+  let row2=0,bestRow=null,lastT=-1;for(const g of l){const t=g.s[0]>g.s[1]?0:1;row2=t===lastT?row2+1:1;lastT=t;if(row2>1&&(!bestRow||row2>bestRow.v))bestRow={v:row2,g,t}}add('Matches in a row',bestRow,(m,w)=>`${w}, ${m.v}`);
+  if(R.length)out.push('<h2>Records</h2><dl>'+R.join('')+'</dl>');
+  B.innerHTML=out.join('');B.hidden=false;
+  L.append(H('h2','Matches'));
+  for(const g of l.slice().reverse()){const e=g.e,s=H('section'),d=H('div'),scene=$('moods').querySelector(`[value="${MOODS[e.sc]?e.sc:''}"]+span`)?.textContent;
+    d.append(H('b',`${e.n[0]} ${e.s[0]} : ${e.s[1]} ${e.n[1]}`),H('small',[day(e),many(e.h.length,'board'),scene,{1:'Easy',2:'Medium',3:'Hard'}[e.c],e.net&&'Online',e.hc&&`Head start ${e.hc[0]} : ${e.hc[1]}`].filter(Boolean).join(', ')+'.'));s.append(d);
+    if(films.has(e.id)){const b=H('button','Watch');b.setAttribute('aria-label','Watch '+d.firstChild.textContent);b.onclick=()=>filmOpen(e.id);s.append(b)}
+    const x=H('button','Delete');x.onclick=()=>{if(x.textContent==='Delete'){x.textContent='Really?';setTimeout(()=>{x.textContent='Delete'},4000);return}BK.m=BK.m.filter(q=>q!==e);BK.no.push(e.id);keepBook();bookShow()};s.append(x);L.append(s)}}
+$('bBook').onclick=()=>{bookShow();$('bkD').showModal();bookFilms().then(()=>{if($('bkD').open)bookShow()})};$('bkNo').onclick=()=>$('bkD').close();
+
 /* ---------- Watching a whole match ----------
    Every shot of a match on this device is recorded as the ways of its pieces, in the packing that also travels between two devices: about three kilobytes each.
    They lie in the browser's own database, one entry per shot under its number in the match, so a shot that is taken back is simply written over. Each holds the whole board before it, so a film can start anywhere.
@@ -4957,7 +5039,7 @@ async function filmOpen(id,hl){if(mv||rp||swap)return;const ask=++filmAsk;let l=
   audio();if(net)leaveNet();if(train)leaveTrain();if(phase==='roll')past.pop();handOff();voStop();hallQuiet();hall.run=0;prepStop();
   ending=cpu=aim=drag=nice=rec=null;wantRep=false;study++;
   mv={m:{...films.get(id)},l,i:0,t:0,gap:0,on:true,sp:1,F:null,e:0,past:past.splice(0),mood,from:null,lock:null,hl:!!hl,best,seq:hl?best.map(q=>q.i):l.map((q,i)=>i),k:0};$('fbar').classList.toggle('hl',!!hl);for(const i of['fB0','fB1','fSp'])$(i).hidden=!!hl;$('fSp').textContent='1×';sceneList(false);
-  opened=$('menu').open;for(const d of['svD','menu','over2'])if($(d).open)$(d).close();
+  opened=$('menu').open;for(const d of['svD','bkD','menu','over2'])if($(d).open)$(d).close();
   $('bRep').hidden=true;for(const i of['undo','again'])$(i).classList.remove('on');document.body.classList.add('film');$('fbar').hidden=false;
   const P=$('fPos'),n=mv.seq.length;P.max=Math.max(1,n-1);for(const e of $('fline').querySelectorAll('i'))e.remove();
   if(!hl)l.forEach((q,i)=>{if(i&&q.b!==l[i-1].b){const e=document.createElement('i');e.style.left=`calc(11px + (100% - 22px)*${i/(n-1)})`;$('fline').prepend(e)}});
@@ -5227,7 +5309,7 @@ function putBy(auto){if(!last)return false;const id=S.mid&&!train&&!net?S.mid:la
   for(;;){if(saves.length<=SAVES&&keepSaves())return true;const k=saves.findLastIndex((e,i)=>i&&e.auto);if(k<0)break;saves=saves.filter((e,i)=>i!==k)}
   saves=was;keepSaves();return false}
 /* before another match takes the board, the one in play is laid aside, unless it is over or has hardly begun. False: there is no room for it */
-const begun=g=>Math.max(...g.S.score)<25&&((g.log?.length||0)>3||!!g.S.hist?.length||g.S.score.some(v=>v>0));
+const begun=g=>Math.max(...g.S.score)<25&&((g.log?.length||0)>3||!!g.S.hist?.length||g.S.score.some((v,i)=>v>headOf(g.S)[i]));
 function stash(){if(!last)return true;if(last.S.mid&&saves.some(e=>e.id===last.S.mid&&!e.auto))return putBy(true);if(begun(last))return putBy(true);doneWith();return true}
 /* a match that is over leaves the list, if it only got there by itself; its recording stays */
 function doneWith(){if(last&&Math.max(...last.S.score)>=25&&saves.some(e=>e.auto&&e.id===last.S.mid)){saves=saves.filter(e=>!(e.auto&&e.id===last.S.mid));keepSaves()}}
@@ -5260,7 +5342,7 @@ function restore(g){
   if(g.dust!=null)dustSeed=g.dust;trails=(g.tr||[]).map(a=>a.slice());setSlid(cleanRuns(g.sl).slice());dusted();
   S=JSON.parse(JSON.stringify(g.S));g.p.forEach(([x,z,r,a],i)=>Object.assign(pcs[i],{x,z,a,st:r?'rail':'on',y:r?FH:0}));
   /* a match that was won just before the game closed still shows its result and statistics */
-  const w=S.score[0]>=25?0:1;if(S.over&&!net&&S.score[w]>=25&&log.length){phase='wait';hud();const h=S.hist||[],a=h[h.length-1],b=h[h.length-2]||[0,0];splash.gone.then(()=>{if(S.over&&!net&&!$('over2').open)finish({win:w,pts:a?a[w]-b[w]:S.left[S.col[1-w]]})});return}
+  const w=S.score[0]>=25?0:1;if(S.over&&!net&&S.score[w]>=25&&log.length){phase='wait';hud();const h=S.hist||[],a=h[h.length-1],b=h[h.length-2]||headOf(S);splash.gone.then(()=>{if(S.over&&!net&&!$('over2').open)finish({win:w,pts:a?a[w]-b[w]:S.left[S.col[1-w]]})});return}
   if(S.over){S.over=false;if(net){netNext();return}Math.max(...S.score)>=25?newMatch():newBoard(1-S.brk)}
   else{begin(nm(S.turn)+' to shoot.');place(g.sx||0);hud();if(!net)line('back',1.5,{open:true})}}
 function start(d){opt.mix=2;
@@ -5308,7 +5390,7 @@ function inkAim(){
   /* pull-back stem doubles as the power gauge */
   const n=4+p*12;ctx.lineWidth=6;ctx.strokeStyle=`hsl(${46-40*p} 88% 56%)`;seg(sx-x*2.9,sz-z*2.9,sx-x*n,sz-z*n);
   ctx.strokeStyle='#fff8e8';ctx.lineWidth=2;
-  if(opt.guide){ctx.setLineDash([7,7]);seg(sx+x*RS,sz+z*RS,sx+x*t,sz+z*t);ctx.setLineDash([]);const gx=sx+x*t,gz=sz+z*t;circ(gx,gz,RS,.1);ctx.stroke();
+  if(guided()){ctx.setLineDash([7,7]);seg(sx+x*RS,sz+z*RS,sx+x*t,sz+z*t);ctx.setLineDash([]);const gx=sx+x*t,gz=sz+z*t;circ(gx,gz,RS,.1);ctx.stroke();
     if(hit){let dx=hit.x-gx,dz=hit.z-gz,l=Math.hypot(dx,dz);{const v0=speedOf(p),v=Math.sqrt(Math.max(400,v0*v0-2*MU*G*t)),nx=dx/l,nz=dz/l,u=v*(x*nx+z*nz),j=1.88*u,sl=v*(z*nx-x*nz)+spinOf(x,z,v0)*RS*v/v0,jt=Math.max(-.07*j,Math.min(.07*j,sl/3)),q=Math.hypot(j,jt);dx=l*(nx*j-nz*jt)/q;dz=l*(nz*j+nx*jt)/q}seg(hit.x+dx/l*RC,hit.z+dz/l*RC,hit.x+dx/l*7,hit.z+dz/l*7)}}
   else seg(sx+x*RS,sz+z*RS,sx+x*8,sz+z*8);
   if(drag?.touch&&drag.mode!=='slide'){powerTag(sx,sz,x,z,p,t,hit);return}
