@@ -198,7 +198,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.47</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.48</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -265,6 +265,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
   <label class="ck"><input type="checkbox" id="guide" checked>Show the aiming guide</label>
   <label class="ck"><input type="checkbox" id="powder"> Board dusted with powder</label>
   <label class="ck"><input type="checkbox" id="objs"> More objects (faster devices)</label>
+  <label class="ck"><input type="checkbox" id="baked"> New light in Championship (test)</label>
   <label class="ck"><input type="checkbox" id="slide"> Show a slider for the striker</label>
   </div>
   <div class="f vol"><label for="vFx">Game sounds<output id="oFx" for="vFx"></output><input type="range" id="vFx" min="0" max="150" step="5"></label><label for="vEnv">Surroundings<output id="oEnv" for="vEnv"></output><input type="range" id="vEnv" min="0" max="150" step="5"></label><label for="vAud">Audience<output id="oAud" for="vAud"></output><input type="range" id="vAud" min="0" max="150" step="5"></label><label for="vVoi">Commentary<output id="oVoi" for="vVoi"></output><input type="range" id="vVoi" min="0" max="150" step="5"></label></div>
@@ -1381,6 +1382,13 @@ const PANE=(f,g)=>`uniform sampler2D ${g}Q;uniform vec4 ${g}B[2];uniform sampler
 const CLO=['cA','cB','cC'].map(()=>({value:new T.Vector3()})),SOFT={value:1},SUN={k:.16};
 const U={goboT:{value:GOT},goboD:{value:DROPS},goboQ:{value:BT},goboB:{value:BIRD},cA:CLO[0],cB:CLO[1],cC:CLO[2],soft:SOFT,disc:{value:discs},amb:{value:new T.Vector3(.150,.128,.104)},poolW:{value:new T.Vector2(.52,.86)},gobo:{value:GOBO},shw:{value:new T.Vector3(.62,.12,.26)},bnc:{value:new T.Color(.60,.41,.21)},lamp:{value:LAMP},lampI:{value:LAMPI},lampC:{value:LAMPC},win:{value:WIN},winI:{value:WINI},winC:{value:WINC},flame:{value:new T.Vector4(0,30,-60,0)}};
 /* Analytic area-light shadows and contact occlusion for every disc. x lamp, y window, z ambient */
+/* Light worked out beforehand with Cycles for the Championship scene: how much matte light reaches every spot of board, frame and cloth, direct and thrown back,
+   apart for the lamp, the hall and the flame. Colour, shine, powder and the shadows of the pieces are added here. One sheet per surface; r is the place of a picture on it (x, y from below, width, height). */
+const LM={on:{value:0},board:{value:null},frame:{value:null},cloth:{value:null}};
+const BAKE=`uniform float lmOn;uniform sampler2D lmT;
+vec3 lmR(vec2 u,vec4 r,vec2 px,float k){vec2 q=clamp(r.xy+u*r.zw,r.xy+.6*px,r.xy+r.zw-.6*px);vec3 c=textureLod(lmT,q,0.).rgb;return c*c*k;}
+const float LMH=1.35;
+`;
 const SHADE=`uniform vec4 disc[20];uniform vec3 lamp,lampC,win,winC;uniform float lampI,winI;uniform vec4 flame,gobo;uniform vec3 amb,shw;uniform vec2 poolW;uniform float soft;
 ${PANE('paneW','gobo')}
 vec3 flameE(vec3 p,vec3 n){vec3 l=flame.xyz-p;float d2=dot(l,l);return vec3(1.,.47,.15)*flame.w*max(dot(n,l),0.)/(d2*sqrt(d2)+1.);}
@@ -1442,14 +1450,14 @@ T.ShaderLib.physical.uniforms.goboS={value:GOBO};T.ShaderLib.physical.uniforms.g
 T.ShaderChunk.lights_fragment_begin=T.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );\nif(goboS.z>0.)directLight.color*=paneS((inverse(viewMatrix)*vec4(-vViewPosition,1.)).xyz);');
 const TAIL=SAFE+'\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 const WV='varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}';
-const board=new T.Mesh(new T.PlaneGeometry(74,74),new T.ShaderMaterial({uniforms:{...U,ply:{value:plyT},rf:{value:refl.texture},mm:mirM,seed,powder,worn,seamT,powderK,toolA,toolB,toolC,cpCloudShadow},vertexShader:WV,fragmentShader:`
-varying vec3 w;uniform sampler2D ply,rf;uniform mat4 mm;uniform float seed;${NOISE}${SHADE}${CLOCK}${POWDER}${SEAMG}
+const board=new T.Mesh(new T.PlaneGeometry(74,74),new T.ShaderMaterial({uniforms:{...U,lmOn:LM.on,lmT:LM.board,ply:{value:plyT},rf:{value:refl.texture},mm:mirM,seed,powder,worn,seamT,powderK,toolA,toolB,toolC,cpCloudShadow},vertexShader:WV,fragmentShader:`
+varying vec3 w;uniform sampler2D ply,rf;uniform mat4 mm;uniform float seed;${NOISE}${SHADE}${BAKE}${CLOCK}${POWDER}${SEAMG}
 float wall(float d,float s){if(s<=0.)return 1.;float t=d/s;float y=t*win.y;float pn=(.12+t*.12)*(1.-.85*goboD[${ND*2}].x);return smoothstep(${FH.toFixed(1)}-pn-.25,${FH.toFixed(1)}+pn-.25,y);}
 void main(){vec2 p=w.xz;float pd=length(abs(p)-${PC.toFixed(2)})-${RP.toFixed(2)};if(pd<0.)discard;
  vec4 t=texture2D(ply,vec2(p.x,-p.y)/74.+.5);vec3 a=t.rgb*t.rgb;float gloss=t.a;float pw=dust(p);a*=mix(vec3(1.),vec3(.90,.86,.80),powderK);a=mix(a,vec3(.90,.89,.88),min(.9,pw*1.0));gloss*=1.-.80*smoothstep(0.,.40,pw);
  float ed=37.-max(abs(p.x),abs(p.y));vec3 rg=ridge(p,ed,0.);a=mix(a,vec3(.93,.925,.915),rg.x);gloss*=1.-.95*rg.x;
- vec3 s=discShade(p,0.)*clockShade(p,0.),s0=s;
- s.y*=wall(p.x+37.,-win.x)*wall(p.y+37.,-win.z);{vec2 h=toolShade(p,0.)*handDustShadow(p);s.xy*=h;s.z*=mix(1.,min(h.x,h.y),.22);}
+ vec3 dS=discShade(p,0.),s=dS*clockShade(p,0.),s0=s;vec2 hS;
+ s.y*=wall(p.x+37.,-win.x)*wall(p.y+37.,-win.z);{vec2 h=toolShade(p,0.)*handDustShadow(p);hS=h;s.xy*=h;s.z*=mix(1.,min(h.x,h.y),.22);}
  vec2 e=37.-abs(p);vec2 wo=.5*(1.-e/sqrt(e*e+vec2(6.)));s.z*=(1.-1.1*wo.x)*(1.-1.1*wo.y);s.x*=(1.-.45*exp(-e.x*3.))*(1.-.45*exp(-e.y*3.));
  /* the rim of a pocket is rounded off: it leans towards the hole, more and more steeply, so one side catches the light and the other falls into shade */
  float bv=clamp(1.-pd/.56,0.,1.),lean=bv*(1.1-.1*bv)*1.05;vec3 n=vec3(0.,1.,0.);if(bv>0.){vec2 o=-normalize(abs(p)-${PC.toFixed(3)})*sign(p);n=vec3(o.x*sin(lean),cos(lean),o.y*sin(lean));}
@@ -1457,6 +1465,8 @@ void main(){vec2 p=w.xz;float pd=length(abs(p)-${PC.toFixed(2)})-${RP.toFixed(2)
  float rim=smoothstep(0.,.05,pd);a*=mix(.45,1.,rim)*mix(vec3(1.),vec3(.80,.60,.40),smoothstep(0.,.25,bv));s.z*=1.-.35*exp(-pd*1.6);
  vec3 ld=normalize(lamp-w);float nl=max(dot(n,ld),0.)/max(ld.y,.05);
  vec3 c=a*(flameE(w,n)*s.z/3.14159+lampE(w)*nl*s.x/3.14159+winC*winI*max(dot(n,win),0.)*s.y*paneW(w)+amb*2.*s.z*(.55+.45*n.y));
+ if(lmOn>.5){vec2 lu=vec2(p.x,-p.y)/75.+.5,px=vec2(1./1536.,1./512.);
+  c=a*(lmR(lu,vec4(0.,0.,1./3.,1.),px,.8)*dS.x*hS.x*nl+LMH*lmR(lu,vec4(1./3.,0.,1./3.,1.),px,.8)*mix(dS.y,dS.z,.6)*mix(1.,hS.y,.5)+lmR(lu,vec4(2./3.,0.,1./3.,1.),px,.25)*dS.z*flame.w/200.);}
  vec3 v=normalize(cameraPosition-w);float nv=max(v.y,0.);float F=.055+.945*pow(1.-nv,5.);
  vec4 q=mm*vec4(w,1.);vec2 uv=q.xy/q.w+.010*(vec2(vn(p*.22),vn(p*.22+70.))-.5)+.0022*(vec2(vn(p*1.6),vn(p*1.6+20.))-.5);
  /* the grain has a faint relief under the lacquer: it bends and breaks up reflections */
@@ -1490,19 +1500,19 @@ for(const sx of[-1,1])for(const sz of[-1,1]){
 {
   const pr=[];const arc=(cx,cy,r,a0,a1,n)=>{for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;pr.push([cx+r*Math.cos(a),cy+r*Math.sin(a),Math.cos(a),Math.sin(a)])}};
   pr.push([0,-.1,-1,0]);arc(.42,FH-.42,.42,Math.PI,Math.PI/2,10);arc(FW-.8,FH-.8,.8,Math.PI/2,0,14);pr.push([FW,FLOOR,1,0]);
-  const P=[],Nn=[],V=[],I=[];let vl=0;
+  const P=[],Nn=[],V=[],I=[],LU=[];let vl=0;
   /* one sheet of rosewood, 91 cm by 38.4: every rail is cut from another part of it [upper edge of the strip, turned end for end, turned over] */
   const CUT=[[.585,0,0],[.19,1,0],[.03,0,1],[.33,0,0]],all=pr.reduce((a,q,i)=>i?a+Math.hypot(q[0]-pr[i-1][0],q[1]-pr[i-1][1]):0,0);
   for(let k=0;k<4;k++){const a=k*Math.PI/2,c=Math.cos(a),s=Math.sin(a),b0=P.length/3;vl=0;
     pr.forEach(([d,y,nd,ny],i)=>{if(i)vl+=Math.hypot(d-pr[i-1][0],y-pr[i-1][1]);
-      for(const e of[-1,1]){const x=e*(HALF+d),z=HALF+d;P.push(x*c+z*s,y,-x*s+z*c);Nn.push(nd*s,ny,nd*c);{const[y0,fh,fv]=CUT[k],u=x/91+.5;V.push(fh?1-u:u,1-y0-(fv?all-vl:vl)/38.4)}}
+      for(const e of[-1,1]){const x=e*(HALF+d),z=HALF+d;P.push(x*c+z*s,y,-x*s+z*c);Nn.push(nd*s,ny,nd*c);{const[y0,fh,fv]=CUT[k],u=x/91+.5;V.push(fh?1-u:u,1-y0-(fv?all-vl:vl)/38.4);const wx=x*c+z*s,wz=-x*s+z*c;LU.push((k%2?wz:wx)/90+.5,(k+.04+.92*vl/all)/4)}}
       if(i){const j=b0+i*2;I.push(j-2,j,j-1,j-1,j,j+1)}});
   }
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(Nn,3));g.setAttribute('uv',new T.Float32BufferAttribute(V,2));g.setIndex(I);
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(Nn,3));g.setAttribute('uv',new T.Float32BufferAttribute(V,2));g.setAttribute('lu',new T.Float32BufferAttribute(LU,2));g.setIndex(I);
   const m=new T.MeshPhysicalMaterial({roughness:.42,clearcoat:.75,clearcoatRoughness:.19});
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{brushK,wood:{value:roseT},wn:{value:roseN},powder,worn,seamT,powderK,toolA,toolB,toolC,cpCloudShadow});
-    s.vertexShader='varying vec3 wP;varying vec2 wU;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwP=position;wU=uv;');
-    s.fragmentShader='varying vec3 wP;varying vec2 wU;uniform sampler2D wood,wn;uniform float brushK;\n'+NOISE+SHADE+CLOCK+POWDER+SEAMG+s.fragmentShader
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{lmOn:LM.on,lmT:LM.frame,brushK,wood:{value:roseT},wn:{value:roseN},powder,worn,seamT,powderK,toolA,toolB,toolC,cpCloudShadow});
+    s.vertexShader='attribute vec2 lu;varying vec3 wP;varying vec2 wU,wL;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwP=position;wU=uv;wL=lu;');
+    s.fragmentShader='varying vec3 wP;varying vec2 wU,wL;uniform sampler2D wood,wn;uniform float brushK;\n'+NOISE+SHADE+BAKE+CLOCK+POWDER+SEAMG+s.fragmentShader
      .replace('#include <map_fragment>','/* wn: red the pores of the wood, green the haze on the lacquer, blue its hair-fine scratches. The lacquer lies over the grain and knows nothing of it */ vec3 wd=texture2D(wood,wU).rgb,dt=texture2D(wn,wU).rgb;float ro=clamp(.34+(dt.g-.5)*.30+.30*dt.b+.16*dt.r,0.,1.); vec3 oW=abs(wP.x)>abs(wP.z)?vec3(sign(wP.x),0.,0.):vec3(0.,0.,sign(wP.z));float sv=oW.z<-.5?1.:-1.; float dP=texture2D(wn,wU+vec2(0.,sv*.00035)).r-texture2D(wn,wU-vec2(0.,sv*.00035)).r;float seam=smoothstep(.015,.07,abs(abs(wP.x)-abs(wP.z)));diffuseColor.rgb=wd*wd*(.82+.36*fbm(wP.xz*.09))*mix(.25,1.,seam);float pw=wP.y>.05?dust(wP.xz)*smoothstep(.2,1.7,wP.y):0.;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.81,.79),min(.92,pw*1.25));if(wP.y>.05){vec2 h=toolShade(wP.xz,1.9);diffuseColor.rgb*=mix(1.,mix(h.x,h.y,toolB.y),.85);}ro=mix(ro,1.,min(1.,pw*2.2));if(wP.y>-.05&&wP.y<1.5&&max(abs(wP.x),abs(wP.z))<37.4){vec3 rg2=ridge(wP.xz,max(wP.y,0.)*2.1,41.);float hz2=.55*rg2.z*exp(-max(wP.y,0.)*1.9)*(.35+.9*fbm(vec2(wP.x+wP.z,wP.y*1.3)*1.4));float cv=max(rg2.x,hz2);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.83,.81),cv);ro=mix(ro,1.,cv);}')
      .replace('#include <opaque_fragment>','if(wP.y>1.6){vec2 tr=toolRing(wP.xz);outgoingLight=mix(outgoingLight*(1.-.4*tr.y),vec3(.62,.56,.44),tr.x*.85);}\n#include <opaque_fragment>')
      .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.24,.78,ro);')
@@ -1512,18 +1522,26 @@ for(const sx of[-1,1])for(const sz of[-1,1]){
         clearcoatNormal=normalize(clearcoatNormal+(viewMatrix*vec4(oW*dP,0.)).xyz*.07);}`)
      .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
        material.clearcoat*=mix(1.15,.30,ro)*(1.-.9*min(1.,pw*1.8));material.clearcoatRoughness=mix(.09,.42,ro);`)
+     .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+       if(lmOn>.5){vec2 px=vec2(1./2048.,1./2560.);float b=powderK*brushK;vec3 q0=wP.y>1.8?discShade(wP.xz,1.9):vec3(1.);
+        /* the brush lies on the rail, or it is out of the way */
+        vec3 L=mix(lmR(wL,vec4(0.,.4,.5,.2),px,.8),lmR(wL,vec4(0.,.6,1.,.4),px,.8),b),E=mix(lmR(wL,vec4(0.,.2,.5,.2),px,.8),lmR(wL,vec4(.5,.4,.5,.2),px,.8),b),F=mix(lmR(wL,vec4(0.,0.,.5,.2),px,.25),lmR(wL,vec4(.5,.2,.5,.2),px,.25),b);
+        reflectedLight.directDiffuse=diffuseColor.rgb*(L*q0.x+LMH*E*mix(q0.y,q0.z,.6)+F*flame.w/200.);reflectedLight.indirectDiffuse=vec3(0.);
+        /* where no light arrives nothing shines either */
+        float oL=smoothstep(.0,.30,dot(L,vec3(.33)))*q0.x,oE=mix(.25,1.,smoothstep(.0,.10,dot(E,vec3(.33))));
+        reflectedLight.directSpecular*=oL;clearcoatSpecularDirect*=oL;reflectedLight.indirectSpecular*=oE;clearcoatSpecularIndirect*=oE;}`)
      .replace('#include <opaque_fragment>',`float sh=1.;if(wP.y>${(FH-.1).toFixed(2)}){vec3 q=discShade(wP.xz,${FH.toFixed(2)})*clockShade(wP.xz,${FH.toFixed(2)});sh=dot(shw,q);
         /* the brush lying on the left rail */
         vec2 ba=vec2(-41.9,-14.6),bb=vec2(-41.1,-2.),bc=vec2(-42.2,-20.4);vec2 of=(vec2(-41.6,-9.)-lamp.xz)/lamp.y;
         float lb=max(sg(wP.xz,ba+of*1.2,bb+of*.6,.85,.35,.14),sg(wP.xz,bc+of*1.1,ba+of*1.2,1.45,.35,.30)),cb=max(sg(wP.xz,ba,bb,.5,1.1,.7),sg(wP.xz,bc,ba,1.1,.9,.9));sh*=mix(1.,(1.-.62*lb)*(1.-.45*cb),powderK*brushK);}
-       sh*=mix(.35,1.,smoothstep(${FLOOR.toFixed(1)},${(FLOOR+2.4).toFixed(1)},wP.y));if(max(abs(wP.x),abs(wP.z))>${(HALF+FW-.12).toFixed(2)})sh*=.5;outgoingLight*=min(1.,40./max(1e-4,max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b))));outgoingLight*=sh/(1.+1.6*dot(outgoingLight,vec3(.33)));\n#include <opaque_fragment>`)};
+       sh*=mix(.35,1.,smoothstep(${FLOOR.toFixed(1)},${(FLOOR+2.4).toFixed(1)},wP.y));if(max(abs(wP.x),abs(wP.z))>${(HALF+FW-.12).toFixed(2)})sh*=.5;if(lmOn>.5)sh=1.;outgoingLight*=min(1.,40./max(1e-4,max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b))));outgoingLight*=sh/(1.+1.6*dot(outgoingLight,vec3(.33)));\n#include <opaque_fragment>`)};
   scene.add(new T.Mesh(g,m));
 }
 /* ---------- Handloom cloth on the table ---------- */
 const EXT=92,shdU={value:null};
 const propU=[new T.Vector4(),new T.Vector4(),new T.Vector4()]; /* x, z, radius, height */
-const cloth=new T.Mesh(new T.PlaneGeometry(700,700),new T.ShaderMaterial({uniforms:{...U,we:{value:clothT},prop:{value:propU},shd:shdU,spl:{value:spill.tex},powder,worn,powderK,toolA,toolB,toolC,cpCloudShadow},vertexShader:WV,fragmentShader:`
-varying vec3 w;uniform sampler2D we,spl;${NOISE}${SHADE}${POWDER}
+const cloth=new T.Mesh(new T.PlaneGeometry(700,700),new T.ShaderMaterial({uniforms:{...U,lmOn:LM.on,lmT:LM.cloth,we:{value:clothT},prop:{value:propU},shd:shdU,spl:{value:spill.tex},powder,worn,powderK,toolA,toolB,toolC,cpCloudShadow},vertexShader:WV,fragmentShader:`
+varying vec3 w;uniform sampler2D we,spl;${NOISE}${SHADE}${BAKE}${POWDER}
 uniform vec4 prop[3];uniform sampler2D shd;uniform vec3 cA,cB,cC;
 float bx(vec2 p,vec2 c,float h,float s){vec2 d=abs(p-c)-h;return smoothstep(-s,s,length(max(d,0.))+min(max(d.x,d.y),0.));}
 void main(){vec2 p=w.xz;if(length(abs(p)-${PC.toFixed(3)})<${(RP+.3).toFixed(3)})discard;vec2 u=p/34.;vec3 t=texture2D(we,u).rgb;
@@ -1541,6 +1559,10 @@ void main(){vec2 p=w.xz;if(length(abs(p)-${PC.toFixed(3)})<${(RP+.3).toFixed(3)}
  vec2 d=abs(p)-H;float dd=length(max(d,0.))+min(max(d.x,d.y),0.);float ao=1.-.8*exp(-max(dd,0.)*.33);
  {vec2 q=p/${EXT.toFixed(1)};float in1=1.-smoothstep(.96,1.,max(abs(q.x),abs(q.y)));vec4 h=texture2D(shd,q*.5+.5)*in1;ls*=1.-.95*h.r;{vec2 th=toolShade(p,-3.5)*handDustShadow(p);ls*=th.x;ws*=th.y;}ws*=1.-.9*mix(h.g,h.a,goboD[${ND*2}].x);ao*=1.-.85*h.b;}
  vec3 r=c*(flameE(w,n)*ao/3.14159+lampE(w)*nl*ls*ao/3.14159+winC*winI*max(dot(n,win),0.)*ws*ao*paneW(w)+amb*1.4*ao);
+ if(lmOn>.5){vec2 lu=vec2(p.x,-p.y)/184.+.5,px=vec2(1./2048.,1./1536.),th=toolShade(p,-3.5)*handDustShadow(p);float b=step(1.,prop[2].w),q3=1./3.;
+  /* the bottle stands there, or the player has it in hand */
+  vec3 L=lmR(lu,vec4(b>.5?0.:.5,q3,.5,2.*q3),px,.8),E=lmR(lu,vec4(b>.5?0.:.25,0.,.25,q3),px,.8),F=lmR(lu,vec4(b>.5?.5:.75,0.,.25,q3),px,.25);
+  r=c*(L*nl*th.x+LMH*E*mix(1.,max(dot(n,win),0.)/win.y,.6)*mix(1.,th.y,.5)+F*flame.w/200.);}
  gl_FragColor=vec4(r,1.);${TAIL}}`}));
 cloth.rotation.x=-Math.PI/2;cloth.position.y=FLOOR;scene.add(cloth);
 under.push(board,cloth);
@@ -1835,7 +1857,7 @@ const wantObjs=()=>opt.objs??!lite;
 function setProps(){era++;const tall=W<H*.8,at=(g,k)=>{const q=SPOTS[k];g.position.x=tall?q[3]:q[0];g.position.z=tall?q[4]:q[1];g.rotation.y=q[2]};
   at(tea,'tea');at(bottle,'bottle');for(const g of objs.children)at(g,g.name);propU[2].set(bottle.position.x,bottle.position.z,2.7,11.5);
   const f=objs.children.find(g=>g.name==='lamp'),on=f&&objs.visible;if(on){U.flame.value.set(f.position.x,FLOOR+16.6,f.position.z,FLAME.k);flameL.position.set(f.position.x,FLOOR+16.6,f.position.z)}else U.flame.value.w=0;flameL.intensity=on?FLAME.k:0;
-  const key=tall+'|'+objs.visible+'|'+mood;if(hand)hand.rest={p:bottle.position.clone(),q:bottle.quaternion.clone()};if(key!==castKey){castKey=key;bottle.visible=!hand;castShadows();bottle.visible=true}dirty=true}
+  const key=tall+'|'+objs.visible+'|'+mood;if(hand)hand.rest={p:bottle.position.clone(),q:bottle.quaternion.clone()};if(key!==castKey){castKey=key;bottle.visible=!hand;castShadows();bottle.visible=true}setBake();dirty=true}
 /* What stands between the sun and the table, painted once per mood as its shadow seen from above (white lets the light through), 300 cm across.
    A window, a window with a tree in front of it, a carved stone screen, a wet window or potted palms. */
 function paint(m){
@@ -1877,6 +1899,12 @@ function paint(m){
   /* two layers of the tree lie in the window picture beside the frame, the other two in the small picture that belongs to the birds elsewhere */
   if(AA){const d=BT.image.data,f=GW/BN;for(let j=0;j<BN;j++)for(let i=0;i<BN;i++)for(const n of[0,1]){let v=0;const S=AA[2+n];for(let y=0;y<f;y++)for(let x=0;x<f;x++)v+=S[(GW-1-(j*f+y))*GW+i*f+x];d[(j*BN+i)*4+n]=v/f/f*255}BT.needsUpdate=true;m.boughs.forEach((b,i)=>{if(i===1)b=m.boughs[0];DROPS.set([b[0],b[1],Math.hypot(b[0],b[1]),0],16+i*4)})}}
 
+/* the light worked out beforehand: only for Championship, for a wide screen and with all objects in place, since their shadows are in it */
+let bakeState=0;
+function setBake(){const want=!!opt.bake&&mood==='arena'&&objs.visible&&!(W<H*.8);
+  if(want&&!bakeState){bakeState=1;const n=['board','frame','cloth'];Promise.all(n.map(async k=>{const q=await fetch('assets/light-'+k+'-1.jpg');if(!q.ok)throw Error(k);const im=new Image(),u=URL.createObjectURL(await q.blob());im.src=u;await im.decode();URL.revokeObjectURL(u);
+      const t=new T.Texture(im);t.generateMipmaps=false;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t})).then(a=>{a.forEach((t,i)=>{LM[n[i]].value=t;R.initTexture(t)});bakeState=2;setBake()},()=>{bakeState=0})}
+  const v=want&&bakeState===2?1:0;if(v!==LM.on.value){LM.on.value=v;era++;dirty=true}}
 /* changes the light of the whole scene */
 function setMood(k){const m=MOODS[k]||MOODS[k='club'];mood=k;
   LAMP.set(...m.lamp);U.lampI.value=m.lampI;LAMPC.setRGB(...m.lampC);WIN.set(...m.win).normalize();U.winI.value=m.winI;WINC.setRGB(...m.winC);U.amb.value.set(...m.amb);U.poolW.value.set(...m.pool);U.shw.value.set(...m.shw);U.bnc.value.setRGB(...m.bnc);
@@ -4693,7 +4721,7 @@ for(const n of['touchstart','touchmove'])gl.addEventListener(n,e=>{if(e.cancelab
 fsMode();
 let wasOff=false;$('bSnd').addEventListener('pointerdown',()=>{wasOff=!opt.mute&&!live()});
 $('bSnd').onclick=()=>{if(wasOff){wasOff=false;audio();return}opt.mute=!opt.mute;if(!opt.mute)kick();audio();hud();keep()};
-$('bMenu').onclick=()=>{if(mv)return;found=null;if(net?.here[net.seat])$('nn').value=names[net.seat]==='Player'?'':names[net.seat];const hm=net?.home,who=hm?hm.names:names,cp=hm?hm.cpu:opt.cpu;$('n0').value=who[0];$('n1').value=who[1];$('turnCam').checked=opt.turn;$('tellMe').checked=!!opt.tell&&canTell()&&Notification.permission==='granted';$('guide').checked=opt.guide;$('slide').checked=!!opt.slide;$('powder').checked=!!opt.powder;for(const e of $('moods').querySelectorAll('input'))e.checked=e.value===mood;levels();$('objs').checked=wantObjs();$('who'+(net?3:train?2:opt.cpu?1:0)).checked=true;pick(train?train.key:TR.lv);$(FOES[opt.foe]?'cpu-'+opt.foe:'cpu'+(cp||opt.level||2)).checked=true;rivals();hcShow(true);dayCard();cupCard();if(train?.day)$('who'+(opt.cpu?1:0)).checked=true;stayed=whoIs();rivals();$('menu').showModal()};
+$('bMenu').onclick=()=>{if(mv)return;found=null;if(net?.here[net.seat])$('nn').value=names[net.seat]==='Player'?'':names[net.seat];const hm=net?.home,who=hm?hm.names:names,cp=hm?hm.cpu:opt.cpu;$('n0').value=who[0];$('n1').value=who[1];$('turnCam').checked=opt.turn;$('tellMe').checked=!!opt.tell&&canTell()&&Notification.permission==='granted';$('guide').checked=opt.guide;$('slide').checked=!!opt.slide;$('powder').checked=!!opt.powder;for(const e of $('moods').querySelectorAll('input'))e.checked=e.value===mood;levels();$('objs').checked=wantObjs();$('baked').checked=!!opt.bake;$('who'+(net?3:train?2:opt.cpu?1:0)).checked=true;pick(train?train.key:TR.lv);$(FOES[opt.foe]?'cpu-'+opt.foe:'cpu'+(cp||opt.level||2)).checked=true;rivals();hcShow(true);dayCard();cupCard();if(train?.day)$('who'+(opt.cpu?1:0)).checked=true;stayed=whoIs();rivals();$('menu').showModal()};
 /* during the daily challenge the menu may be opened for its settings; it only ends if somebody else is chosen to play */
 let stayed='';const whoIs=()=>document.querySelector('[name=who]:checked').value+(rival()?document.querySelector('[name=cpu]:checked').value:'');
 $('foes').insertAdjacentHTML('beforeend',Object.entries(FOES).map(([k,f])=>`<label><input type="radio" name="cpu" id="cpu-${k}" value="${k}" aria-describedby="foeT"><span>${f.name}<em role="img" aria-label="Strength ${f.s} of 5">${[1,2,3,4,5].map(i=>`<i${i<=f.s?' class="w"':''}></i>`).join('')}</em></span></label>`).join(''));
@@ -4716,7 +4744,7 @@ let opened=false;
 $('menu').onclose=()=>{if(opened){opened=false;return}const on=$('who3').checked;
   /* a match of the tournament keeps its players; it is laid aside when somebody else is to play */
   const same=whoIs()===stayed,cupOff=!!S.cup&&!net&&!on&&!$('who2').checked&&!same&&(!train||train.day),cupOn=!!S.cup&&!net&&!on&&!$('who2').checked&&same&&(!train||train.day);
-  if(cupOff&&!mayLeave('cup'))return;if(net&&on)rename();if(net&&(!on||!NT||NT.id!==net.id))leaveNet();const was=opt.cpu+(opt.foe||''),pr=$('who2').checked;if(!pr&&!on&&!cupOn){opt.cpu=rival();if(opt.cpu){opt.level=opt.cpu;opt.foe=foePick()}}for(const i of pr||on||cupOn?[]:opt.cpu?[0]:[0,1])names[i]=$('n'+i).value.trim()||'Player '+(i+1);if(!pr&&!on&&!cupOn&&!cupOff)hcTake();opt.turn=$('turnCam').checked;opt.guide=$('guide').checked;opt.slide=$('slide').checked;opt.powder=$('powder').checked;dusted();if(!opt.powder)prepStop();if($('objs').checked!==wantObjs()){opt.objs=$('objs').checked;showObjs()}azTo=turned()?Math.PI:0;
+  if(cupOff&&!mayLeave('cup'))return;if(net&&on)rename();if(net&&(!on||!NT||NT.id!==net.id))leaveNet();const was=opt.cpu+(opt.foe||''),pr=$('who2').checked;if(!pr&&!on&&!cupOn){opt.cpu=rival();if(opt.cpu){opt.level=opt.cpu;opt.foe=foePick()}}for(const i of pr||on||cupOn?[]:opt.cpu?[0]:[0,1])names[i]=$('n'+i).value.trim()||'Player '+(i+1);if(!pr&&!on&&!cupOn&&!cupOff)hcTake();opt.turn=$('turnCam').checked;opt.guide=$('guide').checked;opt.slide=$('slide').checked;opt.powder=$('powder').checked;dusted();if(!opt.powder)prepStop();if($('baked').checked!==!!opt.bake){opt.bake=$('baked').checked;setBake()}if($('objs').checked!==wantObjs()){opt.objs=$('objs').checked;showObjs()}azTo=turned()?Math.PI:0;
   if(on&&NT){fresh=false;keep();if(!net){netEnter();say('Connecting…');netJoin()}else netSay();hud();dirty=true;return}
   if(cupOff){if(train)leaveTrain(false);fresh=false;ending=null;newMatch();return}
   if(train?.day&&same){hud();keep();dirty=true;return}
