@@ -159,6 +159,7 @@ body.rep,body.rep #gl{cursor:none}body.rep header,body.rep footer{visibility:hid
 body::before,body::after{content:"";position:fixed;z-index:1;left:0;right:0;height:9vh;background:#000;transition:transform .5s;pointer-events:none}
 body::before{top:0;transform:translateY(-101%)}body::after{bottom:0;transform:translateY(101%)}body.rep::before,body.rep::after{transform:none}
 #veil{position:fixed;inset:0;z-index:2;background:#000;opacity:0;transition:opacity .22s;pointer-events:none}#veil.on{opacity:1}
+#lens{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(9vh + 42px);display:flex;gap:2px;padding:3px;border-radius:22px;background:rgba(38,18,11,.5);opacity:0;visibility:hidden;transition:opacity .5s;max-width:calc(100% - 20px);box-sizing:border-box}body.rep #lens{opacity:.9;visibility:visible}#lens button{background:none;border:0;border-radius:19px;min-height:38px;padding:0 13px;font-weight:500;font-size:13px;line-height:1.15;color:rgba(247,234,210,.72);cursor:pointer}#lens button:hover{color:#fff}#lens [aria-checked=true]{background:rgba(247,234,210,.16);color:#f3cf86;font-weight:600}body.still #lens{display:none}
 #rtag{position:fixed;z-index:3;left:0;right:0;bottom:calc(9vh + 14px);margin:0;padding:0 24px;text-wrap:balance;text-align:center;font-style:italic;font-weight:500;font-size:14px;color:rgba(247,234,210,.75);text-shadow:0 1px 5px #000;opacity:0;pointer-events:none;transition:opacity .5s}body.rep #rtag{opacity:1}
 @media(prefers-reduced-motion:reduce){nav,#place{transition:none}}
 @media(max-width:440px){nav{padding:0 3px}nav button{padding:0 6px!important;font-size:12px!important}}
@@ -179,7 +180,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.41</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.42</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -207,7 +208,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 <script>window.CARROM_DB="https://carrom-3b201-default-rtdb.asia-southeast1.firebasedatabase.app"</script>
 <canvas id="gl" tabindex="0" aria-label="Carrom board. Left and right arrows move the striker, A and D aim, up and down set power, space shoots."></canvas>
 <canvas id="over"></canvas><div id="vig"></div>
-<button id="undo">Undo shot</button><button id="again">Replay</button><button id="bHey" hidden aria-expanded="false">React</button><div id="heys" hidden></div><div id="veil"></div><div id="fbar" hidden><p><span id="fT"></span><span id="fN"></span></p><div id="fline"><input type="range" id="fPos" min="0" step="1" value="0" aria-label="Shot"></div><div id="fbtn"><div><button id="fB0" aria-label="Previous board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2.4v14H4zM13.4 5v14L6.8 12zM20.4 5v14L13.8 12z"/></svg></button><button id="fS0" aria-label="Previous shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.4v14H6zM18 5v14L8.8 12z"/></svg></button><button id="fPlay" aria-label="Pause"></button><button id="fS1" aria-label="Next shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 5H18v14h-2.4zM6 5v14l9.2-7z"/></svg></button><button id="fB1" aria-label="Next board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 5H20v14h-2.4zM10.6 5v14l6.6-7zM3.6 5v14l6.6-7z"/></svg></button></div><div><button id="fSp" aria-label="Speed">1×</button><button id="fRep" aria-label="Replay this shot in slow motion">Replay</button><button id="fSc" aria-haspopup="menu" aria-expanded="false">Scene</button><button id="fEnd">Close</button></div></div><div id="fScn" role="menu" aria-label="Scene" hidden></div></div><p id="rtag">Slow motion. Tap to skip.</p>
+<button id="undo">Undo shot</button><button id="again">Replay</button><button id="bHey" hidden aria-expanded="false">React</button><div id="heys" hidden></div><div id="veil"></div><div id="fbar" hidden><p><span id="fT"></span><span id="fN"></span></p><div id="fline"><input type="range" id="fPos" min="0" step="1" value="0" aria-label="Shot"></div><div id="fbtn"><div><button id="fB0" aria-label="Previous board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2.4v14H4zM13.4 5v14L6.8 12zM20.4 5v14L13.8 12z"/></svg></button><button id="fS0" aria-label="Previous shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.4v14H6zM18 5v14L8.8 12z"/></svg></button><button id="fPlay" aria-label="Pause"></button><button id="fS1" aria-label="Next shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 5H18v14h-2.4zM6 5v14l9.2-7z"/></svg></button><button id="fB1" aria-label="Next board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 5H20v14h-2.4zM10.6 5v14l6.6-7zM3.6 5v14l6.6-7z"/></svg></button></div><div><button id="fSp" aria-label="Speed">1×</button><button id="fRep" aria-label="Replay this shot in slow motion">Replay</button><button id="fSc" aria-haspopup="menu" aria-expanded="false">Scene</button><button id="fEnd">Close</button></div></div><div id="fScn" role="menu" aria-label="Scene" hidden></div></div><div id="lens" role="radiogroup" aria-label="Lens"></div><p id="rtag">Slow motion. Tap to skip.</p>
 <header>
   <section class="pl on" id="p0"><h2>Player 1</h2><div class="row"><b>0</b><div class="pips"></div></div></section>
   <nav><button id="bView">Whole board</button><button id="bUndo" hidden>Undo</button><button id="bRep" hidden>Replay</button><button id="bSnd">Mute</button><button id="bFull" hidden>Full screen</button><button id="bMenu">Menu</button></nav>
@@ -1378,10 +1379,10 @@ const CLOCK=`vec3 clockShade(vec2 p,float lv){vec3 s=vec3(1.);vec2 c=vec2(${WATC
  return s;}`;
 
 /* ---------- Room, seen only in reflections ---------- */
-const room=new T.Group();
+const room=new T.Group(),roomSoft={value:0}; /* seen directly only past the edge of the table in a low replay, and then as soft shapes */
 {
-  const dome=new T.Mesh(new T.SphereGeometry(500,48,24),new T.ShaderMaterial({side:T.BackSide,toneMapped:false,uniforms:{a:{value:photo('room.jpg')},b:{value:photo('room-bright.jpg')},ka:ROOM.a,kb:ROOM.b},vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 p;uniform sampler2D a,b;uniform vec3 ka,kb;void main(){vec3 d=normalize(p);
-    vec2 q=vec2(atan(d.z,d.x)*.1591549+.896,asin(d.y)*.3183099+.5);vec3 c=textureLod(a,q,0.).rgb;c*=c;vec3 h=textureLod(b,q,0.).rgb;h*=h*16.;gl_FragColor=vec4(max(c*ka,h*kb*step(.9,max(c.r,max(c.g,c.b)))),1.);}`}));
+  const dome=new T.Mesh(new T.SphereGeometry(500,48,24),new T.ShaderMaterial({side:T.BackSide,toneMapped:false,uniforms:{rl:roomSoft,a:{value:photo('room.jpg')},b:{value:photo('room-bright.jpg')},ka:ROOM.a,kb:ROOM.b},vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 p;uniform sampler2D a,b;uniform vec3 ka,kb;uniform float rl;void main(){vec3 d=normalize(p);
+    vec2 q=vec2(atan(d.z,d.x)*.1591549+.896,asin(d.y)*.3183099+.5);vec3 c=textureLod(a,q,rl).rgb;c*=c;vec3 h=textureLod(b,q,rl).rgb;h*=h*16.;gl_FragColor=vec4(max(c*ka,h*kb*step(.9,max(c.r,max(c.g,c.b)))),1.);}`}));
   const em=(c,k)=>new T.MeshBasicMaterial({color:new T.Color(...c).multiplyScalar(k),side:T.DoubleSide,toneMapped:false});
   const glow=new T.Mesh(new T.CircleGeometry(15,48),new T.ShaderMaterial({uniforms:{kg:ROOM.g},side:T.DoubleSide,toneMapped:false,vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform vec3 kg;void main(){float d=length(u);gl_FragColor=vec4(kg*vec3(1.,.8,.55)*(.25+4.6*exp(-d*d*4.5)),1.);}'}));glow.rotation.x=Math.PI/2;glow.position.copy(LAMP);
   const shade=new T.Mesh(new T.CylinderGeometry(4,15,11,48,1,true),em([.10,.035,.02],1));shade.position.copy(LAMP).y+=5;
@@ -5445,33 +5446,35 @@ function frame(now){
 let lastFast=false,fade=false;
 let soak=0,flowN=0,flowT=0,flowed=false,lights=0,boltT=0;
 function draw(n,b){
+  const PO=rp?.pose,fv=PO?PO.fov:26,nr=PO?PO.near:20;if(cam.fov!==fv||cam.near!==nr){cam.fov=fv;cam.near=nr;cam.updateProjectionMatrix();lens.uniforms.nf.value.x=nr}
   const fr=frm(),pr=b.w/W,go=phase==='roll'&&!rp?acc:0;seed.value=n;cam.setViewOffset(W,H,n?(halton(n,2)-.5)/pr:0,(rp?0:fr.o)+(n?(halton(n,3)-.5)/pr:0),W,H);lens.uniforms.k.value=soak||1/(n+1);lens.uniforms.fo.value=rp?rp.Z:fr.d*orb.z;
   pcs.forEach((p,i)=>{const m=p.mesh;m.visible=p.st!=='off'||!!p.tw;const on=go&&(p.st==='on'||p.st==='fall'),own=p===striker&&phase==='aim'&&!rp,py=p.y+(own?slip.y:0),px=(on?p.x+p.vx*go:p.x)+(own?slip.x:0),pz=on?p.z+p.vz*go:p.z;m.position.set(px,py,pz);QA.setFromAxisAngle(YY,-p.a);if(p.tilt){AX.set(Math.sin(p.ta),0,-Math.cos(p.ta));QB.setFromAxisAngle(AX,-p.tilt);QA.premultiply(QB)}m.quaternion.copy(QA);
     const sr=p.y<0?p.r*(1+p.y*1.4):p.r;discs[i].set(px,pz,Math.max(.05,sr),sr<.06?-9:Math.max(0,py))});
   const A=rp?rp.A:az+orb.a,E=rp?rp.E:Math.min(Math.PI/2-.001,elev+orb.e),Z=rp?rp.Z:fr.d*orb.z;place3(cam,A,Z,E,1);place3(mir,A,Z,E,-1);
-  if(rp)for(const c of[cam,mir]){c.position.x+=rp.x;c.position.z+=rp.z;c.updateMatrixWorld()}
+  if(PO)for(const[c,m]of[[cam,1],[mir,-1]]){c.position.set(PO.p[0],PO.p[1]*m,PO.p[2]);c.up.set(0,m,0);c.lookAt(PO.t[0],PO.t[1]*m,PO.t[2]);c.updateMatrixWorld()}
+  else if(rp)for(const c of[cam,mir]){c.position.x+=rp.x;c.position.z+=rp.z;c.updateMatrixWorld()}
   /* focus is pulled to the piece being followed */
-  if(rp){const e=cam.matrixWorld.elements,o=cam.position;lens.uniforms.fo.value=Math.max(20,-((rp.fx-o.x)*e[8]+(.4-o.y)*e[9]+(rp.fz-o.z)*e[10]))}mir.projectionMatrix.copy(cam.projectionMatrix);mir.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
+  if(rp){const e=cam.matrixWorld.elements,o=cam.position;lens.uniforms.fo.value=Math.max(PO?PO.near:20,-((rp.fx-o.x)*e[8]+(.4-o.y)*e[9]+(rp.fz-o.z)*e[10]))}mir.projectionMatrix.copy(cam.projectionMatrix);mir.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
   /* the mirrored camera shares the lens, so its vertical shift is undone in the lookup matrix */
   mirM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(mir.projectionMatrix).multiply(mir.matrixWorldInverse);
   if(b===fast)lastFast=true;else{if(lastFast){film.uniforms.on0.value=film.uniforms.on.value;film.uniforms.lit0.value=film.uniforms.lit.value;film.uniforms.c0.value=fast.acc.texture;film.uniforms.sf0.value.copy(film.uniforms.sf.value)}lastFast=false}film.uniforms.sf.value.set(.35/b.w,.35/b.h,rp?0:.42*(b===fast?Math.max(0,1-(1-b.w/full.w)*7):soak||Math.max(0,1-n/5)));film.uniforms.kn.value=fade&&b===full&&!soak&&!rp&&n<7?ease(Math.max(0,n-1)/6):1;
-  const at=[A,E,Z,fr.o,W,H,view,era].join(),live=alight(),direct=!!bolt||live&&(!!rp||b===fast&&at!==lo.cam),over=live&&!direct;lo.cam=at;
+  const at=[A,E,Z,fr.o,W,H,view,era,...PO?[...PO.p,...PO.t]:[]].join(),live=alight(),direct=!!bolt||live&&(!!rp||b===fast&&at!==lo.cam),over=live&&!direct;lo.cam=at;
   const scenes=()=>{
   room.visible=true;for(const u of under)u.visible=false;R.clippingPlanes=clipP;const tm=R.toneMapping;R.toneMapping=T.NoToneMapping;
   const dusty2=airD.object.visible;airD.object.visible=false;airD.uniforms.cpAirHeightPx.value=b.h;
   for(const p of pcs)p.mesh.geometry=p===striker?strLo:coinLo;R.setRenderTarget(refl);R.render(scene,mir);for(const p of pcs)p.mesh.geometry=p===striker?strG:coinG;airD.object.visible=dusty2;R.setRenderTarget(null);
   R.toneMapping=tm;R.clippingPlanes=[];room.visible=false;for(const u of under)u.visible=true};
   if(over)calmly(scenes);else scenes();
-  const lu=lens.uniforms;lu.c.value=b.hdr.texture;lu.d.value=b.hdr.depthTexture;lu.px.value.set(1/b.w,1/b.h);lu.ap.value=rp?b.h*.034:view===2?0:b.h*.021;lu.taps.value=rp?28:b===fast?14:28;lu.dz.value=rp?.035:.115;film.uniforms.c.value=b.acc.texture;
-  let ns=0;if(phase==='roll'||rp||mv)for(const p of pcs){if(p.st!=='on'&&!(p.st==='fall'&&p.y>-.6)||ns>=SW)continue;const f=Math.min(beat,.0167)*(train?.demo&&!rp?.14:.30),x=p.x+p.vx*go,z=p.z+p.vz*go,a=scr(x-p.vx*f,z-p.vz*f,.4),q=scr(x+p.vx*f,z+p.vz*f,.4);if(Math.hypot(a[0]-q[0],a[1]-q[1])<2.5)continue;
-    const o=scr(x,z,.4),e=scr(x+Math.cos(A)*p.r,z-Math.sin(A)*p.r,.4);lu.sw.value[ns].set(a[0],a[1],q[0],q[1]);{const zz=z;{const m=cam.matrixWorld.elements,c=cam.position,z=-((x-c.x)*m[8]+(.4-c.y)*m[9]+(zz-c.z)*m[10]),ap=lu.ap.value;lu.sc.value[ns]=Math.min(ap*.36,Math.max(0,Math.abs(z-lu.fo.value)/z-lu.dz.value)*ap)}}lu.sr.value[ns++]=Math.hypot(o[0]-e[0],o[1]-e[1])}
+  const lu=lens.uniforms;lu.c.value=b.hdr.texture;lu.d.value=b.hdr.depthTexture;lu.px.value.set(1/b.w,1/b.h);lu.ap.value=rp?b.h*.034*(PO?PO.ap:1):view===2?0:b.h*.021;lu.taps.value=rp?28:b===fast?14:28;lu.dz.value=rp?.035:.115;film.uniforms.c.value=b.acc.texture;
+  let ns=0;if((phase==='roll'||rp||mv)&&!PO)for(const p of pcs){if(p.st!=='on'&&!(p.st==='fall'&&p.y>-.6)||ns>=SW)continue;const f=Math.min(beat,.0167)*(train?.demo&&!rp?.14:.30),x=p.x+p.vx*go,z=p.z+p.vz*go,a=scr(x-p.vx*f,z-p.vz*f,.4),q=scr(x+p.vx*f,z+p.vz*f,.4);if(Math.hypot(a[0]-q[0],a[1]-q[1])<2.5)continue;
+    const o=scr(x,z,.4),e=scr(x+(PO?cam.matrixWorld.elements[0]:Math.cos(A))*p.r,z+(PO?cam.matrixWorld.elements[2]:-Math.sin(A))*p.r,.4);lu.sw.value[ns].set(a[0],a[1],q[0],q[1]);{const zz=z;{const m=cam.matrixWorld.elements,c=cam.position,z=-((x-c.x)*m[8]+(.4-c.y)*m[9]+(zz-c.z)*m[10]),ap=lu.ap.value;lu.sc.value[ns]=Math.min(ap*.36,Math.max(0,Math.abs(z-lu.fo.value)/z-lu.dz.value)*ap)}}lu.sr.value[ns++]=Math.hypot(o[0]-e[0],o[1]-e[1])}
   lu.sn.value=ns;
   const key=direct?at+'!'+ ++lights:at,box=touched(b,key);
   let cut=null;if(box){const k=pr,m=4+Math.ceil(lu.ap.value*.36),x0=Math.max(0,Math.floor(box[0]*k)-m),y0=Math.max(0,Math.floor((H-box[3])*k)-m),x1=Math.min(b.w,Math.ceil(box[2]*k)+m),y1=Math.min(b.h,Math.ceil((H-box[1])*k)+m);cut=[x0,y0,Math.max(0,x1-x0),Math.max(0,y1-y0)]}
   if(!cut||cut[2]&&cut[3]){for(const t of[b.hdr,b.acc]){t.scissorTest=!!cut;if(cut)t.scissor.set(...cut)}
     if(cut&&!rp)for(const p of pcs){const m=p.mesh;if(!m.visible||p.y<-.3)continue;const c=[-4.6,4.6].flatMap(i=>[-4.6,4.6].map(j=>scr(m.position.x+i,m.position.z+j,m.position.y))),X=c.map(q=>q[0]*pr),Y=c.map(q=>(H-q[1])*pr);
       if(Math.max(...X)<cut[0]||Math.min(...X)>cut[0]+cut[2]||Math.max(...Y)<cut[1]||Math.min(...Y)>cut[1]+cut[3])m.visible=false} /* pieces beyond the part that is drawn */
-    const see=()=>{R.setRenderTarget(b.hdr);R.render(scene,cam);R.setRenderTarget(null)};if(over)calmly(see);else see();pass(lens,b.acc)}
+    const see=()=>{room.visible=!!PO;roomSoft.value=4.5;R.setRenderTarget(b.hdr);R.render(scene,cam);R.setRenderTarget(null);room.visible=false;roomSoft.value=0};if(over)calmly(see);else see();pass(lens,b.acc)}
   window.CUT=cut?cut[2]*cut[3]/b.w/b.h:1;
   if(over){const v=cam.view,x=v.offsetX,y=v.offsetY;cam.setViewOffset(W,H,0,rp?0:fr.o,W,H);relight(at);cam.setViewOffset(W,H,x,y,W,H)}film.uniforms.lit.value=over?1:0;lo.on=over;
   pass(film,null);if(!n)drawAim();
@@ -5497,6 +5500,26 @@ function takes(g,sp,one){
     const fits=l=>{const p=l[l.length-1],d=Math.hypot(p.x-x,p.z-z);return d<9||(t-p.t)/sp>1.6+d/75};
     const l=one?out[0]:out.find(fits);l?l.push(c):out.push([c])}
   return out.length?out:[[]]}
+/* ---- Four ways to film a replay. The director chooses his own angles; the other three are fixed ideas with their own glass:
+   close to the board at the height of the coins, from behind the pocket that is played to, and a long lens that pulls the focus from the striker to the coin. */
+const LENSES=[['auto','Director'],['macro','Coin height'],['pocket','Behind the pocket'],['pull','Focus pull']];let glass='auto';try{const k=localStorage.getItem('carromLens');if(LENSES.some(l=>l[0]===k))glass=k}catch{}
+if(calm){glass='auto';document.body.classList.add('still')}
+const lensHud=()=>{for(const b of $('lens').children)b.setAttribute('aria-checked',b.dataset.k===glass)};
+$('lens').append(...LENSES.map(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.setAttribute('role','radio');b.onclick=()=>setGlass(k);return b}));lensHud();
+function setGlass(k){if(glass===k&&!rp)return;glass=k;lensHud();try{localStorage.setItem('carromLens',k)}catch{}
+  if(!rp||rp.out)return;rp={...rp,cut:true};const me=rp;$('veil').classList.add('on');
+  setTimeout(()=>{if(rp!==me||me.out)return;wearAll(rp.g.tn,rp.g.sl);liveW=null;rp.takes=takes(rp.g,rp.sp,glass==='pull');rp.pose=null;cue(0);$('veil').classList.remove('on')},240)}
+/* where the camera stands for the chosen glass: position, target, angle of view, nearest distance, and how wide the aperture is open */
+function viewOfLens(pr){
+  if(glass==='auto'||calm)return null;const F=rp.g.f,f0=F[0],l=F[F.length-1],c=rp.list[0],n=rp.list[rp.list.length-1],sk=rp.sk*6,S0=[f0[sk],f0[sk+1]];
+  let hit=rp.hitI;if(hit===undefined){let best=1e9;hit=-1;for(let i=0;i<20;i++)if(i!==rp.sk&&f0[i*6+2]>=0){const k=F.findIndex(q=>Math.hypot(q[i*6]-f0[i*6],q[i*6+1]-f0[i*6+1])>.05);if(k>0&&k<best){best=k;hit=i}}rp.hitI=hit}
+  const first=c?c.i:hit,C0=first>=0?[f0[first*6],f0[first*6+1]]:[l[sk],l[sk+1]],to=n?[n.x,n.z]:first>=0?[l[first*6],l[first*6+1]]:C0;
+  const dir=(a,b)=>{const x=b[0]-a[0],z=b[1]-a[1],d=Math.hypot(x,z);return d>1?[x/d,z/d]:[-S0[0]/40,-Math.sign(S0[1]||1)]};
+  if(glass==='macro'){const d=dir(C0,to),a=Math.atan2(d[0],d[1])+mixf(.85,.35,pr)*(rp.macS??=(C0[0]*d[1]-C0[1]*d[0]>0?1:-1)),D=23,x=rp.fx-Math.sin(a)*D,z=rp.fz-Math.cos(a)*D,out=Math.max(0,Math.max(Math.abs(x),Math.abs(z))-HALF+3);
+    return{p:[x,3.1+Math.min(5,out*.55),z],t:[rp.fx+d[0]*1.5,.35,rp.fz+d[1]*1.5],fov:27,near:3,ap:1.15}}
+  if(glass==='pocket'){const sx=Math.sign(to[0])||1,sz=Math.sign(to[1])||1,w=.5;
+    return{p:[sx*(PC+14-2*pr),19-3*pr,sz*(PC+14-2*pr)],t:[mixf(sx*PC,rp.fx,w),0,mixf(sz*PC,rp.fz,w)],fov:27,near:5,ap:1.1}}
+  const d=dir(S0,C0),e=mixf(-5,5,pr);return{p:[S0[0]-d[0]*50+d[1]*e,17,S0[1]-d[1]*50-d[0]*e],t:[mixf(S0[0],C0[0],.55),0,mixf(S0[1],C0[1],.55)],fov:17,near:12,ap:1.7}}
 /* sets the replay to the beginning of a take */
 function cue(n){
   const l=rp.takes[n],last=l[l.length-1],many=rp.takes.length>1,from=n?Math.max(0,l[0].wake-.05,l[0].t-3.2*rp.sp):0;
@@ -5508,7 +5531,7 @@ function startReplay(){
     wearAll(nice.tn,nice.sl);liveW=null;const g=nice,dt=DT*REC,falls=g.falls,hit=g.ev.find(e=>e[1]==='hit'),keys=[...(hit?[hit[0]]:[]),...falls.map(q=>q[0])];
     const sk=pcs.indexOf(striker);
     const len=(g.f.length-1)*dt,end=Math.min(len,falls.length?falls[falls.length-1][0]+.75:(hit?hit[0]:0)+1.7);
-    aim=null;const sp=Math.max(.11,Math.min(.2,end/11));rp={g,sp,keys,sk,len,stop:end,takes:takes(g,sp,calm),x:0,z:0,A:0,E:0,Z:0};cue(0);rateK=.52;document.body.classList.add('rep');$('veil').classList.remove('on')},calm?0:240)}
+    aim=null;const sp=Math.max(.11,Math.min(.2,end/11));rp={g,sp,keys,sk,len,stop:end,takes:takes(g,sp,calm||glass==='pull'),x:0,z:0,A:0,E:0,Z:0};cue(0);rateK=.52;document.body.classList.add('rep');$('veil').classList.remove('on')},calm?0:240)}
 function stopReplay(){if(!rp||rp.out)return;rp.out=true;$('veil').classList.add('on');
   setTimeout(()=>{rp=null;mv?.after?.();wearAll();rateK=1;$('rtag').textContent='Slow motion. '+SKIP;document.body.classList.remove('rep');$('veil').classList.remove('on');dirty=true;moving=0;hud()},calm?0:240)}
 function replayTick(dt){
@@ -5524,6 +5547,7 @@ function replayTick(dt){
   const x=lim(cx),z=lim(cz),q=rp.first?1:1-Math.exp(-dt*2.6),fq=rp.first?1:1-Math.exp(-dt*9);if(rp.first){rp.fx=cx;rp.fz=cz;rp.x=x*.8;rp.z=z*.8}rp.fx+=(cx-rp.fx)*fq;rp.fz+=(cz-rp.fz)*fq;
   rp.x+=(x*.8-rp.x)*q;rp.z+=(z*.8-rp.z)*q;const pr=rp.c/Math.max(.01,rp.end-rp.from);
   if(calm){rp.x=rp.z=0;rp.A=rp.g.az;rp.E=elev;rp.Z=fitS.d}else if(rp.base=fitS.d*(view===3?.62:1)){rp.A=rp.g.az+(rp.n?rp.side*mixf(.42,.16,pr):mixf(-.26,.20,pr));rp.E=mixf(.66,.56,pr);rp.Z=rp.base*mixf(.62,.50,pr)}
+  rp.pose=viewOfLens(Math.min(1,pr));if(rp.pose&&rp.g!==null){const P=rp.pose;if(!rp.first&&rp.last&&rp.last.g===glass)for(const k of['p','t'])P[k]=P[k].map((v,i)=>rp.last[k][i]+(v-rp.last[k][i])*(1-Math.exp(-dt*5)));rp.last={p:P.p,t:P.t,g:glass}}
   rp.first=false;
   const keep=pcs.map(p=>[p.x,p.z,p.y,p.a,p.tilt,p.ta,p.vx,p.vz,p.st]);
   pcs.forEach((p,n)=>{const s0=a[n*6+2],v=rp.lead>0?0:sp/h;p.x=at(n,0);p.z=at(n,1);p.y=at(n,2);p.a=at(n,3);p.tilt=at(n,4);{const t0=a[n*6+5],t1=b[n*6+5];p.ta=t1+Math.atan2(Math.sin(t0-t1),Math.cos(t0-t1))*(1-u)}p.vx=(b[n*6]-a[n*6])*v;p.vz=(b[n*6+1]-a[n*6+1])*v;p.st=s0<0?'fall':'on'});
@@ -5532,7 +5556,7 @@ function replayTick(dt){
   if(rp.t>=rp.end&&!rp.cut){rp.hold+=dt;if(rp.n<rp.takes.length-1){rp.cut=true;const me=rp;$('veil').classList.add('on');setTimeout(()=>{if(rp!==me||me.out)return;cue(me.n+1);$('veil').classList.remove('on')},240)}else if(rp.hold>1.6)stopReplay()}
 }
 for(const n of['again','bRep'])$(n).onclick=()=>{audio();wantRep=true;controls(false)};
-addEventListener('keydown',e=>{if(rp){e.preventDefault();e.stopImmediatePropagation();stopReplay()}else if((e.key.toLowerCase()==='u'&&!e.metaKey&&!e.ctrlKey||e.key.toLowerCase()==='z'&&(e.metaKey||e.ctrlKey))&&!e.target.closest('input[type=text]')&&past.length){e.preventDefault();undo()}
+addEventListener('keydown',e=>{if(rp&&!calm&&(LENSES[+e.key-1]||e.target.closest?.('#lens')&&(e.key==='Enter'||e.key===' '||e.key==='Tab'))){e.stopImmediatePropagation();const l=LENSES[+e.key-1];if(l){e.preventDefault();setGlass(l[0])}return}if(rp){e.preventDefault();e.stopImmediatePropagation();stopReplay()}else if((e.key.toLowerCase()==='u'&&!e.metaKey&&!e.ctrlKey||e.key.toLowerCase()==='z'&&(e.metaKey||e.ctrlKey))&&!e.target.closest('input[type=text]')&&past.length){e.preventDefault();undo()}
   else if(e.key.toLowerCase()==='r'&&nice&&!e.metaKey&&!e.ctrlKey&&!e.target.closest('input[type=text]')&&!document.querySelector('dialog[open]'))wantRep=true},true);
 addEventListener('resize',resize);for(const e of['pageshow','orientationchange'])addEventListener(e,()=>{sizeT=0});document.addEventListener('visibilitychange',()=>{sizeT=0});gl.addEventListener('webglcontextrestored',()=>location.reload());
 document.fonts?.ready.then(()=>{if(S){fit();dirty=true}});
