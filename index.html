@@ -179,7 +179,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.37</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.38</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -614,8 +614,16 @@ function createCarromPowder(T, options = {}) {
     if(i<xmin)xmin=i;if(i>xmax)xmax=i;
     if(j<ymin)ymin=j;if(j>ymax)ymax=j;
   }
+  /* Added here: the joint between the playing surface and the cushions. What a piece pushes against the cushion stays there, out of reach of everything that slides.
+     Four rows, right, left, top, bottom; one count for every millimetre of the cushion. What already lies there when a board begins grows with the boards played before. */
+  const SEAM=new Int32Array(N*4),seam0=new Int32Array(N*4),seamB=new Uint8Array(N*4),SEAMK=5200;let seamTex=null,seamNew=true;
+  function seamIn(side,at,mass){const i=Math.floor((at+HALF)/STEP);if(i>=100&&i<N-100){SEAM[side*N+i]+=mass;seamNew=true}}
+  function seamStart(age){const at=(x,k)=>{const i=Math.floor(x),f=x-i,h=q=>(hash(q*7919+k*104729)&65535)/65535;return h(i)+(h(i+1)-h(i))*f*f*(3-2*f)};
+    for(let q=0;q<4;q++)for(let i=0;i<N;i++){const a=at(i/61,q+1),b=at(i/17,q+9+(seed&1023)),c=at(i/4,q+33+(seed&1023));
+      seam0[q*N+i]=Math.round(SEAMK*(.10+.62*(1-Math.exp(-age/3)))*(.25+1.1*a*a+.55*b*b)*(.55+.9*c))}}
   function deposit(x,y,mass) {
     if(!mass)return;
+    if(Math.max(Math.abs(x),Math.abs(y))>=LIMIT){if(Math.abs(x)>Math.abs(y))seamIn(x>0?0:1,y,mass);else seamIn(y>0?2:3,x,mass);return}
     const i=Math.floor((x+HALF)/STEP),j=Math.floor((y+HALF)/STEP),k=j*N+i;
     if(i<0||j<0||i>=N||j>=N||!open[k])return; // discarded at a pocket or rail
     loose[k]+=mass;touch(i,j,k);
@@ -644,6 +652,11 @@ function createCarromPowder(T, options = {}) {
   }
   function finish(s) {
     if(!s.active)return;
+    /* stopped by a cushion: most of what it pushed ahead of itself is left in the joint */
+    if(s.load)for(let q=0;q<4;q++){const v=(q<2?s.x:s.y)*(q&1?-1:1),d=(q<2?s.dx:s.dy)*(q&1?-1:1);if(LIMIT-v-s.r>300||d<.12)continue;
+      const u=q<2?s.y:s.x,cross=q<2?s.dx:-s.dy,part=.6*d;
+      for(let k=0;k<s.bins.length;k++){const m=Math.floor(s.bins[k]*part);if(!m)continue;s.bins[k]-=m;s.load-=m;const h=hash(k^s.way^seed);
+        seamIn(q,Math.round(u+clamp((k%LANES-MID)*STEP,-s.r,s.r)*cross*.75+((h&1023)-512)*.9),m)}}
     // Drain under the footprint, including when a piece is lifted.
     if(s.load)for(let k=0;k<s.bins.length;k++){
       const m=s.bins[k];if(!m)continue;
@@ -823,7 +836,7 @@ function createCarromPowder(T, options = {}) {
         err+=f*L[i];const n=Math.floor(err);if(!n)continue;err-=n;
         const a=cx+fx+xs[i],b=cy+fy+ys[i],k=dest+ys[i]*N+xs[i];
         if(a<0||b<0||a>=N||b>=N||!wood[k]){used+=n;lost+=n;if(!onBoard(a,b))spill.add(a,b,n);continue;} // into a pocket, or over the outer edge onto the cloth
-        if(wood[k]>lev)continue; // the wall of the frame: it stays in the hand
+        if(wood[k]>lev){const X=a*100-46950,Y=b*100-46950;if(Math.abs(X)>Math.abs(Y))seamIn(X>0?0:1,Y,n>>3);else seamIn(Y>0?2:3,X,n>>3);continue} // the wall of the frame: it stays in the hand
         const got=Math.min(n,Math.max(0,HAND_CAP-loose[k]-film[k]));loose[k]+=got;used+=got;
       }
       h.load-=used;
@@ -863,6 +876,7 @@ function createCarromPowder(T, options = {}) {
 
   function reset() {
     clearHand();
+    SEAM.set(seam0);seamNew=true;
     serial=0;loose.set(initial);film.fill(0);visited.fill(0);
     for(const s of states){s.active=false;s.rest=false;s.bins.fill(0);s.load=0;}
     for(let k=0;k<SIZE;k++)bytes[k]=encode(k);
@@ -871,12 +885,13 @@ function createCarromPowder(T, options = {}) {
   function dispose() {
     uniforms.cpSurface.value?.dispose();uniforms.cpGrain.value?.dispose();
     uniforms.cpSurface.value=uniforms.cpGrain.value=null;
-    src?.dispose();src=null;renderer=null;
+    src?.dispose();src=null;renderer=null;seamTex?.dispose();seamTex=null;
   }
   function init(r,boardSeed,mode={}) {
     dispose();renderer=r;seed=boardSeed>>>0;
     bare=mode.bare===true;
     if(bare)bareStart();else prepare();
+    seamStart(mode.age||0);
     reset();
     const tex=new T.DataTexture(bytes,N,N,T.RedFormat,T.UnsignedByteType);
     tex.magFilter=tex.minFilter=T.LinearFilter;tex.generateMipmaps=false;
@@ -888,6 +903,7 @@ function createCarromPowder(T, options = {}) {
     grain.minFilter=T.LinearMipmapLinearFilter;grain.colorSpace=T.NoColorSpace;
     grain.needsUpdate=true;
     uniforms.cpSurface.value=tex;uniforms.cpGrain.value=grain;
+    seamTex=new T.DataTexture(seamB,N,4,T.RedFormat,T.UnsignedByteType);seamTex.magFilter=seamTex.minFilter=T.LinearFilter;seamTex.generateMipmaps=false;seamTex.flipY=false;seamTex.unpackAlignment=1;seamTex.colorSpace=T.NoColorSpace;uniforms.cpSeam={value:seamTex};seamNew=true;
     region=new T.Box2(new T.Vector2(),new T.Vector2());dest=new T.Vector2();
     update(0);
     return uniforms;
@@ -895,6 +911,7 @@ function createCarromPowder(T, options = {}) {
   // No simulation in this function. Only one dirty region per presented frame.
   function update(dt) {
     if(dirtyHand)resolveHand();
+    if(renderer&&seamNew&&seamTex){for(let i=0;i<seamB.length;i++)seamB[i]=Math.round(255*(1-Math.exp(-SEAM[i]/SEAMK)));renderer.state.activeTexture(renderer.getContext().TEXTURE0);seamTex.needsUpdate=true;renderer.initTexture(seamTex);seamNew=false}
     if(!renderer||(!full&&xmax<0))return false;
     const tex=uniforms.cpSurface.value;
     // r170 can skip gl.activeTexture when the destination is already bound
@@ -919,12 +936,12 @@ function createCarromPowder(T, options = {}) {
     return {mass,hash:(h>>>0).toString(16),runs:serial};
   }
   /* what lies where after a shot, to go back to it without counting everything again */
-  function keep(){const a=new Uint16Array(SIZE),b=new Uint16Array(SIZE);for(let k=0;k<SIZE;k++){a[k]=Math.min(65535,loose[k]);b[k]=Math.min(65535,film[k])}return{a,b,serial,hand:[...hands].map(([i,h])=>[i,{...h}]),added,lost,excess}}
+  function keep(){const a=new Uint16Array(SIZE),b=new Uint16Array(SIZE);for(let k=0;k<SIZE;k++){a[k]=Math.min(65535,loose[k]);b[k]=Math.min(65535,film[k])}return{a,b,e:SEAM.slice(),serial,hand:[...hands].map(([i,h])=>[i,{...h}]),added,lost,excess}}
   function recall(q){
     clearHand();for(const [i,h] of q.hand||[])hands.set(i,{...h});
     added=q.added||0;lost=q.lost||0;excess=q.excess||0;
-    serial=q.serial;loose.set(q.a);film.set(q.b);visited.fill(0);for(const s of states){s.active=false;s.rest=false;s.bins.fill(0);s.load=0}for(let k=0;k<SIZE;k++)bytes[k]=encode(k);full=true;xmin=N;ymin=N;xmax=ymax=-1}
-  return {init,update,reset,apply,uniforms,diagnostics,keep,recall,pour,land,spread,accounting};
+    serial=q.serial;SEAM.set(q.e);seamNew=true;loose.set(q.a);film.set(q.b);visited.fill(0);for(const s of states){s.active=false;s.rest=false;s.bins.fill(0);s.load=0}for(let k=0;k<SIZE;k++)bytes[k]=encode(k);full=true;xmin=N;ymin=N;xmax=ymax=-1}
+  return {init,update,reset,apply,uniforms,seam:()=>SEAM,diagnostics,keep,recall,pour,land,spread,accounting};
 }
 
 // Saved rows [ms,0,x,y,mass,chanceSeed,height] or [ms,1..3,x,y,tool,pressure].
@@ -1202,13 +1219,13 @@ function createFallingPowder(T){
 }
 
 const PW=94,powder={value:null},powderK={value:0};let brushG=null;const brushK={value:1}; /* the brush is only out while the board is powdered */
-let dustSeed=Math.random()*1e9|0,dustDone=-1,trails=[];const worn={value:null};
+let dustSeed=Math.random()*1e9|0,dustDone=-1,trails=[];const worn={value:null},seamT={value:null};
 const powderSim=createCarromPowder(T,{inPocket:(x,z)=>Math.hypot(Math.abs(x)-PC,Math.abs(z)-PC)<RP});
 let kept=[]; /* the powder after the latest shots: how many shots, the last of them, and what lay there */
 /* What the players have strewn and rubbed before the match: {s: seed it was made with, r: rows}. The next boards are powdered with the same gestures, only the grains fall differently. */
 const airD=createFallingPowder(T),dusting=createPowderSession(powderSim,airD);scene.add(airD.object);
 let dress=null,baseKeep=null;
-const bareBoard=on=>{spill.clear();spill.flush(R);const u=powderSim.init(R,dustSeed>>>0,{bare:on});powder.value=u.cpSurface.value;worn.value=u.cpGrain.value;kept=[];slots=[];baseKeep=null};
+const bareBoard=on=>{spill.clear();spill.flush(R);const u=powderSim.init(R,dustSeed>>>0,{bare:on,age:mv?mv.l[mv.i].b:log.nb||0});powder.value=u.cpSurface.value;seamT.value=u.cpSeam.value;worn.value=u.cpGrain.value;kept=[];slots=[];baseKeep=null};
 const cleanDress=d=>{try{if(d&&typeof d.b==='string'&&d.b.length<60000&&Number.isSafeInteger(d.s))return{s:d.s,b:d.b,r:unpackRows(d.b)}}catch{return null}return cleanOld(d)};
 const sendDress=()=>dress&&(dress.b||(dress.b=packRows(dress.r.map(evenRow))),{s:dress.s,b:dress.b});
 const cleanOld=d=>d&&Number.isSafeInteger(d.s)&&Array.isArray(d.r)&&d.r.length<6000&&d.r.every(q=>Array.isArray(q)&&q.length<8)?{s:d.s,r:d.r}:null;
@@ -1276,6 +1293,18 @@ ${shadowGLSL}
 float grainy(vec2 p,float c){highp vec2 st=vec2(p.x,-p.y)/5.12;
  vec2 a=texture2D(worn,st).rg,b=texture2D(worn,mat2(.80,.60,-.60,.80)*st*.237).rg;float d=(a.r-.5)*.64+(a.g-.5)*.25+(b.r-.5)*.34+(b.g-.5)*.16;return clamp(c+d*c*(1.-c),0.,1.);}
 float dust(vec2 p){return powderK<.5?0.:grainy(p,texture2D(powder,vec2(p.x,-p.y)/94.+.5).r);}
+`;
+
+/* The ridge in the joint. `d` is the way from the joint, along the board or up the cushion; x: how much is covered, y: how wide the ridge is there, in centimetres.
+   Broad swellings, small heaps and single crumbs, each at its own scale. */
+const SEAMG=`uniform sampler2D seamT;
+vec3 ridge(vec2 p,float d,float o){if(powderK<.5||d>1.5)return vec3(0.);vec2 a=abs(p);bool X=a.x>a.y;float s=X?-p.y:p.x,q=X?(p.x>0.?0.:1.):(p.y<0.?2.:3.);
+ float m=texture2D(seamT,vec2(s/94.+.5,(q+.5)/4.)).r;if(m<.004)return vec3(0.);
+ float n1=vn(vec2(s*.55,q*17.+3.)),n2=vn(vec2(s*2.1+o,q*11.+5.+o)),g=texture2D(worn,vec2(s,d+q*1.3+o)/2.56).r;vec2 l=vec2(s,d+q*9.+o);
+ float w=pow(m,.62)*(.10+.27*n1*n1+.42*n2*n2*n2),e=max(fwidth(d),.012);
+ float c=clamp((w*(1.+1.3*(vn(l*5.5)-.5)+.9*(vn(l*14.)-.5))-d+(g-.5)*.06)/e+.5,0.,1.)*smoothstep(.0,.05,w);
+ float cr=smoothstep(.0,.10,vn(l*13.)-(1.02-.42*m*exp(-d*(3.6-1.8*m))));
+ return vec3(max(c,cr*.9),w,m*(.35+.65*n1));}
 `;
 
 /* ---------- Shared shading ---------- */
@@ -1383,16 +1412,18 @@ T.ShaderLib.physical.uniforms.goboS={value:GOBO};T.ShaderLib.physical.uniforms.g
 T.ShaderChunk.lights_fragment_begin=T.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );\nif(goboS.z>0.)directLight.color*=paneS((inverse(viewMatrix)*vec4(-vViewPosition,1.)).xyz);');
 const TAIL=SAFE+'\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 const WV='varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}';
-const board=new T.Mesh(new T.PlaneGeometry(74,74),new T.ShaderMaterial({uniforms:{...U,ply:{value:plyT},rf:{value:refl.texture},mm:mirM,seed,powder,worn,powderK,toolA,toolB,toolC,cpCloudShadow},vertexShader:WV,fragmentShader:`
-varying vec3 w;uniform sampler2D ply,rf;uniform mat4 mm;uniform float seed;${NOISE}${SHADE}${CLOCK}${POWDER}
+const board=new T.Mesh(new T.PlaneGeometry(74,74),new T.ShaderMaterial({uniforms:{...U,ply:{value:plyT},rf:{value:refl.texture},mm:mirM,seed,powder,worn,seamT,powderK,toolA,toolB,toolC,cpCloudShadow},vertexShader:WV,fragmentShader:`
+varying vec3 w;uniform sampler2D ply,rf;uniform mat4 mm;uniform float seed;${NOISE}${SHADE}${CLOCK}${POWDER}${SEAMG}
 float wall(float d,float s){if(s<=0.)return 1.;float t=d/s;float y=t*win.y;float pn=(.12+t*.12)*(1.-.85*goboD[${ND*2}].x);return smoothstep(${FH.toFixed(1)}-pn-.25,${FH.toFixed(1)}+pn-.25,y);}
 void main(){vec2 p=w.xz;float pd=length(abs(p)-${PC.toFixed(2)})-${RP.toFixed(2)};if(pd<0.)discard;
  vec4 t=texture2D(ply,vec2(p.x,-p.y)/74.+.5);vec3 a=t.rgb*t.rgb;float gloss=t.a;float pw=dust(p);a*=mix(vec3(1.),vec3(.90,.86,.80),powderK);a=mix(a,vec3(.90,.89,.88),min(.9,pw*1.0));gloss*=1.-.80*smoothstep(0.,.40,pw);
- vec3 s=discShade(p,0.)*clockShade(p,0.);
+ float ed=37.-max(abs(p.x),abs(p.y));vec3 rg=ridge(p,ed,0.);a=mix(a,vec3(.93,.925,.915),rg.x);gloss*=1.-.95*rg.x;
+ vec3 s=discShade(p,0.)*clockShade(p,0.),s0=s;
  s.y*=wall(p.x+37.,-win.x)*wall(p.y+37.,-win.z);{vec2 h=toolShade(p,0.)*handDustShadow(p);s.xy*=h;s.z*=mix(1.,min(h.x,h.y),.22);}
  vec2 e=37.-abs(p);vec2 wo=.5*(1.-e/sqrt(e*e+vec2(6.)));s.z*=(1.-1.1*wo.x)*(1.-1.1*wo.y);s.x*=(1.-.45*exp(-e.x*3.))*(1.-.45*exp(-e.y*3.));
  /* the rim of a pocket is rounded off: it leans towards the hole, more and more steeply, so one side catches the light and the other falls into shade */
  float bv=clamp(1.-pd/.56,0.,1.),lean=bv*(1.1-.1*bv)*1.05;vec3 n=vec3(0.,1.,0.);if(bv>0.){vec2 o=-normalize(abs(p)-${PC.toFixed(3)})*sign(p);n=vec3(o.x*sin(lean),cos(lean),o.y*sin(lean));}
+ if(rg.y>0.){vec2 iw=abs(p.x)>abs(p.y)?vec2(-sign(p.x),0.):vec2(0.,-sign(p.y));float h=rg.x*.75;n=normalize(n+vec3(iw.x*h+(vn(p*11.)-.5)*rg.x*.9,0.,iw.y*h+(vn(p*11.+40.)-.5)*rg.x*.9));s.xz=mix(s.xz,max(s.xz,vec2(.80,.72)*s0.xz),rg.x*.8);s.z*=1.-.30*(1.-rg.x)*smoothstep(.02,.10,rg.y)*exp(-max(ed-rg.y,0.)*14.);}
  float rim=smoothstep(0.,.05,pd);a*=mix(.45,1.,rim)*mix(vec3(1.),vec3(.80,.60,.40),smoothstep(0.,.25,bv));s.z*=1.-.35*exp(-pd*1.6);
  vec3 ld=normalize(lamp-w);float nl=max(dot(n,ld),0.)/max(ld.y,.05);
  vec3 c=a*(flameE(w,n)*s.z/3.14159+lampE(w)*nl*s.x/3.14159+winC*winI*max(dot(n,win),0.)*s.y*paneW(w)+amb*2.*s.z*(.55+.45*n.y));
@@ -1437,10 +1468,10 @@ for(const sx of[-1,1])for(const sz of[-1,1]){
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(Nn,3));g.setAttribute('uv',new T.Float32BufferAttribute(V,2));g.setIndex(I);
   const m=new T.MeshPhysicalMaterial({roughness:.42,clearcoat:.75,clearcoatRoughness:.19});
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{brushK,wood:{value:roseT},wn:{value:roseN},rg:{value:photo('rough.jpg')},powder,worn,powderK,toolA,toolB,toolC,cpCloudShadow});
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{brushK,wood:{value:roseT},wn:{value:roseN},rg:{value:photo('rough.jpg')},powder,worn,seamT,powderK,toolA,toolB,toolC,cpCloudShadow});
     s.vertexShader='varying vec3 wP;varying vec2 wU;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwP=position;wU=uv;');
-    s.fragmentShader='varying vec3 wP;varying vec2 wU;uniform sampler2D wood,wn,rg;uniform float brushK;\n'+NOISE+SHADE+CLOCK+POWDER+s.fragmentShader
-     .replace('#include <map_fragment>','vec3 wd=texture2D(wood,wU).rgb;float ro=texture2D(rg,wU).g,hz=fbm(wP.xz*.35+9.);ro=clamp(.5+(ro-.5)*.5+(hz-.5)*.18,0.,1.);float seam=smoothstep(.015,.07,abs(abs(wP.x)-abs(wP.z)));diffuseColor.rgb=wd*wd*(.82+.36*fbm(wP.xz*.09))*mix(.25,1.,seam);float pw=wP.y>.05?dust(wP.xz)*smoothstep(.2,1.7,wP.y):0.;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.81,.79),min(.92,pw*1.25));if(wP.y>.05){vec2 h=toolShade(wP.xz,1.9);diffuseColor.rgb*=mix(1.,mix(h.x,h.y,toolB.y),.85);}ro=mix(ro,1.,min(1.,pw*2.2));')
+    s.fragmentShader='varying vec3 wP;varying vec2 wU;uniform sampler2D wood,wn,rg;uniform float brushK;\n'+NOISE+SHADE+CLOCK+POWDER+SEAMG+s.fragmentShader
+     .replace('#include <map_fragment>','vec3 wd=texture2D(wood,wU).rgb;float ro=texture2D(rg,wU).g,hz=fbm(wP.xz*.35+9.);ro=clamp(.5+(ro-.5)*.5+(hz-.5)*.18,0.,1.);float seam=smoothstep(.015,.07,abs(abs(wP.x)-abs(wP.z)));diffuseColor.rgb=wd*wd*(.82+.36*fbm(wP.xz*.09))*mix(.25,1.,seam);float pw=wP.y>.05?dust(wP.xz)*smoothstep(.2,1.7,wP.y):0.;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.81,.79),min(.92,pw*1.25));if(wP.y>.05){vec2 h=toolShade(wP.xz,1.9);diffuseColor.rgb*=mix(1.,mix(h.x,h.y,toolB.y),.85);}ro=mix(ro,1.,min(1.,pw*2.2));if(wP.y>-.05&&wP.y<1.5&&max(abs(wP.x),abs(wP.z))<37.4){vec3 rg2=ridge(wP.xz,max(wP.y,0.)*2.1,41.);float hz2=.55*rg2.z*exp(-max(wP.y,0.)*1.9)*(.35+.9*fbm(vec2(wP.x+wP.z,wP.y*1.3)*1.4));float cv=max(rg2.x,hz2);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.83,.81),cv);ro=mix(ro,1.,cv);}')
      .replace('#include <opaque_fragment>','if(wP.y>1.6){vec2 tr=toolRing(wP.xz);outgoingLight=mix(outgoingLight*(1.-.4*tr.y),vec3(.62,.56,.44),tr.x*.85);}\n#include <opaque_fragment>')
      .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.24,.78,ro);')
      .replace('#include <normal_fragment_maps>','{vec2 tn2=texture2D(wn,wU).xy*2.-1.;vec3 al=abs(wP.x)>abs(wP.z)?vec3(0.,0.,1.):vec3(1.,0.,0.),ac=abs(wP.x)>abs(wP.z)?vec3(1.,0.,0.):vec3(0.,0.,1.);normal=normalize(normal+(viewMatrix*vec4(al*tn2.x+ac*tn2.y,0.)).xyz*.55);}')
