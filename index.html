@@ -198,7 +198,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-2.jpg"><img src="assets/title-ipad-2.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.58</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-2.jpg"><img src="assets/title-ipad-2.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.59</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -300,8 +300,17 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 <dialog id="nmD"><h1 tabindex="-1" autofocus>Name this position</h1><label>Name<input type="text" id="nmIn" maxlength="28" autocomplete="off"></label><div class="acts"><button class="go" id="nmGo">Save and practise</button><button id="nmNo">Practise without saving</button><button id="nmDel">Delete</button></div></dialog>
 <dialog id="over2"><h1 id="wT" tabindex="-1" autofocus></h1><p id="wP"></p><div id="rep2" hidden><div id="rShow" hidden></div><table id="rTab"></table><div id="rWho" aria-live="polite"></div></div><div class="acts"><button class="go" id="bNext">Next board</button><button id="bAss">Assessment</button><button id="bWatch" hidden>Watch the match</button><button id="bHigh" hidden>Highlights</button></div></dialog>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
-<script>addEventListener('error',e=>{if(e.target.closest?.('#splash'))return;const m=document.getElementById('msg');if(!window.ready){splash.end();m.textContent='The 3D board could not load. Check your connection and that WebGL is on, then reload.'}},true)</script>
+<script type="importmap">{"imports":{"three":"./assets/three-170.js"}}</script>
+<script>
+/* if the start fails, the game tries again by itself, twice; then it says what went wrong, in words that help to find the cause */
+{let failed=false;const get=()=>{try{return+sessionStorage.getItem('carromTry')||0}catch{return 9}},set=n=>{try{sessionStorage.setItem('carromTry',n)}catch{}};
+ window.startFailed=(text,why)=>{if(window.ready||failed)return;failed=true;const n=get(),m=document.getElementById('msg');splash.end();
+  if(n<2){set(n+1);m.textContent='The board did not load. Trying again…';setTimeout(()=>location.reload(),1500+2500*n);return}
+  set(0);m.textContent=text+' Close the game completely and open it again. ('+String(why||'unknown').replace(/^.*[/]/,'').slice(0,140)+')'};
+ addEventListener('error',e=>{const t=e.target;if(t.closest?.('#splash')||t.tagName==='IMG'||t.tagName==='LINK')return;startFailed('The 3D board could not load.',t===window?e.message:'engine file '+(navigator.onLine===false?'offline':'not reached'))},true);
+ addEventListener('unhandledrejection',e=>{const m=String(e.reason?.message||e.reason);if(/webgl|context/i.test(m))startFailed('The 3D graphics did not start.',m)});
+ const t=setInterval(()=>{if(window.ready){clearInterval(t);set(0)}},500)}
+</script>
 <script type="module">
 import * as T from 'three';
 const $=i=>document.getElementById(i);
@@ -350,10 +359,10 @@ function judge(s,sunk,foul){
 /* ---------- Photographs and recordings, all CC0 ----------
    Wood, cloth, the room, the pocket watch and the other scanned objects: Poly Haven. Wood, chip and card recordings: OpenGameArt and Kenney. */
 const FILES=['board.jpg','frame.jpg','rosewood-1.jpg','rosewood-data-1.jpg','coin-face-1.jpg','coin-side-1.jpg','cloth.jpg','rough.jpg','room.jpg','room-bright.jpg','watch-color-2.jpg','watch-surface-2.jpg','watch-normal.jpg','watch.json'],BYTES=14.4e6,IMG={};
-{let got=0;const grab=async n=>{const q=await fetch('assets/'+n);if(!q.ok)throw Error(n);const rd=q.body.getReader(),b=[];for(;;){const{done,value}=await rd.read();if(done)break;b.push(value);got+=value.length;$('msg').textContent='Setting up the board… '+Math.min(99,got/BYTES*100|0)+'%'}
+{let got=0;const grab=async n=>{let b;for(let k=0;;k++){let mine=0;try{b=[];const q=await fetch('assets/'+n,k?{cache:'reload'}:{});if(!q.ok)throw Error(n+' '+q.status);const rd=q.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;b.push(value);mine+=value.length;got+=value.length;$('msg').textContent='Setting up the board… '+Math.min(99,got/BYTES*100|0)+'%'}break}catch(e){got-=mine;if(k>2)throw Error(n+': '+e.message);await new Promise(f=>setTimeout(f,600*(k+1)))}}
   if(n.endsWith('json')){IMG[n]=JSON.parse(await new Blob(b).text());return}
-  const im=new Image();im.src=URL.createObjectURL(new Blob(b,{type:'image/jpeg'}));await im.decode();IMG[n]=im};
- try{await Promise.all(FILES.map(grab))}catch(e){$('msg').textContent='The board’s textures could not load. Check your connection, then reload.';throw e}}
+  const im=new Image();im.src=URL.createObjectURL(new Blob(b,{type:'image/jpeg'}));await im.decode().catch(()=>{throw Error('picture '+n)});IMG[n]=im};
+ try{await Promise.all(FILES.map(grab))}catch(e){startFailed('The board’s pictures could not load.',e.message);throw e}}
 
 /* ---------- Renderer and light ---------- */
 const small=Math.min(innerWidth,innerHeight)<600&&matchMedia('(pointer:coarse)').matches;
