@@ -178,7 +178,7 @@ body::before,body::after{content:"";position:fixed;z-index:1;left:0;right:0;heig
 body::before{top:0;transform:translateY(-101%)}body::after{bottom:0;transform:translateY(101%)}body:is(.rep,.toast)::before,body:is(.rep,.toast)::after{transform:none}
 #veil{position:fixed;inset:0;z-index:2;background:#000;opacity:0;transition:opacity .22s;pointer-events:none}#veil.on{opacity:1}
 #lens{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(9vh + 42px);display:flex;gap:2px;padding:3px;border-radius:22px;background:rgba(38,18,11,.5);opacity:0;visibility:hidden;transition:opacity .5s;max-width:calc(100% - 20px);box-sizing:border-box}body.rep #lens{opacity:.9;visibility:visible}#lens button{background:none;border:0;border-radius:19px;min-height:38px;padding:0 13px;font-weight:500;font-size:13px;line-height:1.15;color:rgba(247,234,210,.72);cursor:pointer}#lens button:hover{color:#fff}#lens [aria-checked=true]{background:rgba(247,234,210,.16);color:#f3cf86;font-weight:600}body.still #lens{display:none}
-#rtag{position:fixed;z-index:3;left:0;right:0;bottom:calc(9vh + 14px);margin:0;padding:0 24px;text-wrap:balance;text-align:center;font-style:italic;font-weight:500;font-size:14px;color:rgba(247,234,210,.75);text-shadow:0 1px 5px #000;opacity:0;pointer-events:none;transition:opacity .5s}body:is(.rep,.toast) #rtag{opacity:1}
+#rtag{position:fixed;z-index:3;left:0;right:0;bottom:calc(9vh + 14px);margin:0;padding:0 24px;text-wrap:balance;text-align:center;font-style:italic;font-weight:500;font-size:14px;color:rgba(247,234,210,.75);text-shadow:0 1px 5px #000;opacity:0;pointer-events:none;transition:opacity .5s}body:is(.rep,.toast) #rtag{opacity:1}body.toast #rtag{bottom:0;height:9vh;display:flex;align-items:center;justify-content:center}
 @media(prefers-reduced-motion:reduce){nav,#place{transition:none}}
 @media(max-width:440px){nav{padding:0 3px}nav button{padding:0 6px!important;font-size:12px!important}}
 @media(max-width:900px){.pips{max-width:90px}.pl{width:158px}body.train .pl h2{font-size:13px}body.train .pl h2::after{display:none}}@media(min-width:901px){.pips{flex-wrap:nowrap}.pips i{flex:none}.two .pips{gap:0}}
@@ -198,7 +198,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-2.jpg"><img src="assets/title-ipad-2.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.65</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-2.jpg"><img src="assets/title-ipad-2.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.66</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -4754,7 +4754,7 @@ function cwFill(){const g=CWG.attributes,a=g.i0.array,b=g.i1.array,c=g.i2.array,
 function cwPaint(...to){cwFill();const h=Math.max(64,Math.min(760,Math.round(cam.fov*17))),w=Math.round(h*W/H);for(const t of[cwRaw,...to.map(q=>q[0])])if(t.width!==w||t.height!==h)t.setSize(w,h);
   const cc=R.getClearColor(new T.Color()),ca=R.getClearAlpha();R.setClearColor(0,0);R.setRenderTarget(cwRaw);R.clear();R.render(cwS,cam);R.setRenderTarget(null);R.setClearColor(cc,ca);
   const u=cwB.uniforms;u.c.value=cwRaw.texture;u.o.value.copy(cam.position);u.iv.value.copy(cam.matrixWorld).multiply(cam.projectionMatrixInverse);
-  for(const[t,l]of to){const own=.30*h/cam.fov,len=l&&view!==2?.0076*h*(1-.72*hc.k):0,r=Math.hypot(own,len);u.r.value.set(r/w,r/h);u.e.value=len/r;pass(cwB,t)}}
+  for(const[t,l]of to){const own=.30*h/cam.fov,len=l&&view!==2?.0076*h*(1-.5*hc.k):0,r=Math.hypot(own,len);u.r.value.set(r/w,r/h);u.e.value=len/r;pass(cwB,t)}}
 /* before the scene is drawn: a new place of the camera takes the audience into the picture itself */
 function cwScene(at,o){CW.o=o;CW.see=cwSight();cwQ.visible=CW.see;if(!CW.see){CW.at='';CW.live=false;return}if(rp||at!==CW.at){cwPaint([cwA,0],...rp?[]:[[cwD0,1]]);CW.at=rp?'':at;CW.live=CW.due=false}else if(CW.due)cwLive()}
 function cwLive(){CW.due=false;const v=cam.view,x=v.offsetX,y=v.offsetY;cam.setViewOffset(W,H,0,CW.o,W,H);cwPaint([cwD1,1]);CW.live=true;cam.setViewOffset(W,H,x,y,W,H)}
@@ -5954,7 +5954,7 @@ let lastFast=false,fade=false;
 let soak=0,flowN=0,flowT=0,flowed=false,lights=0,boltT=0;
 function draw(n,b){
   const PO=rp?.pose,fv=PO?PO.fov:26,nr=PO?PO.near:20;if(cam.fov!==fv||cam.near!==nr){cam.fov=fv;cam.near=nr;cam.updateProjectionMatrix();lens.uniforms.nf.value.x=nr}
-  const fr=lowFrm(),pr=b.w/W,go=phase==='roll'&&!rp?acc:0;seed.value=n;cam.setViewOffset(W,H,n?(halton(n,2)-.5)/pr:0,(rp?0:fr.o)+(n?(halton(n,3)-.5)/pr:0),W,H);lens.uniforms.k.value=soak||1/(n+1);lens.uniforms.fo.value=rp?rp.Z:fr.d*camZ()*(1+.8*hc.k);
+  const fr=lowFrm(),pr=b.w/W,go=phase==='roll'&&!rp?acc:0;seed.value=n;cam.setViewOffset(W,H,n?(halton(n,2)-.5)/pr:0,(rp?0:fr.o)+(n?(halton(n,3)-.5)/pr:0),W,H);lens.uniforms.k.value=soak||1/(n+1);lens.uniforms.fo.value=rp?rp.Z:fr.d*camZ()*(1-.07*hc.k);
   pcs.forEach((p,i)=>{const m=p.mesh;m.visible=p.st!=='off'||!!p.tw;const on=go&&(p.st==='on'||p.st==='fall'),own=p===striker&&phase==='aim'&&!rp,py=p.y+(own?slip.y:0),px=(on?p.x+p.vx*go:p.x)+(own?slip.x:0),pz=on?p.z+p.vz*go:p.z;m.position.set(px,py,pz);QA.setFromAxisAngle(YY,-p.a);if(p.tilt){AX.set(Math.sin(p.ta),0,-Math.cos(p.ta));QB.setFromAxisAngle(AX,-p.tilt);QA.premultiply(QB)}m.quaternion.copy(QA);
     const sr=p.y<0?p.r*(1+p.y*1.4):p.r;discs[i].set(px,pz,Math.max(.05,sr),sr<.06?-9:Math.max(0,py))});
   const A=rp?rp.A:az+camA(),E=rp?rp.E:Math.min(Math.PI/2-.001,camE()),Z=rp?rp.Z:fr.d*camZ();place3(cam,A,Z,E,1);place3(mir,A,Z,E,-1);
@@ -5973,7 +5973,7 @@ function draw(n,b){
   for(const p of pcs)p.mesh.geometry=p===striker?strLo:coinLo;R.setRenderTarget(refl);R.render(scene,mir);for(const p of pcs)p.mesh.geometry=p===striker?strG:coinG;airD.object.visible=dusty2;R.setRenderTarget(null);
   R.toneMapping=tm;R.clippingPlanes=[];room.visible=false;if(inHall)CMP.stand.visible=CMP.frame.visible=true;for(const u of under)u.visible=true};
   cwScene(at,rp?0:fr.o);cwQ.visible=false;if(over)calmly(scenes);else scenes();
-  const lu=lens.uniforms;lu.c.value=b.hdr.texture;lu.d.value=b.hdr.depthTexture;lu.px.value.set(1/b.w,1/b.h);lu.ap.value=rp?b.h*.034*(PO?PO.ap:1):view===2?0:b.h*.021;lu.taps.value=rp?28:b===fast?14:28;lu.dz.value=rp?.035:.115;film.uniforms.c.value=b.acc.texture;
+  const lu=lens.uniforms;lu.c.value=b.hdr.texture;lu.d.value=b.hdr.depthTexture;lu.px.value.set(1/b.w,1/b.h);lu.ap.value=rp?b.h*.034*(PO?PO.ap:1):view===2?0:b.h*.021;lu.taps.value=rp?28:b===fast?14:28;lu.dz.value=rp?.035:mixf(.115,.27,hc.k);film.uniforms.c.value=b.acc.texture;
   let ns=0;if((phase==='roll'||rp||mv)&&!PO)for(const p of pcs){if(p.st!=='on'&&!(p.st==='fall'&&p.y>-.6)||ns>=SW)continue;const f=Math.min(beat,.0167)*(train?.demo&&!rp?.14:.30),x=p.x+p.vx*go,z=p.z+p.vz*go,a=scr(x-p.vx*f,z-p.vz*f,.4),q=scr(x+p.vx*f,z+p.vz*f,.4);if(Math.hypot(a[0]-q[0],a[1]-q[1])<2.5)continue;
     const o=scr(x,z,.4),e=scr(x+(PO?cam.matrixWorld.elements[0]:Math.cos(A))*p.r,z+(PO?cam.matrixWorld.elements[2]:-Math.sin(A))*p.r,.4);lu.sw.value[ns].set(a[0],a[1],q[0],q[1]);{const zz=z;{const m=cam.matrixWorld.elements,c=cam.position,z=-((x-c.x)*m[8]+(.4-c.y)*m[9]+(zz-c.z)*m[10]),ap=lu.ap.value;lu.sc.value[ns]=Math.min(ap*.36,Math.max(0,Math.abs(z-lu.fo.value)/z-lu.dz.value)*ap)}}lu.sr.value[ns++]=Math.hypot(o[0]-e[0],o[1]-e[1])}
   lu.sn.value=ns;
