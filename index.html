@@ -198,7 +198,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-2.jpg"><img src="assets/title-ipad-2.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.59</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-2.jpg"><img src="assets/title-ipad-2.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.60</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -220,7 +220,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
  const look=async()=>{try{const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
    if(!/^[0-9]+[.][0-9]+$/.test(v)||v===here||get('carromUp')===v||get('carromUp')==='x')return;
    const t=await(await fetch(location.href,{cache:'reload'})).text();if(!t.includes('Version '+v+'<'))return;
-   if(!splash.on&&!window.resting?.())return;sessionStorage.setItem('carromUp',v);location.reload()}catch{}};
+   if(window.ready&&!splash.on&&!window.resting?.())return;sessionStorage.setItem('carromUp',v);location.reload()}catch{}};
  look();document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>60000)look()})}
 </script>
 <script>window.CARROM_DB="https://carrom-3b201-default-rtdb.asia-southeast1.firebasedatabase.app"</script>
@@ -5693,13 +5693,14 @@ function restore(g){
   const w=S.score[0]>=goalOf(S)?0:1;if(S.over&&!net&&S.score[w]>=goalOf(S)&&log.length){phase='wait';hud();const h=S.hist||[],a=h[h.length-1],b=h[h.length-2]||headOf(S);splash.gone.then(()=>{if(S.over&&!net&&!$('over2').open)finish({win:w,pts:a?a[w]-b[w]:S.left[S.col[1-w]]})});return}
   if(S.over){S.over=false;if(net){netNext();return}Math.max(...S.score)>=goalOf(S)?newMatch():newBoard(1-S.brk)}
   else{begin(nm(S.turn)+' to shoot.');place(g.sx||0);hud();if(!net)line('back',1.5,{open:true})}}
-function start(d){opt.mix=2;
+function start(d){opt.mix=2;S={turn:0,brk:0,col:[0,1],left:[9,9],queen:'board',due:[0,0],score:[0,0],hist:[]};
   setMood(mood); /* the scene the game starts with needs its colours and its light like any other */
   let g=d?.game;if(!g)try{g=JSON.parse(localStorage.getItem('carrom2'))}catch{}
   resize();
   if(g?.v===1&&g.S&&g.p?.length===19){
     names.splice(0,2,...g.names);Object.assign(opt,g.opt);if(g.opt?.mix!==2&&opt.fx!=null)opt.fx=Math.min(1.5,Math.round(opt.fx/.7*20)/20);opt.mix=2; /* saves from before 1.21 had game sounds mixed louder: 70% then is 100% now */
-    if(opt.mood&&opt.mood!==mood)setMood(opt.mood);levels();dusted();view=eye.own=g.view||0;restore(g);
+    S=JSON.parse(JSON.stringify(g.S)); /* a scene may ask whose turn it is, so the match comes first */
+    view=eye.own=g.view||0;if(opt.mood&&opt.mood!==mood)setMood(opt.mood);levels();dusted();restore(g);
     az=azTo;resize();
   }else{newMatch();fresh=true;say(HINT());splash.gone.then(()=>{if(!$('menu').open&&!net)$('bMenu').click()})}
   netStart();
