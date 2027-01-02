@@ -198,7 +198,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.49</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.50</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -350,7 +350,7 @@ function judge(s,sunk,foul){
 
 /* ---------- Photographs and recordings, all CC0 ----------
    Wood, cloth, the room, the pocket watch and the other scanned objects: Poly Haven. Wood, chip and card recordings: OpenGameArt and Kenney. */
-const FILES=['board.jpg','frame.jpg','rosewood-1.jpg','rosewood-data-1.jpg','coin.jpg','cloth.jpg','rough.jpg','room.jpg','room-bright.jpg','watch-color-2.jpg','watch-surface-2.jpg','watch-normal.jpg','watch.json'],BYTES=12.4e6,IMG={};
+const FILES=['board.jpg','frame.jpg','rosewood-1.jpg','rosewood-data-1.jpg','coin-face-1.jpg','coin-side-1.jpg','cloth.jpg','rough.jpg','room.jpg','room-bright.jpg','watch-color-2.jpg','watch-surface-2.jpg','watch-normal.jpg','watch.json'],BYTES=14.4e6,IMG={};
 {let got=0;const grab=async n=>{const q=await fetch('assets/'+n);if(!q.ok)throw Error(n);const rd=q.body.getReader(),b=[];for(;;){const{done,value}=await rd.read();if(done)break;b.push(value);got+=value.length;$('msg').textContent='Setting up the board… '+Math.min(99,got/BYTES*100|0)+'%'}
   if(n.endsWith('json')){IMG[n]=JSON.parse(await new Blob(b).text());return}
   const im=new Image();im.src=URL.createObjectURL(new Blob(b,{type:'image/jpeg'}));await im.decode();IMG[n]=im};
@@ -430,7 +430,7 @@ void main(){vec2 p=(u-.5)*74.;vec2 q=u+vec2(0.,.07);
  float ro=texture2D(rg,q).r*.7+texture2D(rg,q*3.7+.31).r*.3;
  gl_FragColor=vec4(sqrt(c),clamp(.96-.53*ro-.4*dust-.25*scr-.15*k.a,0.,1.));}`,{rg:{value:roughP},m:{value:marks},wd:{value:boardP}});boardP.dispose();roughP.dispose();
 /* photographed walnut veneer stained to rosewood, ash for the coins, handwoven linen for the cloth */
-const roseT=photo('rosewood-1.jpg'),roseN=photo('rosewood-data-1.jpg'),coinT=photo('coin.jpg',T.MirroredRepeatWrapping),clothT=photo('cloth.jpg');
+const roseT=photo('rosewood-1.jpg'),roseN=photo('rosewood-data-1.jpg'),coinT=photo('coin-face-1.jpg'),coinS=photo('coin-side-1.jpg'),clothT=photo('cloth.jpg');
 
 /* ---------- Boric powder ----------
    Carrom · Medium Web v1, by GPT Astra. One seeded map holds the loose powder, a second the faint film that stays behind. A sliding piece takes up what lies in its way, carries it a few centimetres and drops it again, so every shot works on what the shots before it have left. */
@@ -1599,10 +1599,10 @@ const soil={value:0},soilNow=()=>{soil.value=opt.powder&&S?Math.min(1,.3+(S.scor
 const TINT=[[.80,.55,.27],[.030,.021,.018],[.56,.028,.018],[1,1,1]];
 function pieceMesh(c,i){
   const st=c===3,m=new T.MeshPhysicalMaterial({roughness:st?.16:c===1?.36:.44,clearcoat:st?1:.45,clearcoatRoughness:st?.03:.2,ior:1.5});
-  m.customProgramCacheKey=()=>'piece'+st;
-  m.onBeforeCompile=s=>{s.uniforms.wd={value:st?strT:coinT};s.uniforms.tn={value:new T.Color(...TINT[c])};s.uniforms.of={value:new T.Vector2(i*.137%1,i*.311%1)};s.uniforms.me={value:i};s.uniforms.disc=U.disc;s.uniforms.bnc=U.bnc;s.uniforms.sct={value:scratchT};s.uniforms.soil=soil;{const a=i*2.39996;s.uniforms.tu={value:new T.Vector2(Math.cos(a),Math.sin(a))}}
-    s.vertexShader='varying vec3 oP,oN,wQ;varying float wY;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\noP=position;oN=normal;wQ=(modelMatrix*vec4(position,1.)).xyz;wY=wQ.y;');
-    s.fragmentShader='varying vec3 oP,oN,wQ;varying float wY;uniform sampler2D wd;uniform vec3 tn;uniform vec2 of,tu;uniform float soil;uniform sampler2D sct;uniform int me;uniform vec3 bnc;uniform vec4 disc[20];\n'+NOISE+s.fragmentShader
+  m.customProgramCacheKey=()=>'piece'+c; /* each colour has its own worn wood */
+  m.onBeforeCompile=s=>{s.uniforms.wd={value:st?strT:coinT};s.uniforms.tn={value:new T.Color(...TINT[c])};s.uniforms.ws={value:coinS};s.uniforms.cv={value:new T.Vector3(i%4,i*7%5>2?-1:1,0)};s.uniforms.of={value:new T.Vector2(i*.137%1,i*.311%1)};s.uniforms.me={value:i};s.uniforms.disc=U.disc;s.uniforms.bnc=U.bnc;s.uniforms.sct={value:scratchT};s.uniforms.soil=soil;{const a=i*2.39996;s.uniforms.tu={value:new T.Vector2(Math.cos(a),Math.sin(a))}}
+    s.vertexShader='varying vec3 oP,oN,wQ;varying float wY,cU;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\noP=position;oN=normal;cU=uv.x;wQ=(modelMatrix*vec4(position,1.)).xyz;wY=wQ.y;');
+    s.fragmentShader='varying vec3 oP,oN,wQ;varying float wY,cU;uniform sampler2D wd,ws;uniform vec3 cv;uniform vec3 tn;uniform vec2 of,tu;uniform float soil;uniform sampler2D sct;uniform int me;uniform vec3 bnc;uniform vec4 disc[20];\n'+NOISE+s.fragmentShader
     .replace('#include <common>',`#include <common>
 /* the height h of a small dent or scratch bends the normal */
 vec3 dent(vec3 N,float h){vec3 X=dFdx(-vViewPosition),Y=dFdy(-vViewPosition),a=cross(Y,N),b=cross(N,X);float d=dot(X,a);return normalize(abs(d)*N-sign(d)*(dFdx(h)*a+dFdy(h)*b));}`)
@@ -1615,14 +1615,16 @@ vec3 dent(vec3 N,float h){vec3 X=dFdx(-vViewPosition),Y=dFdy(-vViewPosition),a=c
        /* powder: along the lower edge, in the two turned grooves, and the dabs of fingertips by the rim */
        float gv=exp(-pow((rr-1.62)/.05,2.))+exp(-pow((rr-.72)/.05,2.)),dst=soil*(.34*gv*face*smoothstep(.35,.75,vn(qs*2.3))+.30*smoothstep(.34,.04,oP.y)*smoothstep(.3,.7,vn(oP.xz*2.1+3.))+.10*smoothstep(.55,.85,vn(qs*1.5+7.))*smoothstep(1.0,1.9,rr)*face);
        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.78,.74),dst);`
-      :`float rr=length(oP.xz),face=smoothstep(.7,.95,oN.y),id=fract(of.x*7.3+of.y*3.1),sc=0.,hh=0.,nk=0.;vec2 qs=mat2(tu.x,tu.y,-tu.y,tu.x)*oP.xz;float g0=texture2D(wd,qs*(.048+.016*id)+of).r*1.06;
-       sc=texture2D(sct,qs*.17+of).r-.5;float gr=exp(-pow((rr-1.16)/.055,2.))+exp(-pow((rr-.98)/.055,2.))+exp(-pow((rr-.42)/.055,2.));diffuseColor.rgb=tn*(.18+.95*g0*g0)*(1.-.55*gr*step(.6,oP.y));
-       /* every piece has its own tone and its own past: rubbed edges where the stain has gone, nicks from thousands of hits, scratches from the lacquer of the board */
-       diffuseColor.rgb*=vec3(1.)+(id-.5)*vec3(.20,.24,.30)*${c===1?".5":"1."}+.10*(vn(qs*.9+of*50.)-.5);
-       float ed=smoothstep(.15,.0,abs(oP.y-${HC.toFixed(2)}+.06))*smoothstep(1.30,1.46,rr),wr=vn(oP.xz*1.3+of*61.)*.40+vn(oP.xz*4.7+of*23.)*.28+vn(vec2(oP.x*17.,oP.z*17.+oP.y*9.)+of*11.)*.18+.14*g0;
-       float rub=ed*smoothstep(.55-.06*id,.95,wr);nk=smoothstep(.80,.97,vn(oP.xz*5.7+of*87.)*.8+vn(oP.xz*19.+of)*.2)*smoothstep(.20,.03,abs(oP.y-${HC.toFixed(2)}+.10))*smoothstep(1.3,1.45,rr);
-       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(${["0.90,.70,.42",".085,.050,.032",".66,.24,.15"][c]})*(.7+.5*g0),rub*${[.45,.20,.26][c]}+nk*.16);
-       hh=-.010*nk;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.7+.014,clamp(abs(sc)*face*${c===1?'1.1':'1.4'},0.,.5));
+      :`float rr=length(oP.xz),face=smoothstep(.7,.95,oN.y),id=fract(of.x*7.3+of.y*3.1),sc=0.,hh=0.,nk=0.;vec2 qs=mat2(tu.x,tu.y,-tu.y,tu.x)*oP.xz;
+       /* Every coin is cut out of a solid block of wood, so rings, fibres and end grain run on from the face round the edge. Four blocks, each also mirrored. red: the wood, green: its surface, blue: wear */
+       vec2 q=vec2(oP.x*cv.y,oP.z)/3.2754+.5;vec3 wt=mix(texture2D(ws,vec2(cU*cv.y,1.-(cv.x+clamp(1.-oP.y/${HC.toFixed(2)},.01,.985))*.25)).rgb,texture2D(wd,vec2((mod(cv.x,2.)+q.x)*.5,1.-(floor(cv.x*.5)+q.y)*.5)).rgb,smoothstep(.45,.85,oN.y));
+       sc=(texture2D(sct,qs*.17+of).r-.5)*.5;float gr=exp(-pow((rr-1.16)/.055,2.))+exp(-pow((rr-.98)/.055,2.))+exp(-pow((rr-.42)/.055,2.)),gw=clamp((wt.r-.25)*1.9,0.,1.);
+       diffuseColor.rgb=${["mix(vec3(.40,.205,.075),vec3(.84,.60,.315),gw)","tn*(.25+.80*gw)","mix(vec3(.30,.010,.008),vec3(.66,.036,.022),gw)"][c]}*(1.-.5*gr*step(.6,oP.y));
+       /* every piece has its own tone */
+       diffuseColor.rgb*=vec3(1.)+(id-.5)*vec3(.20,.24,.30)*${c===1?".5":"1."};
+       /* wear: the stain is rubbed away where coins hit each other and where they slide */
+       nk=wt.b*.35;diffuseColor.rgb=mix(diffuseColor.rgb,${["vec3(.60,.40,.20)","vec3(.085,.046,.026)","vec3(.50,.13,.065)"][c]}*(.55+.7*gw),wt.b*${[.42,.62,.55][c]});
+       hh=(wt.g-.5)*mix(.017,.011,face);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.5+.008,clamp(abs(sc)*face*${c===1?'1.1':'1.4'},0.,.4));
        vec2 dp=oP.xz+of*40.;float dst=smoothstep(.42,.8,fbm(dp*1.1))*.055+.10*gr*step(.6,oP.y)*smoothstep(.3,.7,vn(dp*2.2));
        float rim=smoothstep(1.36,1.5,rr)*step(.5,oP.y)*(1.-smoothstep(1.55,1.6,rr));dst+=rim*.13*smoothstep(.4,.8,vn(dp*3.1));
        /* the faces keep the film they always had; play only adds powder low on the edge, where the piece ploughs through it, and a trace in the grooves */
@@ -1634,8 +1636,8 @@ vec3 dent(vec3 N,float h){vec3 X=dFdx(-vViewPosition),Y=dFdy(-vViewPosition),a=c
     .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>\nmaterial.clearcoat*=1.-clamp(1.6*dst+.7*nk,0.,.9);material.clearcoatRoughness=clamp(material.clearcoatRoughness+${st?'.10':'.16'}*smoothstep(.45,.8,vn(qs*1.1+of*9.+2.))*face+.35*abs(sc)*face,.03,1.);`)
     .replace('#include <opaque_fragment>',`outgoingLight*=min(1.,3./max(1e-4,max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b))));float sd=1.-abs(oN.y),oc=1.;
       for(int i=0;i<20;i++){if(i==me)continue;vec4 d=disc[i];if(abs(d.w-wY)>1.2)continue;float g=max(length(wQ.xz-d.xy)-d.z,0.);if(g<4.)oc*=1.-.62*exp(-g*1.9)*sd;}
-      outgoingLight*=mix(.42,1.,smoothstep(0.,.55,oP.y))*oc*(wY<0.?exp(wY*.72):1.);
-      if(wY>=0.)outgoingLight+=diffuseColor.rgb*bnc*.42*sd*oc*smoothstep(-.1,.35,oP.y);\n#include <opaque_fragment>`)};
+      float ft=mix(.10,1.,smoothstep(.0,.15,oP.y));outgoingLight*=ft*mix(.42,1.,smoothstep(0.,.55,oP.y))*oc*(wY<0.?exp(wY*.72):1.);
+      if(wY>=0.)outgoingLight+=diffuseColor.rgb*bnc*.42*sd*oc*ft*smoothstep(-.1,.35,oP.y);\n#include <opaque_fragment>`)};
   return new T.Mesh(st?strG:coinG,m)}
 
 /* ---------- On the frame a pocket watch that tells the time, on the table a glass of tea ---------- */
