@@ -87,7 +87,7 @@ body.train #again,body.train #undo{display:none}body.rep :is(#tbar,#dbar){visibi
 #dOpen{pointer-events:auto;background:rgba(38,18,11,.5);border:1px solid rgba(247,234,210,.13);border-radius:18px;min-height:36px;padding:0 14px;font-weight:500;font-size:13px;color:rgba(247,234,210,.82);text-shadow:0 1px 3px rgba(0,0,0,.6)}#dOpen:hover{color:#fff}#dOpen[hidden]{display:none}body.rep #dOpen{visibility:hidden}@media(min-width:901px) and (min-aspect-ratio:1/1){#dOpen{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom))}}#dbar [aria-pressed=true]{color:#fff;font-weight:700;background:rgba(247,234,210,.16)}body.dust #again,body.dust #undo,body.dust #place{display:none!important}@media(max-width:560px){#dbar{flex-wrap:wrap;justify-content:center;border-radius:18px;padding:0 6px}}
 #place.none{visibility:hidden;height:0;overflow:hidden}
 dialog{color:var(--ink);background:#21130f;border:1px solid rgba(210,162,90,.4);border-radius:12px;padding:22px;width:min(480px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;user-select:text}
-dialog::backdrop{background:rgba(5,2,1,.6)}
+dialog::backdrop{background:rgba(5,2,1,.6)}:is(#menu,#over2){background:rgba(30,16,12,.80)}:is(#menu,#over2)::backdrop{background:rgba(5,2,1,.16)}#menu{background:rgba(30,16,12,.84)}body:has(:is(#menu,#over2)[open]) :is(#tbar,#dbar,#dOpen,#msg,#place,#undo,#again,#peek,#fbar,#bHey){visibility:hidden!important}body:has(#menu[open]) header{visibility:hidden}#menu .acts,#over2.wide .acts{background:#1e100c!important}#menu #online .acts{background:none!important}
 dialog h1{font:700 28px/1.15 Montserrat,system-ui,sans-serif;letter-spacing:-.015em;margin:0 0 12px;outline:0;text-wrap:balance}
 dialog h1:focus-visible{outline:0}
 #svD{width:min(560px,calc(100% - 32px))}#svT{color:var(--dim);font-size:14px}#svL section{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid rgba(247,234,210,.18)}#svL div{flex:1;min-width:0}#svL b,#svL small{display:block;overflow:hidden;text-overflow:ellipsis}#svL b{font-weight:600;white-space:nowrap}#svL small{font-size:13px;color:var(--dim);line-height:1.4}#svL button{flex:none}#svD .acts{position:sticky;bottom:-22px;margin:0 -22px -22px;padding:12px 22px;background:#21130f;border-top:1px solid rgba(247,234,210,.18)}#svD button:disabled{opacity:.55;cursor:default}
@@ -198,7 +198,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-2.jpg"><img src="assets/title-ipad-2.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.63</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-2.jpg"><img src="assets/title-ipad-2.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.64</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -2090,7 +2090,7 @@ const goalOf=s=>s?.goal||25;
 const head=()=>{const h=net||train||S?.cup?0:opt.hc;return Array.isArray(h)?[0,1].map(i=>Math.max(0,Math.min(15,h[i]|0))):[0,0]},headOf=s=>s.hc||[0,0],untouched=()=>!net&&!train&&!mv&&!S.cup&&!log.length&&!S.hist?.length&&S.score.every((v,i)=>v===headOf(S)[i]);
 const guided=()=>opt.guide&&!(!net&&!train&&!S.cup&&opt.ng?.[S.turn]);
 function giveHead(){const h=head();S.score=[...h];if(h[0]+h[1])S.hc=h;else delete S.hc}
-function newMatch(cup){newNotes(true);S={turn:0,brk:0,col:[0,1],left:[9,9],queen:'board',due:[0,0],score:[0,0],hist:[]};if(cup){S.cup=cup.id;S.goal=cup.goal}giveHead();newBoard(0,true)}
+function newMatch(cup){newNotes(true);S={turn:0,brk:0,col:[0,1],left:[9,9],queen:'board',due:[0,0],score:[0,0],hist:[]};if(cup){S.cup=cup.id;S.goal=cup.goal}giveHead();newBoard(0,true);introEnd();hallMet=false;intro='wait';introT=1.2}
 
 const free=(x,z,r,me)=>pcs.every(p=>p===me||p.st!=='on'||p===striker&&me!==striker||Math.hypot(p.tw?p.tw.x-x:p.x-x,p.tw?p.tw.z-z:p.z-z)>=p.r+r+.01);
 function legal(x){const s=Math.sign(x)||1;x=Math.min(BX,Math.abs(x));const d=BX-x,g=CR+RS;if(d<g)x=d<g/2?BX:BX-g;return x*s}
@@ -2154,19 +2154,48 @@ function settle(){
   if(j.win>=0&&S.score[j.win]>=goalOf(S)&&salutes()){S.over=true;save();ending={t:.45,f:()=>salute(j)};return}
   ending={t:j.msg?1.5:.75,f:()=>j.win>=0?lastShot(j):begin((j.msg?j.msg+' ':'')+next)};
 }
-/* A match has been won: before the strike is shown again, the camera tilts up from the board to the hall, where people rise from their seats. Only where an audience can be seen */
-let toast=null;
-const TOAST=6.6,salutes=()=>!calm&&CMP.on.value>.5&&CMP.ready===2&&CW.ready===2&&AUD()>0&&!document.hidden;
+/* ---------- The camera for the hall ----------
+   In a scene with an audience the match is framed by it: people clap while the camera looks into the hall, then it rises above the board for the break. After the winning strike it tilts up to them again, and they stay in the picture behind the result.
+   hc.k: 0 the usual place above the board, 1 low over the table with the hall in front. What the players have set with their fingers (orb) is left alone. */
+const hc={k:0,to:0,from:0,t:1,dur:1};let toast=null,intro='',introT=0,hallMet=true;
+const TOAST=6.6,HALL_E=.19,hallCan=()=>!calm&&CMP.on.value>.5&&CMP.ready===2&&CW.ready===2&&AUD()>0,salutes=()=>hallCan()&&!document.hidden,anyOpen=()=>splash.on||!!document.querySelector('dialog[open]');
+const camA=()=>hc.k?mixf(orb.a,Math.abs(orb.a)>Math.PI/2?Math.PI*Math.sign(orb.a):0,hc.k):orb.a,camE=()=>hc.k?mixf(elev+orb.e,HALL_E,hc.k):elev+orb.e,camZ=()=>hc.k?mixf(orb.z,Math.min(1,175/fitS.d),hc.k):orb.z;
+const matchOver=()=>S.over&&phase==='wait'&&Math.max(...S.score)>=goalOf(S);
+function hallWant(){
+  if(mv||train||!hallCan())return 0;
+  if(matchOver())return toast||$('over2').open||hc.k>0?1:0;
+  return intro&&intro!=='go'&&intro!=='dip'||intro==='dip'&&hc.k===1?1:0}
+function hallSnap(k){if(hc.k!==k){hc.k=k;dirty=true}hc.to=hc.from=k;hc.t=1}
+function hcTick(dt){
+  introTick(dt);const w=hallWant();
+  /* behind a menu and behind the curtain the camera simply is there; in the open it travels */
+  if(w!==hc.to){if(w?!toast:mv||CMP.on.value<.5||rp)hallSnap(w);else Object.assign(hc,{from:hc.k,to:w,t:0,dur:w?2.1:intro==='go'?2.6:1.2})}
+  if(hc.t<1){hc.t=Math.min(1,hc.t+dt/hc.dur);const q=hc.t,k=q*q*q*(q*(q*6-15)+10);hc.k=hc.t>=1?hc.to:mixf(hc.from,hc.to,k);dirty=true;if(hc.t>=1)hud()}
+  if(toast&&!(S.over&&phase==='wait'))toastOff()}
+/* the people clap by themselves, without a shot to clap for */
+function hallGreets(){hallQuiet(.25);if(!live()||!crowded()){crowdDo(3,'',[.15,3.9,4.5]);return}
+  if(!clap.raw)clapLoad();CW.lv=3;if(clap.raw)clapPlay(['warm','polite','last'][Math.random()*3|0],.05,1.25);else if(hallBuf){take(3,.7,.05);const q=clap.seq;setTimeout(()=>{if(q===clap.seq)hallQuiet(1)},4200)}}
+function introEnd(){if(intro==='dip')$('veil').classList.remove('on');intro='';if(!toast)document.body.classList.remove('toast')}
+function introGo(){intro='go';document.body.classList.remove('toast')}
+function introClap(){intro='clap';hallMet=true;introT=3.1;$('rtag').textContent=nm(0)+' against '+nm(1)+'. '+SKIP.replace('skip','begin');document.body.classList.add('toast');hallGreets()}
+function introTick(dt){
+  /* the scene may also be chosen in the menu before the first shot */
+  if(!intro&&!hallMet&&$('menu').open&&hallCan()&&!dress&&!hand&&!laying&&phase!=='roll'&&untouched())intro='wait';
+  if(!intro)return;
+  if(mv||train||net||hand||laying||rp||phase==='roll'||S.over||log.length||S.hist?.length){introEnd();return}
+  if(intro==='wait'){if(anyOpen()){introT=1.2;return}if(swap||dim)return;
+    if(!hallCan()){/* the scene is still being fetched: a short wait, then the match simply begins */if((introT-=dt)<=0||calm||CMP.on.value<.5||AUD()<=0||drag)introEnd();return}
+    glide=null;if(hc.k===1&&Math.abs(az-azTo)<.01){introClap();return}
+    intro='dip';$('veil').classList.add('on');setTimeout(()=>{if(intro!=='dip')return;az=azTo;hallSnap(1);introClap();$('veil').classList.remove('on')},240);return}
+  if(intro==='clap'&&!anyOpen()&&(introT-=dt)<=0)introGo();
+  if(intro==='go'&&hc.k===0&&hc.to===0)introEnd()}
+/* a match has been won: people rise from their seats while the camera tilts up */
 function salute(j){
-  glide=null;home=null;toast={t:0,a:orb.a,e:orb.e,z:orb.z,to:Math.abs(orb.a)>Math.PI/2?Math.PI*Math.sign(orb.a):0,j};$('rtag').textContent=nm(j.win)+' wins the match! '+SKIP;document.body.classList.add('toast');
+  glide=null;toast={j};$('rtag').textContent=nm(j.win)+' wins the match! '+SKIP;document.body.classList.add('toast');
   const n=CW.now();for(const s of CW.seats)if(s.m==='u'||s.go==='u'&&s.at)s.sit=Math.max(s.sit,Math.min(s.end,n+5+Math.random()*3.5));else if((s.m==='k'||s.go==='k'&&s.at)&&s.end>n+3&&Math.random()<[.2,.5,.75,.8,.85,.9][s.row]){s.at=n+.3+Math.random()*1.9;s.go='u';s.sit=Math.min(s.end,n+5.2+Math.random()*3)}
   ending={t:TOAST,f:()=>lastShot(j)}}
-function toastOff(){const q=toast;if(!q)return;toast=null;orb.a=q.a;orb.e=q.e;orb.z=q.z;document.body.classList.remove('toast');era++;dirty=true}
-function toastTick(dt){
-  if(!S.over||phase!=='wait'){toastOff();return}
-  if(toast.t>=1)return;toast.t=Math.min(1,toast.t+dt/2.1);const k=toast.t*toast.t*toast.t*(toast.t*(toast.t*6-15)+10);
-  orb.a=mixf(toast.a,toast.to,k);orb.e=mixf(toast.e,.19-elev,k);toast.k=k;orb.z=mixf(toast.z,Math.min(1,175/fitS.d),k);dirty=true}
-for(const n of['pointerdown','keydown'])addEventListener(n,e=>{if(!toast||rp||swap||document.querySelector('dialog[open]')||e.target.closest?.('button,input,dialog')||e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();if(ending)ending.t=0},true);
+function toastOff(){if(!toast)return;toast=null;document.body.classList.remove('toast')}
+for(const n of['pointerdown','keydown'])addEventListener(n,e=>{const st=toast?1:intro==='clap'||intro==='dip'||intro==='go'&&hc.k>.03?2:0;if(!st||rp||swap||document.querySelector('dialog[open]')||e.target.closest?.('button,input,dialog')||e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();if(st===1){if(ending)ending.t=0}else if(intro==='clap')introGo()},true);
 /* the winning strike is always shown again before the result; the result waits until the replay has ended or been skipped */
 function lastShot(j){$('rtag').textContent='The winning strike. '+SKIP;S.over=true;save();wantRep=true;ending={t:.25,f:()=>finish(j)}}
 function finish(j){toastOff();
@@ -2178,7 +2207,7 @@ function finish(j){toastOff();
   if(m&&S.cup)try{cupScore()}catch(e){console.warn('cup',e)}
   if(m)try{bookAdd()}catch(e){console.warn('book',e)}
   try{assess(w,m)}catch(e){console.warn('assessment',e);study++;$('bAss').hidden=true;$('rep2').hidden=true;$('over2').classList.remove('wide')}
-  $('over2').showModal();save();
+  $('over2').showModal();save();if(m&&hallCan()&&live()&&!cheers.length)hallGreets();
 }
 $('bNext').onclick=()=>$('over2').close();
 $('bAss').onclick=()=>{$('bAss').hidden=true;if(!$('rShow').hidden){$('rShow').classList.add('now');$('rWho').hidden=false;$('rWho').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});return}$('rep2').hidden=false;$('over2').classList.add('wide');$('over2').scrollTop=0;$('wT').focus()};
@@ -4723,7 +4752,7 @@ function cwFill(){const g=CWG.attributes,a=g.i0.array,b=g.i1.array,c=g.i2.array,
 function cwPaint(...to){cwFill();const h=Math.max(64,Math.min(760,Math.round(cam.fov*17))),w=Math.round(h*W/H);for(const t of[cwRaw,...to.map(q=>q[0])])if(t.width!==w||t.height!==h)t.setSize(w,h);
   const cc=R.getClearColor(new T.Color()),ca=R.getClearAlpha();R.setClearColor(0,0);R.setRenderTarget(cwRaw);R.clear();R.render(cwS,cam);R.setRenderTarget(null);R.setClearColor(cc,ca);
   const u=cwB.uniforms;u.c.value=cwRaw.texture;u.o.value.copy(cam.position);u.iv.value.copy(cam.matrixWorld).multiply(cam.projectionMatrixInverse);
-  for(const[t,l]of to){const own=.30*h/cam.fov,len=l&&view!==2?.0076*h*(1-.72*(toast?.k||0)):0,r=Math.hypot(own,len);u.r.value.set(r/w,r/h);u.e.value=len/r;pass(cwB,t)}}
+  for(const[t,l]of to){const own=.30*h/cam.fov,len=l&&view!==2?.0076*h*(1-.72*hc.k):0,r=Math.hypot(own,len);u.r.value.set(r/w,r/h);u.e.value=len/r;pass(cwB,t)}}
 /* before the scene is drawn: a new place of the camera takes the audience into the picture itself */
 function cwScene(at,o){CW.o=o;CW.see=cwSight();cwQ.visible=CW.see;if(!CW.see){CW.at='';CW.live=false;return}if(rp||at!==CW.at){cwPaint([cwA,0],...rp?[]:[[cwD0,1]]);CW.at=rp?'':at;CW.live=CW.due=false}else if(CW.due)cwLive()}
 function cwLive(){CW.due=false;const v=cam.view,x=v.offsetX,y=v.offsetY;cam.setViewOffset(W,H,0,CW.o,W,H);cwPaint([cwD1,1]);CW.live=true;cam.setViewOffset(W,H,x,y,W,H)}
@@ -4788,8 +4817,8 @@ let W=1,H=1,fitS={d:200,o:0,t:[]},elev=1;
 /* Distance and height of the picture for the present tilt. Each view is framed for its own slant; tilted up from there, the board moves to the middle and shows its whole frame, so no pocket is cut off from above. */
 function mx(a,b,t){return a+(b-a)*t}
 /* seen from low down the table moves towards the lower edge and leaves room for the hall */
-function lowFrm(){const f=frm();if(rp||CMP.on.value<.5)return f;const k=1-sstep(.16,.50,elev+orb.e);const o=toast?mixf(-.15,-.285,toast.k||0):-.15;return k>0?{d:f.d,o:mixf(f.o,o*H,k)}:f}
-function frm(){const t=fitS.t,r=Math.PI/2-elev;if(!(orb.e>0)||r<.05||!t.length)return fitS;const x=Math.min(1,orb.e/r)*t.length,i=Math.min(t.length-1,x|0),k=x-i,a=i?t[i-1]:fitS,b=t[i];return{d:mx(a.d,b.d,k),o:mx(a.o,b.o,k)}}
+function lowFrm(){const f=frm();if(rp||CMP.on.value<.5)return f;const k=1-sstep(.16,.50,camE()),o=mixf(-.15,-.285,hc.k);return k>0?{d:f.d,o:mixf(f.o,o*H,k)}:f}
+function frm(){const t=fitS.t,r=Math.PI/2-elev;const oe=camE()-elev;if(!(oe>0)||r<.05||!t.length)return fitS;const x=Math.min(1,oe/r)*t.length,i=Math.min(t.length-1,x|0),k=x-i,a=i?t[i-1]:fitS,b=t[i];return{d:mx(a.d,b.d,k),o:mx(a.o,b.o,k)}}
 const place3=(c,a,d,e,ym)=>{c.position.set(Math.sin(a)*Math.cos(e)*d,ym*Math.sin(e)*d,Math.cos(a)*Math.cos(e)*d);c.up.set(-Math.sin(a)*Math.sin(e),ym*Math.cos(e),-Math.cos(a)*Math.sin(e));c.lookAt(0,0,0);c.updateMatrixWorld()};
 function fit(){
   const b=document.querySelector('header').getBoundingClientRect().bottom,tb=$('tbar').getBoundingClientRect();let f=Math.min($('place').getBoundingClientRect().top-24,tb.width>tb.height?tb.top-30:1e9);if(hand||laying){const d=$('dbar').getBoundingClientRect();f=d.width>d.height?d.top-(W>900?16:44):H-(W>900?20:hand?60:100)}if(mv)f=$('fbar').getBoundingClientRect().top-10;
@@ -5892,9 +5921,9 @@ function frame(now){
   /* timestamps wobble by a millisecond or so; follow the display's steady beat instead */
   const raw=Math.min(.05,(now-prev)/1000||0);prev=now;beat+=(Math.min(raw,.034)-beat)*.08;clock+=raw;let dt=beat+(clock-beat)*.15;if(Math.abs(raw-beat)>beat*.6)dt=clock;dt=Math.max(0,Math.min(.05,dt));clock-=dt;
   if(wantRep&&phase!=='roll'&&!pcs.some(p=>p.tw)&&!document.querySelector('dialog[open]')){wantRep=false;startReplay()}
-  sizeTick(now);flow=0;hallTick(raw);boltTick(raw);dripTick(raw);windTick(raw);birdTick(raw);cwTick(raw);if(rp){replayTick(dt);return}if(mv)filmTick(dt);
-  if(phase==='cpu'&&!swap&&!splash.on)cpuTick(dt);
-  if(toast)toastTick(dt);settleSlip(dt);rub();handTick(dt);if(train)trainTick();
+  sizeTick(now);flow=0;hallTick(raw);boltTick(raw);dripTick(raw);windTick(raw);birdTick(raw);cwTick(raw);if(rp){replayTick(dt);return}hcTick(dt);if(mv)filmTick(dt);
+  if(phase==='cpu'&&!swap&&!splash.on&&!intro)cpuTick(dt);
+  settleSlip(dt);rub();handTick(dt);if(train)trainTick();
   if(net)netTick(dt);if(phase==='roll'&&net?.run)netRun(dt);else if(phase==='roll'){dirty=true;const slow=train?.demo;if(slow)rateK=.7;acc+=slow?dt*.4:dt;let mv=true;while(acc>=DT&&mv){mv=step();acc-=DT;rec.t+=DT;if(++rec.n%REC===0)sample()}wearLive(rec.f,rec.f.length-1);if(!mv){acc=0;sample();shotDone();if(net)net.inn=pcs.flatMap((p,i)=>p.st==='in'?[i]:[]);settle();if(net)netShot()}}
   if(slideG&&live()){let v=0,m=0;if(phase==='roll')for(const p of pcs)if(p.st==='on'){const q=Math.hypot(p.vx,p.vz);v+=q*q;m=Math.max(m,q)}v=Math.sqrt(v);slideG.gain.setTargetAtTime(opt.mute?0:Math.min(.17,v*.00042),AC.currentTime,.025);slideF.frequency.setTargetAtTime(700+m*9,AC.currentTime,.03);slideS.playbackRate.setTargetAtTime(.7+Math.min(.6,m*.0013),AC.currentTime,.03)}
   let tw=false;for(const p of pcs)if(p.tw){const w=p.tw;tw=dirty=true;w.t=Math.min(1,w.t+dt/.7);const e=ease(w.t);p.x=w.x0+(w.x-w.x0)*e;p.z=w.z0+(w.z-w.z0)*e;p.y=w.y0+(w.y-w.y0)*ease(Math.min(1,w.t*1.8))+Math.sin(Math.PI*w.t)*5;p.tilt=w.t0*(1-e);if(w.t>=1){p.x=w.x;p.z=w.z;p.y=w.y;p.tilt=0;p.tw=null;snd('set',.5,p.x)}}
@@ -5923,10 +5952,10 @@ let lastFast=false,fade=false;
 let soak=0,flowN=0,flowT=0,flowed=false,lights=0,boltT=0;
 function draw(n,b){
   const PO=rp?.pose,fv=PO?PO.fov:26,nr=PO?PO.near:20;if(cam.fov!==fv||cam.near!==nr){cam.fov=fv;cam.near=nr;cam.updateProjectionMatrix();lens.uniforms.nf.value.x=nr}
-  const fr=lowFrm(),pr=b.w/W,go=phase==='roll'&&!rp?acc:0;seed.value=n;cam.setViewOffset(W,H,n?(halton(n,2)-.5)/pr:0,(rp?0:fr.o)+(n?(halton(n,3)-.5)/pr:0),W,H);lens.uniforms.k.value=soak||1/(n+1);lens.uniforms.fo.value=rp?rp.Z:fr.d*orb.z*(1+.8*(toast?.k||0));
+  const fr=lowFrm(),pr=b.w/W,go=phase==='roll'&&!rp?acc:0;seed.value=n;cam.setViewOffset(W,H,n?(halton(n,2)-.5)/pr:0,(rp?0:fr.o)+(n?(halton(n,3)-.5)/pr:0),W,H);lens.uniforms.k.value=soak||1/(n+1);lens.uniforms.fo.value=rp?rp.Z:fr.d*camZ()*(1+.8*hc.k);
   pcs.forEach((p,i)=>{const m=p.mesh;m.visible=p.st!=='off'||!!p.tw;const on=go&&(p.st==='on'||p.st==='fall'),own=p===striker&&phase==='aim'&&!rp,py=p.y+(own?slip.y:0),px=(on?p.x+p.vx*go:p.x)+(own?slip.x:0),pz=on?p.z+p.vz*go:p.z;m.position.set(px,py,pz);QA.setFromAxisAngle(YY,-p.a);if(p.tilt){AX.set(Math.sin(p.ta),0,-Math.cos(p.ta));QB.setFromAxisAngle(AX,-p.tilt);QA.premultiply(QB)}m.quaternion.copy(QA);
     const sr=p.y<0?p.r*(1+p.y*1.4):p.r;discs[i].set(px,pz,Math.max(.05,sr),sr<.06?-9:Math.max(0,py))});
-  const A=rp?rp.A:az+orb.a,E=rp?rp.E:Math.min(Math.PI/2-.001,elev+orb.e),Z=rp?rp.Z:fr.d*orb.z;place3(cam,A,Z,E,1);place3(mir,A,Z,E,-1);
+  const A=rp?rp.A:az+camA(),E=rp?rp.E:Math.min(Math.PI/2-.001,camE()),Z=rp?rp.Z:fr.d*camZ();place3(cam,A,Z,E,1);place3(mir,A,Z,E,-1);
   if(PO)for(const[c,m]of[[cam,1],[mir,-1]]){c.position.set(PO.p[0],PO.p[1]*m,PO.p[2]);c.up.set(0,m,0);c.lookAt(PO.t[0],PO.t[1]*m,PO.t[2]);c.updateMatrixWorld()}
   else if(rp)for(const c of[cam,mir]){c.position.x+=rp.x;c.position.z+=rp.z;c.updateMatrixWorld()}
   /* focus is pulled to the piece being followed */
