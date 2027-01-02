@@ -198,7 +198,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-2.jpg"><img src="assets/title-ipad-2.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.66</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-2.jpg"><img src="assets/title-ipad-2.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.67</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -2158,7 +2158,7 @@ function settle(){
    In a scene with an audience the match is framed by it: people clap while the camera looks into the hall, then it rises above the board for the break. After the winning strike it tilts up to them again, and they stay in the picture behind the result.
    hc.k: 0 the usual place above the board, 1 low over the table with the hall in front. What the players have set with their fingers (orb) is left alone. */
 const hc={k:0,to:0,from:0,t:1,dur:1};let toast=null,intro='',introT=0,hallMet=true;
-const TOAST=6.6,HALL_E=.19,hallCan=()=>!calm&&CMP.on.value>.5&&CMP.ready===2&&CW.ready===2&&AUD()>0,salutes=()=>hallCan()&&!document.hidden,anyOpen=()=>splash.on||!!document.querySelector('dialog[open]');
+const TOAST=6.6,HALL_E=.17,HALL_F=33,hallCan=()=>!calm&&CMP.on.value>.5&&CMP.ready===2&&CW.ready===2&&AUD()>0,salutes=()=>hallCan()&&!document.hidden,anyOpen=()=>splash.on||!!document.querySelector('dialog[open]');
 const camA=()=>hc.k?mixf(orb.a,Math.abs(orb.a)>Math.PI/2?Math.PI*Math.sign(orb.a):0,hc.k):orb.a,camE=()=>hc.k?mixf(elev+orb.e,HALL_E,hc.k):elev+orb.e,camZ=()=>hc.k?mixf(orb.z,Math.min(1,175/fitS.d),hc.k):orb.z;
 const matchOver=()=>S.over&&phase==='wait'&&Math.max(...S.score)>=goalOf(S);
 function hallWant(){
@@ -2192,7 +2192,7 @@ function introTick(dt){
 /* a match has been won: people rise from their seats while the camera tilts up */
 function salute(j){
   glide=null;toast={j};$('rtag').textContent=nm(j.win)+' wins the match! '+SKIP;document.body.classList.add('toast');
-  const n=CW.now();for(const s of CW.seats)if(s.m==='u'||s.go==='u'&&s.at)s.sit=Math.max(s.sit,Math.min(s.end,n+5+Math.random()*3.5));else if((s.m==='k'||s.go==='k'&&s.at)&&s.end>n+3&&Math.random()<[.2,.5,.75,.8,.85,.9][s.row]){s.at=n+.3+Math.random()*1.9;s.go='u';s.sit=Math.min(s.end,n+5.2+Math.random()*3)}
+  const n=CW.now(),wave=cwWave();for(const s of CW.seats)if(s.m==='u'||s.go==='u'&&s.at)s.sit=Math.max(s.sit,Math.min(s.end,n+5+Math.random()*3.5));else if((s.m==='k'||s.go==='k'&&s.at)&&s.end>n+3&&Math.random()<[.2,.5,.75,.8,.85,.9][s.row]){s.at=n+.5+wave(s)*2.3+Math.random()*.5;s.go='u';s.sit=Math.min(s.end,n+5.2+Math.random()*3)}
   ending={t:TOAST,f:()=>lastShot(j)}}
 function toastOff(){if(!toast)return;toast=null;document.body.classList.remove('toast')}
 for(const n of['pointerdown','keydown'])addEventListener(n,e=>{const st=toast?1:intro==='clap'||intro==='dip'||intro==='go'&&hc.k>.03?2:0;if(!st||rp||swap||document.querySelector('dialog[open]')||e.target.closest?.('button,input,dialog')||e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();if(st===1){if(ending)ending.t=0}else if(intro==='clap')introGo()},true);
@@ -4684,10 +4684,10 @@ const pass=(m,t)=>{quad.material=m;R.setRenderTarget(t);R.autoClear=false;R.rend
 const CW={tx:{value:null},pz:{value:null},ready:0,seats:[],at:'',see:false,o:0,t:0,due:false,live:false,n:0};
 const cwRT=()=>new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType,depthBuffer:false}),cwRaw=cwRT(),cwA=cwRT(),cwD0=cwRT(),cwD1=cwRT(),cwS=new T.Scene(),CWN=440;
 {let q=4;const R=()=>(q=q*16807%2147483647)/2147483647,K=[1.45,1.25,.40,.98,.40,.52,.95,.48, 1.05,.34,.66,.44,.46,.50,.60,.46];for(let i=0;i<9;i++)R();
-  for(let row=5;row>=0;row--){const rad=545+84*row,n=Math.floor(rad*2*Math.PI/66),off=R(),first=-1;let last=-1,prev=-1;
-    for(let k=0;k<n;k++){const a=(k+off)/n*2*Math.PI,d=a*180/Math.PI%180;if([52,128].some(g=>Math.abs(d-g)*rad<2500)||R()<.05)continue;
-      const x=rad*Math.cos(a),z=-rad*Math.sin(a),near=CW.seats.filter(o=>Math.hypot(o.x-x,o.z-z)<215).map(o=>o.p);const who=()=>{return R()<.70?8+(R()*8|0):[0,1,2,3,4,4,5,6,7][R()*9|0]};let p=who();for(let t=0;t<14&&(near.includes(p)||p===last||p===prev);t++)p=t<10?who():(p+1)%16;
-      prev=last;last=p;const g=K[p]*(.50+.58*R())*.96**row*.78,wm=.07*(R()-.5),t=[1+wm,1,1-wm].map(v=>g*v*(.97+.06*R())),hair=(p===3||p===0||p===8||p===11)&&R()<.5?1:0,sy=1.05+.17*R(),sx=sy*(.92+.17*R());
+  for(let row=5;row>=0;row--){const rad=545+84*row,n=Math.floor(rad*2*Math.PI/57),off=R(),first=-1;let last=-1,prev=-1;
+    for(let k=0;k<n;k++){const a=(k+off)/n*2*Math.PI,d=a*180/Math.PI%180;if([52,128].some(g=>Math.abs(d-g)*rad<2500)||R()<.012)continue;
+      const x=rad*Math.cos(a),z=-rad*Math.sin(a),near=CW.seats.filter(o=>Math.hypot(o.x-x,o.z-z)<190).map(o=>o.p);const who=()=>{return R()<.70?8+(R()*8|0):[0,1,2,3,4,4,5,6,7][R()*9|0]};let p=who();for(let t=0;t<14&&(near.includes(p)||p===last||p===prev);t++)p=t<10?who():(p+1)%16;
+      prev=last;last=p;const g=K[p]*(.62+.46*R())*.96**row*.78,wm=.07*(R()-.5),t=[1+wm,1,1-wm].map(v=>g*v*(.97+.06*R())),hair=(p===3||p===0||p===8||p===11)&&R()<.5?1:0,sy=1.05+.17*R(),sx=sy*(.92+.17*R());
       CW.seats.push({row,x,y:-78+30*row,z,p,f:R()<.5?-1:1,s:sx,pk:p+hair*16+sy*.5,sy,d:R()<(p===1?.6:p>7?.45:.82)?1+(R()*(p===8||p===10||p===13||p===15?14:10)|0):0,g:t,ph:R()*78,v:.8+.35*R(),m:'c',t:0,x0:null,fd:1,fl:1,at:0,go:'',end:0,sit:0})}}}
 const CWG=new T.InstancedBufferGeometry();CWG.setAttribute('position',new T.BufferAttribute(new Float32Array([0,0,0,1,0,0,0,1,0,1,1,0]),3));CWG.setIndex([0,1,2,2,1,3]);
 ['i0','i1','i2','i3'].forEach(n=>{const a=new T.InstancedBufferAttribute(new Float32Array(CW.seats.length*4),4);a.setUsage(T.DynamicDrawUsage);CWG.setAttribute(n,a)});
@@ -4703,8 +4703,8 @@ vec3 dye(vec3 c){float d=floor(b.w+.5),p=mod(pk+.1,16.),q=c.b/max(c.r,1e-4),e=c.
  if(p<1.)w=smoothstep(.55,.8,q),k=2.6;else if(p<2.)w=1.-smoothstep(.22,.33,e),k=2.4;else if(p<3.)w=smoothstep(.34,.46,q);else if(p<4.)w=smoothstep(.80,1.,e),k=2.4;else if(p<5.)w=1.-smoothstep(.30,.42,h);else if(p<6.)w=smoothstep(.34,.46,q);else if(p<7.)w=smoothstep(.5,.7,q);else if(p<8.)w=smoothstep(.36,.46,q);else if(p<9.)w=smoothstep(.85,1.15,e),k=1.5;else if(p<10.)w=smoothstep(.40,.52,q);else if(p<11.)w=1.-smoothstep(.20,.32,e),k=2.3;else if(p<12.)w=smoothstep(.40,.52,q);else if(p<13.)w=smoothstep(.50,.64,q);else if(p<14.)w=1.-smoothstep(.16,.27,e),k=2.2;else if(p<15.)w=smoothstep(.56,.68,e)*(1.-smoothstep(.45,.6,h)),k=1.3;else w=smoothstep(.95,1.15,h),k=1.6;
  vec3 t=d<1.5?vec3(.58,.80,1.12):d<2.5?vec3(.74,.76,.54):d<3.5?vec3(1.05,.30,.28):d<4.5?vec3(.32,.33,.36):d<5.5?vec3(1.25,.85,.80):d<6.5?vec3(.36,.58,.60):d<7.5?vec3(1.22,.98,.74):d<8.5?vec3(.62,.42,.26):d<9.5?vec3(.26,.34,.62):d<10.5?vec3(.98,.62,.36):d<11.5?vec3(1.35,.62,.08):d<12.5?vec3(1.05,.10,.34):d<13.5?vec3(.10,.52,.30):vec3(.46,.16,.62);
  return mix(c,dot(c,vec3(.35,.5,.15))*t*k,w*smoothstep(.003,.015,max(c.r,c.b)));}
-vec4 one(vec3 c){vec2 z=c.z>.5?vec2(64.,68.):vec2(44.,42.),q=vec2(m.x*36.,c.z>.5?68.-(m.y-.55)*36.:42.-(m.y-.36)*36.)+vec2(z.x*.5,0.);if(q.x<0.||q.y<0.||q.x>z.x||q.y>z.y)return vec4(0.);q+=c.xy;vec3 v=texture2D(s,q/vec2(2048.,5389.)).rgb;float o=texture2D(s,(q*.5+(q.y<2134.?vec2(0.,4304.):vec2(1024.,3237.)))/vec2(2048.,5389.)).r;return vec4(v*v*v,smoothstep(.06,.9,o));}
-void main(){vec4 c=mix(one(a.xyz),one(b.xyz),a.w);float l=smoothstep(.36,.75,m.y);gl_FragColor=vec4(dye(c.rgb)*g*mix(.3,1.,l)*.88*mix(.60,1.04,smoothstep(.60,1.25,m.y)),c.a);}`}));cwM.frustumCulled=false;cwS.add(cwM);
+float rim=0.;vec4 one(vec3 c){vec2 z=c.z>.5?vec2(64.,68.):vec2(44.,42.),q=vec2(m.x*36.,c.z>.5?68.-(m.y-.55)*36.:42.-(m.y-.36)*36.)+vec2(z.x*.5,0.);if(q.x<0.||q.y<0.||q.x>z.x||q.y>z.y)return vec4(0.);q+=c.xy;vec3 v=texture2D(s,q/vec2(2048.,5389.)).rgb;float o=texture2D(s,(q*.5+(q.y<2134.?vec2(0.,4304.):vec2(1024.,3237.)))/vec2(2048.,5389.)).r;float h=texture2D(s,((q-vec2(0.,2.2))*.5+(q.y<2134.?vec2(0.,4304.):vec2(1024.,3237.)))/vec2(2048.,5389.)).r;rim+=(c.z>.5?1.:.8)*smoothstep(.2,.9,o)*(1.-smoothstep(.05,.85,h));return vec4(v*v*v,smoothstep(.06,.9,o));}
+void main(){vec4 c=mix(one(a.xyz),one(b.xyz),a.w);float l=smoothstep(.36,.75,m.y);gl_FragColor=vec4(dye(c.rgb)*g*mix(.3,1.,l)*.88*mix(.60,1.04,smoothstep(.60,1.25,m.y))+vec3(1.,.80,.58)*rim*.5*.075*smoothstep(.5,.9,m.y),c.a);}`}));cwM.frustumCulled=false;cwS.add(cwM);
 /* the disc of the lens; the prizes stand in front of the audience and stay sharp */
 const cwB=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{c:{value:null},z:CW.pz,r:{value:new T.Vector2()},e:{value:0},o:{value:new T.Vector3()},iv:{value:new T.Matrix4()}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 u;uniform sampler2D c,z;uniform vec2 r;uniform vec3 o;uniform float e;uniform mat4 iv;
 float front(vec2 q){vec4 n=iv*vec4(q*2.-1.,1.,1.);vec3 d=n.xyz/n.w-o;if(abs(d.z)<.12*length(d))return 0.;float t=((d.z>0.?375.:-375.)-o.z)/d.z;if(d.y<0.)t=min(t,(-78.-o.y)/d.y);vec3 w=o+d*t;if(w.z>0.)w.xz=-w.xz;
@@ -4727,11 +4727,13 @@ function cwStir(s){const u=s.t*s.v,w=.8+s.ph%7*.07,a=s.ph*1.7+s.x;return 12+7.9*
 function cwNow(s){if(s.m==='c')return[0,cwPing(s.ph+cwStir(s),44)];if(s.m==='k')return[1,cwPing(s.ph+s.t*24*s.v*1.05,40)];
   if(s.m==='u'){const f=s.t*28*s.v;return[2,f<44?f:44+cwPing((f-44)*1.18,36)]}return[2,Math.max(0,38-s.t*27*s.v)]}
 function cwGo(s,m){const n=cwNow(s);s.x0=[n[0],Math.round(n[1])];s.m=m;s.t=0;s.fd=0;s.fl=m==='u'?.2:m==='c'?.45:.28}
+/* applause begins with a few people somewhere in sight and runs through the rows from there: 0 where it begins, 1 where it arrives last */
+function cwWave(){const a=Math.atan2(-cam.position.z,-cam.position.x)+(Math.random()-.5)*.7,x=620*Math.cos(a),z=620*Math.sin(a);return s=>Math.min(1,Math.hypot(s.x-x,s.z-z)/620)}
 /* l: how good the shot was; k: the kind of clapping; E: when it begins, loses its strength and is gone, in seconds from now. Everybody claps to the sound that is really playing and stops with it */
 function crowdDo(l,k='',E=[.3,l>3?8:4,l>3?10:4.6]){if(AUD()<=0||calm||CW.ready<2)return;const t=CW.now();if(l<CW.top[0]&&t<CW.top[1]+1.2)return;CW.top=[l,t];const R=(a,b)=>a+Math.random()*(b-a),[e0,e1,e2]=E,long=e1-e0,
   solo=k&&SOLO.has(k),clap=solo?0:k==='few'||k==='catch'?.14:k==='sparse'?.35:l<2?.5:l===2?.7:.95,up=long<2.5?0:l===4?.28:l>=5?.6:l===3&&long>6?.04:0;
   const end=()=>t+(Math.random()<.35?e0+long*R(.72,1):R(e1-.1,e2))-.2;
-  for(const s of CW.seats){const r=Math.random(),q=up*[.25,.6,1,1,1.2,1.3][s.row];if(r<q){s.at=t+e0+R(0,.9);s.go='u';s.sit=t+e0+long*R(.45,.8);s.end=end()}else if(r<q+clap){s.at=t+e0+R(0,Math.min(.6,long*.2));s.go='k';s.end=end()}}
+  const wave=cwWave();for(const s of CW.seats){const w=wave(s),r=Math.random(),q=up*[.25,.6,1,1,1.2,1.3][s.row];if(r<q){s.at=t+e0+w*Math.min(2,long*.3)+R(0,.5);s.go='u';s.sit=t+e0+long*R(.45,.8);s.end=end()}else if(r<q+clap){s.at=t+e0+w*Math.min(1.1,long*.25)+R(0,.22);s.go='k';s.end=end()}}
   if(solo){const near=CW.seats.filter(s=>s.row<3&&Math.abs(s.x)<520);for(let i=0;i<(k==='early'?2:1);i++){const s=near[Math.random()*near.length|0];s.at=t+e0+i*.25;s.go='k';s.end=t+e1}}}
 /* the sound is faded out in d: they stop as well */
 function crowdHush(d){const t=CW.now();for(const s of CW.seats){if(s.at&&s.at>t)s.at=0;s.end=Math.min(s.end||0,t+Math.random()*d*1.5);s.sit=Math.min(s.sit||0,s.end)}}
@@ -4819,7 +4821,7 @@ let W=1,H=1,fitS={d:200,o:0,t:[]},elev=1;
 /* Distance and height of the picture for the present tilt. Each view is framed for its own slant; tilted up from there, the board moves to the middle and shows its whole frame, so no pocket is cut off from above. */
 function mx(a,b,t){return a+(b-a)*t}
 /* seen from low down the table moves towards the lower edge and leaves room for the hall */
-function lowFrm(){const f=frm();if(rp||CMP.on.value<.5)return f;const k=1-sstep(.16,.50,camE()),o=mixf(-.15,-.285,hc.k);return k>0?{d:f.d,o:mixf(f.o,o*H,k)}:f}
+function lowFrm(){const f=frm();if(rp||CMP.on.value<.5)return f;const k=1-sstep(.16,.50,camE()),o=mixf(-.15,-.312,hc.k);return k>0?{d:f.d,o:mixf(f.o,o*H,k)}:f}
 function frm(){const t=fitS.t,r=Math.PI/2-elev;const oe=camE()-elev;if(!(oe>0)||r<.05||!t.length)return fitS;const x=Math.min(1,oe/r)*t.length,i=Math.min(t.length-1,x|0),k=x-i,a=i?t[i-1]:fitS,b=t[i];return{d:mx(a.d,b.d,k),o:mx(a.o,b.o,k)}}
 const place3=(c,a,d,e,ym)=>{c.position.set(Math.sin(a)*Math.cos(e)*d,ym*Math.sin(e)*d,Math.cos(a)*Math.cos(e)*d);c.up.set(-Math.sin(a)*Math.sin(e),ym*Math.cos(e),-Math.cos(a)*Math.sin(e));c.lookAt(0,0,0);c.updateMatrixWorld()};
 function fit(){
@@ -5953,7 +5955,7 @@ function frame(now){
 let lastFast=false,fade=false;
 let soak=0,flowN=0,flowT=0,flowed=false,lights=0,boltT=0;
 function draw(n,b){
-  const PO=rp?.pose,fv=PO?PO.fov:26,nr=PO?PO.near:20;if(cam.fov!==fv||cam.near!==nr){cam.fov=fv;cam.near=nr;cam.updateProjectionMatrix();lens.uniforms.nf.value.x=nr}
+  const PO=rp?.pose,fv=PO?PO.fov:rp?26:mixf(26,HALL_F,hc.k),nr=PO?PO.near:20;if(cam.fov!==fv||cam.near!==nr){cam.fov=fv;cam.near=nr;cam.updateProjectionMatrix();lens.uniforms.nf.value.x=nr}
   const fr=lowFrm(),pr=b.w/W,go=phase==='roll'&&!rp?acc:0;seed.value=n;cam.setViewOffset(W,H,n?(halton(n,2)-.5)/pr:0,(rp?0:fr.o)+(n?(halton(n,3)-.5)/pr:0),W,H);lens.uniforms.k.value=soak||1/(n+1);lens.uniforms.fo.value=rp?rp.Z:fr.d*camZ()*(1-.07*hc.k);
   pcs.forEach((p,i)=>{const m=p.mesh;m.visible=p.st!=='off'||!!p.tw;const on=go&&(p.st==='on'||p.st==='fall'),own=p===striker&&phase==='aim'&&!rp,py=p.y+(own?slip.y:0),px=(on?p.x+p.vx*go:p.x)+(own?slip.x:0),pz=on?p.z+p.vz*go:p.z;m.position.set(px,py,pz);QA.setFromAxisAngle(YY,-p.a);if(p.tilt){AX.set(Math.sin(p.ta),0,-Math.cos(p.ta));QB.setFromAxisAngle(AX,-p.tilt);QA.premultiply(QB)}m.quaternion.copy(QA);
     const sr=p.y<0?p.r*(1+p.y*1.4):p.r;discs[i].set(px,pz,Math.max(.05,sr),sr<.06?-9:Math.max(0,py))});
