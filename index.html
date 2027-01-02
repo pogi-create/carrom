@@ -173,12 +173,12 @@ body.film #bMenu,body.film #peek,body.film #undo,body.film #again{display:none}b
 #undo:not(.on),body.rep #undo,#again:not(.on),body.rep #again{opacity:0;visibility:hidden}
 /* the turn hangs on the player's plate, so it is below it wherever a status bar pushes the plate */
 body #msg.t0,body #msg.t1{position:absolute;top:calc(100% + 9px);left:10px;right:auto;width:max-content;max-width:236px;min-height:0;text-align:left;font-size:15px;line-height:1.3;text-wrap:pretty}body #msg.t1{left:auto;right:10px;text-align:right}@media(max-width:760px){body #msg.t0,body #msg.t1{top:calc(100% + 61px);max-width:170px}}
-body.rep,body.rep #gl{cursor:none}body.rep header,body.rep footer{visibility:hidden}body.rep nav,body.rep #place{visibility:hidden!important}
+body.rep,body.rep #gl{cursor:none}body:is(.rep,.toast) :is(header,footer,#tbar,#dbar,#dOpen,#fbar,#bHey,#heys,#undo,#again,#peek){visibility:hidden}body:is(.rep,.toast) :is(nav,#place){visibility:hidden!important}
 body::before,body::after{content:"";position:fixed;z-index:1;left:0;right:0;height:9vh;background:#000;transition:transform .5s;pointer-events:none}
-body::before{top:0;transform:translateY(-101%)}body::after{bottom:0;transform:translateY(101%)}body.rep::before,body.rep::after{transform:none}
+body::before{top:0;transform:translateY(-101%)}body::after{bottom:0;transform:translateY(101%)}body:is(.rep,.toast)::before,body:is(.rep,.toast)::after{transform:none}
 #veil{position:fixed;inset:0;z-index:2;background:#000;opacity:0;transition:opacity .22s;pointer-events:none}#veil.on{opacity:1}
 #lens{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(9vh + 42px);display:flex;gap:2px;padding:3px;border-radius:22px;background:rgba(38,18,11,.5);opacity:0;visibility:hidden;transition:opacity .5s;max-width:calc(100% - 20px);box-sizing:border-box}body.rep #lens{opacity:.9;visibility:visible}#lens button{background:none;border:0;border-radius:19px;min-height:38px;padding:0 13px;font-weight:500;font-size:13px;line-height:1.15;color:rgba(247,234,210,.72);cursor:pointer}#lens button:hover{color:#fff}#lens [aria-checked=true]{background:rgba(247,234,210,.16);color:#f3cf86;font-weight:600}body.still #lens{display:none}
-#rtag{position:fixed;z-index:3;left:0;right:0;bottom:calc(9vh + 14px);margin:0;padding:0 24px;text-wrap:balance;text-align:center;font-style:italic;font-weight:500;font-size:14px;color:rgba(247,234,210,.75);text-shadow:0 1px 5px #000;opacity:0;pointer-events:none;transition:opacity .5s}body.rep #rtag{opacity:1}
+#rtag{position:fixed;z-index:3;left:0;right:0;bottom:calc(9vh + 14px);margin:0;padding:0 24px;text-wrap:balance;text-align:center;font-style:italic;font-weight:500;font-size:14px;color:rgba(247,234,210,.75);text-shadow:0 1px 5px #000;opacity:0;pointer-events:none;transition:opacity .5s}body:is(.rep,.toast) #rtag{opacity:1}
 @media(prefers-reduced-motion:reduce){nav,#place{transition:none}}
 @media(max-width:440px){nav{padding:0 3px}nav button{padding:0 6px!important;font-size:12px!important}}
 @media(max-width:900px){.pips{max-width:90px}.pl{width:158px}body.train .pl h2{font-size:13px}body.train .pl h2::after{display:none}}@media(min-width:901px){.pips{flex-wrap:nowrap}.pips i{flex:none}.two .pips{gap:0}}
@@ -198,7 +198,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-2.jpg"><img src="assets/title-ipad-2.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.62</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-2.jpg"><img src="assets/title-ipad-2.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.63</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -2151,11 +2151,25 @@ function settle(){
   phase='wait';hud();
   const next=j.win>=0?'':j.again?nm(before)+' shoots again.':nm(S.turn)+(S.queen==='board'||S.queen===0||S.queen===1?' to shoot.':'');
   say(j.msg||next,j.msg?before:undefined);
+  if(j.win>=0&&S.score[j.win]>=goalOf(S)&&salutes()){S.over=true;save();ending={t:.45,f:()=>salute(j)};return}
   ending={t:j.msg?1.5:.75,f:()=>j.win>=0?lastShot(j):begin((j.msg?j.msg+' ':'')+next)};
 }
+/* A match has been won: before the strike is shown again, the camera tilts up from the board to the hall, where people rise from their seats. Only where an audience can be seen */
+let toast=null;
+const TOAST=6.6,salutes=()=>!calm&&CMP.on.value>.5&&CMP.ready===2&&CW.ready===2&&AUD()>0&&!document.hidden;
+function salute(j){
+  glide=null;home=null;toast={t:0,a:orb.a,e:orb.e,z:orb.z,to:Math.abs(orb.a)>Math.PI/2?Math.PI*Math.sign(orb.a):0,j};$('rtag').textContent=nm(j.win)+' wins the match! '+SKIP;document.body.classList.add('toast');
+  const n=CW.now();for(const s of CW.seats)if(s.m==='u'||s.go==='u'&&s.at)s.sit=Math.max(s.sit,Math.min(s.end,n+5+Math.random()*3.5));else if((s.m==='k'||s.go==='k'&&s.at)&&s.end>n+3&&Math.random()<[.2,.5,.75,.8,.85,.9][s.row]){s.at=n+.3+Math.random()*1.9;s.go='u';s.sit=Math.min(s.end,n+5.2+Math.random()*3)}
+  ending={t:TOAST,f:()=>lastShot(j)}}
+function toastOff(){const q=toast;if(!q)return;toast=null;orb.a=q.a;orb.e=q.e;orb.z=q.z;document.body.classList.remove('toast');era++;dirty=true}
+function toastTick(dt){
+  if(!S.over||phase!=='wait'){toastOff();return}
+  if(toast.t>=1)return;toast.t=Math.min(1,toast.t+dt/2.1);const k=toast.t*toast.t*toast.t*(toast.t*(toast.t*6-15)+10);
+  orb.a=mixf(toast.a,toast.to,k);orb.e=mixf(toast.e,.19-elev,k);toast.k=k;orb.z=mixf(toast.z,Math.min(1,175/fitS.d),k);dirty=true}
+for(const n of['pointerdown','keydown'])addEventListener(n,e=>{if(!toast||rp||swap||document.querySelector('dialog[open]')||e.target.closest?.('button,input,dialog')||e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();if(ending)ending.t=0},true);
 /* the winning strike is always shown again before the result; the result waits until the replay has ended or been skipped */
 function lastShot(j){$('rtag').textContent='The winning strike. '+SKIP;S.over=true;save();wantRep=true;ending={t:.25,f:()=>finish(j)}}
-function finish(j){
+function finish(j){toastOff();
   const w=j.win,m=S.score[w]>=goalOf(S);$('wT').textContent=nm(w)+(m?' wins the match':' wins the board');
   /* from 22 points on the queen brings nothing; whoever took her should be told why */const qn=S.queen!==j.win?'':S.score[j.win]-j.pts<22?', 3 of them for the queen':'. From 22 points on, the queen no longer counts';
   $('wP').textContent=`${j.pts} point${j.pts===1?'':'s'} this board${qn}. The score is ${nm(0)} ${S.score[0]}, ${nm(1)} ${S.score[1]}.`;
@@ -4709,7 +4723,7 @@ function cwFill(){const g=CWG.attributes,a=g.i0.array,b=g.i1.array,c=g.i2.array,
 function cwPaint(...to){cwFill();const h=Math.max(64,Math.min(760,Math.round(cam.fov*17))),w=Math.round(h*W/H);for(const t of[cwRaw,...to.map(q=>q[0])])if(t.width!==w||t.height!==h)t.setSize(w,h);
   const cc=R.getClearColor(new T.Color()),ca=R.getClearAlpha();R.setClearColor(0,0);R.setRenderTarget(cwRaw);R.clear();R.render(cwS,cam);R.setRenderTarget(null);R.setClearColor(cc,ca);
   const u=cwB.uniforms;u.c.value=cwRaw.texture;u.o.value.copy(cam.position);u.iv.value.copy(cam.matrixWorld).multiply(cam.projectionMatrixInverse);
-  for(const[t,l]of to){const own=.30*h/cam.fov,len=l&&view!==2?.0076*h:0,r=Math.hypot(own,len);u.r.value.set(r/w,r/h);u.e.value=len/r;pass(cwB,t)}}
+  for(const[t,l]of to){const own=.30*h/cam.fov,len=l&&view!==2?.0076*h*(1-.72*(toast?.k||0)):0,r=Math.hypot(own,len);u.r.value.set(r/w,r/h);u.e.value=len/r;pass(cwB,t)}}
 /* before the scene is drawn: a new place of the camera takes the audience into the picture itself */
 function cwScene(at,o){CW.o=o;CW.see=cwSight();cwQ.visible=CW.see;if(!CW.see){CW.at='';CW.live=false;return}if(rp||at!==CW.at){cwPaint([cwA,0],...rp?[]:[[cwD0,1]]);CW.at=rp?'':at;CW.live=CW.due=false}else if(CW.due)cwLive()}
 function cwLive(){CW.due=false;const v=cam.view,x=v.offsetX,y=v.offsetY;cam.setViewOffset(W,H,0,CW.o,W,H);cwPaint([cwD1,1]);CW.live=true;cam.setViewOffset(W,H,x,y,W,H)}
@@ -4774,7 +4788,7 @@ let W=1,H=1,fitS={d:200,o:0,t:[]},elev=1;
 /* Distance and height of the picture for the present tilt. Each view is framed for its own slant; tilted up from there, the board moves to the middle and shows its whole frame, so no pocket is cut off from above. */
 function mx(a,b,t){return a+(b-a)*t}
 /* seen from low down the table moves towards the lower edge and leaves room for the hall */
-function lowFrm(){const f=frm();if(rp||CMP.on.value<.5)return f;const k=1-sstep(.16,.50,elev+orb.e);return k>0?{d:f.d,o:mixf(f.o,-.15*H,k)}:f}
+function lowFrm(){const f=frm();if(rp||CMP.on.value<.5)return f;const k=1-sstep(.16,.50,elev+orb.e);const o=toast?mixf(-.15,-.285,toast.k||0):-.15;return k>0?{d:f.d,o:mixf(f.o,o*H,k)}:f}
 function frm(){const t=fitS.t,r=Math.PI/2-elev;if(!(orb.e>0)||r<.05||!t.length)return fitS;const x=Math.min(1,orb.e/r)*t.length,i=Math.min(t.length-1,x|0),k=x-i,a=i?t[i-1]:fitS,b=t[i];return{d:mx(a.d,b.d,k),o:mx(a.o,b.o,k)}}
 const place3=(c,a,d,e,ym)=>{c.position.set(Math.sin(a)*Math.cos(e)*d,ym*Math.sin(e)*d,Math.cos(a)*Math.cos(e)*d);c.up.set(-Math.sin(a)*Math.sin(e),ym*Math.cos(e),-Math.cos(a)*Math.sin(e));c.lookAt(0,0,0);c.updateMatrixWorld()};
 function fit(){
@@ -5880,7 +5894,7 @@ function frame(now){
   if(wantRep&&phase!=='roll'&&!pcs.some(p=>p.tw)&&!document.querySelector('dialog[open]')){wantRep=false;startReplay()}
   sizeTick(now);flow=0;hallTick(raw);boltTick(raw);dripTick(raw);windTick(raw);birdTick(raw);cwTick(raw);if(rp){replayTick(dt);return}if(mv)filmTick(dt);
   if(phase==='cpu'&&!swap&&!splash.on)cpuTick(dt);
-  settleSlip(dt);rub();handTick(dt);if(train)trainTick();
+  if(toast)toastTick(dt);settleSlip(dt);rub();handTick(dt);if(train)trainTick();
   if(net)netTick(dt);if(phase==='roll'&&net?.run)netRun(dt);else if(phase==='roll'){dirty=true;const slow=train?.demo;if(slow)rateK=.7;acc+=slow?dt*.4:dt;let mv=true;while(acc>=DT&&mv){mv=step();acc-=DT;rec.t+=DT;if(++rec.n%REC===0)sample()}wearLive(rec.f,rec.f.length-1);if(!mv){acc=0;sample();shotDone();if(net)net.inn=pcs.flatMap((p,i)=>p.st==='in'?[i]:[]);settle();if(net)netShot()}}
   if(slideG&&live()){let v=0,m=0;if(phase==='roll')for(const p of pcs)if(p.st==='on'){const q=Math.hypot(p.vx,p.vz);v+=q*q;m=Math.max(m,q)}v=Math.sqrt(v);slideG.gain.setTargetAtTime(opt.mute?0:Math.min(.17,v*.00042),AC.currentTime,.025);slideF.frequency.setTargetAtTime(700+m*9,AC.currentTime,.03);slideS.playbackRate.setTargetAtTime(.7+Math.min(.6,m*.0013),AC.currentTime,.03)}
   let tw=false;for(const p of pcs)if(p.tw){const w=p.tw;tw=dirty=true;w.t=Math.min(1,w.t+dt/.7);const e=ease(w.t);p.x=w.x0+(w.x-w.x0)*e;p.z=w.z0+(w.z-w.z0)*e;p.y=w.y0+(w.y-w.y0)*ease(Math.min(1,w.t*1.8))+Math.sin(Math.PI*w.t)*5;p.tilt=w.t0*(1-e);if(w.t>=1){p.x=w.x;p.z=w.z;p.y=w.y;p.tilt=0;p.tw=null;snd('set',.5,p.x)}}
@@ -5909,7 +5923,7 @@ let lastFast=false,fade=false;
 let soak=0,flowN=0,flowT=0,flowed=false,lights=0,boltT=0;
 function draw(n,b){
   const PO=rp?.pose,fv=PO?PO.fov:26,nr=PO?PO.near:20;if(cam.fov!==fv||cam.near!==nr){cam.fov=fv;cam.near=nr;cam.updateProjectionMatrix();lens.uniforms.nf.value.x=nr}
-  const fr=lowFrm(),pr=b.w/W,go=phase==='roll'&&!rp?acc:0;seed.value=n;cam.setViewOffset(W,H,n?(halton(n,2)-.5)/pr:0,(rp?0:fr.o)+(n?(halton(n,3)-.5)/pr:0),W,H);lens.uniforms.k.value=soak||1/(n+1);lens.uniforms.fo.value=rp?rp.Z:fr.d*orb.z;
+  const fr=lowFrm(),pr=b.w/W,go=phase==='roll'&&!rp?acc:0;seed.value=n;cam.setViewOffset(W,H,n?(halton(n,2)-.5)/pr:0,(rp?0:fr.o)+(n?(halton(n,3)-.5)/pr:0),W,H);lens.uniforms.k.value=soak||1/(n+1);lens.uniforms.fo.value=rp?rp.Z:fr.d*orb.z*(1+.8*(toast?.k||0));
   pcs.forEach((p,i)=>{const m=p.mesh;m.visible=p.st!=='off'||!!p.tw;const on=go&&(p.st==='on'||p.st==='fall'),own=p===striker&&phase==='aim'&&!rp,py=p.y+(own?slip.y:0),px=(on?p.x+p.vx*go:p.x)+(own?slip.x:0),pz=on?p.z+p.vz*go:p.z;m.position.set(px,py,pz);QA.setFromAxisAngle(YY,-p.a);if(p.tilt){AX.set(Math.sin(p.ta),0,-Math.cos(p.ta));QB.setFromAxisAngle(AX,-p.tilt);QA.premultiply(QB)}m.quaternion.copy(QA);
     const sr=p.y<0?p.r*(1+p.y*1.4):p.r;discs[i].set(px,pz,Math.max(.05,sr),sr<.06?-9:Math.max(0,py))});
   const A=rp?rp.A:az+orb.a,E=rp?rp.E:Math.min(Math.PI/2-.001,elev+orb.e),Z=rp?rp.Z:fr.d*orb.z;place3(cam,A,Z,E,1);place3(mir,A,Z,E,-1);
@@ -5991,7 +6005,7 @@ function cue(n){
 function startReplay(){
   if(!nice||hand||laying||rp||swap)return;swap=true;$('veil').classList.add('on');$('again').classList.remove('on');aim=null;drag=null;
   setTimeout(()=>{swap=false;if(phase==='roll'){$('veil').classList.remove('on');return}
-    wearAll(nice.tn,nice.sl);liveW=null;const g=nice,dt=DT*REC,falls=g.falls,hit=g.ev.find(e=>e[1]==='hit'),keys=[...(hit?[hit[0]]:[]),...falls.map(q=>q[0])];
+    toastOff();wearAll(nice.tn,nice.sl);liveW=null;const g=nice,dt=DT*REC,falls=g.falls,hit=g.ev.find(e=>e[1]==='hit'),keys=[...(hit?[hit[0]]:[]),...falls.map(q=>q[0])];
     const sk=pcs.indexOf(striker);
     const len=(g.f.length-1)*dt,end=Math.min(len,falls.length?falls[falls.length-1][0]+.75:(hit?hit[0]:0)+1.7);
     aim=null;const sp=Math.max(.11,Math.min(.2,end/11));rp={g,sp,keys,sk,len,stop:end,takes:takes(g,sp,calm||glass==='pull'),x:0,z:0,A:0,E:0,Z:0};cue(0);rateK=.52;document.body.classList.add('rep');$('veil').classList.remove('on')},calm?0:240)}
