@@ -198,7 +198,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.54</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.55</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -1390,7 +1390,7 @@ const CHU={chOn:CMP.on,chW:CMP.w,chT:CMP.t,chM:CMP.m,chC:CMP.c},CHL={...CHU,chLm
 const CHG=`uniform float chOn,chW;uniform sampler2D chT;uniform mat4 chM;uniform vec3 chC;
 vec3 chD(vec3 q){return q*q*q*4.;}
 vec3 chP(vec3 w){vec4 q=chM*vec4(w,1.);vec2 u=q.xy/q.w,e=min(u,1.-u);return vec3(u,chW*step(0.,q.w)*smoothstep(0.,.03,min(e.x,e.y)));}
-`,HALL=`uniform sampler2D chHall,chFar;vec3 hallC(vec3 d){d=normalize(d);return chD(textureLod(chHall,vec2(.5+atan(d.x,-d.z)*.1591549,.5+asin(clamp(d.y,-1.,1.))*.3183099),0.).rgb);}
+`,HALL=`uniform sampler2D chHall,chFar;vec3 hallC(vec3 d){d=normalize(d);return chD(textureLod(chHall,vec2(.5+atan(d.x,-d.z)*.1591549,.5+asin(clamp(d.y,-1.,1.))*.3183099),0.).rgb)*1.7;}
 /* the end of the hall with the prizes, as a sharp picture taken from the player's place; it stands at both ends, so both players see it. w: a point on the floor or in the plane of the prize table */
 vec3 farC(vec3 w){if(w.z>0.)w.xz=-w.xz;vec3 d=w-vec3(0.,36.,240.);const float y=.0872665,x=.0959931;
  d=vec3(d.x*cos(y)+d.z*sin(y),d.y,-d.x*sin(y)+d.z*cos(y));d=vec3(d.x,d.y*cos(x)+d.z*sin(x),-d.y*sin(x)+d.z*cos(x));
@@ -2670,12 +2670,12 @@ function clapPlay(k,when=0,vol=1){const l=CLAPS[k],was=clap.took[k]??=[],free=l.
     else{s.connect(g).connect(hallIn);const e=F[5];if(e){const h=AC.createGain();h.gain.value=e;g.connect(h).connect(farIn)}}
     s.start(Math.max(t0,AC.currentTime));cheers.push(c);s.onended=()=>{cheers=cheers.filter(q=>q!==c)}},()=>{})}
 /* claps for something that did not happen: rare, or the joke wears off */
-function tooSoon(k,p,when){if(!clap.raw||!live()||!crowded()||train||rp||clockV-clap.soon<150||Math.random()>p)return false;clap.soon=clockV;clapPlay(k,when);return true}
+function tooSoon(k,p,when){if(!clap.raw||!live()||!crowded()||train||rp||clockV-clap.soon<150||Math.random()>p)return false;clap.soon=clockV;clapPlay(k,when);crowdDo(1,k);return true}
 function ovate(l,c){
-  if(l>0)excite=Math.max(excite,l*.16);if(!hallBuf||!live()||!crowded())return;const v=HV[l],w=.12+Math.random()*.14;
+  if(l>0)excite=Math.max(excite,l*.16);if(!hallBuf||!live()||!crowded()){if(l>0)crowdDo(l);return}const v=HV[l],w=.12+Math.random()*.14;
   if(!clap.raw)clapLoad();
   if(l<0){hallQuiet(.6);const s=l===-1&&c&&tooSoon(Math.random()<.55?'early':'few',.22,w*.3);take(l===-1?'ooh':'oh',v,s?1.1+w:w*.5);return}
-  hallQuiet(1.3);const k=c&&clap.raw?clapHow(l,c):'';if(k){clapPlay(k,w);return}
+  hallQuiet(1.3);const k=c&&clap.raw?clapHow(l,c):'';crowdDo(l,k);if(k){clapPlay(k,w);return}
   if(l===1&&Math.random()<.35)return;const i=take(l,v,w);if(l===5&&!i)take(4,.75,w+.3)} /* the first ovation is a thinner recording and gets a cheer underneath */
 
 /* ---------- The air of each scene ----------
@@ -4560,7 +4560,7 @@ void main(){float r0=coc(u);vec3 s=min(ok(textureLod(c,u,0.).rgb),vec3(8.));floa
   vec3 b=vec3(0.);float bw=0.,h0=1.-smoothstep(sr[i]*.94-cs*.3,sr[i]*1.04+cs,length(P-a-v*.5));vec2 mid=a+v*.5;float j=h1(gl_FragCoord.xy+seed);vec2 q=vec2(v.x,-v.y)/sz;for(int n=0;n<32;n++){float f=float(n),a=f*2.39996+j*.5;float g=fract(f*.61803+j*.06)-.5,e1=1.-smoothstep(sr[i]*.94-cs*.3,sr[i]*1.04+cs,length(P+v*g-mid));bw+=e1;b+=e1*min(ok(textureLod(c,u+q*g+vec2(cos(a),sin(a))*sqrt((f+.5)/32.)*cr*px,clamp(log2(max(cr,1.)/2.2),0.,3.)).rgb),vec3(8.));}if(bw>.01)s=mix(s,b/bw,m*max(h0,smoothstep(0.,.8,bw/32.)));}
  vec3 g=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*.785+seed;vec2 o=vec2(cos(a),sin(a))*px;g+=min(ok(textureLod(c,u+o*20.,4.).rgb),vec3(60.))*.6+min(ok(textureLod(c,u+o*70.,6.).rgb),vec3(60.))*.4;}
  s=ok(mix(s,g/8.,.032));gl_FragColor=vec4(s,k);}`});
-const film=new T.ShaderMaterial({depthTest:false,uniforms:{c:{value:null},c0:{value:null},on0:{value:0},lit0:{value:0},kn:{value:1},sf:{value:new T.Vector3()},sf0:{value:new T.Vector3()},base:{value:null},now:{value:null},path:{value:null},on:{value:0},l0:{value:null},l1:{value:null},lit:{value:0},iv:{value:new T.Matrix4()},lutOn:CMP.on,lut:CMP.lut,powder,worn,powderK},vertexShader:'varying vec2 u;varying vec4 n,f;uniform mat4 iv;void main(){u=uv;n=iv*vec4(position.xy,-1.,1.);f=iv*vec4(position.xy,1.,1.);gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 u;varying vec4 n,f;uniform sampler2D c,c0,base,now,path,powder,l0,l1;uniform float on,powderK,lit,on0,lit0,kn,lutOn;uniform vec3 sf,sf0;uniform sampler2D lut;
+const film=new T.ShaderMaterial({depthTest:false,uniforms:{c:{value:null},c0:{value:null},on0:{value:0},lit0:{value:0},kn:{value:1},sf:{value:new T.Vector3()},sf0:{value:new T.Vector3()},base:{value:null},now:{value:null},path:{value:null},on:{value:0},l0:{value:null},l1:{value:null},lit:{value:0},iv:{value:new T.Matrix4()},lutOn:CMP.on,lut:CMP.lut,cw0:{value:null},cw1:{value:null},cwZ:{value:null},cwOn:{value:0},cwF:{value:1},powder,worn,powderK},vertexShader:'varying vec2 u;varying vec4 n,f;uniform mat4 iv;void main(){u=uv;n=iv*vec4(position.xy,-1.,1.);f=iv*vec4(position.xy,1.,1.);gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 u;varying vec4 n,f;uniform sampler2D c,c0,base,now,path,powder,l0,l1;uniform float on,powderK,lit,on0,lit0,kn,lutOn;uniform vec3 sf,sf0;uniform sampler2D lut,cw0,cw1,cwZ;uniform float cwOn,cwF;
 /* the film look of the rendered pictures: a table of 32 by 32 by 32 colours over a logarithmic scale */
 vec3 look(vec3 c){c=clamp((log2(max(c,1e-6))+10.)/16.5,0.,1.)*31.;float b=floor(min(c.b,30.));vec2 u=vec2((c.r+.5+b*32.)/1024.,(c.g+.5)/32.);return mix(texture2D(lut,u).rgb,texture2D(lut,u+vec2(1./32.,0.)).rgb,c.b-b);}${NOISE}
 /* The settled picture is the mean of twenty, each shifted by a part of a pixel. A single one is sharper and its grain is harder, which flashed up whenever the picture began anew. f: the reach that gives it the same softness, and how much of it is needed */
@@ -4574,6 +4574,8 @@ void main(){vec2 e=(u-.5);vec2 o=e*dot(e,e)*.0022;float m=1.;
  if(lit>.5){li=clamp((texture2D(l1,u).rgb+.003)/(texture2D(l0,u).rgb+.003),0.,8.);s*=li;}
  /* when a movement ends, its last picture stays and gives way to the still one as that settles */
  if(kn<1.)s=mix(pic(c0,o,on0>.5?m:1.,sf0)*(lit0>.5?li:vec3(1.)),s,kn);
+ /* the audience has moved on since the picture was drawn */
+ if(cwOn>.5){vec2 x=vec2(.6/float(textureSize(cwZ,0).x),0.),y=vec2(0.,.6/float(textureSize(cwZ,0).y));float v=(step(cwF,texture2D(cwZ,u+x+y).r)+step(cwF,texture2D(cwZ,u+x-y).r)+step(cwF,texture2D(cwZ,u-x+y).r)+step(cwF,texture2D(cwZ,u-x-y).r))*.25;if(v>0.)s=max(s+(texture2D(cw1,u).rgb-texture2D(cw0,u).rgb)*v,s*.15);}
  s*=1.-.42*dot(e,e);
  gl_FragColor=vec4(s,1.);${TAIL} if(lutOn>.5)gl_FragColor.rgb=look(s);float l=dot(gl_FragColor.rgb,vec3(.3,.6,.1));gl_FragColor.rgb+=(h1(gl_FragCoord.xy)+h1(gl_FragCoord.xy+91.)-1.)*mix(.030,.012,l);}`.replace('MW.','124.').replace('PW.',PW+'.')});
 /* ---------- Light that moves ----------
@@ -4593,6 +4595,75 @@ function relight(key){
   R.setRenderTarget(lo.b);R.render(scene,cam);R.setRenderTarget(null);lo.stale=false;
   pcs.forEach((p,i)=>{p.mesh.visible=shown[i]});discs.forEach((d,i)=>{d.w=ds[i]});airD.object.visible=dust;seed.value=sd;u.l0.value=lo.a.texture;u.l1.value=lo.b.texture}
 const pass=(m,t)=>{quad.material=m;R.setRenderTarget(t);R.autoClear=false;R.render(qs,cam);R.autoClear=true;R.setRenderTarget(null)};
+/* ---------- The audience of the Championship ----------
+   Eight filmed people, each calm, clapping, rising and cheering, lie as small cut-outs on one sheet. They fill six rising rows all round the hall, everyone with a rhythm of their own, and are seen through a lens that is focused on the board.
+   While the camera rests the finished picture is kept and only the difference the audience makes is added, fourteen times a second, and only when the hall is in sight. */
+const CW={tx:{value:null},pz:{value:null},ready:0,seats:[],at:'',see:false,o:0,t:0,due:false,live:false,n:0};
+const cwRT=()=>new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType,depthBuffer:false}),cwRaw=cwRT(),cwA=cwRT(),cwD0=cwRT(),cwD1=cwRT(),cwS=new T.Scene(),CWN=440;
+{let q=4;const R=()=>(q=q*16807%2147483647)/2147483647,K=[1.45,1.25,.40,.98,.40,.52,.95,.48];for(let i=0;i<9;i++)R();
+  for(let row=5;row>=0;row--){const rad=545+84*row,n=Math.floor(rad*2*Math.PI/66),off=R(),first=-1;let last=-1,prev=-1;
+    for(let k=0;k<n;k++){const a=(k+off)/n*2*Math.PI,d=a*180/Math.PI%180;if([52,128].some(g=>Math.abs(d-g)*rad<2500)||R()<.05)continue;
+      let p=R()*8|0;while(p===last||p===prev)p=(p+1+R()*6|0)%8;if(p===4&&R()<.5)p=last===3||prev===3?1:3;prev=last;last=p;const g=K[p]*(.55+.5*R())*.96**row*.78,t=[0,0,0].map(()=>g*(.95+.1*R()));
+      CW.seats.push({row,x:rad*Math.cos(a),y:-78+30*row,z:-rad*Math.sin(a),p,f:R()<.5?-1:1,s:1.10+.08*R(),d:[2,5,6].includes(p)&&R()<.78?1+(R()*7|0):0,g:t,ph:R()*78,v:.8+.35*R(),m:'c',t:0,x0:null,fd:1,fl:1,at:0,go:'',len:0,rest:0})}}}
+const CWG=new T.InstancedBufferGeometry();CWG.setAttribute('position',new T.BufferAttribute(new Float32Array([0,0,0,1,0,0,0,1,0,1,1,0]),3));CWG.setIndex([0,1,2,2,1,3]);
+['i0','i1','i2','i3'].forEach(n=>{const a=new T.InstancedBufferAttribute(new Float32Array(CW.seats.length*4),4);a.setUsage(T.DynamicDrawUsage);CWG.setAttribute(n,a)});
+const cwM=new T.Mesh(CWG,new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,transparent:true,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:{s:CW.tx},
+  vertexShader:`attribute vec4 i0,i1,i2,i3;varying vec2 m;varying vec3 g;varying vec4 a,b;
+void main(){m=vec2(mix(-.889,.889,position.x),mix(.36,2.439,position.y));g=i3.rgb;a=i1;b=i2;vec2 r=normalize(vec2(-i0.z,i0.x));vec3 w=i0.xyz+vec3(r.x*m.x*i0.w,m.y*i3.w,r.y*m.x*i0.w)*100.;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);gl_Position.z=0.;}`,
+  /* a, b: two pictures of the same person, a.w how far from one to the other; z 1 for the taller ones of somebody standing */
+  fragmentShader:`varying vec2 m;varying vec3 g;varying vec4 a,b;uniform sampler2D s;
+/* not everybody wears the same: b.w dyes what is plainly cloth, by its colour, and leaves skin and hair alone; its whole part is the colour, the rest whose clothes they are */
+vec3 dye(vec3 c){float d=floor(b.w),k=fract(b.w),q=c.b/max(c.r,1e-4);if(d<.5)return c;float w=k<.3?1.-smoothstep(.10,.125,q):k<.6?smoothstep(.34,.46,q):smoothstep(.5,.7,q);
+ vec3 h=d<1.5?vec3(.58,.80,1.12):d<2.5?vec3(.74,.76,.54):d<3.5?vec3(1.15,.30,.28):d<4.5?vec3(.32,.33,.36):d<5.5?vec3(1.3,.85,.78):d<6.5?vec3(.36,.58,.60):vec3(1.25,.98,.72);return mix(c,dot(c,vec3(.35,.5,.15))*h*1.15,w*smoothstep(.004,.02,max(c.r,c.b)));}
+vec4 one(vec3 c){vec2 z=c.z>.5?vec2(64.,68.):vec2(44.,42.),q=vec2(m.x*36.,c.z>.5?68.-(m.y-.55)*36.:42.-(m.y-.36)*36.)+vec2(z.x*.5,0.);if(q.x<0.||q.y<0.||q.x>z.x||q.y>z.y)return vec4(0.);q+=c.xy;vec3 v=texture2D(s,q/vec2(2048.,2736.)).rgb;float o=texture2D(s,(q*.5+vec2(0.,1824.))/vec2(2048.,2736.)).r;return vec4(v*v*v,smoothstep(.06,.9,o));}
+void main(){vec4 c=mix(one(a.xyz),one(b.xyz),a.w);float l=smoothstep(.36,.75,m.y);gl_FragColor=vec4(dye(c.rgb)*g*mix(.3,1.,l),c.a);}`}));cwM.frustumCulled=false;cwS.add(cwM);
+/* the disc of the lens; the prizes stand in front of the audience and stay sharp */
+const cwB=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{c:{value:null},z:CW.pz,r:{value:new T.Vector2()},e:{value:0},o:{value:new T.Vector3()},iv:{value:new T.Matrix4()}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 u;uniform sampler2D c,z;uniform vec2 r;uniform vec3 o;uniform float e;uniform mat4 iv;
+float front(vec2 q){vec4 n=iv*vec4(q*2.-1.,1.,1.);vec3 d=n.xyz/n.w-o;if(abs(d.z)<.12*length(d))return 0.;float t=((d.z>0.?400.:-400.)-o.z)/d.z;if(d.y<0.)t=min(t,(-78.-o.y)/d.y);vec3 w=o+d*t;if(w.z>0.)w.xz=-w.xz;
+ d=w-vec3(0.,36.,240.);const float y=.0872665,x=.0959931;d=vec3(d.x*cos(y)+d.z*sin(y),d.y,-d.x*sin(y)+d.z*cos(y));d=vec3(d.x,d.y*cos(x)+d.z*sin(x),-d.y*sin(x)+d.z*cos(x));if(d.z>-1.)return 0.;
+ vec2 p=vec2(d.x,d.y*16./7.)/(-d.z*.7535541)*.5+.5,f=min(p,1.-p);return min(f.x,f.y)>0.?texture2D(z,p).r:0.;}
+void main(){vec4 s=vec4(0.);for(int i=0;i<40;i++){float f=float(i),a=f*2.39996;s+=texture2D(c,u+vec2(cos(a),sin(a))*sqrt((f+.5)/40.)*r);}
+ float k=front(u);if(e>0.){for(int i=0;i<8;i++){float a=float(i)*.7854;k+=front(u+vec2(cos(a),sin(a))*r*e*(i%2==0?.9:.5));}k/=9.;}gl_FragColor=s/40.*(1.-k);}`});
+const cwQ=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthWrite:false,toneMapped:false,transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:{c:{value:cwA.texture}},
+  vertexShader:`varying vec2 u;void main(){u=uv;vec4 q=projectionMatrix*vec4(0.,0.,-${CWN}.,1.);gl_Position=vec4(position.xy,q.z/q.w,1.);}`,fragmentShader:'varying vec2 u;uniform sampler2D c;void main(){gl_FragColor=texture2D(c,u);}'}));cwQ.frustumCulled=false;cwQ.visible=false;cwQ.renderOrder=-1;scene.add(cwQ);
+function cwLoad(){if(CW.ready)return;CW.ready=1;Promise.all([chTex('champ-crowd-1.jpg',false),chTex('champ-prizes-1.jpg',false)]).then(([a,b])=>{CW.tx.value=a;CW.pz.value=b;CW.ready=2;era++;dirty=true},()=>{setTimeout(()=>{CW.ready=0},30000)})}
+/* where picture f of person p lies: k 0 calm, 1 clapping, 2 rising and cheering */
+function cwCell(o,j,k,p,f){if(k<2){const i=k?320+p*45+f:p*40+f;o[j]=i%44*46+1;o[j+1]=(i/44|0)*44+1;o[j+2]=0}else{const i=p*59+f;o[j]=i%31*66+1;o[j+1]=704+(i/31|0)*70+1;o[j+2]=1}}
+const cwPing=(t,n)=>{t%=2*n-2;return t<n-1?t:2*n-2-t};
+/* the moment of film somebody is at: which clip and which picture of it, as a fraction */
+function cwNow(s){if(s.m==='c')return[0,cwPing(s.ph+s.t*4*s.v,40)];if(s.m==='k')return[1,cwPing(s.ph+s.t*12*s.v*1.05,45)];
+  if(s.m==='u'){const f=s.t*12*s.v;return[2,f<22?f:22+cwPing(f-22,37)]}return[2,Math.max(0,19-s.t*11*s.v)]}
+function cwGo(s,m,len){const n=cwNow(s);s.x0=[n[0],Math.round(n[1])];s.m=m;s.t=0;s.fd=0;s.fl=m==='u'?.2:m==='c'?.6:.32;s.len=len}
+/* l: how good the shot was, as the sounds have it; k: the kind of clapping, when it is a special one */
+function crowdDo(l,k=''){if(AUD()<=0||calm||CW.ready<2)return;const R=(a,b)=>a+Math.random()*(b-a),solo=k&&SOLO.has(k),
+  clap=solo?0:l<2?(k?.5:.16):l===2?(k==='few'?.15:.62):.94,up=l===4?.28:l>=5?.6:l===3?.04:0,len=l>=5?15:l===4?11:l===3?9:l===2?3.6:2.6;
+  for(const s of CW.seats){const r=Math.random();if(s.m==='u'||s.at>0&&s.go==='u')continue;const q=up*[.25,.6,1,1,1.2,1.3][s.row];if(r<q){s.at=R(.15,l>=5?1.1:1.7);s.go='u';s.len2=len*R(.45,.75);s.rest=len*R(.2,.4)}else if(r<q+clap){s.at=R(.1,.9);s.go='k';s.len2=len*R(.55,1.05);s.rest=0}}
+  if(solo){const near=CW.seats.filter(s=>Math.hypot(s.x,s.z)<800&&Math.abs(s.x)<520);for(let i=0;i<(k==='early'?2:1);i++){const s=near[Math.random()*near.length|0];s.at=.15+i*.4;s.go='k';s.len2=3.2;s.rest=0}}}
+function cwMove(dt){for(const s of CW.seats){s.t+=dt;if(s.fd<1)s.fd=Math.min(1,s.fd+dt/s.fl);
+  if(s.at>0&&(s.at-=dt)<=0){if(s.go==='u'||s.m!=='k')cwGo(s,s.go,s.len2);else s.len=s.t+s.len2;s.at=0}
+  else if(s.m==='k'&&s.t>s.len)cwGo(s,'c',0);else if(s.m==='u'&&s.t>s.len)cwGo(s,'d',0);else if(s.m==='d'&&s.t*11*s.v>19)s.rest>0?cwGo(s,'k',s.rest):cwGo(s,'c',0)}}
+/* every frame; true when the audience has to be drawn again */
+function cwTick(dt){if(CMP.on.value<.5||CMP.ready<2){CW.see=CW.due=false;return}if(CW.ready<2){cwLoad();return}if(calm)return;
+  CW.t+=Math.min(dt,.1);if(CW.t<(lite?.1:.07))return;cwMove(CW.t*(rp?.5:1));CW.t=0;CW.due=CW.see}
+/* the cameras of the replay look down a little and would only see knees: for them the rows sit lower in the dark */
+const cwLow=()=>rp?.pose?-112:0;
+const cwV=new T.Vector3(),cwW=new T.Vector3();
+/* does the picture reach above the floor in front of the first row? */
+function cwSight(){if(CW.ready<2||CMP.on.value<.5)return false;let m=-9;for(const[x,y]of[[-1,1],[0,1],[1,1],[-1,-1],[1,-1]]){cwV.set(x,y,.5).unproject(cam).sub(cam.position).normalize();m=Math.max(m,cwV.y)}return m>-(cam.position.y+45-cwLow())/560}
+function cwFill(){const g=CWG.attributes,a=g.i0.array,b=g.i1.array,c=g.i2.array,d=g.i3.array,e=cam.matrixWorldInverse.elements,P=cam.projectionMatrix.elements;let n=0;const low=cwLow();
+  for(const s of CW.seats){const X=s.x,Y=s.y+110+low,Z=s.z,vz=e[2]*X+e[6]*Y+e[10]*Z+e[14];if(vz>-150)continue;const vx=e[0]*X+e[4]*Y+e[8]*Z+e[12];if(Math.abs(vx*P[0])>-vz+130*P[0])continue;
+    const j=n*4;a[j]=X;a[j+1]=s.y+low;a[j+2]=Z;a[j+3]=s.f*s.s;d[j]=s.g[0];d[j+1]=s.g[1];d[j+2]=s.g[2];d[j+3]=s.s;c[j+3]=s.d?s.d+[0,0,.45,0,.15,.45,.8,0][s.p]:0;
+    const[k,f]=cwNow(s);if(s.fd<1){cwCell(b,j,s.x0[0],s.p,s.x0[1]);cwCell(c,j,k,s.p,Math.round(f));b[j+3]=ease(s.fd)}else{const i=f|0,top=[39,44,58][k];cwCell(b,j,k,s.p,i);cwCell(c,j,k,s.p,Math.min(top,i+1));b[j+3]=f-i}n++}
+  CWG.instanceCount=n;CW.n=n;for(const k of['i0','i1','i2','i3'])g[k].needsUpdate=true}
+/* to: [target, lens as well] */
+function cwPaint(...to){cwFill();const h=Math.max(64,Math.min(760,Math.round(cam.fov*17))),w=Math.round(h*W/H);for(const t of[cwRaw,...to.map(q=>q[0])])if(t.width!==w||t.height!==h)t.setSize(w,h);
+  const cc=R.getClearColor(new T.Color()),ca=R.getClearAlpha();R.setClearColor(0,0);R.setRenderTarget(cwRaw);R.clear();R.render(cwS,cam);R.setRenderTarget(null);R.setClearColor(cc,ca);
+  const u=cwB.uniforms;u.c.value=cwRaw.texture;u.o.value.copy(cam.position);u.iv.value.copy(cam.matrixWorld).multiply(cam.projectionMatrixInverse);
+  for(const[t,l]of to){const own=.30*h/cam.fov,len=l&&view!==2?.0076*h:0,r=Math.hypot(own,len);u.r.value.set(r/w,r/h);u.e.value=len/r;pass(cwB,t)}}
+/* before the scene is drawn: a new place of the camera takes the audience into the picture itself */
+function cwScene(at,o){CW.o=o;CW.see=cwSight();cwQ.visible=CW.see;if(!CW.see){CW.at='';CW.live=false;return}if(rp||at!==CW.at){cwPaint([cwA,0],...rp?[]:[[cwD0,1]]);CW.at=rp?'':at;CW.live=CW.due=false}else if(CW.due)cwLive()}
+function cwLive(){CW.due=false;const v=cam.view,x=v.offsetX,y=v.offsetY;cam.setViewOffset(W,H,0,CW.o,W,H);cwPaint([cwD1,1]);CW.live=true;cam.setViewOffset(W,H,x,y,W,H)}
+function cwFilm(b){const u=film.uniforms;u.cwOn.value=CW.see&&CW.live&&!rp?1:0;if(b)u.cwZ.value=b.hdr.depthTexture;const n=cam.near,f=cam.far;u.cwF.value=f*(CWN-n)/(CWN*(f-n))}
 /* ---------- The still part of the picture ----------
    While the camera rests, only the surroundings of moving pieces change. The finished picture is kept at full sharpness and
    just those surroundings are drawn again and blended in softly, so a shot costs less and the board never loses its detail.
@@ -4633,7 +4704,7 @@ function touched(b,key){
 function keepBase(q){if(rp||pcs.some(p=>p.tw))return;if(base.rt.width!==full.w||base.rt.height!==full.h)base.rt.setSize(full.w,full.h);
   const m=film.uniforms;copyM.uniforms.c.value=full.acc.texture;pass(copyM,base.rt);base.key=full.key;base.pose=q||poseOf();base.any=true;soft.last=null;soft.wipe=true;m.base.value=base.rt.texture}
 const copyM=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{c:{value:null}},vertexShader:FULL,fragmentShader:'varying vec2 u;uniform sampler2D c;void main(){gl_FragColor=texture2D(c,u);}'});
-film.uniforms.now.value=soft.now.texture;film.uniforms.path.value=soft.path.texture;
+film.uniforms.cw0.value=cwD0.texture;film.uniforms.cw1.value=cwD1.texture;film.uniforms.now.value=soft.now.texture;film.uniforms.path.value=soft.path.texture;
 const halton=(i,b)=>{let f=1,r=0;while(i){f/=b;r+=f*(i%b);i=i/b|0}return r};
 let still=99,aimD=false,rec=null,nice=null,rp=null,swap=false,wantRep=false,againT=0;
 /* Resolution in motion, as a share of full. It adapts between movements, never during one, and is remembered.
@@ -5756,7 +5827,7 @@ function frame(now){
   /* timestamps wobble by a millisecond or so; follow the display's steady beat instead */
   const raw=Math.min(.05,(now-prev)/1000||0);prev=now;beat+=(Math.min(raw,.034)-beat)*.08;clock+=raw;let dt=beat+(clock-beat)*.15;if(Math.abs(raw-beat)>beat*.6)dt=clock;dt=Math.max(0,Math.min(.05,dt));clock-=dt;
   if(wantRep&&phase!=='roll'&&!pcs.some(p=>p.tw)&&!document.querySelector('dialog[open]')){wantRep=false;startReplay()}
-  sizeTick(now);flow=0;hallTick(raw);boltTick(raw);dripTick(raw);windTick(raw);birdTick(raw);if(rp){replayTick(dt);return}if(mv)filmTick(dt);
+  sizeTick(now);flow=0;hallTick(raw);boltTick(raw);dripTick(raw);windTick(raw);birdTick(raw);cwTick(raw);if(rp){replayTick(dt);return}if(mv)filmTick(dt);
   if(phase==='cpu'&&!swap&&!splash.on)cpuTick(dt);
   settleSlip(dt);rub();handTick(dt);if(train)trainTick();
   if(net)netTick(dt);if(phase==='roll'&&net?.run)netRun(dt);else if(phase==='roll'){dirty=true;const slow=train?.demo;if(slow)rateK=.7;acc+=slow?dt*.4:dt;let mv=true;while(acc>=DT&&mv){mv=step();acc-=DT;rec.t+=DT;if(++rec.n%REC===0)sample()}wearLive(rec.f,rec.f.length-1);if(!mv){acc=0;sample();shotDone();if(net)net.inn=pcs.flatMap((p,i)=>p.st==='in'?[i]:[]);settle();if(net)netShot()}}
@@ -5777,6 +5848,7 @@ function frame(now){
   if(bolt&&flow&&still){boltT+=raw;if(bolt.t>bolt.e+.2&&boltT<.03)return;boltT=0;flowN=flowN%19+1;soak=Math.max(flow,1/(still+1));era++;draw(flowN,full);soak=0;flowed=true;still=Math.min(still+1,7);if(aimD){aimD=false;drawAim()}return}
   /* just after a shot the pieces are about to move again, so the last refinements wait */
   if(still<20&&!(still>7&&ending&&phase==='wait'&&!hand)){draw(still++,full);if(still===20)keepBase()}
+  else if(CW.due&&CW.at){cwLive();cwFilm();pass(film,null)}
   else if(beam&&lo.stale){if(flow<.5){drip.sum+=lo.tick;if(++drip.n>90){if(drip.sum/drip.n>.06)drip.off=true;drip.sum=drip.n=0}}
     if(alight()){cam.setViewOffset(W,H,0,rp?0:frm().o,W,H);relight(lo.cam);film.uniforms.lit.value=1;lo.on=true;pass(film,null)}else{lo.stale=false;film.uniforms.lit.value=0;lo.on=false;pass(film,null)}}
   if(aimD){aimD=false;drawAim()}
@@ -5804,7 +5876,7 @@ function draw(n,b){
   const dusty2=airD.object.visible;airD.object.visible=false;airD.uniforms.cpAirHeightPx.value=b.h;
   for(const p of pcs)p.mesh.geometry=p===striker?strLo:coinLo;R.setRenderTarget(refl);R.render(scene,mir);for(const p of pcs)p.mesh.geometry=p===striker?strG:coinG;airD.object.visible=dusty2;R.setRenderTarget(null);
   R.toneMapping=tm;R.clippingPlanes=[];room.visible=false;if(inHall)CMP.stand.visible=CMP.frame.visible=true;for(const u of under)u.visible=true};
-  if(over)calmly(scenes);else scenes();
+  cwScene(at,rp?0:fr.o);cwQ.visible=false;if(over)calmly(scenes);else scenes();
   const lu=lens.uniforms;lu.c.value=b.hdr.texture;lu.d.value=b.hdr.depthTexture;lu.px.value.set(1/b.w,1/b.h);lu.ap.value=rp?b.h*.034*(PO?PO.ap:1):view===2?0:b.h*.021;lu.taps.value=rp?28:b===fast?14:28;lu.dz.value=rp?.035:.115;film.uniforms.c.value=b.acc.texture;
   let ns=0;if((phase==='roll'||rp||mv)&&!PO)for(const p of pcs){if(p.st!=='on'&&!(p.st==='fall'&&p.y>-.6)||ns>=SW)continue;const f=Math.min(beat,.0167)*(train?.demo&&!rp?.14:.30),x=p.x+p.vx*go,z=p.z+p.vz*go,a=scr(x-p.vx*f,z-p.vz*f,.4),q=scr(x+p.vx*f,z+p.vz*f,.4);if(Math.hypot(a[0]-q[0],a[1]-q[1])<2.5)continue;
     const o=scr(x,z,.4),e=scr(x+(PO?cam.matrixWorld.elements[0]:Math.cos(A))*p.r,z+(PO?cam.matrixWorld.elements[2]:-Math.sin(A))*p.r,.4);lu.sw.value[ns].set(a[0],a[1],q[0],q[1]);{const zz=z;{const m=cam.matrixWorld.elements,c=cam.position,z=-((x-c.x)*m[8]+(.4-c.y)*m[9]+(zz-c.z)*m[10]),ap=lu.ap.value;lu.sc.value[ns]=Math.min(ap*.36,Math.max(0,Math.abs(z-lu.fo.value)/z-lu.dz.value)*ap)}}lu.sr.value[ns++]=Math.hypot(o[0]-e[0],o[1]-e[1])}
@@ -5814,9 +5886,9 @@ function draw(n,b){
   if(!cut||cut[2]&&cut[3]){for(const t of[b.hdr,b.acc]){t.scissorTest=!!cut;if(cut)t.scissor.set(...cut)}
     if(cut&&!rp)for(const p of pcs){const m=p.mesh;if(!m.visible||p.y<-.3)continue;const c=[-4.6,4.6].flatMap(i=>[-4.6,4.6].map(j=>scr(m.position.x+i,m.position.z+j,m.position.y))),X=c.map(q=>q[0]*pr),Y=c.map(q=>(H-q[1])*pr);
       if(Math.max(...X)<cut[0]||Math.min(...X)>cut[0]+cut[2]||Math.max(...Y)<cut[1]||Math.min(...Y)>cut[1]+cut[3])m.visible=false} /* pieces beyond the part that is drawn */
-    const see=()=>{room.visible=!!PO&&!inHall;hallG.visible=inHall;if(inHall)hallG.position.copy(cam.position);roomSoft.value=4.5;R.setRenderTarget(b.hdr);R.render(scene,cam);R.setRenderTarget(null);room.visible=hallG.visible=false;roomSoft.value=0};if(over)calmly(see);else see();pass(lens,b.acc)}
+    const see=()=>{room.visible=!!PO&&!inHall;hallG.visible=inHall;if(inHall){hallG.position.copy(cam.position);cwQ.visible=CW.see}roomSoft.value=4.5;R.setRenderTarget(b.hdr);R.render(scene,cam);R.setRenderTarget(null);room.visible=hallG.visible=cwQ.visible=false;roomSoft.value=0};if(over)calmly(see);else see();pass(lens,b.acc)}
   window.CUT=cut?cut[2]*cut[3]/b.w/b.h:1;
-  if(over){const v=cam.view,x=v.offsetX,y=v.offsetY;cam.setViewOffset(W,H,0,rp?0:fr.o,W,H);relight(at);cam.setViewOffset(W,H,x,y,W,H)}film.uniforms.lit.value=over?1:0;lo.on=over;
+  if(over){const v=cam.view,x=v.offsetX,y=v.offsetY;cam.setViewOffset(W,H,0,rp?0:fr.o,W,H);relight(at);cam.setViewOffset(W,H,x,y,W,H)}film.uniforms.lit.value=over?1:0;lo.on=over;cwFilm(b);
   pass(film,null);if(!n)drawAim();
 }
 
