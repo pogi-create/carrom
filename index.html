@@ -198,7 +198,7 @@ header{margin-top:env(safe-area-inset-top)}@media(min-width:901px){body:not(.fs)
 </style>
 </head>
 <body>
-<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.55</p></div>
+<div id="splash"><picture><source media="(min-aspect-ratio:7/5)" srcset="assets/title-wide-1.jpg"><img src="assets/title-ipad-1.jpg" alt="Carrom, a timeless game of skill" fetchpriority="high" draggable="false"></picture><p class="go" hidden></p><p class="ver">Version 2.56</p></div>
 <script>
 /* holds for three and a half seconds from the moment the picture shows, a little longer if the board is still being set up; a tap or key ends it as soon as the board is ready.
    Tablets and some browsers allow sound only after a real tap (dragging doesn't count), so there the picture waits for one */
@@ -1396,7 +1396,7 @@ vec3 farC(vec3 w){if(w.z>0.)w.xz=-w.xz;vec3 d=w-vec3(0.,36.,240.);const float y=
  d=vec3(d.x*cos(y)+d.z*sin(y),d.y,-d.x*sin(y)+d.z*cos(y));d=vec3(d.x,d.y*cos(x)+d.z*sin(x),-d.y*sin(x)+d.z*cos(x));
  vec3 h=hallC(w-vec3(0.,12.,0.));if(d.z>-1.)return h;vec2 u=vec2(d.x,d.y*16./7.)/(-d.z*.7535541)*.5+.5,e=min(u,1.-u);float k=smoothstep(0.,.06,min(e.x,e.y));return k>0.?mix(h,chD(textureLod(chFar,u,0.).rgb)*1.7,k):h;}
 /* what a ray from o towards d meets: the floor, or the plane of the prizes */
-vec3 hallV(vec3 o,vec3 d){float t=(d.z>0.?400.-o.z:-400.-o.z)/(abs(d.z)<1e-4?1e-4:d.z);if(d.y<0.)t=min(t,(-78.-o.y)/d.y);return abs(d.z)<.12*length(d)&&d.y>=0.?hallC(d.z>0.?vec3(-d.x,d.y,-d.z):d):farC(o+d*t);}
+vec3 hallV(vec3 o,vec3 d){float t=(d.z>0.?375.-o.z:-375.-o.z)/(abs(d.z)<1e-4?1e-4:d.z);if(d.y<0.)t=min(t,(-78.-o.y)/d.y);return abs(d.z)<.12*length(d)&&d.y>=0.?hallC(d.z>0.?vec3(-d.x,d.y,-d.z):d):farC(o+d*t);}
 `,CHGL=CHG+`uniform sampler2D chLm;
 vec3 chL(vec2 u,vec4 r){vec2 p=vec2(1./2048.,1./1536.);vec3 c=textureLod(chLm,clamp(r.xy+u*r.zw,r.xy+.6*p,r.xy+r.zw-.6*p),0.).rgb;return c*c*c*2.;}
 float chS(vec3 k,vec3 f){float a=dot(k,vec3(.4,.5,.1));return a/(a+dot(f,vec3(.4,.5,.1))+1e-4);}
@@ -1575,7 +1575,7 @@ void main(){vec2 p=w.xz;
   vec3 c=chD(texture2D(chFl,vec2(p.x,-p.y)/600.+.5).rgb)*.0625,V=normalize(cameraPosition-w),H=normalize(normalize(vec3(-90.,460.,-55.)-w)+V);
   vec2 tl=floor(p/60.);float nv=max(V.y,.05),ro=.47+.16*(fbm(p*.031+tl*3.7)-.5)+.05*(fract(sin(dot(tl,vec2(12.99,78.23)))*43758.5)-.5),a2=ro*ro*ro*ro,q=H.y*H.y*(a2-1.)+1.,F=.04+.96*pow(1.-nv,5.);
   c*=1.+min(1.5,.035*a2/(q*q*nv));
-  c=c*vec3(.96,1.,1.06)+vec3(.0024,.0027,.0034)*smoothstep(240.,70.,length(p));vec3 f=farC(w);c=mix(c,f,smoothstep(225.,290.,max(abs(p.x),abs(p.y))));
+  c=c*vec3(.96,1.,1.06)+vec3(.0024,.0027,.0034)*smoothstep(240.,70.,length(p));vec3 f=hallV(cameraPosition,-V);c=mix(c,f,smoothstep(225.,290.,max(abs(p.x),abs(p.y))));
   vec3 rv=reflect(-V,vec3(0.,1.,0.));c+=min(hallV(w,rv),vec3(.06))*F*.55;
   gl_FragColor=vec4(c,1.);${TAIL}return;}
  if(length(abs(p)-${PC.toFixed(3)})<${(RP+.3).toFixed(3)})discard;vec2 u=p/34.;vec3 t=texture2D(we,u).rgb;
@@ -1853,10 +1853,12 @@ pd=clamp(pd,0.,.86);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.79,.77),pd);
       v.set(x0-x1,5.4-y1,z0-z1);const l=v.length();qn.setFromUnitVectors(up,v.normalize());const spin=new T.Quaternion().setFromAxisAngle(up,-a);qn.multiply(spin);m.compose(new T.Vector3((x0+x1)/2,(5.4+y1)/2,(z0+z1)/2),qn,new T.Vector3(1,l,1));hair.setMatrixAt(i,m);
       const w=.62+.38*rn(),tip=rn()<.35?.12:0;hair.setColorAt(i,co.setRGB(.60*w+tip,.45*w+tip,.25*w+tip))}
     hair.frustumCulled=false;
-    const cord=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[0,19.6,.45],[.5,19.9,.7],[1.4,18.6,.95],[2.2,16.6,.95],[2.5,14.9,.95],[1.9,14.6,.95],[1.5,16.2,.95],[1.1,18.2,.9],[.4,19.4,.7],[0,19.6,-.3]].map(q=>new T.Vector3(...q))),90,.10,8),used(new T.MeshStandardMaterial({color:new T.Color(.40,.040,.05),roughness:.95}),'c',`float tw=sin(6.28318*(bU.x*64.+bU.y*2.));rf=.95;diffuseColor.rgb*=(.72+.34*tw)*(.65+.6*vn(bP.xy*1.3));hh=.012*tw;pd=.40*smoothstep(.52,.85,vn(bP.xy*1.9+5.)*.7+vn(bP.xy*6.)*.3)*(.5+.5*tw);`));
-    const b=new T.Group();b.add(h,f,k,core,hair,cord);
+    const cord=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[0,19.6,.45],[.52,19.9,.55],[1.4,18.6,.618],[2.2,16.6,.717],[2.5,14.9,.800],[1.9,14.6,.815],[1.5,16.2,.737],[1.1,18.2,.638],[.48,19.4,.57],[0,19.6,-.3]].map(q=>new T.Vector3(...q))),90,.10,8),used(new T.MeshStandardMaterial({color:new T.Color(.40,.040,.05),roughness:.95}),'c',`float tw=sin(6.28318*(bU.x*64.+bU.y*2.));rf=.95;diffuseColor.rgb*=(.72+.34*tw)*(.65+.6*vn(bP.xy*1.3));hh=.012*tw;pd=.40*smoothstep(.52,.85,vn(bP.xy*1.9+5.)*.7+vn(bP.xy*6.)*.3)*(.5+.5*tw);`));
+    const b=new T.Group();b.add(h,f,k,core,hair,cord);cord.userData.live=true;
     /* lie down along the left rail, resting on the ferrule and the end of the handle */
-    b.rotation.set(Math.PI/2-.045,0,-.055,'YXZ');b.position.set(-42.35,FH+1.36,-21.2);b.visible=false;brushG=b;b.userData={p:b.position.clone(),q:b.quaternion.clone()};scene.add(b);
+    /* (the Championship was rendered with the handle in the air: where it was then is kept, so that its picture stays on it) */
+    b.rotation.set(Math.PI/2-.045,0,-.055,'YXZ');b.position.set(-42.35,FH+1.36,-21.2);b.updateMatrix();b.userData.was=b.matrix.clone();
+    b.rotation.x=Math.PI/2+.0493;b.position.y=FH+1.645;b.updateMatrix();b.userData.was.multiply(b.matrix.clone().invert());b.visible=false;brushG=b;Object.assign(b.userData,{p:b.position.clone(),q:b.quaternion.clone()});scene.add(b);
   }
   /* powder bottle: soft white plastic with a printed label and a red shaker cap */
   {
@@ -1958,13 +1960,13 @@ function chStart(){if(CMP.ready)return;CMP.ready=1;
     const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(Float32Array.from(st.p,v=>v/20),3));g.setAttribute('col',new T.BufferAttribute(Uint8Array.from(st.c),3,true));
     CMP.stand=new T.Mesh(g,new T.ShaderMaterial({side:T.DoubleSide,uniforms:CHU,vertexShader:'attribute vec3 col;varying vec3 w,v;void main(){v=col*col*col*4.;vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',fragmentShader:'varying vec3 w,v;'+CHG+'void main(){vec3 c=min(v,vec3(.5));gl_FragColor=vec4(c,1.);'+TAIL+'}'}));CMP.stand.visible=false;scene.add(CMP.stand);
     CMP.ready=2;MOODS.arena=CHAMP;if(mood==='arena'){setMood('arena');draw(0,full);dirty=true}},()=>{CMP.ready=0}).finally(()=>{if(mood==='arena'&&!swap&&!dim&&!rp?.out)$('veil').classList.remove('on')})}
-const CHAMP={lamp:[-90,460,-55],lampI:795775,lampC:[1,.93,.82],pool:[0,.1],win:[-2.3,1.2,-1.5],winI:.32,winC:[.52,.68,1],amb:[.10,.085,.065],bounce:[.55,.36,.18],bnc:[2.0,.98,.27],shw:[.74,.08,.18],env:1,exp:.95,flame:0,roomA:[.24,.28,.40],roomB:[.9,1,1.3],glow:[1.5,1.8,2.4],vig:0};
+const CHAMP={lamp:[-90,460,-55],lampI:795775,lampC:[1,.93,.82],pool:[0,.1],win:[-2.3,1.2,-1.5],winI:.32,winC:[.52,.68,1],amb:[.10,.085,.065],bounce:[.55,.36,.18],bnc:[.95,.60,.27],shw:[.74,.08,.18],env:1,exp:.95,flame:0,roomA:[.24,.28,.40],roomB:[.9,1,1.3],glow:[1.5,1.8,2.4],vig:0};
 /* brush, bottle and watch wear their own part of the picture; taken in hand, they are live */
 const chRect={value:new T.Vector4(0,0,1,1)},chFull={value:new T.Vector4(0,0,1,1)},chBr={value:1},chBo={value:1},chOne={value:1};
-function plated(root,tex,rect,k){const seen=new Set();root.traverse(o=>{const m=o.material;if(!m||m.isMeshBasicMaterial||seen.has(m)||hands.some(h=>h.m===o))return;seen.add(m);const f=m.onBeforeCompile,own=Object.hasOwn(m,'customProgramCacheKey')?m.customProgramCacheKey:()=>f.toString();
+function plated(root,tex,rect,k){const seen=new Set();root.traverse(o=>{const m=o.material;if(!m||o.userData.live||m.isMeshBasicMaterial||seen.has(m)||hands.some(h=>h.m===o))return;seen.add(m);const f=m.onBeforeCompile,own=Object.hasOwn(m,'customProgramCacheKey')?m.customProgramCacheKey:()=>f.toString();
   m.customProgramCacheKey=()=>own.call(m)+'|ch'+(m.transparent?1:0);
-  m.onBeforeCompile=(s,r)=>{f?.call(m,s,r);Object.assign(s.uniforms,{chOn:CMP.on,chW:CMP.w,chM:CMP.m,chC:CMP.c,chT:tex,chRc:rect,chA:k});
-    s.vertexShader='varying vec3 chX;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nchX=(modelMatrix*q).xyz;}');
+  m.onBeforeCompile=(s,r)=>{f?.call(m,s,r);Object.assign(s.uniforms,{chOn:CMP.on,chW:CMP.w,chM:CMP.m,chC:CMP.c,chT:tex,chRc:rect,chA:k,chFx:{value:root.userData.was||new T.Matrix4()}});
+    s.vertexShader='varying vec3 chX;uniform mat4 chFx;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nchX=(chFx*modelMatrix*q).xyz;}');
     s.fragmentShader='varying vec3 chX;uniform vec4 chRc;uniform float chA;\n'+CHG+s.fragmentShader.replace('#include <opaque_fragment>',m.transparent?'if(chOn>.5)diffuseColor.a*=1.-chP(chX).z*chA;\n#include <opaque_fragment>':'if(chOn>.5){vec3 u=chP(chX);vec2 v=(u.xy-chRc.xy)/chRc.zw;if(u.z*chA>0.&&min(v.x,v.y)>=0.&&max(v.x,v.y)<=1.)outgoingLight=mix(outgoingLight,chD(texture2D(chT,v).rgb),u.z*chA);}\n#include <opaque_fragment>')};
   m.needsUpdate=true})}
 for(const h of hands)h.m.material=h.m.material.clone(); /* the hands tell the real time */
@@ -2576,11 +2578,11 @@ function hallTick(dt){
   /* smoothed twice, so every change starts as softly as it ends */
   const want=hush*(1+excite)*(AIR[mood]?.room||1),k=1-Math.exp(-dt/(want<bedB?1.3:3));bedA+=(want-bedA)*k;bedB+=(bedA-bedB)*k;
   bedG.gain.setTargetAtTime(.2*bedB,t,.06);beds.forEach((g,i)=>g.gain.setTargetAtTime([.62,.58,.5][i]+.2*Math.sin(t/[17,23,31][i]+i*2.1),t,.5));bedF.frequency.setTargetAtTime(700+2500*Math.min(1,bedB),t,.06)}
-function hallQuiet(d=.8){clap.seq++;if(AC)for(const c of cheers){c.g.gain.cancelScheduledValues(AC.currentTime);c.g.gain.setTargetAtTime(0,AC.currentTime,d)}cheers=[]}
+function hallQuiet(d=.8){clap.seq++;crowdHush(d);if(AC)for(const c of cheers){c.g.gain.cancelScheduledValues(AC.currentTime);c.g.gain.setTargetAtTime(0,AC.currentTime,d)}cheers=[]}
 function take(k,vol,when=0){
   const set=HALLS[k];let i=Math.random()*set.length|0;if(i===lastTake[k]&&set.length>1)i=(i+1)%set.length;lastTake[k]=i;
   const s=AC.createBufferSource(),g=AC.createGain(),[a,n]=set[i],c={s,g};s.buffer=hallBuf;s.playbackRate.value=.97+Math.random()*.06;g.gain.value=vol*(.9+Math.random()*.2);
-  s.connect(g).connect(hallIn);const e=farHall()[5];if(e){const h=AC.createGain();h.gain.value=e;g.connect(h).connect(farIn)}s.start(AC.currentTime+when,a,n);cheers.push(c);s.onended=()=>{cheers=cheers.filter(q=>q!==c)};return i}
+  s.connect(g).connect(hallIn);const e=farHall()[5];if(e){const h=AC.createGain();h.gain.value=e;g.connect(h).connect(farIn)}s.start(AC.currentTime+when,a,n);if(CWE[k]&&+k>2)crowdDo(+k,'',CWE[k][i].map(v=>when+v/s.playbackRate.value));cheers.push(c);s.onended=()=>{cheers=cheers.filter(q=>q!==c)};return i}
 /* ---- What an audience does by itself ----
    A door, a cough, a chair on the tiles, a sweet that is unwrapped far too slowly. Rare, never at regular times, and quieter ones only while somebody lines up a shot. Each recording belongs to one person who keeps the same seat all evening.
    Where each begins in the file, how many bytes, how many seconds, how loud: measured one by one, so that every one of them rises above the murmur as clearly as a cough does. Only the one that is needed is unpacked. */
@@ -2668,14 +2670,14 @@ function clapPlay(k,when=0,vol=1){const l=CLAPS[k],was=clap.took[k]??=[],free=l.
   o.decodeAudioData(clap.raw.slice(p,p+m),b=>{if(id!==clap.seq||!crowded()||train)return;const s=AC.createBufferSource(),g=AC.createGain(),c={s,g},F=farHall();s.buffer=b;s.playbackRate.value=.97+Math.random()*.06;g.gain.value=v*vol*(.92+Math.random()*.16);
     if(solo){const f=AC.createBiquadFilter(),n=AC.createGain(),e=AC.createGain();let q=g;f.type='lowpass';f.Q.value=.2;f.frequency.value=F[4];s.connect(g);if(AC.createStereoPanner){q=AC.createStereoPanner();q.pan.value=Math.random()*1.1-.55;g.connect(q)}n.gain.value=F[1]*F[7];e.gain.value=F[7]*(k==='early'?.45:.9);q.connect(f).connect(n).connect(hallSoft);q.connect(e).connect(farIn)}
     else{s.connect(g).connect(hallIn);const e=F[5];if(e){const h=AC.createGain();h.gain.value=e;g.connect(h).connect(farIn)}}
-    s.start(Math.max(t0,AC.currentTime));cheers.push(c);s.onended=()=>{cheers=cheers.filter(q=>q!==c)}},()=>{})}
+    {const at=Math.max(t0,AC.currentTime),w=at-AC.currentTime,e=CWE[k]?.[i];if(e)crowdDo(Math.max(1,CW.lv),k,e.map(v=>w+v/s.playbackRate.value));s.start(at)}cheers.push(c);s.onended=()=>{cheers=cheers.filter(q=>q!==c)}},()=>{})}
 /* claps for something that did not happen: rare, or the joke wears off */
-function tooSoon(k,p,when){if(!clap.raw||!live()||!crowded()||train||rp||clockV-clap.soon<150||Math.random()>p)return false;clap.soon=clockV;clapPlay(k,when);crowdDo(1,k);return true}
+function tooSoon(k,p,when){if(!clap.raw||!live()||!crowded()||train||rp||clockV-clap.soon<150||Math.random()>p)return false;clap.soon=clockV;CW.lv=1;clapPlay(k,when);return true}
 function ovate(l,c){
-  if(l>0)excite=Math.max(excite,l*.16);if(!hallBuf||!live()||!crowded()){if(l>0)crowdDo(l);return}const v=HV[l],w=.12+Math.random()*.14;
+  if(l>0)excite=Math.max(excite,l*.16);if(!hallBuf||!live()||!crowded()){if(l>1)crowdDo(l);return}CW.lv=l;const v=HV[l],w=.12+Math.random()*.14;
   if(!clap.raw)clapLoad();
   if(l<0){hallQuiet(.6);const s=l===-1&&c&&tooSoon(Math.random()<.55?'early':'few',.22,w*.3);take(l===-1?'ooh':'oh',v,s?1.1+w:w*.5);return}
-  hallQuiet(1.3);const k=c&&clap.raw?clapHow(l,c):'';crowdDo(l,k);if(k){clapPlay(k,w);return}
+  hallQuiet(1.3);const k=c&&clap.raw?clapHow(l,c):'';if(k){clapPlay(k,w);return}
   if(l===1&&Math.random()<.35)return;const i=take(l,v,w);if(l===5&&!i)take(4,.75,w+.3)} /* the first ovation is a thinner recording and gets a cheer underneath */
 
 /* ---------- The air of each scene ----------
@@ -4603,23 +4605,28 @@ const cwRT=()=>new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType,depthBuffer:fal
 {let q=4;const R=()=>(q=q*16807%2147483647)/2147483647,K=[1.45,1.25,.40,.98,.40,.52,.95,.48];for(let i=0;i<9;i++)R();
   for(let row=5;row>=0;row--){const rad=545+84*row,n=Math.floor(rad*2*Math.PI/66),off=R(),first=-1;let last=-1,prev=-1;
     for(let k=0;k<n;k++){const a=(k+off)/n*2*Math.PI,d=a*180/Math.PI%180;if([52,128].some(g=>Math.abs(d-g)*rad<2500)||R()<.05)continue;
-      let p=R()*8|0;while(p===last||p===prev)p=(p+1+R()*6|0)%8;if(p===4&&R()<.5)p=last===3||prev===3?1:3;prev=last;last=p;const g=K[p]*(.55+.5*R())*.96**row*.78,t=[0,0,0].map(()=>g*(.95+.1*R()));
-      CW.seats.push({row,x:rad*Math.cos(a),y:-78+30*row,z:-rad*Math.sin(a),p,f:R()<.5?-1:1,s:1.10+.08*R(),d:[2,5,6].includes(p)&&R()<.78?1+(R()*7|0):0,g:t,ph:R()*78,v:.8+.35*R(),m:'c',t:0,x0:null,fd:1,fl:1,at:0,go:'',len:0,rest:0})}}}
+      const x=rad*Math.cos(a),z=-rad*Math.sin(a),near=CW.seats.filter(o=>Math.hypot(o.x-x,o.z-z)<215).map(o=>o.p);const who=()=>{const k=R()*10|0;return k>7?4:k};let p=who();for(let t=0;t<14&&(near.includes(p)||p===last||p===prev);t++)p=t<10?who():(p+1)%8;
+      prev=last;last=p;const g=K[p]*(.50+.58*R())*.96**row*.78,wm=.07*(R()-.5),t=[1+wm,1,1-wm].map(v=>g*v*(.97+.06*R())),hair=(p===3||p===0)&&R()<.55?1:0,sy=1.05+.17*R(),sx=sy*(.92+.17*R());
+      CW.seats.push({row,x,y:-78+30*row,z,p,f:R()<.5?-1:1,s:sx,pk:p+hair*8+sy*.5,sy,d:R()<(p===1?.6:.82)?1+(R()*10|0):0,g:t,ph:R()*78,v:.8+.35*R(),m:'c',t:0,x0:null,fd:1,fl:1,at:0,go:'',end:0,sit:0})}}}
 const CWG=new T.InstancedBufferGeometry();CWG.setAttribute('position',new T.BufferAttribute(new Float32Array([0,0,0,1,0,0,0,1,0,1,1,0]),3));CWG.setIndex([0,1,2,2,1,3]);
 ['i0','i1','i2','i3'].forEach(n=>{const a=new T.InstancedBufferAttribute(new Float32Array(CW.seats.length*4),4);a.setUsage(T.DynamicDrawUsage);CWG.setAttribute(n,a)});
 const cwM=new T.Mesh(CWG,new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,transparent:true,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:{s:CW.tx},
-  vertexShader:`attribute vec4 i0,i1,i2,i3;varying vec2 m;varying vec3 g;varying vec4 a,b;
-void main(){m=vec2(mix(-.889,.889,position.x),mix(.36,2.439,position.y));g=i3.rgb;a=i1;b=i2;vec2 r=normalize(vec2(-i0.z,i0.x));vec3 w=i0.xyz+vec3(r.x*m.x*i0.w,m.y*i3.w,r.y*m.x*i0.w)*100.;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);gl_Position.z=0.;}`,
+  vertexShader:`attribute vec4 i0,i1,i2,i3;varying vec2 m;varying vec3 g;varying vec4 a,b;varying float pk;
+void main(){pk=floor(i3.w);float sy=fract(i3.w)*2.;m=vec2(mix(-.889,.889,position.x),mix(.36,2.439,position.y));g=i3.rgb;a=i1;b=i2;vec2 r=normalize(vec2(-i0.z,i0.x));vec3 w=i0.xyz+vec3(r.x*m.x*i0.w,m.y*sy,r.y*m.x*i0.w)*100.;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);gl_Position.z=0.;}`,
   /* a, b: two pictures of the same person, a.w how far from one to the other; z 1 for the taller ones of somebody standing */
-  fragmentShader:`varying vec2 m;varying vec3 g;varying vec4 a,b;uniform sampler2D s;
-/* not everybody wears the same: b.w dyes what is plainly cloth, by its colour, and leaves skin and hair alone; its whole part is the colour, the rest whose clothes they are */
-vec3 dye(vec3 c){float d=floor(b.w),k=fract(b.w),q=c.b/max(c.r,1e-4);if(d<.5)return c;float w=k<.3?1.-smoothstep(.10,.125,q):k<.6?smoothstep(.34,.46,q):smoothstep(.5,.7,q);
- vec3 h=d<1.5?vec3(.58,.80,1.12):d<2.5?vec3(.74,.76,.54):d<3.5?vec3(1.15,.30,.28):d<4.5?vec3(.32,.33,.36):d<5.5?vec3(1.3,.85,.78):d<6.5?vec3(.36,.58,.60):vec3(1.25,.98,.72);return mix(c,dot(c,vec3(.35,.5,.15))*h*1.15,w*smoothstep(.004,.02,max(c.r,c.b)));}
+  fragmentShader:`varying vec2 m;varying vec3 g;varying vec4 a,b;varying float pk;uniform sampler2D s;
+/* not everybody wears the same: b.w is the colour of the cloth. What is cloth shows in its own colour, which differs for each of the eight; skin is left alone. pk: who it is, and 8 more for grey hair that has become dark */
+vec3 dye(vec3 c){float d=floor(b.w+.5),p=mod(pk+.1,8.),q=c.b/max(c.r,1e-4),e=c.g/max(c.r,1e-4),h=c.b/max(c.g,1e-4),w=0.,k=1.15;
+ if(pk>7.5)c*=mix(vec3(1.),vec3(.34,.24,.17),smoothstep(.36,.46,q)*smoothstep(.05,.10,c.r));
+ if(d<.5)return c;
+ if(p<1.)w=smoothstep(.55,.8,q),k=2.6;else if(p<2.)w=1.-smoothstep(.22,.33,e),k=2.4;else if(p<3.)w=smoothstep(.34,.46,q);else if(p<4.)w=smoothstep(.80,1.,e),k=2.4;else if(p<5.)w=1.-smoothstep(.30,.42,h);else if(p<6.)w=smoothstep(.34,.46,q);else if(p<7.)w=smoothstep(.5,.7,q);else w=smoothstep(.36,.46,q);
+ vec3 t=d<1.5?vec3(.58,.80,1.12):d<2.5?vec3(.74,.76,.54):d<3.5?vec3(1.05,.30,.28):d<4.5?vec3(.32,.33,.36):d<5.5?vec3(1.25,.85,.80):d<6.5?vec3(.36,.58,.60):d<7.5?vec3(1.22,.98,.74):d<8.5?vec3(.62,.42,.26):d<9.5?vec3(.26,.34,.62):vec3(.98,.62,.36);
+ return mix(c,dot(c,vec3(.35,.5,.15))*t*k,w*smoothstep(.003,.015,max(c.r,c.b)));}
 vec4 one(vec3 c){vec2 z=c.z>.5?vec2(64.,68.):vec2(44.,42.),q=vec2(m.x*36.,c.z>.5?68.-(m.y-.55)*36.:42.-(m.y-.36)*36.)+vec2(z.x*.5,0.);if(q.x<0.||q.y<0.||q.x>z.x||q.y>z.y)return vec4(0.);q+=c.xy;vec3 v=texture2D(s,q/vec2(2048.,2736.)).rgb;float o=texture2D(s,(q*.5+vec2(0.,1824.))/vec2(2048.,2736.)).r;return vec4(v*v*v,smoothstep(.06,.9,o));}
-void main(){vec4 c=mix(one(a.xyz),one(b.xyz),a.w);float l=smoothstep(.36,.75,m.y);gl_FragColor=vec4(dye(c.rgb)*g*mix(.3,1.,l),c.a);}`}));cwM.frustumCulled=false;cwS.add(cwM);
+void main(){vec4 c=mix(one(a.xyz),one(b.xyz),a.w);float l=smoothstep(.36,.75,m.y);gl_FragColor=vec4(dye(c.rgb)*g*mix(.3,1.,l)*.88*mix(.60,1.04,smoothstep(.60,1.25,m.y)),c.a);}`}));cwM.frustumCulled=false;cwS.add(cwM);
 /* the disc of the lens; the prizes stand in front of the audience and stay sharp */
 const cwB=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{c:{value:null},z:CW.pz,r:{value:new T.Vector2()},e:{value:0},o:{value:new T.Vector3()},iv:{value:new T.Matrix4()}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 u;uniform sampler2D c,z;uniform vec2 r;uniform vec3 o;uniform float e;uniform mat4 iv;
-float front(vec2 q){vec4 n=iv*vec4(q*2.-1.,1.,1.);vec3 d=n.xyz/n.w-o;if(abs(d.z)<.12*length(d))return 0.;float t=((d.z>0.?400.:-400.)-o.z)/d.z;if(d.y<0.)t=min(t,(-78.-o.y)/d.y);vec3 w=o+d*t;if(w.z>0.)w.xz=-w.xz;
+float front(vec2 q){vec4 n=iv*vec4(q*2.-1.,1.,1.);vec3 d=n.xyz/n.w-o;if(abs(d.z)<.12*length(d))return 0.;float t=((d.z>0.?375.:-375.)-o.z)/d.z;if(d.y<0.)t=min(t,(-78.-o.y)/d.y);vec3 w=o+d*t;if(w.z>0.)w.xz=-w.xz;
  d=w-vec3(0.,36.,240.);const float y=.0872665,x=.0959931;d=vec3(d.x*cos(y)+d.z*sin(y),d.y,-d.x*sin(y)+d.z*cos(y));d=vec3(d.x,d.y*cos(x)+d.z*sin(x),-d.y*sin(x)+d.z*cos(x));if(d.z>-1.)return 0.;
  vec2 p=vec2(d.x,d.y*16./7.)/(-d.z*.7535541)*.5+.5,f=min(p,1.-p);return min(f.x,f.y)>0.?texture2D(z,p).r:0.;}
 void main(){vec4 s=vec4(0.);for(int i=0;i<40;i++){float f=float(i),a=f*2.39996;s+=texture2D(c,u+vec2(cos(a),sin(a))*sqrt((f+.5)/40.)*r);}
@@ -4629,19 +4636,25 @@ const cwQ=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthWrite:f
 function cwLoad(){if(CW.ready)return;CW.ready=1;Promise.all([chTex('champ-crowd-1.jpg',false),chTex('champ-prizes-1.jpg',false)]).then(([a,b])=>{CW.tx.value=a;CW.pz.value=b;CW.ready=2;era++;dirty=true},()=>{setTimeout(()=>{CW.ready=0},30000)})}
 /* where picture f of person p lies: k 0 calm, 1 clapping, 2 rising and cheering */
 function cwCell(o,j,k,p,f){if(k<2){const i=k?320+p*45+f:p*40+f;o[j]=i%44*46+1;o[j+1]=(i/44|0)*44+1;o[j+2]=0}else{const i=p*59+f;o[j]=i%31*66+1;o[j+1]=704+(i/31|0)*70+1;o[j+2]=1}}
+/* when the clapping begins, loses its strength and is gone, in every recording */
+const CWE={"catch":[[0.2,2.2,2.6],[0.2,2.6,2.8],[0.2,2.6,2.8],[0.4,3.9,4.5],[0.4,4.0,4.6]],"early":[[0.2,2.7,2.8],[0.0,1.4,1.5],[0.0,1.6,1.8],[0.0,2.4,2.7],[0.0,1.6,1.9],[0.0,1.2,1.4],[0.2,1.5,1.8],[0.0,2.4,2.5]],"expert":[[0.0,3.1,3.2],[0.0,4.4,4.4],[0.0,4.7,4.7],[0.0,1.6,2.8]],"few":[[0.4,2.1,2.6],[0.2,2.4,2.6],[0.2,2.6,2.7],[0.2,2.6,2.8],[0.4,2.6,2.7],[0.4,2.7,2.8]],"gloves":[[0.4,2.8,3.5],[0.2,2.8,3.4],[0.6,3.4,3.9],[0.0,2.4,3.0]],"last":[[0.2,4.2,4.5],[0.3,4.1,4.4],[0.4,4.2,4.6]],"polite":[[0.4,3.9,4.1],[0.4,3.9,4.2],[0.4,4.1,4.5],[0.4,3.9,4.3]],"quick":[[0.2,3.8,4.1],[0.0,4.2,4.4],[0.2,4.1,4.3],[0.2,4.1,4.4]],"ripple":[[0.2,4.2,4.6],[0.3,4.2,4.6],[0.2,4.2,4.6],[0.3,4.2,4.6]],"sparse":[[0.4,3.9,4.3],[0.4,3.9,4.2],[0.2,3.8,4.3],[0.3,3.8,4.2]],"tired":[[0.4,4.0,4.5],[0.4,3.9,4.4],[0.4,4.0,4.5],[0.3,4.0,4.4]],"warm":[[0.6,3.8,4.2],[0.2,3.8,4.3],[0.3,4.0,4.4],[0.2,4.0,4.4]],"3":[[1.0,8.8,9.2],[0.8,8.2,8.8],[0.6,8.8,9.5],[0.2,8.2,8.8]],"4":[[0.2,4.0,9.3],[0.2,2.4,8.0],[0.2,7.2,9.3],[0.2,6.9,9.5],[0.2,7.4,8.9],[0.2,7.5,8.8]],"5":[[0.4,10.0,11.9],[0.2,6.2,11.6],[0.2,4.9,9.5],[0.2,8.4,11.8],[0.2,8.8,11.6]]};
+CW.now=()=>performance.now()/1000;CW.lv=0;CW.top=[0,0];
 const cwPing=(t,n)=>{t%=2*n-2;return t<n-1?t:2*n-2-t};
 /* the moment of film somebody is at: which clip and which picture of it, as a fraction */
 function cwNow(s){if(s.m==='c')return[0,cwPing(s.ph+s.t*4*s.v,40)];if(s.m==='k')return[1,cwPing(s.ph+s.t*12*s.v*1.05,45)];
   if(s.m==='u'){const f=s.t*12*s.v;return[2,f<22?f:22+cwPing(f-22,37)]}return[2,Math.max(0,19-s.t*11*s.v)]}
-function cwGo(s,m,len){const n=cwNow(s);s.x0=[n[0],Math.round(n[1])];s.m=m;s.t=0;s.fd=0;s.fl=m==='u'?.2:m==='c'?.6:.32;s.len=len}
-/* l: how good the shot was, as the sounds have it; k: the kind of clapping, when it is a special one */
-function crowdDo(l,k=''){if(AUD()<=0||calm||CW.ready<2)return;const R=(a,b)=>a+Math.random()*(b-a),solo=k&&SOLO.has(k),
-  clap=solo?0:l<2?(k?.5:.16):l===2?(k==='few'?.15:.62):.94,up=l===4?.28:l>=5?.6:l===3?.04:0,len=l>=5?15:l===4?11:l===3?9:l===2?3.6:2.6;
-  for(const s of CW.seats){const r=Math.random();if(s.m==='u'||s.at>0&&s.go==='u')continue;const q=up*[.25,.6,1,1,1.2,1.3][s.row];if(r<q){s.at=R(.15,l>=5?1.1:1.7);s.go='u';s.len2=len*R(.45,.75);s.rest=len*R(.2,.4)}else if(r<q+clap){s.at=R(.1,.9);s.go='k';s.len2=len*R(.55,1.05);s.rest=0}}
-  if(solo){const near=CW.seats.filter(s=>Math.hypot(s.x,s.z)<800&&Math.abs(s.x)<520);for(let i=0;i<(k==='early'?2:1);i++){const s=near[Math.random()*near.length|0];s.at=.15+i*.4;s.go='k';s.len2=3.2;s.rest=0}}}
-function cwMove(dt){for(const s of CW.seats){s.t+=dt;if(s.fd<1)s.fd=Math.min(1,s.fd+dt/s.fl);
-  if(s.at>0&&(s.at-=dt)<=0){if(s.go==='u'||s.m!=='k')cwGo(s,s.go,s.len2);else s.len=s.t+s.len2;s.at=0}
-  else if(s.m==='k'&&s.t>s.len)cwGo(s,'c',0);else if(s.m==='u'&&s.t>s.len)cwGo(s,'d',0);else if(s.m==='d'&&s.t*11*s.v>19)s.rest>0?cwGo(s,'k',s.rest):cwGo(s,'c',0)}}
+function cwGo(s,m){const n=cwNow(s);s.x0=[n[0],Math.round(n[1])];s.m=m;s.t=0;s.fd=0;s.fl=m==='u'?.2:m==='c'?.45:.28}
+/* l: how good the shot was; k: the kind of clapping; E: when it begins, loses its strength and is gone, in seconds from now. Everybody claps to the sound that is really playing and stops with it */
+function crowdDo(l,k='',E=[.3,l>3?8:4,l>3?10:4.6]){if(AUD()<=0||calm||CW.ready<2)return;const t=CW.now();if(l<CW.top[0]&&t<CW.top[1]+1.2)return;CW.top=[l,t];const R=(a,b)=>a+Math.random()*(b-a),[e0,e1,e2]=E,long=e1-e0,
+  solo=k&&SOLO.has(k),clap=solo?0:k==='few'||k==='catch'?.14:k==='sparse'?.35:l<2?.5:l===2?.7:.95,up=long<2.5?0:l===4?.28:l>=5?.6:l===3&&long>6?.04:0;
+  const end=()=>t+(Math.random()<.35?e0+long*R(.72,1):R(e1-.1,e2))-.2;
+  for(const s of CW.seats){const r=Math.random(),q=up*[.25,.6,1,1,1.2,1.3][s.row];if(r<q){s.at=t+e0+R(0,.9);s.go='u';s.sit=t+e0+long*R(.45,.8);s.end=end()}else if(r<q+clap){s.at=t+e0+R(0,Math.min(.6,long*.2));s.go='k';s.end=end()}}
+  if(solo){const near=CW.seats.filter(s=>s.row<3&&Math.abs(s.x)<520);for(let i=0;i<(k==='early'?2:1);i++){const s=near[Math.random()*near.length|0];s.at=t+e0+i*.25;s.go='k';s.end=t+e1}}}
+/* the sound is faded out in d: they stop as well */
+function crowdHush(d){const t=CW.now();for(const s of CW.seats){if(s.at&&s.at>t)s.at=0;s.end=Math.min(s.end||0,t+Math.random()*d*1.5);s.sit=Math.min(s.sit||0,s.end)}}
+function cwMove(dt){const t=CW.now();for(const s of CW.seats){s.t+=dt;if(s.fd<1)s.fd=Math.min(1,s.fd+dt/s.fl);
+  if(s.at&&s.at<=t){s.at=0;if(s.end>t+.3){if(s.go==='u'?s.m!=='u':s.m==='c'||s.m==='d')cwGo(s,s.go)}}
+  else if(s.m==='k'&&t>s.end)cwGo(s,'c');else if(s.m==='u'&&t>s.sit)cwGo(s,'d');else if(s.m==='d'&&s.t*11*s.v>19)cwGo(s,t<s.end-.4?'k':'c')}}
 /* every frame; true when the audience has to be drawn again */
 function cwTick(dt){if(CMP.on.value<.5||CMP.ready<2){CW.see=CW.due=false;return}if(CW.ready<2){cwLoad();return}if(calm)return;
   CW.t+=Math.min(dt,.1);if(CW.t<(lite?.1:.07))return;cwMove(CW.t*(rp?.5:1));CW.t=0;CW.due=CW.see}
@@ -4652,7 +4665,7 @@ const cwV=new T.Vector3(),cwW=new T.Vector3();
 function cwSight(){if(CW.ready<2||CMP.on.value<.5)return false;let m=-9;for(const[x,y]of[[-1,1],[0,1],[1,1],[-1,-1],[1,-1]]){cwV.set(x,y,.5).unproject(cam).sub(cam.position).normalize();m=Math.max(m,cwV.y)}return m>-(cam.position.y+45-cwLow())/560}
 function cwFill(){const g=CWG.attributes,a=g.i0.array,b=g.i1.array,c=g.i2.array,d=g.i3.array,e=cam.matrixWorldInverse.elements,P=cam.projectionMatrix.elements;let n=0;const low=cwLow();
   for(const s of CW.seats){const X=s.x,Y=s.y+110+low,Z=s.z,vz=e[2]*X+e[6]*Y+e[10]*Z+e[14];if(vz>-150)continue;const vx=e[0]*X+e[4]*Y+e[8]*Z+e[12];if(Math.abs(vx*P[0])>-vz+130*P[0])continue;
-    const j=n*4;a[j]=X;a[j+1]=s.y+low;a[j+2]=Z;a[j+3]=s.f*s.s;d[j]=s.g[0];d[j+1]=s.g[1];d[j+2]=s.g[2];d[j+3]=s.s;c[j+3]=s.d?s.d+[0,0,.45,0,.15,.45,.8,0][s.p]:0;
+    const j=n*4;a[j]=X;a[j+1]=s.y+low;a[j+2]=Z;a[j+3]=s.f*s.s;d[j]=s.g[0];d[j+1]=s.g[1];d[j+2]=s.g[2];d[j+3]=s.pk;c[j+3]=s.d;
     const[k,f]=cwNow(s);if(s.fd<1){cwCell(b,j,s.x0[0],s.p,s.x0[1]);cwCell(c,j,k,s.p,Math.round(f));b[j+3]=ease(s.fd)}else{const i=f|0,top=[39,44,58][k];cwCell(b,j,k,s.p,i);cwCell(c,j,k,s.p,Math.min(top,i+1));b[j+3]=f-i}n++}
   CWG.instanceCount=n;CW.n=n;for(const k of['i0','i1','i2','i3'])g[k].needsUpdate=true}
 /* to: [target, lens as well] */
